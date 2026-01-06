@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/player/fp_player.gd" id="1_egkbq"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p4wd0"]
+radius = 0.22
+height = 1.6
+
+[node name="Player" type="CharacterBody3D" unique_id=2092788367]
+floor_max_angle = 0.80285144
+floor_snap_length = 0.25
+script = ExtResource("1_egkbq")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=116282970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_p4wd0")
+
+[node name="Head" type="Node3D" parent="." unique_id=1731604119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=2116288547]
+current = true
+fov = 70.0
+near = 0.03
