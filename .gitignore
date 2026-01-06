@@ -1,0 +1,58 @@
+# Godot
+.godot/
+*.translation
+/build/
+/export/
+
+# Hand downloads stay out of Git until unpacked and registered
+/_inbox/*
+!/_inbox/README.md
+
+# Dev screenshots
+/screenshots/tmp/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+*.tmp
+.claude/settings.local.json
+
+# art, audio, 3D models and big levels stay on the PC, not on GitHub
+*.bin
+*.blend
+*.bmp
+*.exr
+*.fbx
+*.flac
+*.glb
+*.gltf
+*.hdr
+*.import
+*.jpeg
+*.jpg
+*.mp3
+*.mp4
+*.obj
+*.ogg
+*.ogv
+*.otf
+*.pb
+*.png
+*.psd
+*.res
+*.scn
+*.tga
+*.ttf
+*.wav
+*.webp
+*.zip
+/game/data/part2/anims_female.tres
+/game/data/part2/anims_male.tres
+/game/levels/apartment/apartment.tscn
+/game/levels/dreams/binoculars.tscn
+/game/levels/dreams/binoculars/hachishaku.tscn
+/game/levels/dreams/booth.tscn
+/game/levels/dreams/cassette.tscn
+/game/levels/dreams/hospital.tscn
+/game/levels/dreams/watch.tscn
+/game/levels/night_walk/night_walk.tscn

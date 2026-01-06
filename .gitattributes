@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.glb binary
+*.fbx binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.exr binary
+*.hdr binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.cmd text eol=crlf
+*.bat text eol=crlf

@@ -1,0 +1,71 @@
+# CLAUDE.md: LOST PROPERTY | 忘れ物
+
+First-person Japanese slow-burn horror (Godot 4.8, typed GDScript). The user directs and is **not a programmer**:
+explain in plain language. Full brief: `PROMPT.md`. Story: `docs/STORY.md`. Roadmap: `docs/ROADMAP.md`.
+
+## Rules that override everything
+
+1. **Zero AI-generated assets.** No models, textures, images, sounds, music, voices, animations or fonts made by
+   generative AI, by us or anyone else. No TTS, no AI voices.
+2. **Never model props in code.** No props built from primitives, CSG or Blender scripts. Missing asset means leave it
+   out, or use a grey `PLACEHOLDER_*` node and report it. Exception: the plain room shell (walls, floor, ceiling,
+   simple trim, collision) textured with sourced textures.
+3. **Commercial-use licence with recorded proof** for every asset. No proof means not used.
+4. **No real brands** (stores, food, logos, messaging apps). Check textures inside packs too.
+5. **Stop at each checkpoint** and wait for approval. Never build past the current part.
+6. **Be honest.** Never claim something works without running it. Report weak, missing and placeholder items first.
+
+## Asset policy
+
+- Accept: CC0, CC BY (credit), custom licences that clearly allow commercial games, OFL fonts.
+- Reject: NC, ND, editorial-only, no/unclear licence, rips, re-uploads. **Ask before share-alike.**
+- AI evidence, strongest first: page/site states no generative AI; published before 2022; WIP/wireframes/long
+  consistent history. Reject on AI disclosure/tag/typical artefacts; read comments. Unsure means don't use or ask.
+- "NoAI" / "No AI training" licences are **not** proof of human-made.
+- Register every pack in `docs/ASSETS.md` (one row per pack) with its licence file beside it.
+  `python tools/check_assets.py` must pass.
+- Downloads: direct only where the site openly allows (Poly Haven API: read terms, generic User-Agent, credit).
+  Never bypass logins/paywalls/limits, never ask for passwords. Logged-in sites: give the user a list, they drop
+  files into `_inbox/`.
+- Archives are untrusted: unpack each into its own new folder, never run anything inside.
+- Unify mixed assets: 1 unit = 1 m, one texture density, shared materials, limited palette. Consistency > quality.
+
+## Folder rules
+
+```
+addons/jhorror_core/   Reusable core. MUST NOT reference /game (tests/test_core_isolation enforces this).
+game/                  This game only: assets/<source>/<pack>/, levels/, data/
+examples/minimal_room/ Demo using only the core
+tests/  tools/  docs/  _inbox/ (git-ignored except README)
+```
+
+- Content is data: chores, objectives, dialogue, story beats and scares are `Resource` files (`.tres`).
+  A simple "go there, hold E" chore must need no new code.
+- Systems talk through signals and the `EventBus` autoload. Small components, no giant managers.
+- Static layout lives in `.tscn` files editable in the editor. No runtime room building.
+- Tool scripts that generate scenes must set `owner` on every node; reopen the scene to prove it saved.
+- Never invent resource UIDs; let Godot create them.
+- All player-facing text lives in `game/data/text/strings.csv` (`key,en,ja`). Never in scripts.
+  Japanese lines are marked `needs_native_review` until a human checks them.
+- Any new warning or error in the Godot log is a bug.
+
+## Commands
+
+Godot (pinned **4.8-stable**, standard build, not .NET): `tools/godot.cmd` wraps the console exe.
+
+```
+tools\godot.cmd --headless --path . --import          # import assets
+tools\godot.cmd --headless --path . -s res://tests/run_tests.gd   # logic tests
+tools\godot.cmd --path . -- --dev-scene=<scene> --dev-marker=<name> --dev-shot=<file.png> --dev-quit
+python tools/check_assets.py                          # asset register check
+```
+
+Headless mode does not render. Screenshots need a real window; open and inspect every one.
+
+## Git
+
+Local, private repo. **Never push without asking.** Small clear commits. Tag the end of Part 1 `part-1`.
+
+## Current status
+
+- Part 1, step 1 (setup) in progress. Godot 4.8 not yet installed (awaiting user approval).
