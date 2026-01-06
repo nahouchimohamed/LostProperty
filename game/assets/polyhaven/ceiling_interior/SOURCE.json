@@ -1,0 +1,49 @@
+{
+ "name": "Ceiling Interior",
+ "categories": [
+  "indoor",
+  "man made"
+ ],
+ "type": 1,
+ "tags": [
+  "paint",
+  "spikey",
+  "wavy",
+  "ceiling",
+  "dry paint",
+  "dripping paint",
+  "dry",
+  "faded"
+ ],
+ "authors": {
+  "Dimitrios Savva": "All"
+ },
+ "info": null,
+ "dimensions": [
+  2000,
+  2000
+ ],
+ "date_published": 1686009600,
+ "staging": null,
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "files_hash": "18974966e2359ad4706dd098cfb28427e1682083",
+ "description": "Free 8K texture of faded interior ceiling paint with dry, wavy, spiky flaky ridges and dripping, cracked layers; matte, rough painted surface.",
+ "category_id": "ebaa964c-b45c-52e2-bd50-892d64616d87",
+ "category": "Concrete/Plaster & Stucco/Bare Plaster",
+ "attributes": {
+  "surface_use": "ceiling",
+  "condition": [
+   "painted",
+   "weathered",
+   "damaged"
+  ],
+  "origin": "man_made",
+  "setting": "indoor"
+ },
+ "img_version": "c9a9fd70",
+ "download_count": 11490,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ceiling_interior.png?width=256&height=256&format=webp&v=c9a9fd70"
+}

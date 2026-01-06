@@ -1,0 +1,51 @@
+{
+ "type": 2,
+ "name": "Plastic Broom",
+ "categories": [
+  "collection: project_lighthouse",
+  "props",
+  "tools"
+ ],
+ "tags": [
+  "cleaning",
+  "janitorial",
+  "red",
+  "housekeeping"
+ ],
+ "description": "Free 8K model of a plastic push broom: red worn head, dense gray bristles, white handle and metal mount, subtle scratches and grime for realism.",
+ "authors": {
+  "L": "All"
+ },
+ "donated": true,
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "polycount": 18736,
+ "texel_density": 32584.448632130683,
+ "dimensions": [
+  416.39260947704315,
+  566.5929764509201,
+  1197.52332335338
+ ],
+ "date_published": 1781913600,
+ "staging": null,
+ "category_id": "bd5a3a66-33cd-52d7-b0f2-a152f8921e78",
+ "category": "Tools & Equipment/Garden Tools/Brooms & Cleaning",
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "plastic",
+   "metal"
+  ]
+ },
+ "img_version": "aab7a1a7",
+ "files_hash": "233ac893991343277cd5e1b9e32d9403927ab882",
+ "download_count": 1019,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_broom.png?width=256&height=256&format=webp&v=aab7a1a7"
+}

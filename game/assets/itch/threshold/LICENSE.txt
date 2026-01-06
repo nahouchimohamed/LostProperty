@@ -1,0 +1,2 @@
+Licence: see README.txt in this folder (shipped inside the download from https://dohsk.itch.io/threshold, 2026-12-19):
+"Free to use in personal and commercial projects. No attribution required. Do whatever you want with these."

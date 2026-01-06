@@ -1,0 +1,56 @@
+{
+ "date_published": 1669680000,
+ "name": "Laminate Floor 02",
+ "categories": [
+  "floor",
+  "man made",
+  "indoor",
+  "clean",
+  "wood"
+ ],
+ "type": 1,
+ "staging": null,
+ "info": null,
+ "authors": {
+  "Dario Barresi": "Processing",
+  "Charlotte Baglioni": "photography"
+ },
+ "tags": [
+  "even",
+  "flat",
+  "wooden",
+  "floor",
+  "laminate",
+  "smooth",
+  "tiles",
+  "brown",
+  "wood",
+  "planks"
+ ],
+ "dimensions": [
+  1699.9999284744263,
+  1700.0000476837158
+ ],
+ "sponsors": [
+  "78546118"
+ ],
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "files_hash": "c5bf4f78e51905d1dc9c8b408abedc65b1933483",
+ "description": "Free 8K laminate floor texture. Smooth, even brown wood-plank material with subtle grain, light satin sheen and fine seams, clean indoor appearance.",
+ "category_id": "acb42532-cb6a-5b57-9270-286d028f3a4c",
+ "category": "Wood/Engineered Wood/Laminate",
+ "attributes": {
+  "surface_use": "floor",
+  "origin": "man_made",
+  "setting": "indoor",
+  "condition": [
+   "clean"
+  ]
+ },
+ "img_version": "ac2f3a73",
+ "download_count": 512077,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/laminate_floor_02.png?width=256&height=256&format=webp&v=ac2f3a73"
+}

@@ -1,0 +1,59 @@
+Licence text copied from https://pabloalegria9.itch.io/psxhorrorpack on 2026-12-19 (page published 26 Nov 2026).
+The download contains no licence file, so this page text is the proof.
+
+100% Human-Created Content — No AI Used
+Every piece of music and audio included in this pack was created by me, Pablo Alegría, through my own creative process and music production work.
+No AI tools or AI-generated content were used at any stage of the creation, composition, production or editing of this pack.
+PSX Horror Music & SFX Pack
+ A collection of retro-styled audio assets inspired by classic PS1 survival horror games. This pack includes atmospheric music loops, unsettling ambiences, footsteps, gore sounds, UI effects, door interactions, breathing, phone sounds, and essential gameplay SFX. Perfect for creating tense, disturbing, low-poly horror experiences with an authentic PSX aesthetic.
+All files are .wav 
+ Royalty-Free License
+Free to use in your games! 🎮
+The only thing I ask in return is that you give me credit for the music if you use this pack in your game.
+Please credit me as Pablo Alegria – Music Producer.
+MUSIC/ AMBIENCE
+  Ambience 1
+ Ambience 2
+ Ambience White Noise
+ Ambience Wind
+ Safe From Storm
+ Saving Screen Soundtrack 
+SFX – DOORS
+   Close Wood Door
+ Knock Door
+ Open Door Store
+ Open Door
+ Slamming Door
+SFX – BREATHING
+Demon Breathing
+Sleeping Breathe
+Strong Breathe Person
+ SFX –BLOOD/ GORE
+   Blood Splash 1
+ Blood Splash 2
+SFX – FOOTSTEPS
+   Forest Steps
+ Mattress Steps
+ Mud Steps
+ Tall Grass Steps
+ Tunnel Steps
+SFX – TELEPHONE
+   Calling Phone SFX
+ Dialing Phone SFX
+ No Answer Phone
+SFX – UI / MENU 
+   Close Menu 1
+ Close Menu
+ Open Menu 1
+ Open Menu
+SFX – GAMEPLAY
+   Pick Up Object
+ Puzzle Solved
+ Save Game
+ Wrong Object
+SFX – EVENTS
+   Event Sounds 1
+ Event Sounds 2
+ Event Sounds 3
+ Event Sounds 4
+ Scary Impact

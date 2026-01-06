@@ -1,0 +1,49 @@
+{
+ "donated": true,
+ "date_published": 1630022400,
+ "name": "Throw Pillows 01",
+ "categories": [
+  "decorative"
+ ],
+ "type": 2,
+ "staging": null,
+ "tags": [
+  "decorative",
+  "pillow",
+  "throw",
+  "pattern",
+  "african",
+  "red",
+  "triangle",
+  "orange"
+ ],
+ "authors": {
+  "Serhii Khromov": "All"
+ },
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 6362,
+ "texel_density": 3393.691567163853,
+ "dimensions": [
+  1021.5678811073303,
+  627.4925470352173,
+  450.1592831220478
+ ],
+ "files_hash": "8a475b95a0956bd700394e0f5ed32822071e2f54",
+ "description": "Free 4K model of two decorative throw pillows with bold African-inspired zigzag chevrons in red, orange and ochre on a textured woven fabric.",
+ "category_id": "2d8a6ed6-8345-5c6f-8391-5fb3944ee86f",
+ "category": "Decor & Art/Ornaments/Cushions & Pillows",
+ "attributes": {
+  "condition": [
+   "clean"
+  ],
+  "material": [
+   "fabric"
+  ]
+ },
+ "img_version": "d1a30215",
+ "download_count": 24136,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/throw_pillows_01.png?width=256&height=256&format=webp&v=d1a30215"
+}

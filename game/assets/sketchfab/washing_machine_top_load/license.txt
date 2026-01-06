@@ -1,0 +1,11 @@
+Model Information:
+* title:	Washing Machine Top Load
+* source:	https://sketchfab.com/3d-models/washing-machine-top-load-43ca47cd6473442cbaed866fa3633278
+* author:	djangospel (https://sketchfab.com/djangospel)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Washing Machine Top Load" (https://sketchfab.com/3d-models/washing-machine-top-load-43ca47cd6473442cbaed866fa3633278) by djangospel (https://sketchfab.com/djangospel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

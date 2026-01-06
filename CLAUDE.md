@@ -5,8 +5,10 @@ explain in plain language. Full brief: `PROMPT.md`. Story: `docs/STORY.md`. Road
 
 ## Rules that override everything
 
-1. **Zero AI-generated assets.** No models, textures, images, sounds, music, voices, animations or fonts made by
-   generative AI, by us or anyone else. No TTS, no AI voices.
+1. **We never generate assets with AI ourselves.** Changed by the user on 19 Dec 2026: third-party assets that
+   were made or assisted by AI **may** be used, but every one must be marked `AI: yes` in `docs/ASSETS.md` and
+   listed to the user. Unknown = treat as possibly AI and say so. Still no TTS / AI voices for dialogue.
+   **Everything must be free** (user decision, 19 Dec 2026).
 2. **Never model props in code.** No props built from primitives, CSG or Blender scripts. Missing asset means leave it
    out, or use a grey `PLACEHOLDER_*` node and report it. Exception: the plain room shell (walls, floor, ceiling,
    simple trim, collision) textured with sourced textures.
@@ -20,7 +22,8 @@ explain in plain language. Full brief: `PROMPT.md`. Story: `docs/STORY.md`. Road
 - Accept: CC0, CC BY (credit), custom licences that clearly allow commercial games, OFL fonts.
 - Reject: NC, ND, editorial-only, no/unclear licence, rips, re-uploads. **Ask before share-alike.**
 - AI evidence, strongest first: page/site states no generative AI; published before 2022; WIP/wireframes/long
-  consistent history. Reject on AI disclosure/tag/typical artefacts; read comments. Unsure means don't use or ask.
+  consistent history. Still record this for every asset; AI-made assets are allowed but must be flagged `AI: yes`.
+  Prefer human-made when quality is equal. Read comments.
 - "NoAI" / "No AI training" licences are **not** proof of human-made.
 - Register every pack in `docs/ASSETS.md` (one row per pack) with its licence file beside it.
   `python tools/check_assets.py` must pass.
@@ -68,4 +71,4 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
 
 ## Current status
 
-- Part 1, step 1 (setup) in progress. Godot 4.8 not yet installed (awaiting user approval).
+- Part 1: setup and grey box done. Asset hunt done; waiting at Checkpoint A for manual downloads (see docs/ASSET_CANDIDATES.md).

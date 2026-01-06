@@ -8,4 +8,40 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 
 <!-- Filled from docs/ASSETS.md. Also shown on the in-game credits screen. -->
 
-_No third-party assets added yet._
+### 3D models (CC BY 4.0, credit required)
+
+- "Apartment_[exterior]" by yuuuusukeeee, https://sketchfab.com/3d-models/apartment-exterior-b201517e8f594a1a9791721e6bbc932f, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Bathtub with Shower" by HippoStance, https://sketchfab.com/3d-models/bathtub-with-shower-22e187363dd14bc3a3e1b4611830236a, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Black Cat PSX" by Bonvikt, https://sketchfab.com/3d-models/black-cat-psx-62416ff46cef45599c51dc9bc0b83b43, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Dish Rack with Dishes" by HippoStance, https://sketchfab.com/3d-models/dish-rack-with-dishes-ce69014964624fbb808a028e5c55d88b, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "House_[bed]" by yuuuusukeeee, https://sketchfab.com/3d-models/house-bed-3140404d59d34f3791e491f588d939de, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "House_[entrance door]" by yuuuusukeeee, https://sketchfab.com/3d-models/house-entrance-door-9955473ac35d46479a3492ad5984863c, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Japanese futon/bed" by nicolas_solo, https://sketchfab.com/3d-models/japanese-futonbed-0d5590d1d2184aa98797c3d6382afd7e, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Kitchen_[House/Apartment]" by Comicaroid, https://sketchfab.com/3d-models/kitchen-houseapartment-d2f446f858b643ac92ea5c152c5ce4e6, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Kitchen Sink" by HippoStance, https://sketchfab.com/3d-models/kitchen-sink-504248ed68e3480a807aced6f002b2d5, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Not-too-modern fridge" by anDDDres, https://sketchfab.com/3d-models/not-too-modern-fridge-fe9bd6617f924ac096cb37e2157c4d2a, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Retro-TV" by Comicaroid, https://sketchfab.com/3d-models/retro-tv-548d2cf4409f4e17befeb7046eab64d9, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Rice Cooker" by AyunFat, https://sketchfab.com/3d-models/rice-cooker-3f70c8b7cf704bdb952e09c0d5f5ab65, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Room_[apartment_furniture]" by yuuuusukeeee, https://sketchfab.com/3d-models/room-apartment-furniture-1b5e5528de8f4b65a0eac856317c71f6, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Room_[simple apartment]" by yuuuusukeeee, https://sketchfab.com/3d-models/room-simple-apartment-2d3533db67d04a03b47a73849df4d3e1, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Room_[toilet]" by yuuuusukeeee, https://sketchfab.com/3d-models/room-toilet-646d83cec8fe4b77abfb5ba885a085ca, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Toilet" by HippoStance, https://sketchfab.com/3d-models/toilet-132a8ee2af3a40d39d270fbed3d3666c, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Toiletries" by HippoStance, https://sketchfab.com/3d-models/toiletries-f00fd952b5c640a1babf70cce5312d79, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Washing Machine Top Load" by djangospel, https://sketchfab.com/3d-models/washing-machine-top-load-43ca47cd6473442cbaed866fa3633278, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+### Sounds
+
+- Music and sound effects: Pablo Alegria – Music Producer (PSX Horror Music & SFX Pack)
+- THRESHOLD by DOHSK
+- Kenney, impact-sounds (kenney.nl), CC0
+- Kenney, interface-sounds (kenney.nl), CC0
+- Kenney, rpg-audio (kenney.nl), CC0
+- Freesound sounds (CC0): see docs/ASSETS.md for each uploader
+
+### Textures
+
+- Poly Haven (polyhaven.com) and ambientCG (ambientcg.com), CC0
+
+### Fonts
+
+- Klee One, Caveat, Noto Sans JP (Google Fonts), SIL Open Font License 1.1

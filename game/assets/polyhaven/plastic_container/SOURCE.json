@@ -1,0 +1,52 @@
+{
+ "type": 2,
+ "name": "Plastic Container",
+ "categories": [
+  "collection: project_lighthouse",
+  "props",
+  "containers"
+ ],
+ "tags": [
+  "storage bin",
+  "rectangular bin",
+  "storage",
+  "box",
+  "crate",
+  "stackable"
+ ],
+ "description": "Free 4K model of a scuffed black plastic storage bin with red ribbed lid, yellow latches, side panels, dust, and a worn sticker with '01' marking.",
+ "authors": {
+  "PierreB3D": "All"
+ },
+ "donated": true,
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 4070,
+ "texel_density": 2109.480131193351,
+ "dimensions": [
+  895.0786888599396,
+  626.3633966445923,
+  429.68997440377774
+ ],
+ "date_published": 1780963200,
+ "staging": null,
+ "category_id": "438024ce-31bb-594b-bbca-c4c6681dc68a",
+ "category": "Containers & Storage/Boxes & Crates/Bins",
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "plastic"
+  ]
+ },
+ "img_version": "66283f25",
+ "files_hash": "6c1eaa08e92dab125eae3fe9cc44ba6fd39c5622",
+ "download_count": 2449,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_container.png?width=256&height=256&format=webp&v=66283f25"
+}

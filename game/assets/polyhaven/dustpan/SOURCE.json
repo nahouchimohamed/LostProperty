@@ -1,0 +1,55 @@
+{
+ "type": 2,
+ "name": "Dustpan",
+ "categories": [
+  "collection: project_lighthouse",
+  "props",
+  "tools"
+ ],
+ "tags": [
+  "garage",
+  "workshop",
+  "cleaning supplies",
+  "dusted",
+  "storage",
+  "sanitation",
+  "janitorial",
+  "cleaning",
+  "household"
+ ],
+ "description": "Free 4K model of a vintage metal dustpan with chipped green paint, rust patina, dented tray, ridged sides, and a handle hole with detailed grime and wear.",
+ "authors": {
+  "Balen": "All"
+ },
+ "donated": true,
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 4332,
+ "texel_density": 7141.052913223338,
+ "dimensions": [
+  332.10447430610657,
+  367.9768294095993,
+  100.31082824571058
+ ],
+ "date_published": 1780963200,
+ "staging": null,
+ "category_id": "bd5a3a66-33cd-52d7-b0f2-a152f8921e78",
+ "category": "Tools & Equipment/Garden Tools/Brooms & Cleaning",
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "metal"
+  ]
+ },
+ "img_version": "e4ccbdf7",
+ "files_hash": "49956088d3a97ded6528114bb645b0ce0c5b6bb0",
+ "download_count": 790,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/dustpan.png?width=256&height=256&format=webp&v=e4ccbdf7"
+}

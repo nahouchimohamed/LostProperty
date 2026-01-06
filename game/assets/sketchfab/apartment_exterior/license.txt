@@ -1,0 +1,11 @@
+Model Information:
+* title:	Apartment_[exterior]
+* source:	https://sketchfab.com/3d-models/apartment-exterior-b201517e8f594a1a9791721e6bbc932f
+* author:	yuuuusukeeee (https://sketchfab.com/yuuuusukeeee)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Apartment_[exterior]" (https://sketchfab.com/3d-models/apartment-exterior-b201517e8f594a1a9791721e6bbc932f) by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
