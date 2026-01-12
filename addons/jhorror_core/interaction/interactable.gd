@@ -1,0 +1,146 @@
+class_name JHInteractable
+extends Node
+## Makes its parent CollisionObject3D usable: look at it, press (TAP), hold (HOLD) or hold and
+## move the mouse (SCRUB). Everything is configured in the Inspector, so a simple
+## "go there, hold E" chore needs no code: set prompt_key, mode HOLD and set_flags.
+##
+## Availability rules: require_flags must all be set, forbid_flags must all be unset,
+## and if require_item is set the player must be carrying an item with that tag.
+## To make something usable once, put its own set flag into forbid_flags.
+
+signal used(actor: Node)
+signal hold_progress(p: float)
+signal hold_cancelled
+
+enum Mode { TAP, HOLD, SCRUB }
+
+@export var prompt_key: StringName = &""
+@export var mode: Mode = Mode.TAP
+@export_range(0.2, 6.0, 0.1) var hold_time: float = 1.5
+
+@export_group("Availability")
+@export var require_flags: PackedStringArray = []
+@export var forbid_flags: PackedStringArray = []
+## Tag of the item the player must be carrying (see JHCarryable.item_tag). Empty = none.
+@export var require_item: StringName = &""
+## If false, the prompt still shows when unavailable and pressing shows unavailable_thought_key.
+@export var hide_when_unavailable: bool = true
+@export var unavailable_thought_key: StringName = &""
+
+@export_group("Result")
+@export var set_flags: PackedStringArray = []
+@export var clear_flags: PackedStringArray = []
+## Toggle this flag on/off on every use (e.g. a light switch or a tap).
+@export var toggle_flag: StringName = &""
+@export var add_counter: StringName = &""
+@export var emit_event: StringName = &""
+@export var thought_key: StringName = &""
+@export_range(0.5, 10.0, 0.1) var thought_seconds: float = 3.5
+## Hide and keep the carried item after use (e.g. the food tin goes into the bowl).
+@export var consume_item: bool = false
+## Japanese text on this object: show its English translation when used.
+@export var translation_key: StringName = &""
+
+@export_group("Sound")
+@export var use_sound: AudioStream
+@export var hold_loop_sound: AudioStream
+@export_range(-30.0, 12.0, 0.5) var volume_db: float = 0.0
+
+var _player: AudioStreamPlayer3D
+var _loop_player: AudioStreamPlayer3D
+
+
+func _ready() -> void:
+	var body := get_parent()
+	if body is CollisionObject3D:
+		var list: Array = body.get_meta(&"jh_targets", [])
+		list.append(self)
+		body.set_meta(&"jh_targets", list)
+	else:
+		push_warning("JHInteractable '%s' should be a child of a CollisionObject3D" % get_path())
+	if use_sound != null or hold_loop_sound != null:
+		_player = AudioStreamPlayer3D.new()
+		_player.bus = &"SFX"
+		_player.volume_db = volume_db
+		_player.unit_size = 3.0
+		add_child(_player)
+	if hold_loop_sound != null:
+		_loop_player = AudioStreamPlayer3D.new()
+		_loop_player.bus = &"SFX"
+		_loop_player.stream = hold_loop_sound
+		_loop_player.volume_db = volume_db
+		_loop_player.unit_size = 3.0
+		add_child(_loop_player)
+
+
+func world_position() -> Vector3:
+	var p := get_parent()
+	return (p as Node3D).global_position if p is Node3D else Vector3.ZERO
+
+
+## Are the flag rules met (ignores items)?
+func flags_ok() -> bool:
+	return Story.has_all(require_flags) and Story.has_none(forbid_flags)
+
+
+func item_ok(carried_tag: StringName) -> bool:
+	return require_item == &"" or require_item == carried_tag
+
+
+func is_available(carried_tag: StringName) -> bool:
+	return flags_ok() and item_ok(carried_tag)
+
+
+## Should the crosshair show this at all?
+func is_targetable(carried_tag: StringName) -> bool:
+	if not flags_ok():
+		return not hide_when_unavailable and Story.has_none(forbid_flags)
+	if require_item != &"" and require_item != carried_tag:
+		return not hide_when_unavailable
+	return true
+
+
+func prompt_text() -> String:
+	return tr(prompt_key) if prompt_key != &"" else ""
+
+
+func start_hold_feedback() -> void:
+	if _loop_player != null and not _loop_player.playing:
+		_loop_player.play()
+
+
+func stop_hold_feedback() -> void:
+	if _loop_player != null:
+		_loop_player.stop()
+
+
+func cancel_hold() -> void:
+	stop_hold_feedback()
+	hold_cancelled.emit()
+
+
+## Run the result. Called by the player's interactor (or by tests).
+func perform(actor: Node) -> void:
+	stop_hold_feedback()
+	for f: String in set_flags:
+		Story.set_flag(StringName(f), true)
+	for f: String in clear_flags:
+		Story.clear_flag(StringName(f))
+	if toggle_flag != &"":
+		if Story.has(toggle_flag):
+			Story.clear_flag(toggle_flag)
+		else:
+			Story.set_flag(toggle_flag, true)
+	if add_counter != &"":
+		Story.add_count(add_counter)
+	if use_sound != null and _player != null:
+		_player.stream = use_sound
+		_player.play()
+	if thought_key != &"":
+		EventBus.thought_requested.emit(thought_key, thought_seconds)
+	if translation_key != &"":
+		EventBus.translation_requested.emit(translation_key)
+	used.emit(actor)
+	EventBus.interacted.emit(self, actor)
+	if emit_event != &"":
+		EventBus.event.emit(emit_event, {"source": self})

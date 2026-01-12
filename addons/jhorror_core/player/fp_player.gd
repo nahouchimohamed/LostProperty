@@ -1,6 +1,7 @@
 class_name JHPlayer
 extends CharacterBody3D
-## First-person walker: slow natural walk, mouse/gamepad look, optional head movement.
+## First-person walker: slow natural walk, mouse/gamepad look, optional head movement,
+## interaction (Interactor under the camera), footsteps and a phone light.
 ## Body origin is at the feet. The Head node holds the camera at eye height.
 
 @export_group("Movement")
@@ -11,21 +12,33 @@ extends CharacterBody3D
 @export_group("Look")
 @export var mouse_sensitivity: float = 0.0022
 @export var pad_look_speed: float = 2.4
-@export var invert_y: bool = false
 @export var pitch_limit_deg: float = 85.0
 
 @export_group("Head movement")
-@export var head_bob_enabled: bool = true
 @export var bob_amplitude: float = 0.018
-@export var bob_frequency: float = 1.7  ## steps per metre / 2
+@export var bob_frequency: float = 1.7
+
+@export_group("Phone light")
+## The phone light (F) only works while this story flag is set. Empty = always.
+@export var phone_light_flag: StringName = &""
+@export var phone_light_sound: AudioStream
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var interactor: JHInteractor = $Head/Camera3D/Interactor
+@onready var phone_light: SpotLight3D = $Head/Camera3D/PhoneLight
 
-var controls_enabled: bool = true
+var controls_enabled: bool = true:
+	set(v):
+		controls_enabled = v
+		if is_node_ready():
+			interactor.enabled = v
+			if not v:
+				EventBus.prompt_changed.emit("", -1.0)
 var _bob_phase: float = 0.0
 var _head_base_y: float = 0.0
 var _gravity: float = 9.8
+var _sfx: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -33,7 +46,19 @@ func _ready() -> void:
 	JHInputDefaults.ensure_actions()
 	_head_base_y = head.position.y
 	_gravity = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	phone_light.visible = false
+	_sfx = AudioStreamPlayer.new()
+	_sfx.bus = &"SFX"
+	add_child(_sfx)
+	Settings.changed.connect(func(_k: StringName) -> void: _apply_settings())
+	EventBus.player_controls_changed.connect(func(on: bool) -> void: controls_enabled = on)
+	_apply_settings()
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _apply_settings() -> void:
+	camera.fov = float(Settings.get_value(&"fov"))
 
 
 ## Place the player at a transform (feet position, yaw only) and reset look.
@@ -48,20 +73,50 @@ func set_pitch_deg(deg: float) -> void:
 	head.rotation.x = deg_to_rad(clampf(deg, -pitch_limit_deg, pitch_limit_deg))
 
 
+func drop_carried() -> void:
+	interactor.drop_carried_home()
+
+
+## Smoothly turn body and head to look at a world point (cutscenes).
+func look_toward(point: Vector3, seconds: float) -> Tween:
+	var to := point - head.global_position
+	var yaw := atan2(-to.x, -to.z)
+	var pitch := atan2(to.y, Vector2(to.x, to.z).length())
+	var cur := rotation.y
+	yaw = cur + wrapf(yaw - cur, -PI, PI)
+	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(self, "rotation:y", yaw, seconds)
+	t.tween_property(head, "rotation:x", pitch, seconds)
+	return t
+
+
+func set_phone_light(on: bool) -> void:
+	phone_light.visible = on
+	if phone_light_sound != null:
+		_sfx.stream = phone_light_sound
+		_sfx.play()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if get_tree().paused:
+		return
+	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and controls_enabled:
 		var m := event as InputEventMouseMotion
-		_apply_look(-m.relative.x * mouse_sensitivity, -m.relative.y * mouse_sensitivity)
+		var s := mouse_sensitivity * float(Settings.get_value(&"mouse_sensitivity"))
+		_apply_look(-m.relative.x * s, -m.relative.y * s)
+	elif event.is_action_pressed(&"phone_light") and controls_enabled:
+		if phone_light_flag == &"" or Story.has(phone_light_flag):
+			set_phone_light(not phone_light.visible)
 
 
 func _apply_look(yaw: float, pitch: float) -> void:
 	rotate_y(yaw)
 	var lim := deg_to_rad(pitch_limit_deg)
-	head.rotation.x = clampf(head.rotation.x + (-pitch if invert_y else pitch), -lim, lim)
+	var inv := bool(Settings.get_value(&"invert_y"))
+	head.rotation.x = clampf(head.rotation.x + (-pitch if inv else pitch), -lim, lim)
 
 
 func _physics_process(delta: float) -> void:
@@ -89,10 +144,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_head_bob(delta: float, speed: float) -> void:
-	if not head_bob_enabled or speed < 0.1 or not is_on_floor():
+	if not bool(Settings.get_value(&"head_bob")) or speed < 0.1 or not is_on_floor():
 		head.position.y = lerpf(head.position.y, _head_base_y, 8.0 * delta)
 		head.position.x = lerpf(head.position.x, 0.0, 8.0 * delta)
 		return
-	_bob_phase += speed * bob_frequency * TAU * delta / 1.0
+	_bob_phase += speed * bob_frequency * TAU * delta
 	head.position.y = _head_base_y + sin(_bob_phase * 2.0) * bob_amplitude
 	head.position.x = cos(_bob_phase) * bob_amplitude * 0.6

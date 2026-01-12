@@ -1,0 +1,46 @@
+keys,en,ja,_review
+hud_key_interact,[E],[E],
+prompt_pick_up,Pick up,拾う,needs_native_review
+prompt_put_down,Put down,置く,needs_native_review
+menu_paused,Paused,一時停止,needs_native_review
+menu_resume,Resume,再開,needs_native_review
+menu_save,Save,セーブ,needs_native_review
+menu_load,Load,ロード,needs_native_review
+menu_saved,Saved.,セーブしました。,needs_native_review
+menu_save_failed,Could not save.,セーブできませんでした。,needs_native_review
+menu_no_save,No saved game yet.,セーブデータがありません。,needs_native_review
+menu_settings,Settings,設定,needs_native_review
+menu_quit,Quit,終了,needs_native_review
+menu_back,Back,戻る,needs_native_review
+menu_credits,Credits,クレジット,needs_native_review
+menu_restart,Restart,最初から,needs_native_review
+menu_gallery,Asset Gallery,アセットギャラリー,needs_native_review
+set_mouse,Mouse sensitivity,マウス感度,needs_native_review
+set_invert_y,Invert Y,上下反転,needs_native_review
+set_fov,Field of view,視野角,needs_native_review
+set_brightness,Brightness,明るさ,needs_native_review
+set_vol_master,Master volume,全体の音量,needs_native_review
+set_vol_sfx,Effects volume,効果音の音量,needs_native_review
+set_vol_ambience,Ambience volume,環境音の音量,needs_native_review
+set_vol_voice,Voice volume,声の音量,needs_native_review
+set_retro,Look,画質の雰囲気,needs_native_review
+set_retro_clean,Clean,クリーン,needs_native_review
+set_retro_retro,Retro,レトロ,needs_native_review
+set_retro_heavy,Heavy VHS,強いVHS,needs_native_review
+set_quality,Quality,品質,needs_native_review
+set_quality_low,Low (weak computers),低（性能の低いPC向け）,needs_native_review
+set_quality_high,High,高,needs_native_review
+set_head_bob,Head movement,頭の揺れ,needs_native_review
+set_subtitles,Subtitle size,字幕の大きさ,needs_native_review
+set_size_small,Small,小,needs_native_review
+set_size_medium,Medium,中,needs_native_review
+set_size_large,Large,大,needs_native_review
+set_window,Window,画面モード,needs_native_review
+set_window_windowed,Windowed,ウィンドウ,needs_native_review
+set_window_fullscreen,Fullscreen,フルスクリーン,needs_native_review
+set_window_borderless,Borderless,ボーダーレス,needs_native_review
+set_hold,Hold actions,長押し操作,needs_native_review
+set_hold_hold,Hold the key,キーを押し続ける,needs_native_review
+set_hold_toggle,Press to start and stop,押して開始・停止,needs_native_review
+gallery_help,"ASSET GALLERY. Walk with WASD. R: switch Clean / Retro / Heavy VHS. Tab: free the mouse to click sounds. Esc: back.","アセットギャラリー。WASDで移動。R：表示切替。Tab：マウス解放。Esc：戻る。",needs_native_review
+gallery_tris,%d triangles,%d ポリゴン,needs_native_review

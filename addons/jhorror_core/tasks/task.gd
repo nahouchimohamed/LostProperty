@@ -1,0 +1,35 @@
+class_name JHTask
+extends Resource
+## One chore / objective. It is complete when every flag in done_flags is set and every
+## counter in done_counts has reached its number. It is visible once visible_after_flags are set.
+
+@export var id: StringName = &""
+@export var title_key: StringName = &""
+## Lower numbers are listed first.
+@export var order: int = 0
+@export var visible_after_flags: PackedStringArray = []
+@export var done_flags: PackedStringArray = []
+## Counter name -> required amount, e.g. {"dishes_racked": 5}.
+@export var done_counts: Dictionary = {}
+## Optional tasks are listed but not needed to finish.
+@export var optional: bool = false
+
+
+func is_visible_now() -> bool:
+	return Story.has_all(visible_after_flags)
+
+
+func is_done() -> bool:
+	if not Story.has_all(done_flags):
+		return false
+	for k: Variant in done_counts:
+		if Story.count(StringName(str(k))) < int(done_counts[k]):
+			return false
+	return true
+
+
+## 0..1 for counters, used to show "3/5" style progress.
+func progress_text() -> String:
+	for k: Variant in done_counts:
+		return "%d/%d" % [mini(Story.count(StringName(str(k))), int(done_counts[k])), int(done_counts[k])]
+	return ""
