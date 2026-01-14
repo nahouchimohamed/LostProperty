@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_cniss"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/336368_tap_running/336368__jacksonml__sink-faucet-running.wav" id="2_bbbn2"]
+
+[resource]
+script = ExtResource("1_cniss")
+display_name = "tap running (sound): 336368__jacksonml__sink-faucet-ru…"
+author = "JacksonML"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2016-02-13 (before 2022)"
+sound = ExtResource("2_bbbn2")

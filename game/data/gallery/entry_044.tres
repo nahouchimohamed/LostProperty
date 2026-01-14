@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_js572"]
+
+[resource]
+script = ExtResource("1_js572")
+display_name = "Vintage Electric Kettle (model)"
+author = "SV Garip"
+licence = "CC0"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-20"
+scene_path = "res://game/assets/polyhaven/vintage_electric_kettle/vintage_electric_kettle.gltf"

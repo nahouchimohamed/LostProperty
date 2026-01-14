@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_d4ca2"]
+
+[resource]
+script = ExtResource("1_d4ca2")
+display_name = "Bathroom Toilet Paper (model)"
+author = "Quaternius"
+licence = "CC0 1.0"
+ai_evidence = "AI: Uploaded 2021-10-03, before generative 3D tools; artist with a long consistent low-poly history"
+scene_path = "res://game/assets/polypizza/toilet_paper/toilet_paper.glb"

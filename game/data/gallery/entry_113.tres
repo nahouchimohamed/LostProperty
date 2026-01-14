@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_bdyyu"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/AMB/AMB_05.wav" id="2_fcv6e"]
+
+[resource]
+script = ExtResource("1_bdyyu")
+display_name = "THRESHOLD — Free Dark Game …: AMB_05"
+author = "DOHSK"
+licence = "Custom: free for commercial use, no attribution"
+ai_evidence = "AI: AI: no; itch page carries the \"No generative AI was used\" tag"
+sound = ExtResource("2_fcv6e")

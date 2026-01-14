@@ -62,7 +62,7 @@ func _apply_dev_flags(flags: PackedStringArray) -> void:
 
 
 func _skip_to_awake() -> void:
-	for f: StringName in [&"alarm_off", &"woke", &"has_phone"]:
+	for f: StringName in [&"woke", &"alarm_off", &"has_phone"]:  # woke first, so no stand-up animation starts
 		Story.set_flag(f, true)
 	player.controls_enabled = true
 	player.look_only = false
@@ -73,6 +73,8 @@ func _skip_to_awake() -> void:
 # --- opening -----------------------------------------------------------------
 
 func _start_opening() -> void:
+	if not is_inside_tree():  # the scene was swapped out before the opening began
+		return
 	player.controls_enabled = false
 	var m := get_node(wake_marker) as Node3D
 	player.teleport_to(m.global_transform)
@@ -81,10 +83,14 @@ func _start_opening() -> void:
 	var phone := get_node_or_null(phone_path) as Node3D
 	if phone != null:
 		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
 		_rest_on_surface(phone)
 		player.look_toward(phone.global_position, 0.05)
 	hud.fade_to(1.0, 0.0)
 	await get_tree().create_timer(2.5).timeout
+	if not is_inside_tree():
+		return
 	hud.fade_to(0.0, 5.0)
 	# the alarm interactable on the phone can be used while lying down
 	player.interactor.enabled = true

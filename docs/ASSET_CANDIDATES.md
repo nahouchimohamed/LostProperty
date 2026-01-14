@@ -216,3 +216,11 @@ strong vignette, VHS grain. This shapes the "Retro" preset.
 - Toiletries labels checked: invented names with lorem-ipsum text, no real brands.
 - THRESHOLD and PSX horror pack: fully unpacked with portable 7-Zip 24.09 (user approved), 43 + 38 files,
   no executables. Both registered.
+
+
+## Rejected 2026-12-19
+
+- Poly Pizza sneakers (2cAXk_gG3Eh): mesh named "converse", copies a real brand's high-top design. Rule 4.
+- Poly Pizza Videogame Controller (6365MG_Pr_f): copies a real console brand's controller. Rule 4.
+- Poly Pizza Time Hotel ID card texture: fictional brand text; used only with plain colour override.
+- Poly Pizza phone charger (LKHJcD9Ocy): uploaded 2026, nothing gained over leaving it out.

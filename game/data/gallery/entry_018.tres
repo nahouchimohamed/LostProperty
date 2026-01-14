@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_45nr7"]
+
+[resource]
+script = ExtResource("1_45nr7")
+display_name = "Sponge (model)"
+author = "Poly by Google"
+licence = "CC-BY 3.0"
+ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-12, long before generative 3D to…"
+scene_path = "res://game/assets/polypizza/sponge/sponge.glb"

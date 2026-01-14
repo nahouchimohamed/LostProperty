@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_2w7jl"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/574100_switch_fluorescent_start/574100__trp__light-switch-fluorescent-flickering-electric-bulb-banff-190107.wav" id="2_3s0pr"]
+
+[resource]
+script = ExtResource("1_2w7jl")
+display_name = "switch + fluorescent start …: 574100__trp__light-switch-fluores…"
+author = "TRP"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2021-06-03 (before 2022)"
+sound = ExtResource("2_3s0pr")

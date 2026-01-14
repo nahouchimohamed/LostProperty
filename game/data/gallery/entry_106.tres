@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_og7qq"]
+
+[resource]
+script = ExtResource("1_og7qq")
+display_name = "Toilet"
+author = "HippoStance"
+licence = "CC BY 4.0"
+ai_evidence = "AI: AI: no evidence; see docs/ASSET_CANDIDATES.md (hand-made texture sets, author portfolio)"
+scene_path = "res://game/assets/sketchfab/toilet/scene.gltf"

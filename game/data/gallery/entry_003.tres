@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_camh7"]
+
+[resource]
+script = ExtResource("1_camh7")
+display_name = "Book Stack (model)"
+author = "Danni Bittman"
+licence = "CC-BY 3.0"
+ai_evidence = "AI: Uploaded 2017-07-06, before generative 3D tools; artist with a long consistent low-poly history"
+scene_path = "res://game/assets/polypizza/book_stack/book_stack.glb"

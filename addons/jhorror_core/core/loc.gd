@@ -7,10 +7,12 @@ class_name JHLoc
 static func in_locale(key: StringName, locale: String) -> String:
 	if key == &"":
 		return ""
-	var t := TranslationServer.get_translation_object(locale)
-	if t == null:
-		return String(key)
-	var s := String(t.get_message(key))
+	# The main translation domain holds every CSV (core and game); ask it in that locale.
+	var d := TranslationServer.get_or_add_domain(&"")
+	var prev := d.get_locale_override()
+	d.set_locale_override(locale)
+	var s := String(d.translate(key))
+	d.set_locale_override(prev)
 	return s if s != "" else String(key)
 
 

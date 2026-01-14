@@ -28,7 +28,7 @@ prompt_put_basket,Put in the basket,かごに入れる,needs_native_review
 prompt_kettle,Boil the kettle,お湯を沸かす,needs_native_review
 prompt_take_kettle,Take the kettle,やかんを持つ,needs_native_review
 prompt_pour,Pour hot water,お湯を注ぐ,needs_native_review
-prompt_take_noodles,Take the noodles,カップ麺を持つ,needs_native_review
+prompt_take_noodles,Take the noodle bowl,ラーメンの器を持つ,needs_native_review
 prompt_put_table,Put on the table,テーブルに置く,needs_native_review
 prompt_eat,Eat,食べる,needs_native_review
 prompt_wash_face,Wash my face,顔を洗う,needs_native_review
@@ -69,3 +69,19 @@ phone_kuroda_thanks,Thank you for feeding her.,餌をやってくれて、あり
 memo_komugi,"Komugi: food morning and night. Water every day.",こむぎ　ごはん　朝と夜。お水は毎日。,needs_native_review
 calendar_ja,"November. Burnable rubbish: Tuesday and Friday.",11月　燃えるゴミ：火・金,needs_native_review
 prompt_balcony,Slide the balcony door,ベランダの戸を開け閉めする,needs_native_review
+prompt_tv,Turn the TV on / off,テレビをつける／消す,needs_native_review
+tv_channel,TV7 NEWS  21:00,TV7 ニュース　21:00,needs_native_review
+tv_news_1,"Kagehara: a woman, 24, has been missing for three weeks after leaving a night shift at a convenience store.",影原町　コンビニの夜勤明けから24歳女性の行方が分からず　3週間,needs_native_review
+tv_news_2,Police are asking Kagehara residents to report any unusual sounds or figures seen at night.,警察は影原町の住民に、夜間の不審な物音や人影の情報提供を呼びかけています。,needs_native_review
+tv_news_3,Her cat was found alone in her apartment. A neighbour is now looking after it.,女性の部屋では飼い猫が一匹で見つかりました。現在は近所の住民が世話をしています。,needs_native_review
+tv_glitch,She is still in the apartment.,彼女はまだ部屋にいます。,needs_native_review
+tv_ticker,Kagehara missing person search enters its fourth week  ·  Rain expected to continue late into the night  ·  Minato Line partly suspended due to heavy rain  ·  Please lock your doors at night,影原町の行方不明者捜索　4週目に　・　雨は夜遅くまで続く見込み　・　港線は大雨のため一部運転見合わせ　・　夜間は戸締まりを,needs_native_review
+thought_too_much_food,Too much. She'll make herself sick. Again.,多すぎる。お腹を壊しちゃう。もう一回。,needs_native_review
+thought_spilled_water,I spilled it. Slower.,こぼした。もっとゆっくり。,needs_native_review
+thought_jug_overflow,It's overflowing. Again.,あふれた。やり直し。,needs_native_review
+thought_overfilled,Too much water. I'll have to try again.,お湯を入れすぎた。やり直し。,needs_native_review
+prompt_pc,Turn the computer on / off,パソコンをつける／消す,needs_native_review
+pc_title,Minase's PC,ミナセのPC,needs_native_review
+pc_line_1,"Shift tonight: 22:00 – 06:00. Kagehara Station branch.",今夜のシフト　22:00〜06:00　影原駅前店,needs_native_review
+pc_line_2,"New message from Kuroda: ""Don't be late. And lock up properly tonight.""",黒田さんから新着メッセージ「遅れないように。今夜はちゃんと鍵を閉めてね。」,needs_native_review
+pc_line_3,"Open tab: ""Kagehara woman still missing – police search the station area""",開いているタブ「影原町の女性、依然行方不明　警察が駅周辺を捜索」,needs_native_review

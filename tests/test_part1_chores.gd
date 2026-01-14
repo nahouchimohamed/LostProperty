@@ -106,7 +106,9 @@ func c_cat() -> void:
 	await pick("CatFood/FoodTin")
 	await use("CatFood/FoodBowlUse/Fill")
 	await pick("CatFood/Jug")
+	await use("Dishes/Faucet/Tap")  # the jug fills only with the tap running
 	await use("Dishes/Faucet/FillJug")
+	await use("Dishes/Faucet/Tap")
 	await use("CatFood/WaterBowlUse/Fill")
 	it.drop_carried_home()
 	check(Story.has(&"task:cat"), "cat task done")

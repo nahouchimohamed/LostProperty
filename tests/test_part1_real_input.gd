@@ -139,14 +139,55 @@ func press(hold: float = 0.0, scrub: bool = false) -> void:
 	await frames(3)
 
 
+func _key(down: bool) -> void:
+	var e := InputEventAction.new()
+	e.action = &"interact"
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+## TIMING: hold until the bar is at `aim_at` (0..1, or past 1 to overfill), then let go.
+func press_timing(n: JHInteractable, aim_at: float) -> void:
+	_key(true)
+	var started := await _wait_until(func() -> bool: return not it.minigame_state().is_empty(), 1.0)
+	if not started:
+		errors.append("timing hold did not start on " + String(n.name))
+	await _wait_until(func() -> bool:
+		var st: Dictionary = it.minigame_state()
+		return st.is_empty() or float(st["progress"]) >= aim_at, n.hold_time * 2.0 + 1.0)
+	_key(false)
+	await frames(3)
+
+
+## MASH: press repeatedly, a little faster than the bar drains.
+func press_mash(n: JHInteractable) -> void:
+	for i in n.mash_presses + 3:
+		_key(true)
+		await frames(2)
+		_key(false)
+		await _sleep(0.09)
+		if it.minigame_state().is_empty() and i > 1:
+			break
+	await frames(3)
+
+
 func use(path: String, scrub: bool = false) -> void:
 	var n := node(path) as JHInteractable
 	if n == null:
 		errors.append("missing " + path)
 		return
 	if await aim(n):
-		var hold := 0.0 if n.mode == JHInteractable.Mode.TAP else n.hold_time
-		await press(hold, scrub)
+		match n.mode:
+			JHInteractable.Mode.TIMING:
+				await press_timing(n, (n.zone_start + n.zone_end) * 0.5)
+			JHInteractable.Mode.MASH:
+				await press_mash(n)
+			JHInteractable.Mode.SCRUB:
+				await press(n.hold_time, true)
+			JHInteractable.Mode.HOLD:
+				await press(n.hold_time, scrub)
+			_:
+				await press(0.0, scrub)
 
 
 func pick(path: String) -> void:
@@ -206,7 +247,17 @@ func test_full_part1_with_real_input() -> void:
 	await pick("CatFood/FoodTin")
 	await use("CatFood/FoodBowlUse/Fill")
 	await pick("CatFood/Jug")
+	# filling the jug needs the tap running; first try overfills on purpose
+	await use("Dishes/Faucet/Tap")
+	check(Story.has(&"tap_on") and (node("Dishes/KitchenWater") as JHWaterStream).is_running(), "tap on and the water stream shows")
+	var fj := node("Dishes/Faucet/FillJug") as JHInteractable
+	if await aim(fj):
+		await press_timing(fj, 1.1)
+	check(not Story.has(&"jug_full") and it.carried_tag() == &"jug", "holding too long overflows: jug not full, still carried")
 	await use("Dishes/Faucet/FillJug")
+	check(Story.has(&"jug_full"), "jug filled on the second try")
+	await use("Dishes/Faucet/Tap")
+	check(not Story.has(&"tap_on") and not (node("Dishes/KitchenWater") as JHWaterStream).is_running(), "tap off, water stops")
 	await use("CatFood/WaterBowlUse/Fill")
 	var cancel := InputEventAction.new()
 	cancel.action = &"cancel"
@@ -230,6 +281,22 @@ func test_full_part1_with_real_input() -> void:
 		await pick("Laundry/" + n)
 		await put("Laundry", "BasketSlot")
 	check(Story.has(&"task:laundry"), "laundry in")
+	# step out onto the balcony, close the door behind you, and open it again from outside
+	var door := node("Laundry/BalconyDoorUse/Slide")
+	player.global_position = Vector3(-7.6, 0.3, 0.75)
+	player.velocity = Vector3.ZERO
+	await physics_frames(20)
+	var to_door := Vector3(-7.62, 1.0, 0.09) - player.head.global_position
+	player.rotation.y = atan2(-to_door.x, -to_door.z)
+	player.head.rotation.x = atan2(to_door.y, Vector2(to_door.x, to_door.z).length())
+	check(await _wait_until(func() -> bool: return it.target == door, 1.5), "balcony door usable from the balcony side")
+	await press()
+	await _sleep(0.9)
+	check(not Story.has(&"balcony_open"), "door closed from outside")
+	check(await _wait_until(func() -> bool: return it.target == door, 1.5), "closed door still usable from the balcony side")
+	await press()
+	await _sleep(0.9)
+	check(Story.has(&"balcony_open"), "door opened again from outside: not locked out")
 	# eat
 	await use("Eat/KettleUse/SwitchOn")
 	await finish_timer("Eat/KettleTimer")

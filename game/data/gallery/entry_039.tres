@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_mvp8a"]
+
+[resource]
+script = ExtResource("1_mvp8a")
+display_name = "Side Table 01 (model)"
+author = "James Ray Cock"
+licence = "CC0"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2021-06-15"
+scene_path = "res://game/assets/polyhaven/side_table_01/side_table_01.gltf"

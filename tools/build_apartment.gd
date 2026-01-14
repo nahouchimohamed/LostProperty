@@ -19,6 +19,7 @@ const PH := "res://game/assets/polyhaven/"
 const SF := "res://game/assets/sketchfab/"
 const FS := "res://game/assets/freesound/"
 const KN := "res://game/assets/kenney/"
+const PP := "res://game/assets/polypizza/"
 
 # collision layers: 1 = blocks rays and walking (walls), 2 = blocks walking only (furniture),
 # 3 (value 4) = interaction only, 4 (value 8) = zones
@@ -137,6 +138,35 @@ func prop(parent: Node, path: String, nm: String, at: Vector3, yaw_deg: float = 
 	var bottom_centre := Vector3(b.get_center().x, b.position.y, b.get_center().z)
 	n.global_position += at - bottom_centre
 	return n
+
+
+## Instance a model, scale it so its size along `axis` (0 x, 1 y, 2 z, -1 = longest side) is
+## `size_m` metres, and put its bottom-centre on `at`. Optional: show only meshes whose names
+## start with `only_part`, colour every surface with `tint`, extra rotation `rot`.
+func fit(parent: Node, path: String, nm: String, at: Vector3, size_m: float, yaw_deg: float = 0.0, axis: int = -1,
+		tint: Material = null, only_part: String = "", rot: Vector3 = Vector3.ZERO) -> Node3D:
+	var n := instance(parent, path, nm, Vector3.ZERO, yaw_deg, 1.0)
+	n.rotation_degrees = Vector3(rot.x, yaw_deg + rot.y, rot.z)
+	if only_part != "":
+		lvl.set_editable_instance(n, true)
+		for mi: Node in n.find_children("*", "MeshInstance3D", true, false):
+			(mi as Node3D).visible = String(mi.name).begins_with(only_part)
+	var b := aabb_of(n)
+	var dim := maxf(b.size.x, maxf(b.size.y, b.size.z)) if axis < 0 else b.size[axis]
+	n.scale = Vector3.ONE * (size_m / maxf(dim, 0.000001))
+	b = aabb_of(n)
+	n.global_position += at - Vector3(b.get_center().x, b.position.y, b.get_center().z)
+	if tint != null:
+		lvl.set_editable_instance(n, true)
+		for mi: Node in n.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = tint
+	return n
+
+
+## The same as fit(), as the "Visual" of a carryable (bottom-centre at the item's origin).
+func carry_fit(item: Node3D, path: String, size_m: float, yaw_deg: float = 0.0, axis: int = -1, tint: Material = null,
+		only_part: String = "", rot: Vector3 = Vector3.ZERO) -> Node3D:
+	return fit(item, path, "Visual", item.global_position, size_m, yaw_deg, axis, tint, only_part, rot)
 
 
 func placeholder(parent: Node, nm: String, size: Vector3, at: Vector3, yaw_deg: float = 0.0) -> MeshInstance3D:
@@ -367,6 +397,19 @@ func _materials() -> void:
 	trim.metallic = 0.7
 	trim.roughness = 0.4
 	mats["alu"] = save_res(trim, DIR + "materials/m_aluminium.tres")
+	mats["shirt"] = flat("m_cloth_shirt", Color(0.72, 0.78, 0.84), 0.95)
+	mats["sock"] = flat("m_cloth_sock", Color(0.2, 0.2, 0.22), 0.95)
+	mats["uniform"] = flat("m_cloth_uniform", Color(0.16, 0.3, 0.26), 0.9)
+	mats["shoe"] = flat("m_shoe", Color(0.15, 0.15, 0.17), 0.8)
+	mats["phone"] = flat("m_phone", Color(0.05, 0.05, 0.06), 0.3)
+	mats["brush_blue"] = flat("m_brush_blue", Color(0.25, 0.45, 0.8), 0.5)
+	mats["brush_pink"] = flat("m_brush_pink", Color(0.85, 0.5, 0.6), 0.5)
+	mats["card"] = flat("m_card", Color(0.92, 0.92, 0.9), 0.7)
+	mats["bag"] = flat("m_bag", Color(0.12, 0.12, 0.13), 0.85)
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color(0.86, 0.84, 0.78)
+	paper.roughness = 0.95
+	mats["paper"] = save_res(paper, DIR + "materials/m_paper.tres")
 
 
 # --------------------------------------------------------------------------- the model
@@ -635,7 +678,7 @@ func _environment_and_lights() -> void:
 	e.background_color = Color(0.012, 0.014, 0.022)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.11, 0.13, 0.18)
-	e.ambient_light_energy = 0.35
+	e.ambient_light_energy = 0.5
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.tonemap_exposure = 1.0
 	e.ssao_enabled = true
@@ -653,13 +696,13 @@ func _environment_and_lights() -> void:
 	var lights := node3d(lvl, "Lights")
 	var flick := fs("484157_fluorescent_flicker")
 	var start := fs("574100_switch_fluorescent_start")
-	var main := _omni(lights, "MainLight", Vector3(-8.04, 2.2, -2.1), Color(0.86, 1.0, 0.86), 1.5, 5.5)
+	var main := _omni(lights, "MainLight", Vector3(-8.04, 2.2, -2.1), Color(0.86, 1.0, 0.86), 2.8, 6.5)
 	_switch_light(lights, "MainSwitchLight", "light_main", [main], flick, start, 0.08, true)
-	var kit := _omni(lights, "KitchenLight", Vector3(-7.6, 2.2, -5.7), Color(0.9, 1.0, 0.9), 0.9, 3.5)
+	var kit := _omni(lights, "KitchenLight", Vector3(-7.6, 2.2, -5.7), Color(0.9, 1.0, 0.9), 1.8, 4.0)
 	_switch_light(lights, "KitchenSwitchLight", "light_kitchen", [kit], null, null, 0.0, true)
-	var wash := _omni(lights, "WashLight", Vector3(-8.85, 2.2, -5.65), Color(1.0, 0.95, 0.85), 0.8, 2.6)
+	var wash := _omni(lights, "WashLight", Vector3(-8.85, 2.2, -5.65), Color(1.0, 0.95, 0.85), 1.5, 3.0)
 	_switch_light(lights, "WashSwitchLight", "light_wash", [wash], null, null, 0.0, false)
-	var gen := _omni(lights, "GenkanLight", Vector3(-7.7, 2.2, -7.3), Color(1.0, 0.9, 0.75), 0.6, 2.6)
+	var gen := _omni(lights, "GenkanLight", Vector3(-7.7, 2.2, -7.3), Color(1.0, 0.9, 0.75), 1.2, 3.0)
 	_switch_light(lights, "GenkanSwitchLight", "light_genkan", [gen], null, null, 0.0, false)
 	# orange street lamp outside, shining in through the balcony door
 	var street := SpotLight3D.new()
@@ -731,15 +774,34 @@ func _props() -> void:
 	prop(p, SF + "apartment_exterior/scene.gltf", "BuildingOpposite", Vector3(-8.0, -6.5, 16.0), 180.0, 1.0)
 	prop(p, PH + "wall_clock/wall_clock.gltf", "WallClock", Vector3(-9.42, 1.75, -2.4), 90.0)
 	prop(p, PH + "throw_pillows_01/throw_pillows_01.gltf", "Cushions", Vector3(-8.95, 0.31, -2.2), 0.0, 0.8)
-	prop(p, PH + "office_notepads/office_notepads.gltf", "Notepads", Vector3(-9.2, 0.75, -0.95), 20.0)
 	prop(p, PH + "multi_cleaner_bottle/multi_cleaner_bottle.gltf", "Cleaner", Vector3(-9.35, 0.87, -5.35), 0.0)
 	prop(p, SF + "toiletries/scene.gltf", "Toiletries", Vector3(-9.3, 1.12, -5.0), 90.0, 0.6)
 	prop(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "CardboardBox", Vector3(-7.4, 0.0, -3.75), 10.0, 0.8)
 	prop(p, PH + "plastic_broom/plastic_broom.gltf", "Broom", Vector3(-7.35, 0.0, -7.05), 0.0)
 	prop(p, SF + "rice_cooker/scene.gltf", "RiceCooker", Vector3(-6.82, 0.85, -7.5), -90.0, 0.08)  # on the shoe cabinet
-	# what the brief needs but no free fitting model was found for
-	placeholder(p, "LaundryPole", Vector3(2.9, 0.03, 0.03), Vector3(-8.04, 1.85, 0.75))
-	placeholder(p, "Calendar", Vector3(0.3, 0.42, 0.01), Vector3(-7.25, 1.3, -6.4), 90.0)
+	# laundry pole across the balcony: a plain metal rod (building trim, like the door rails)
+	_box_mesh(p, "LaundryPole", Vector3(-9.5, 1.835, 0.735), Vector3(-6.6, 1.865, 0.765), mats["alu"])
+	_box_mesh(p, "PoleBracketW", Vector3(-9.5, 1.835, 0.2), Vector3(-9.47, 1.865, 0.765), mats["alu"])
+	_box_mesh(p, "PoleBracketE", Vector3(-6.63, 1.835, 0.2), Vector3(-6.6, 1.865, 0.765), mats["alu"])
+	# desk: computer against the wall, keyboard and mouse in front, tower on the floor
+	var comp := PP + "computer/computer.glb"
+	fit(p, comp, "PCMonitor", Vector3(-9.32, 0.75, -0.9), 0.42, 90.0, 1, null, "Monitor")
+	fit(p, comp, "PCKeyboard", Vector3(-9.08, 0.75, -0.9), 0.42, 90.0, -1, null, "Keyboard")
+	fit(p, comp, "PCMouse", Vector3(-9.06, 0.75, -1.12), 0.1, 90.0, -1, null, "Comp_Mouse")
+	fit(p, comp, "PCTower", Vector3(-9.25, 0.0, -1.05), 0.42, 90.0, 1, null, "System_unit")
+	fit(p, PP + "headphones/headphones.glb", "Headphones", Vector3(-9.33, 0.75, -0.42), 0.2, 30.0)
+	fit(p, PP + "book_stack/book_stack.glb", "Books", Vector3(-9.33, 0.75, -0.12), 0.24, 80.0)
+	fit(p, PP + "tissue_box/tissue_box.glb", "Tissues", Vector3(-8.93, 0.75, -1.12), 0.22, 0.0)
+	fit(p, PP + "house_plant/house_plant.glb", "BalconyPlant", Vector3(-6.95, 0.02, 1.0), 0.5, 0.0, 1)
+	fit(p, PP + "trash_can/trash_can.glb", "Bin", Vector3(-6.92, 0.0, -3.8), 0.32, 0.0, 1)
+	# genkan
+	fit(p, PP + "closed_umbrella/closed_umbrella.glb", "Umbrella", Vector3(-7.25, 0.0, -7.82), 0.8, 0.0, 1, null, "", Vector3(0, 0, 12))
+	fit(p, PP + "slippers/slippers.glb", "Slippers", Vector3(-8.0, 0.0, -6.9), 0.28, 90.0)
+	# kitchen and washroom
+	fit(p, PP + "sponge/sponge.glb", "Sponge", Vector3(-6.74, 0.92, -5.12), 0.11, 0.0)
+	fit(p, PP + "soap_dispenser/soap_dispenser.glb", "SoapDispenser", Vector3(-9.25, 0.87, -5.8), 0.17, 0.0, 1)
+	fit(p, PP + "toilet_paper/toilet_paper.glb", "ToiletPaper", Vector3(-8.95, 0.62, -5.17), 0.17, 180.0, 1)
+	_box_mesh(p, "CalendarPaper", Vector3(-7.262, 1.3, -6.55), Vector3(-7.258, 1.72, -6.25), mats["paper"])
 	var cal := Label3D.new()
 	cal.text = "calendar_ja"  # translated at runtime (Label3D uses tr())
 	cal.font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
@@ -791,11 +853,22 @@ func _chores() -> Node3D:
 
 	# --- alarm (phone beside the pillow) ---
 	var phone_root := node3d(ch, "Phone", Vector3(-7.4, 0.79, -0.95), 15.0)
-	placeholder(phone_root, "Phone", Vector3(0.075, 0.01, 0.15), Vector3.ZERO)
+	fit(phone_root, PP + "cell_phone/cell_phone.glb", "PhoneModel", phone_root.global_position, 0.15, 105.0, -1, mats["phone"])
+	var scr := MeshInstance3D.new()
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.062, 0.13)
+	scr.mesh = sq
+	var scm := StandardMaterial3D.new()
+	scm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	scm.albedo_color = Color(0.55, 0.7, 1.0)
+	scr.material_override = scm
+	scr.position = Vector3(0, 0.009, 0)
+	scr.rotation_degrees = Vector3(-90, 195, 0)  # lined up with the phone body (yaw 105)
+	add(phone_root, scr, "PhoneScreen")
 	var glow := _omni(phone_root, "ScreenGlow", Vector3(0, 0.12, 0), Color(0.6, 0.75, 1.0), 0.8, 2.2, false)
 	var pb := use_body(phone_root, "Use", Vector3(0, 0.0, 0), Vector3(0.4, 0.5, 0.5))
 	interact(pb, "Alarm", {"prompt_key": &"prompt_alarm", "set_flags": PackedStringArray(["alarm_off"]), "forbid_flags": PackedStringArray(["alarm_off"]), "use_sound": click})
-	reactor(phone_root, "AlarmBuzz", {"unless_flags": PackedStringArray(["alarm_off"]), "show_nodes": [NodePath("../" + str(phone_root.get_path_to(glow)))], "sound": fs("384487_phone_vibrating"), "loop_while_on": true, "volume_db": 2.0})
+	reactor(phone_root, "AlarmBuzz", {"unless_flags": PackedStringArray(["alarm_off"]), "show_nodes": [NodePath("../" + str(phone_root.get_path_to(glow))), NodePath("../PhoneScreen")], "sound": fs("384487_phone_vibrating"), "loop_while_on": true, "volume_db": 2.0})
 	reactor(phone_root, "HideWhenUp", {"when_flags": PackedStringArray(["woke"]), "hide_nodes": [NodePath("..")]})
 
 	# --- light switches (model switch plates) ---
@@ -816,7 +889,8 @@ func _chores() -> Node3D:
 	carry_visual(food, PH + "long_life_food/long_life_food.gltf", 1.0, 0.0, "long_life_food_sardines")
 	var bowl := prop(cat, PH + "wooden_bowl_02/wooden_bowl_02.gltf", "FoodBowl", Vector3(-7.36, 0.0, -4.62))
 	var bb := use_body(cat, "FoodBowlUse", Vector3(-7.38, 0.12, -4.62), Vector3(0.24, 0.26, 0.22))
-	interact(bb, "Fill", {"prompt_key": &"prompt_fill_bowl", "mode": 1, "hold_time": 1.6, "require_item": &"cat_food", "consume_item": true,
+	var fill_food := interact(bb, "Fill", {"prompt_key": &"prompt_fill_bowl", "mode": 3, "hold_time": 2.4, "zone_start": 0.55, "zone_end": 0.82,
+		"require_item": &"cat_food", "consume_item": true, "fail_thought_key": &"thought_too_much_food", "fail_sound": tin,
 		"set_flags": PackedStringArray(["cat_food_in_bowl"]), "forbid_flags": PackedStringArray(["cat_food_in_bowl"]), "emit_event": &"cat_go_bowl",
 		"hold_loop_sound": fs("496279_cat_eating"), "volume_db": -6.0, "thought_key": &"thought_cat_fed"})
 	var food_in := instance(cat, PH + "long_life_food/long_life_food.gltf", "FoodInBowl", Vector3.ZERO)
@@ -827,6 +901,10 @@ func _chores() -> Node3D:
 	food_in.global_position += Vector3(-7.36, 0.035, -4.62) - Vector3(fb.get_center().x, fb.position.y, fb.get_center().z)
 	reactor(cat, "FoodShown", {"when_flags": PackedStringArray(["cat_food_in_bowl"]), "show_nodes": [NodePath("../" + str(cat.get_path_to(food_in)))]})
 	food_in.visible = false
+	var pv := scripted(Node.new(), "res://addons/jhorror_core/interaction/progress_visual.gd", {"scale_from": Vector3(0.4, 0.1, 0.4), "scale_to": Vector3(1.1, 1.3, 1.1), "keep_flag": &"cat_food_in_bowl"})
+	add(cat, pv, "FoodPile")
+	setp(pv, "interactable", pv.get_path_to(fill_food))
+	setp(pv, "target", pv.get_path_to(food_in))
 	var wbowl := prop(cat, PH + "wooden_bowl_01/wooden_bowl_01.gltf", "WaterBowl", Vector3(-7.36, 0.0, -4.38), 0.0, 0.6)
 	var water := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
@@ -843,9 +921,15 @@ func _chores() -> Node3D:
 	water.visible = false
 	add(cat, water, "WaterSurface")
 	var wb := use_body(cat, "WaterBowlUse", Vector3(-7.38, 0.12, -4.38), Vector3(0.24, 0.26, 0.22))
-	interact(wb, "Fill", {"prompt_key": &"prompt_fill_water", "mode": 1, "hold_time": 1.4, "require_item": &"jug", "require_flags": PackedStringArray(["jug_full"]),
+	var fill_water := interact(wb, "Fill", {"prompt_key": &"prompt_fill_water", "mode": 3, "hold_time": 2.0, "zone_start": 0.6, "zone_end": 0.88,
+		"require_item": &"jug", "require_flags": PackedStringArray(["jug_full"]), "fail_thought_key": &"thought_spilled_water",
 		"set_flags": PackedStringArray(["water_filled"]), "clear_flags": PackedStringArray(["jug_full"]), "forbid_flags": PackedStringArray(["water_filled"]),
 		"hold_loop_sound": tap_snd, "volume_db": -10.0, "hide_when_unavailable": true})
+	var pvw := scripted(Node.new(), "res://addons/jhorror_core/interaction/progress_visual.gd", {"scale_from": Vector3(0.7, 1, 0.7), "scale_to": Vector3(1.05, 1, 1.05),
+		"offset_from": Vector3(0, -0.03, 0), "offset_to": Vector3(0, 0.004, 0), "keep_flag": &"water_filled"})
+	add(cat, pvw, "WaterRise")
+	setp(pvw, "interactable", pvw.get_path_to(fill_water))
+	setp(pvw, "target", pvw.get_path_to(water))
 	reactor(cat, "WaterShown", {"when_flags": PackedStringArray(["water_filled"]), "show_nodes": [NodePath("../" + str(cat.get_path_to(water)))]})
 	var jug := carry(cat, carry_script, "Jug", Vector3(-6.75, 1.075, -4.62), Vector3(0.28, 0.21, 0.17),
 		{"item_tag": &"jug", "prompt_key": &"prompt_take_jug", "require_flags": lit, "pickup_sound": soft, "place_sound": soft, "hold_position": Vector3(0.16, -0.22, -0.45)}, 90.0)
@@ -864,7 +948,7 @@ func _chores() -> Node3D:
 	memo.position = Vector3(-7.245, 0.95, -4.72)
 	memo.rotation_degrees.y = -90.0
 	add(cat, memo, "FridgeMemo")
-	placeholder(cat, "MemoPaper", Vector3(0.002, 0.16, 0.13), Vector3(-7.242, 0.87, -4.72))
+	_box_mesh(cat, "MemoPaper", Vector3(-7.246, 0.87, -4.785), Vector3(-7.242, 1.03, -4.655), mats["paper"])
 	var mb := use_body(cat, "MemoUse", Vector3(-7.25, 0.95, -4.72), Vector3(0.04, 0.18, 0.15))
 	interact(mb, "Read", {"prompt_key": &"prompt_read", "translation_key": &"memo_komugi"})
 
@@ -914,15 +998,19 @@ func _chores() -> Node3D:
 	# tap + scrubbing on the faucet
 	var tb := use_body(dish, "Faucet", Vector3(-6.86, 0.98, -5.31), Vector3(0.22, 0.2, 0.16))
 	interact(tb, "Scrub", {"prompt_key": &"prompt_scrub", "mode": 2, "require_item": &"dish_dirty", "require_flags": PackedStringArray(["tap_on"]),
-		"hold_loop_sound": fs("402166_washing_dishes"), "volume_db": -4.0})
-	interact(tb, "FillJug", {"prompt_key": &"prompt_fill_jug", "mode": 1, "hold_time": 1.5, "require_item": &"jug", "forbid_flags": PackedStringArray(["jug_full", "water_filled"]),
-		"set_flags": PackedStringArray(["jug_full"]), "hold_loop_sound": tap_snd, "volume_db": -6.0})
+		"hold_loop_sound": fs("402166_washing_dishes"), "volume_db": -4.0, "pulse_sound": plate})
+	interact(tb, "FillJug", {"prompt_key": &"prompt_fill_jug", "mode": 3, "hold_time": 2.2, "zone_start": 0.65, "zone_end": 0.9, "require_item": &"jug",
+		"require_flags": PackedStringArray(["tap_on"]), "forbid_flags": PackedStringArray(["jug_full", "water_filled"]), "fail_thought_key": &"thought_jug_overflow",
+		"set_flags": PackedStringArray(["jug_full"]), "volume_db": -6.0})
 	interact(tb, "Tap", {"prompt_key": &"prompt_tap", "toggle_flag": &"tap_on", "use_sound": click, "require_flags": lit, "emit_event": &"tap_used"})
 	var tap_loop := AudioStreamPlayer3D.new()
 	tap_loop.bus = &"SFX"
 	tap_loop.position = Vector3(-6.9, 0.85, -5.31)
 	add(dish, tap_loop, "TapWater")
 	reactor(tap_loop, "Running", {"when_flags": PackedStringArray(["tap_on"]), "sound": tap_snd, "loop_while_on": true, "volume_db": -8.0})
+	var ks := Node3D.new()
+	ks.position = Vector3(-6.955, 0.965, -5.31)
+	add(dish, scripted(ks, "res://addons/jhorror_core/visuals/water_stream.gd", {"when_flags": PackedStringArray(["tap_on"]), "length": 0.2}), "KitchenWater")
 
 	# --- laundry ---
 	var lau := node3d(ch, "Laundry")
@@ -930,11 +1018,21 @@ func _chores() -> Node3D:
 	var cb := use_body(lau, "BasketUse", Vector3(-8.1, 0.15, -0.45), Vector3(0.52, 0.3, 0.42))
 	for i in 3:
 		var nm: String = ["Shirt", "Towel", "Socks"][i]
-		var at := Vector3(-8.6 + i * 0.55, 1.35, 0.75)
-		var sz: Vector3 = [Vector3(0.5, 0.48, 0.02), Vector3(0.4, 0.5, 0.02), Vector3(0.25, 0.2, 0.02)][i]
+		var at := Vector3(-8.6 + i * 0.55, [1.15, 1.27, 1.62][i], 0.75)
+		var sz: Vector3 = [Vector3(0.5, 0.5, 0.1), Vector3(0.36, 0.5, 0.08), Vector3(0.32, 0.22, 0.06)][i]
 		var item := carry(lau, carry_script, nm, at, sz, {"item_tag": &"laundry", "prompt_key": &"prompt_take_laundry", "pickup_sound": cloth, "place_sound": cloth2,
 			"hold_position": Vector3(0.0, -0.3, -0.5)})
-		placeholder(item, "Laundry" + nm, sz, Vector3.ZERO)
+		match nm:
+			"Shirt":
+				var hanger := carry_fit(item, PP + "clothes_hanger/clothes_hanger.glb", 0.42)
+				hanger.position.y += 0.45
+				var shirt := fit(item, PP + "tshirt/tshirt.glb", "Shirt", item.global_position, 0.52, 0.0, 1, mats["shirt"])
+			"Towel":
+				carry_fit(item, PP + "towel_rack/towel_rack.glb", 0.6, 90.0, 1)
+			"Socks":
+				carry_fit(item, PP + "socks/socks.glb", 0.3, 0.0, -1, mats["sock"])
+				for k in 3:
+					var peg := fit(item, PP + "clothespin/clothespin.glb", "Peg%d" % k, item.global_position + Vector3(-0.1 + k * 0.1, 0.2, 0), 0.06, 90.0, -1, null, "", Vector3(90, 0, 0))
 		var spot := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
 		spot.position = Vector3(-8.25 + i * 0.15, 0.1 + i * 0.03, -0.45)
 		setp(spot, "accept_tags", PackedStringArray(["laundry"]))
@@ -944,14 +1042,15 @@ func _chores() -> Node3D:
 		setp(spot, "place_sound", cloth2)
 		add(lau, spot, "BasketSlot%d" % i)
 		setp(spot, "target_body", spot.get_path_to(cb))
-	var dob := use_body(lau, "BalconyDoorUse", Vector3(-7.62, 1.0, 0.06), Vector3(1.7, 1.9, 0.08))
+	var dob := use_body(lau, "BalconyDoorUse", Vector3(-7.62, 1.0, 0.09), Vector3(1.7, 1.9, 0.28))  # wraps the door collision so it can be used from both sides
 	interact(dob, "Slide", {"prompt_key": &"prompt_balcony", "toggle_flag": &"balcony_open", "use_sound": sfx(KN + "rpg_audio/Audio/doorOpen_1.ogg"), "require_flags": PackedStringArray(["woke"])})
 
 	# --- eat: kettle on the fridge, cup noodles on the counter, eat at the desk ---
 	var eat := node3d(ch, "Eat")
 	var kettle := prop(eat, PH + "vintage_electric_kettle/vintage_electric_kettle.gltf", "Kettle", Vector3(-6.92, 1.07, -4.88), -90.0, 0.75)
 	var kb := use_body(eat, "KettleUse", Vector3(-6.92, 1.18, -4.88), Vector3(0.22, 0.24, 0.26))
-	interact(kb, "Pour", {"prompt_key": &"prompt_pour", "mode": 1, "hold_time": 2.0, "require_item": &"noodles", "require_flags": PackedStringArray(["kettle_boiled"]),
+	var pour := interact(kb, "Pour", {"prompt_key": &"prompt_pour", "mode": 3, "hold_time": 2.6, "zone_start": 0.68, "zone_end": 0.88, "require_item": &"noodles",
+		"require_flags": PackedStringArray(["kettle_boiled"]), "fail_thought_key": &"thought_overfilled",
 		"forbid_flags": PackedStringArray(["noodles_filled"]), "set_flags": PackedStringArray(["noodles_filled"]), "hold_loop_sound": tap_snd, "volume_db": -12.0, "thought_key": &"thought_noodles_wait"})
 	interact(kb, "SwitchOn", {"prompt_key": &"prompt_kettle", "set_flags": PackedStringArray(["kettle_on"]), "forbid_flags": PackedStringArray(["kettle_on"]), "require_flags": lit, "use_sound": click})
 	var boil := AudioStreamPlayer3D.new()
@@ -972,11 +1071,35 @@ func _chores() -> Node3D:
 	setp(nt, "seconds", 45.0)
 	setp(nt, "thought_key", &"thought_noodles_ready")
 	add(eat, nt, "NoodleTimer")
-	var nood := carry(eat, carry_script, "CupNoodles", Vector3(-6.92, 0.92, -5.67), Vector3(0.1, 0.11, 0.1),
+	var nood := carry(eat, carry_script, "CupNoodles", Vector3(-6.94, 0.92, -5.67), Vector3(0.16, 0.07, 0.16),
 		{"item_tag": &"noodles", "prompt_key": &"prompt_take_noodles", "require_flags": lit, "pickup_sound": soft, "place_sound": soft})
-	placeholder(nood, "CupNoodles", Vector3(0.095, 0.105, 0.095), Vector3.ZERO)
-	interact(nood.get_node("Pick"), "Eat", {"prompt_key": &"prompt_eat", "mode": 1, "hold_time": 3.0, "require_flags": PackedStringArray(["noodles_on_table", "noodles_ready"]),
-		"forbid_flags": PackedStringArray(["ate"]), "set_flags": PackedStringArray(["ate"]), "emit_event": &"eating", "use_sound": fs("382576_slurping_ramen"), "thought_key": &"thought_ate"})
+	carry_visual(nood, PH + "wooden_bowl_01/wooden_bowl_01.gltf", 0.5)
+	var ramen := fit(nood, PP + "ramen/ramen.glb", "Ramen", nood.global_position, 0.15)
+	ramen.visible = false
+	# reactors work both ways: while this is off the plain bowl shows, while on the ramen shows
+	reactor(nood, "RamenShown", {"when_flags": PackedStringArray(["noodles_ready"]), "unless_flags": PackedStringArray(["ate"]), "show_nodes": [NodePath("../Ramen")], "hide_nodes": [NodePath("../Visual")]})
+	var broth := MeshInstance3D.new()
+	var bd := CylinderMesh.new()
+	bd.top_radius = 0.066
+	bd.bottom_radius = 0.06
+	bd.height = 0.004
+	broth.mesh = bd
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(0.55, 0.36, 0.16, 0.92)
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.roughness = 0.15
+	broth.material_override = bm
+	broth.position = Vector3(0, 0.035, 0)
+	broth.visible = false
+	add(nood, broth, "Broth")
+	reactor(nood, "BrothShown", {"when_flags": PackedStringArray(["noodles_filled"]), "unless_flags": PackedStringArray(["ate", "noodles_ready"]), "show_nodes": [NodePath("../Broth")]})
+	var pvb := scripted(Node.new(), "res://addons/jhorror_core/interaction/progress_visual.gd", {"scale_from": Vector3(0.6, 1, 0.6), "scale_to": Vector3(1.05, 1, 1.05),
+		"offset_from": Vector3(0, -0.025, 0), "offset_to": Vector3(0, 0.006, 0), "keep_flag": &"noodles_filled"})
+	add(nood, pvb, "BrothRise")
+	setp(pvb, "interactable", pvb.get_path_to(pour))
+	setp(pvb, "target", NodePath("../Broth"))
+	interact(nood.get_node("Pick"), "Eat", {"prompt_key": &"prompt_eat", "mode": 4, "mash_presses": 8, "mash_decay": 0.08, "require_flags": PackedStringArray(["noodles_on_table", "noodles_ready"]),
+		"forbid_flags": PackedStringArray(["ate"]), "set_flags": PackedStringArray(["ate"]), "emit_event": &"eating", "pulse_sound": fs("382576_slurping_ramen"), "volume_db": -4.0, "thought_key": &"thought_ate"})
 	# the eat interactable must be checked before "pick up": move it first in the target list
 	nood.get_node("Pick").move_child(nood.get_node("Pick/Eat"), 0)
 	var desk_b := use_body(eat, "DeskTop", Vector3(-9.1, 0.78, -0.55), Vector3(0.34, 0.06, 0.34))
@@ -992,8 +1115,11 @@ func _chores() -> Node3D:
 	# --- wash face and brush teeth ---
 	var wash := node3d(ch, "Wash")
 	var sb := use_body(wash, "Basin", Vector3(-9.15, 0.88, -5.56), Vector3(0.4, 0.08, 0.4))
-	interact(sb, "WashFace", {"prompt_key": &"prompt_wash_face", "mode": 1, "hold_time": 2.2, "set_flags": PackedStringArray(["face_washed"]),
-		"forbid_flags": PackedStringArray(["face_washed"]), "require_flags": lit, "hold_loop_sound": tap_snd, "volume_db": -6.0})
+	var _wf := interact(sb, "WashFace", {"prompt_key": &"prompt_wash_face", "mode": 4, "mash_presses": 5, "mash_decay": 0.1, "set_flags": PackedStringArray(["face_washed"]),
+		"forbid_flags": PackedStringArray(["face_washed"]), "require_flags": lit, "hold_loop_sound": tap_snd, "volume_db": -6.0, "pulse_sound": soft, "emit_event": &"face_splash"})
+	var ws := Node3D.new()
+	ws.position = Vector3(-9.17, 0.9, -5.555)
+	add(wash, scripted(ws, "res://addons/jhorror_core/visuals/water_stream.gd", {"length": 0.16}), "BasinWater")
 	var steam := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(0.58, 0.75)
@@ -1013,13 +1139,20 @@ func _chores() -> Node3D:
 	steam.visible = false
 	add(wash, steam, "MirrorSteam")
 	reactor(wash, "Steam", {"when_flags": PackedStringArray(["face_washed"]), "show_nodes": [NodePath("../" + str(wash.get_path_to(steam)))]})
-	var cup := node3d(wash, "BrushCup", Vector3(-9.38, 0.87, -5.32))
-	placeholder(cup, "ToothbrushCup", Vector3(0.07, 0.1, 0.07), Vector3.ZERO)
-	placeholder(cup, "ToothbrushBlue", Vector3(0.012, 0.19, 0.012), Vector3(0.012, 0.0, 0.01))
-	placeholder(cup, "ToothbrushPink", Vector3(0.012, 0.19, 0.012), Vector3(-0.012, 0.0, -0.01))
+	var cup := node3d(wash, "BrushCup", Vector3(-9.24, 0.87, -5.33))
+	fit(cup, PP + "toothbrush_cup/toothbrush_cup.glb", "Cup", cup.global_position, 0.1, 0.0, 1)
+	fit(cup, PP + "toothbrush/toothbrush.glb", "BrushBlue", cup.global_position + Vector3(0.008, 0.02, 0.006), 0.19, 0.0, 1, mats["brush_blue"], "", Vector3(-80, 0, 8))
+	fit(cup, PP + "toothbrush/toothbrush.glb", "BrushPink", cup.global_position + Vector3(-0.008, 0.02, -0.006), 0.19, 0.0, 1, mats["brush_pink"], "", Vector3(-80, 0, -10))
 	var cub := use_body(cup, "Use", Vector3(0, 0.1, 0), Vector3(0.12, 0.22, 0.12))
-	interact(cub, "Brush", {"prompt_key": &"prompt_brush", "mode": 1, "hold_time": 3.0, "set_flags": PackedStringArray(["teeth_brushed"]),
-		"forbid_flags": PackedStringArray(["teeth_brushed"]), "require_flags": lit, "thought_key": &"thought_two_brushes", "hold_loop_sound": tap_snd, "volume_db": -14.0})
+	interact(cub, "Brush", {"prompt_key": &"prompt_brush", "mode": 2, "hold_time": 2.5, "set_flags": PackedStringArray(["teeth_brushed"]),
+		"forbid_flags": PackedStringArray(["teeth_brushed"]), "require_flags": lit, "thought_key": &"thought_two_brushes", "hold_loop_sound": tap_snd, "volume_db": -14.0,
+		"pulse_sound": sfx(KN + "interface_sounds/Audio/scratch_002.ogg")})
+
+	var ws2 := Node3D.new()
+	ws2.position = Vector3(-9.17, 0.9, -5.555)
+	add(wash, scripted(ws2, "res://addons/jhorror_core/visuals/water_stream.gd", {"length": 0.16}), "BasinWaterBrush")
+	setp(ws2, "interactable", ws2.get_path_to(cub.get_node("Brush")))
+	setp(ws, "interactable", ws.get_path_to(sb.get_node("WashFace")))
 
 	# --- rubbish ---
 	var rub := node3d(ch, "Rubbish")
@@ -1027,8 +1160,8 @@ func _chores() -> Node3D:
 		{"item_tag": &"rubbish", "prompt_key": &"prompt_take_bag", "require_flags": PackedStringArray(["bag_tied"]), "pickup_sound": sfx(FS + "339961_plastic_bag_rustle/" + _first_file(FS + "339961_plastic_bag_rustle")), "place_sound": soft,
 		"hold_position": Vector3(0.15, -0.6, -0.5)})
 	carry_visual(bag, PH + "trashbag/trashbag.gltf", 0.8)
-	interact(bag.get_node("Pick"), "Tie", {"prompt_key": &"prompt_tie_bag", "mode": 1, "hold_time": 1.5, "set_flags": PackedStringArray(["bag_tied"]),
-		"forbid_flags": PackedStringArray(["bag_tied"]), "require_flags": lit, "thought_key": &"thought_rubbish_tied", "hold_loop_sound": fs("339961_plastic_bag_rustle")})
+	interact(bag.get_node("Pick"), "Tie", {"prompt_key": &"prompt_tie_bag", "mode": 4, "mash_presses": 5, "mash_decay": 0.12, "set_flags": PackedStringArray(["bag_tied"]),
+		"forbid_flags": PackedStringArray(["bag_tied"]), "require_flags": lit, "thought_key": &"thought_rubbish_tied", "pulse_sound": sfx(KN + "rpg_audio/Audio/cloth4.ogg")})
 	bag.get_node("Pick").move_child(bag.get_node("Pick/Tie"), 0)
 	var gb := use_body(rub, "DoorFloor", Vector3(-7.95, 0.2, -7.5), Vector3(0.4, 0.4, 0.5))
 	var rs := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
@@ -1046,16 +1179,24 @@ func _chores() -> Node3D:
 	var clb := use_body(dr, "Closet", Vector3(-8.84, 1.15, -3.53), Vector3(1.16, 2.2, 0.06))
 	interact(clb, "Uniform", {"prompt_key": &"prompt_uniform", "mode": 1, "hold_time": 2.0, "set_flags": PackedStringArray(["dressed"]),
 		"forbid_flags": PackedStringArray(["dressed"]), "require_flags": lit, "emit_event": &"dressing", "thought_key": &"thought_dressed", "hold_loop_sound": cloth})
+	var jacket := fit(dr, PP + "jacket/jacket.glb", "UniformJacket", Vector3(-8.55, 0.72, -3.5), 0.62, 90.0, -1, mats["uniform"])
+	reactor(dr, "JacketTaken", {"when_flags": PackedStringArray(["dressed"]), "hide_nodes": [NodePath("../" + str(dr.get_path_to(jacket)))]})
 	var bag2 := node3d(dr, "WorkBag", Vector3(-8.7, 0.0, -1.05), 20.0)
-	placeholder(bag2, "WorkBag", Vector3(0.38, 0.28, 0.14), Vector3.ZERO)
+	fit(bag2, PP + "backpack/backpack.glb", "Backpack", bag2.global_position, 0.38, 20.0, 1, mats["bag"])
 	var wbb := use_body(bag2, "Use", Vector3(0, 0.15, 0), Vector3(0.42, 0.32, 0.2))
-	var items := [["Wallet", Vector3(0.11, 0.02, 0.09), Vector3(-9.25, 0.755, -0.18)], ["NameTag", Vector3(0.08, 0.005, 0.03), Vector3(-9.0, 0.755, -0.14)],
-		["Keys", Vector3(0.06, 0.01, 0.04), Vector3(-9.3, 0.755, -1.05)]]
+	var items := [["Wallet", Vector3(0.11, 0.03, 0.09), Vector3(-9.15, 0.755, -0.2)], ["NameTag", Vector3(0.09, 0.02, 0.06), Vector3(-8.98, 0.755, -0.14)],
+		["Keys", Vector3(0.08, 0.02, 0.05), Vector3(-8.97, 0.755, -0.32)]]
 	for i in items.size():
 		var it: Array = items[i]
 		var c := carry(dr, carry_script, it[0], it[2], it[1], {"item_tag": &"pack_item", "prompt_key": &"prompt_take_item", "require_flags": lit,
 			"pickup_sound": sfx(KN + "rpg_audio/Audio/handleSmallLeather.ogg") if i != 2 else sfx(KN + "rpg_audio/Audio/handleCoins.ogg"), "place_sound": cloth2})
-		placeholder(c, it[0], it[1], Vector3.ZERO)
+		match String(it[0]):
+			"Wallet":
+				carry_fit(c, PP + "wallet/wallet.glb", 0.11, 0.0, -1, null, "", Vector3(-90, 0, 0))
+			"NameTag":
+				carry_fit(c, PP + "id_card/id_card.glb", 0.085, 0.0, -1, mats["card"], "", Vector3(0, 0, 90))
+			"Keys":
+				carry_fit(c, PP + "key/key.glb", 0.07, 30.0)
 		var spot := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
 		spot.position = Vector3(-0.08 + i * 0.08, 0.12, 0.0)
 		setp(spot, "accept_tags", PackedStringArray(["pack_item"]))
@@ -1066,14 +1207,38 @@ func _chores() -> Node3D:
 		add(bag2, spot, "BagSlot%d" % i)
 		setp(spot, "target_body", spot.get_path_to(wbb))
 
+	# --- TV (optional): late local news ---
+	var tv := Node3D.new()
+	tv.position = Vector3(-6.938, 0.84, -2.56)
+	tv.rotation_degrees.y = -90.0
+	add(ch, scripted(tv, "res://game/scripts/tv.gd", {"jp_font": load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf"),
+		"hum_sound": sfx("res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE WHITE NOISE.wav"),
+		"glitch_sound": sfx("res://game/assets/itch/threshold/STING/STING_03.wav")}), "TV")
+	var tvb := use_body(ch, "TVUse", Vector3(-6.95, 0.84, -2.56), Vector3(0.12, 0.5, 0.88))
+	interact(tvb, "Toggle", {"prompt_key": &"prompt_tv", "toggle_flag": &"tv_on", "require_flags": PackedStringArray(["woke"]),
+		"use_sound": sfx(KN + "interface_sounds/Audio/switch_005.ogg")})
+
+	# --- PC on the desk (optional) ---
+	var pc := Node3D.new()
+	pc.position = Vector3(-9.285, 1.0, -0.9)
+	pc.rotation_degrees.y = 90.0
+	add(ch, scripted(pc, "res://game/scripts/tv.gd", {"jp_font": load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf"),
+		"on_flag": &"pc_on", "screen_size": Vector2(0.4, 0.23), "story_keys": PackedStringArray(["pc_line_1", "pc_line_2", "pc_line_3"]),
+		"channel_key": &"pc_title", "glitch_enabled": false, "ticker_enabled": false, "seconds_per_story": 7.0,
+		"bg_color": Color(0.1, 0.12, 0.14), "bar_color": Color(0.2, 0.32, 0.5), "light_color": Color(0.7, 0.8, 1.0), "light_strength": 0.45,
+		"hum_sound": fs("413566_fridge_hum")}), "PC")
+	var pcb := use_body(ch, "PCUse", Vector3(-9.28, 0.98, -0.9), Vector3(0.12, 0.34, 0.46))
+	interact(pcb, "Toggle", {"prompt_key": &"prompt_pc", "toggle_flag": &"pc_on", "require_flags": PackedStringArray(["woke"]),
+		"use_sound": sfx(KN + "interface_sounds/Audio/click_003.ogg")})
+
 	# --- leave: shoes, peephole, door ---
 	var lv := node3d(ch, "Leave")
 	var shoes := node3d(lv, "Shoes", Vector3(-7.62, 0.0, -7.6))
-	placeholder(shoes, "Shoes", Vector3(0.22, 0.1, 0.27), Vector3.ZERO)
+	fit(shoes, PP + "shoes/shoes.glb", "ShoesModel", shoes.global_position, 0.28, 180.0, -1, mats["shoe"])
 	var shb := use_body(shoes, "Use", Vector3(0, 0.07, 0), Vector3(0.3, 0.16, 0.32))
 	interact(shb, "Wear", {"prompt_key": &"prompt_shoes", "mode": 1, "hold_time": 1.5, "require_flags": PackedStringArray(["chores_done"]), "hide_when_unavailable": false,
 		"unavailable_thought_key": &"thought_not_ready", "set_flags": PackedStringArray(["shoes_on"]), "forbid_flags": PackedStringArray(["shoes_on"]), "thought_key": &"thought_shoes", "hold_loop_sound": cloth})
-	reactor(shoes, "Worn", {"when_flags": PackedStringArray(["shoes_on"]), "hide_nodes": [NodePath("../PLACEHOLDER_Shoes")]})
+	reactor(shoes, "Worn", {"when_flags": PackedStringArray(["shoes_on"]), "hide_nodes": [NodePath("../ShoesModel")]})
 	var hb := use_body(lv, "DoorHandle", Vector3(-7.45, 1.0, -7.9), Vector3(0.14, 0.3, 0.08))
 	interact(hb, "Open", {"prompt_key": &"prompt_door", "mode": 1, "hold_time": 1.2, "require_flags": PackedStringArray(["shoes_on"]), "hide_when_unavailable": false,
 		"unavailable_thought_key": &"thought_not_ready", "forbid_flags": PackedStringArray(["left"]), "emit_event": &"leave_door", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
@@ -1174,6 +1339,11 @@ func _markers() -> void:
 	_marker(m, "Shot_Corridor", Vector3(-7.7, 0.0, -7.4), 180.0 + 180.0)
 	_marker(m, "Shot_Wash", Vector3(-8.5, 0.0, -5.45), 90.0)
 	_marker(m, "Shot_Genkan", Vector3(-7.7, 0.0, -6.4), 0.0)
+	_marker(m, "Shot_Basin", Vector3(-8.45, 0.0, -5.56), 90.0)
+	_marker(m, "Shot_Counter", Vector3(-7.75, 0.0, -5.35), -90.0)
+	_marker(m, "Shot_Phone", Vector3(-7.9, 0.0, -0.95), -90.0)
+	_marker(m, "Shot_Laundry", Vector3(-8.0, 0.0, -0.4), 180.0)
+	_marker(m, "Shot_TV", Vector3(-8.3, 0.0, -2.45), -90.0)
 	_marker(m, "Shot_Balcony", Vector3(-7.9, 0.0, 0.7), 0.0)
 	_marker(m, "Shot_FromBalcony", Vector3(-8.0, 0.0, 0.9), 180.0 + 180.0)
 

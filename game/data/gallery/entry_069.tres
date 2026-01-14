@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_w853q"]
+
+[resource]
+script = ExtResource("1_w853q")
+display_name = "Black Cat PSX"
+author = "Bonvikt"
+licence = "CC BY 4.0"
+ai_evidence = "AI: AI: unknown, no statement on page. 466-tri hand rig, consistent PSX portfolio. Approved by user 2026-12-19"
+scene_path = "res://game/assets/sketchfab/black_cat_psx/scene.gltf"

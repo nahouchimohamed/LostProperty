@@ -42,14 +42,23 @@ func _add_stand(e: JHGalleryEntry, i: int) -> void:
 	add_child(stand)
 	var ps := load(e.scene_path) as PackedScene
 	var tris := 0
+	var resized := false
 	if ps != null:
 		var inst := ps.instantiate() as Node3D
 		inst.scale = Vector3.ONE * e.scale
 		inst.rotation_degrees = e.rotation_deg
 		stand.add_child(inst)
 		tris = count_triangles(inst)
+		# Files in odd units (centimetres, or no unit at all) would fill the hall: show them at 1.2 m.
+		var box := _world_aabb(inst)
+		var longest := maxf(box.size.x, maxf(box.size.y, box.size.z))
+		if longest > 3.0 or longest < 0.03:
+			inst.scale *= 1.2 / maxf(longest, 0.000001)
+			resized = true
+			box = _world_aabb(inst)
+		inst.global_position += stand.global_position - Vector3(box.get_center().x, box.position.y, box.get_center().z)
 	var label := Label3D.new()
-	label.text = "%s\n%s\n%s\n%s\n%s" % [e.display_name, e.author, e.licence, e.ai_evidence, tr(&"gallery_tris") % tris]
+	label.text = "%s%s\n%s\n%s\n%s\n%s" % [e.display_name, "  (resized)" if resized else "", e.author, e.licence, e.ai_evidence, tr(&"gallery_tris") % tris]
 	label.font_size = 28
 	label.pixel_size = 0.0022
 	label.outline_size = 6
@@ -60,6 +69,21 @@ func _add_stand(e: JHGalleryEntry, i: int) -> void:
 	if label_font != null:
 		label.font = label_font
 	stand.add_child(label)
+
+
+static func _world_aabb(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var list: Array[Node] = [n]
+	list.append_array(n.find_children("*", "MeshInstance3D", true, false))
+	for c: Node in list:
+		var mi := c as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var b := mi.global_transform * mi.mesh.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
 
 
 static func count_triangles(n: Node) -> int:

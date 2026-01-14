@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_u1m4i"]
+
+[resource]
+script = ExtResource("1_u1m4i")
+display_name = "Towel and Towel Rack (model)"
+author = "Jarlan Perez"
+licence = "CC-BY 3.0"
+ai_evidence = "AI: Uploaded 2017-06-02, before generative 3D tools; artist with a long consistent low-poly history"
+scene_path = "res://game/assets/polypizza/towel_rack/towel_rack.glb"

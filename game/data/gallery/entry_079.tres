@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_k5lps"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_000.ogg" id="2_0srlp"]
+
+[resource]
+script = ExtResource("1_k5lps")
+display_name = "Kenney impact-sounds: footstep_concrete_000"
+author = "Kenney (kenney.nl)"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence; Kenney packs predate 2022, consistent catalogue since 2012"
+sound = ExtResource("2_0srlp")

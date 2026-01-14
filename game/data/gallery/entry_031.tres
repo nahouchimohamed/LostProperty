@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_rr5pq"]
+
+[resource]
+script = ExtResource("1_rr5pq")
+display_name = "Jug 01 (model)"
+author = "Kuutti Siitonen"
+licence = "CC0"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2022-08-26"
+scene_path = "res://game/assets/polyhaven/jug_01/jug_01.gltf"

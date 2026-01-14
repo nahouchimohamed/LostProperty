@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_gynll"]
+
+[resource]
+script = ExtResource("1_gynll")
+display_name = "Jacket (model)"
+author = "Polygonal Mind"
+licence = "CC0 1.0"
+ai_evidence = "AI: Uploaded 2023-05-07; no AI statement on page; small hand-built low-poly mesh (592 tris) from an artist with a…"
+scene_path = "res://game/assets/polypizza/jacket/jacket.glb"

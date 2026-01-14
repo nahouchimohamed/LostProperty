@@ -1,7 +1,7 @@
 class_name JHInteractable
 extends Node
-## Makes its parent CollisionObject3D usable: look at it, press (TAP), hold (HOLD) or hold and
-## move the mouse (SCRUB). Everything is configured in the Inspector, so a simple
+## Makes its parent CollisionObject3D usable: look at it, press (TAP), hold (HOLD), hold and
+## move the mouse (SCRUB), hold and let go inside a target zone (TIMING) or press repeatedly (MASH). Everything is configured in the Inspector, so a simple
 ## "go there, hold E" chore needs no code: set prompt_key, mode HOLD and set_flags.
 ##
 ## Availability rules: require_flags must all be set, forbid_flags must all be unset,
@@ -11,12 +11,27 @@ extends Node
 signal used(actor: Node)
 signal hold_progress(p: float)
 signal hold_cancelled
+## TIMING: held too long (overfilled) or let go too early.
+signal failed
 
-enum Mode { TAP, HOLD, SCRUB }
+enum Mode { TAP, HOLD, SCRUB, TIMING, MASH }
 
 @export var prompt_key: StringName = &""
 @export var mode: Mode = Mode.TAP
 @export_range(0.2, 6.0, 0.1) var hold_time: float = 1.5
+
+@export_group("Mini-game")
+## TIMING: let go while progress is between zone_start and zone_end. Past 1.0 it fails.
+@export_range(0.0, 1.0, 0.01) var zone_start: float = 0.7
+@export_range(0.0, 1.0, 0.01) var zone_end: float = 0.9
+## MASH: presses needed, and how fast progress drains between presses (per second).
+@export_range(2, 30) var mash_presses: int = 6
+@export_range(0.0, 2.0, 0.01) var mash_decay: float = 0.12
+## Played on every MASH press and on SCRUB strokes.
+@export var pulse_sound: AudioStream
+## Shown when a TIMING attempt fails (too much / too little).
+@export var fail_thought_key: StringName = &""
+@export var fail_sound: AudioStream
 
 @export_group("Availability")
 @export var require_flags: PackedStringArray = []
@@ -48,6 +63,7 @@ enum Mode { TAP, HOLD, SCRUB }
 
 var _player: AudioStreamPlayer3D
 var _loop_player: AudioStreamPlayer3D
+var _pulse_player: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -64,6 +80,13 @@ func _ready() -> void:
 		_player.volume_db = volume_db
 		_player.unit_size = 3.0
 		add_child(_player)
+	if pulse_sound != null or fail_sound != null:
+		_pulse_player = AudioStreamPlayer3D.new()
+		_pulse_player.bus = &"SFX"
+		_pulse_player.volume_db = volume_db
+		_pulse_player.unit_size = 3.0
+		_pulse_player.max_polyphony = 3
+		add_child(_pulse_player)
 	if hold_loop_sound != null:
 		_loop_player = AudioStreamPlayer3D.new()
 		_loop_player.bus = &"SFX"
@@ -117,6 +140,26 @@ func stop_hold_feedback() -> void:
 func cancel_hold() -> void:
 	stop_hold_feedback()
 	hold_cancelled.emit()
+
+
+func pulse() -> void:
+	if pulse_sound != null and _pulse_player != null:
+		_pulse_player.stream = pulse_sound
+		_pulse_player.pitch_scale = randf_range(0.9, 1.1)
+		_pulse_player.play()
+
+
+## A TIMING attempt went wrong: stop, say so, let the player try again.
+func fail() -> void:
+	stop_hold_feedback()
+	if fail_sound != null and _pulse_player != null:
+		_pulse_player.stream = fail_sound
+		_pulse_player.pitch_scale = 1.0
+		_pulse_player.play()
+	if fail_thought_key != &"":
+		EventBus.thought_requested.emit(fail_thought_key, 3.0)
+	hold_cancelled.emit()
+	failed.emit()
 
 
 ## Run the result. Called by the player's interactor (or by tests).

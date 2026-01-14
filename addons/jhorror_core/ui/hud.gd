@@ -48,6 +48,10 @@ var _hint_pos: Vector2 = Vector2.ZERO
 var _hint_on_screen: bool = true
 var _hint_visible: bool = false
 var _hint_cache: Dictionary = {}
+var _mg: Control
+var _mg_label: Label
+var _mg_state: Dictionary = {}
+var _interactor: Node
 
 
 func _ready() -> void:
@@ -115,6 +119,19 @@ func _build() -> void:
 	_prompt.offset_top = 34
 	_prompt.offset_bottom = 80
 	root.add_child(_prompt)
+
+	_mg_label = _label(20, Color(0.85, 0.85, 0.88))
+	_mg_label.set_anchors_preset(Control.PRESET_CENTER)
+	_mg_label.offset_left = -400
+	_mg_label.offset_right = 400
+	_mg_label.offset_top = 74
+	_mg_label.offset_bottom = 104
+	root.add_child(_mg_label)
+	_mg = Control.new()
+	_mg.set_anchors_preset(Control.PRESET_CENTER)
+	_mg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mg.draw.connect(_draw_minigame)
+	root.add_child(_mg)
 
 	_thought = _label(30, Color(0.92, 0.92, 0.95))
 	_thought.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -315,7 +332,52 @@ func hint_target() -> Variant:
 	return null
 
 
+func _update_minigame() -> void:
+	if _interactor == null or not is_instance_valid(_interactor):
+		var pl := get_tree().get_first_node_in_group(&"player")
+		_interactor = pl.find_child("Interactor", true, false) if pl != null else null
+	_mg_state = {}
+	var label := ""
+	if _interactor != null and _interactor.has_method(&"minigame_state"):
+		_mg_state = _interactor.call(&"minigame_state")
+		var mode := -1
+		if not _mg_state.is_empty():
+			mode = int(_mg_state["mode"])
+		else:
+			var t: Variant = _interactor.get(&"target")
+			if t is JHInteractable and _has_target:
+				mode = (t as JHInteractable).mode
+		match mode:
+			JHInteractable.Mode.SCRUB:
+				label = tr(&"mg_scrub")
+			JHInteractable.Mode.TIMING:
+				label = tr(&"mg_timing")
+			JHInteractable.Mode.MASH:
+				label = tr(&"mg_mash")
+	if _mg_label.text != label:
+		_mg_label.text = label
+	_mg.queue_redraw()
+
+
+func _draw_minigame() -> void:
+	if _mg_state.is_empty() or int(_mg_state["mode"]) != JHInteractable.Mode.TIMING:
+		return
+	var w := 220.0
+	var h := 12.0
+	var top := 112.0
+	var r := Rect2(-w * 0.5, top, w, h)
+	var zone: Vector2 = _mg_state["zone"]
+	var p := clampf(float(_mg_state["progress"]), 0.0, 1.0)
+	_mg.draw_rect(r, Color(0, 0, 0, 0.5))
+	_mg.draw_rect(Rect2(r.position.x + w * zone.x, top, w * (zone.y - zone.x), h), Color(0.35, 0.8, 0.45, 0.75))
+	var in_zone := p >= zone.x and p <= zone.y
+	_mg.draw_rect(Rect2(r.position, Vector2(w * p, h)), Color(1, 1, 1, 0.55) if not in_zone else Color(0.85, 1, 0.85, 0.85))
+	_mg.draw_rect(Rect2(r.position.x + w * p - 1.5, top - 4, 3, h + 8), Color(1, 1, 1, 0.95))
+	_mg.draw_rect(r, Color(1, 1, 1, 0.7), false, 1.5)
+
+
 func _process(_delta: float) -> void:
+	_update_minigame()
 	if _hint == null:
 		return
 	var show := bool(Settings.get_value(&"objective_hints")) and _fade.modulate.a < 0.3 and not get_tree().paused
@@ -389,7 +451,7 @@ func _draw_dot() -> void:
 		_dot.draw_arc(Vector2.ZERO, r, 0, TAU, 24, col, 1.5, true)
 	else:
 		_dot.draw_circle(Vector2.ZERO, r, col)
-	if _progress > 0.0:
+	if _progress > 0.0 and (_mg_state.is_empty() or int(_mg_state["mode"]) != JHInteractable.Mode.TIMING):
 		_dot.draw_arc(Vector2.ZERO, 14.0, -PI / 2, -PI / 2 + TAU * clampf(_progress, 0, 1), 32, Color(1, 1, 1, 0.95), 3.0, true)
 
 

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_fbq0b"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/rpg_audio/Audio/bookOpen.ogg" id="2_p7o55"]
+
+[resource]
+script = ExtResource("1_fbq0b")
+display_name = "Kenney rpg-audio: bookOpen"
+author = "Kenney (kenney.nl)"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence; Kenney packs predate 2022, consistent catalogue since 2012"
+sound = ExtResource("2_p7o55")

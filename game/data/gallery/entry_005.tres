@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_p8b2t"]
+
+[resource]
+script = ExtResource("1_p8b2t")
+display_name = "Closed Umbrella (model)"
+author = "CreativeTrio"
+licence = "CC0 1.0"
+ai_evidence = "AI: Uploaded 2022-01-17; no AI statement on page; small hand-built low-poly mesh (436 tris) from an artist with a…"
+scene_path = "res://game/assets/polypizza/closed_umbrella/closed_umbrella.glb"

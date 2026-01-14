@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_6rwdy"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/592345_rain_on_balcony/592345__supersnd__rain-balcony-window-perspective.wav" id="2_p24k3"]
+
+[resource]
+script = ExtResource("1_6rwdy")
+display_name = "rain on balcony (sound): 592345__supersnd__rain-balcony-wi…"
+author = "supersnd"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2021-10-16 (before 2022)"
+sound = ExtResource("2_p24k3")

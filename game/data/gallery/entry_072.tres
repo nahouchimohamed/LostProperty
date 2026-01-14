@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_06mhe"]
+
+[resource]
+script = ExtResource("1_06mhe")
+display_name = "House_[entrance door]"
+author = "yuuuusukeeee"
+licence = "CC BY 4.0"
+ai_evidence = "AI: AI: no evidence; published 2022-09-29, author has long consistent portfolio"
+scene_path = "res://game/assets/sketchfab/house_entrance_door/scene.gltf"

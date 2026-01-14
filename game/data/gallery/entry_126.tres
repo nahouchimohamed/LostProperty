@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_o6u03"]
+
+[resource]
+script = ExtResource("1_o6u03")
+display_name = "Wooden Bowl 02 (model)"
+author = "Kuutti Siitonen"
+licence = "CC0"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2024-07-26."
+scene_path = "res://game/assets/polyhaven/wooden_bowl_02/wooden_bowl_02.gltf"

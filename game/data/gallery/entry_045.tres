@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_h3q84"]
+
+[resource]
+script = ExtResource("1_h3q84")
+display_name = "Vintage Microwave (model)"
+author = "Adam Nekola"
+licence = "CC0"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-07-03"
+scene_path = "res://game/assets/polyhaven/vintage_microwave/vintage_microwave.gltf"

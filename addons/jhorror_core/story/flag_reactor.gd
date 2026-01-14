@@ -75,7 +75,7 @@ func _evaluate(silent: bool) -> void:
 			n.set(&"visible", not on)
 	if call_method != &"" and get_parent().has_method(call_method):
 		get_parent().call(call_method, on)
-	if _player != null:
+	if _player != null and _player.is_inside_tree():
 		if on and turned_on and (not silent or loop_while_on):
 			_player.play()
 		elif not on and loop_while_on:

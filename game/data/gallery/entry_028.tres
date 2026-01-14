@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_vy8mb"]
+
+[resource]
+script = ExtResource("1_vy8mb")
+display_name = "Cardboard Box 01 (model)"
+author = "Rahul Chaudhary"
+licence = "CC0"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2022-12-16"
+scene_path = "res://game/assets/polyhaven/cardboard_box_01/cardboard_box_01.gltf"

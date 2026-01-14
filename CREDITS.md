@@ -45,3 +45,24 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 ### Fonts
 
 - Klee One, Caveat, Noto Sans JP (Google Fonts), SIL Open Font License 1.1
+
+## Models from Poly Pizza (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/)
+
+- Book Stack: "Book Stack" by Danni Bittman, Poly Pizza (CC BY 3.0)
+- Cell phone: "Cell phone" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Clothes hanger: "Clothes hanger" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Clothespin: "Clothespin" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Computer: "Computer" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Headphones: "Headphones" by Poly by Google, Poly Pizza (CC BY 3.0)
+- House plant: "House plant" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Time Hotel 5.20 (ID Card): "Time Hotel 5.20 (ID Card)" by S. Paul Michael, Poly Pizza (CC BY 3.0)
+- Key: "Key" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Shoes: "Shoes" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Soap dispenser: "Soap dispenser" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Socks: "Socks" by MiniPoly, Poly Pizza (CC BY 3.0)
+- Sponge: "Sponge" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Toothbrush: "Toothbrush" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Towel and Towel Rack: "Towel and Towel Rack" by Jarlan Perez, Poly Pizza (CC BY 3.0)
+- Trash can: "Trash can" by Poly by Google, Poly Pizza (CC BY 3.0)
+- T-shirt: "T-shirt" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Wallet: "Wallet" by Poly by Google, Poly Pizza (CC BY 3.0)

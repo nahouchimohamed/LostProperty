@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_8o8bj"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/508688_cat_purring_loop/508688__megrez7274__snd_catpurring_loop_01.wav" id="2_x1vpt"]
+
+[resource]
+script = ExtResource("1_8o8bj")
+display_name = "cat purring loop (sound): 508688__megrez7274__snd_catpurrin…"
+author = "megrez7274"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2020-03-12 (before 2022)"
+sound = ExtResource("2_x1vpt")

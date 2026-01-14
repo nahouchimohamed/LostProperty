@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_l456c"]
+
+[resource]
+script = ExtResource("1_l456c")
+display_name = "Long Life Food (model)"
+author = "Mia Pecina Zorko"
+licence = "CC0"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-07-03. Labels are fic…"
+scene_path = "res://game/assets/polyhaven/long_life_food/long_life_food.gltf"

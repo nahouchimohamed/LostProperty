@@ -1,7 +1,7 @@
 class_name JHInteractor
 extends Node3D
 ## Player component: finds what the camera looks at, shows the prompt, handles tap / hold /
-## scrub input and carrying items. Put it under the Camera3D. Children: a HoldPoint Node3D
+## scrub / timing / mash input and carrying items. Put it under the Camera3D. Children: a HoldPoint Node3D
 ## is created automatically for carried items.
 
 signal target_changed(target: Node)
@@ -22,6 +22,7 @@ var _scrub_motion: float = 0.0
 var _hold_point: Node3D
 var _last_prompt: String = "~"
 var _last_progress: float = -2.0
+var _scrub_pulse: float = 0.0
 
 
 func _ready() -> void:
@@ -98,13 +99,25 @@ func _process(delta: float) -> void:
 		if it.mode == JHInteractable.Mode.SCRUB:
 			var gain := minf(_scrub_motion / scrub_pixels, 2.0 * delta)
 			_hold_progress += gain * (1.0 / maxf(it.hold_time, 0.1)) * 1.6
+			_scrub_pulse += gain
+			if _scrub_pulse > 0.35:
+				_scrub_pulse = 0.0
+				it.pulse()
 			_scrub_motion = 0.0
+		elif it.mode == JHInteractable.Mode.MASH:
+			_hold_progress -= it.mash_decay * delta
+			if _hold_progress <= 0.0:
+				_cancel_hold()
+				return
 		else:
 			_hold_progress += delta / maxf(it.hold_time, 0.1)
+			if it.mode == JHInteractable.Mode.TIMING and _hold_progress > 1.0:
+				_fail_timing()
+				return
 		it.hold_progress.emit(clampf(_hold_progress, 0.0, 1.0))
 		if carried != null and carried.has_method(&"on_scrub_progress") and it.mode == JHInteractable.Mode.SCRUB:
 			carried.call(&"on_scrub_progress", clampf(_hold_progress, 0.0, 1.0))
-		if _hold_progress >= 1.0:
+		if _hold_progress >= 1.0 and it.mode != JHInteractable.Mode.TIMING:
 			_finish_hold()
 	# Pad look also counts as scrubbing.
 	var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
@@ -134,14 +147,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and _hold_active:
 		_scrub_motion += (event as InputEventMouseMotion).relative.length()
 	if event.is_action_pressed(&"interact"):
-		if _hold_active and bool(Settings.get_value(&"hold_toggle")):
-			_cancel_hold()
+		if _hold_active and _hold_mode() == JHInteractable.Mode.MASH:
+			_mash()
+		elif _hold_active and bool(Settings.get_value(&"hold_toggle")):
+			_release()
 		else:
 			_press()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_released(&"interact"):
 		if _hold_active and not bool(Settings.get_value(&"hold_toggle")):
-			_cancel_hold()
+			_release()
 	elif event.is_action_pressed(&"cancel"):
 		if _hold_active:
 			_cancel_hold()
@@ -170,10 +185,63 @@ func _press() -> void:
 			_hold_progress = 0.0
 			_scrub_motion = 0.0
 			it.start_hold_feedback()
+			if it.mode == JHInteractable.Mode.MASH:
+				_mash()
 	elif target is JHCarryable:
 		pick_up(target as JHCarryable)
 	elif target is JHPlaceSpot:
 		place_on(target as JHPlaceSpot)
+
+
+func _hold_mode() -> int:
+	return (_hold_target as JHInteractable).mode if _hold_target != null else -1
+
+
+## Letting go of the button: TIMING is judged here, MASH ignores it, the rest cancel.
+func _release() -> void:
+	match _hold_mode():
+		JHInteractable.Mode.MASH:
+			return
+		JHInteractable.Mode.TIMING:
+			var it := _hold_target as JHInteractable
+			if _hold_progress >= it.zone_start and _hold_progress <= it.zone_end:
+				_finish_hold()
+			elif _hold_progress >= 0.15:
+				_fail_timing()
+			else:
+				_cancel_hold()
+		_:
+			_cancel_hold()
+
+
+func _mash() -> void:
+	var it := _hold_target as JHInteractable
+	_hold_progress += 1.0 / float(maxi(it.mash_presses, 1))
+	it.pulse()
+
+
+func _fail_timing() -> void:
+	var it := _hold_target as JHInteractable
+	_hold_active = false
+	_hold_target = null
+	_hold_progress = 0.0
+	if carried != null and carried.has_method(&"on_scrub_cancel"):
+		carried.call(&"on_scrub_cancel")
+	it.fail()
+
+
+## For the HUD: what mini-game is running, how far along it is, and its target zone.
+func minigame_state() -> Dictionary:
+	if not _hold_active or _hold_target == null:
+		return {}
+	var it := _hold_target as JHInteractable
+	return {"mode": it.mode, "progress": clampf(_hold_progress, 0.0, 1.2), "zone": Vector2(it.zone_start, it.zone_end)}
+
+
+## Tests: the same as letting go of the button.
+func release_interact() -> void:
+	if _hold_active:
+		_release()
 
 
 func _finish_hold() -> void:

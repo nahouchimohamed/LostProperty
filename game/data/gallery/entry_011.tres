@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_m13l4"]
+
+[resource]
+script = ExtResource("1_m13l4")
+display_name = "Time Hotel 5.20 (ID Card) (model)"
+author = "S. Paul Michael"
+licence = "CC-BY 3.0"
+ai_evidence = "AI: Uploaded 2018-01-21, before generative 3D tools; artist with a long consistent low-poly history"
+scene_path = "res://game/assets/polypizza/id_card/id_card.glb"

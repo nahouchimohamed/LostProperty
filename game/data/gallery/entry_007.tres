@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_m0h0u"]
+
+[resource]
+script = ExtResource("1_m0h0u")
+display_name = "Clothespin (model)"
+author = "Poly by Google"
+licence = "CC-BY 3.0"
+ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-09-18, long before generative 3D to…"
+scene_path = "res://game/assets/polypizza/clothespin/clothespin.glb"

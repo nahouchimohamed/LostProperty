@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_ff6a4"]
+
+[resource]
+script = ExtResource("1_ff6a4")
+display_name = "Room_[apartment_furniture]  (shown small)"
+author = "yuuuusukeeee"
+licence = "CC BY 4.0"
+ai_evidence = "AI: AI: no evidence; published 2022-09-29, author has 24+ consistent Japanese environment models 2022-2025. Note:…"
+scene_path = "res://game/assets/sketchfab/room_apartment_furniture/scene.gltf"
+scale = 0.22
