@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_271ef"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/413566_fridge_hum/413566__p0lter__refrigerator-hum.wav" id="2_7h3mr"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/339961_plastic_bag_rustle/339961__vladnegrila__plastic-bag-rustle.wav" id="2_7h3mr"]
 
 [resource]
 script = ExtResource("1_271ef")
-display_name = "fridge hum (sound): 413566__p0lter__refrigerator-hum"
-author = "p0lter"
+display_name = "plastic bag rustle (sound): 339961__vladnegrila__plastic-bag-…"
+author = "vladnegrila"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2017-12-15 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2016-03-17 (before 2022)"
 sound = ExtResource("2_7h3mr")

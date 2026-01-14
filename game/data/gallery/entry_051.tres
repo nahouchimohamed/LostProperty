@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_2yti0"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/219372_water_in_pipes/219372__bushi3593__water-going-through-pipping.wav" id="2_ayohd"]
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_nr80e"]
 
 [resource]
-script = ExtResource("1_2yti0")
-display_name = "water in pipes (sound): 219372__bushi3593__water-going-th…"
-author = "bushi3593"
+script = ExtResource("1_nr80e")
+display_name = "Wall Clock (model)"
+author = "PierreB3D"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2014-02-17 (before 2022)"
-sound = ExtResource("2_ayohd")
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-09"
+scene_path = "res://game/assets/polyhaven/wall_clock/wall_clock.gltf"

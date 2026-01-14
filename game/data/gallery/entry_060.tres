@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_el6j1"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/496279_cat_eating/496279__16gpanskazlochova_eliska__8_cat-eating-granules.wav" id="2_wb105"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/382576_slurping_ramen/382576__macdaddyno1__slur-slurpa-family-eating-ramen-noodles.mp3" id="2_wb105"]
 
 [resource]
 script = ExtResource("1_el6j1")
-display_name = "cat eating (sound): 496279__16gpanskazlochova_eliska_…"
-author = "16GPanskaZlochova_Eliska"
+display_name = "slurping ramen (sound): 382576__macdaddyno1__slur-slurpa-…"
+author = "macdaddyno1"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2019-12-08 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2017-03-01 (before 2022)"
 sound = ExtResource("2_wb105")

@@ -33,6 +33,12 @@ void fragment() {
 var _mesh: MeshInstance3D
 var _splash: GPUParticles3D
 var _holding: bool = false
+## Turned on from code, e.g. while a carried jug is tilted (JHCarryable.set_pouring).
+var forced: bool = false:
+	set(v):
+		forced = v
+		if is_node_ready():
+			_apply()
 
 
 func _ready() -> void:
@@ -98,10 +104,16 @@ func _ready() -> void:
 
 
 func is_running() -> bool:
-	return _holding or (not when_flags.is_empty() and not Story.has_none(when_flags))
+	return forced or _holding or (not when_flags.is_empty() and not Story.has_none(when_flags))
 
 
 func _apply() -> void:
 	var on := is_running()
 	_mesh.visible = on
 	_splash.emitting = on
+	set_process(on)
+
+
+func _process(_delta: float) -> void:
+	# water always falls straight down, even from a tilted jug
+	global_basis = Basis.IDENTITY

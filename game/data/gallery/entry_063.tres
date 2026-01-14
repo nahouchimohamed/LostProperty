@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_8qdwf"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/555016_doorbell_chime/555016__oganesson__doorbell.wav" id="2_3721i"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/413566_fridge_hum/413566__p0lter__refrigerator-hum.wav" id="2_3721i"]
 
 [resource]
 script = ExtResource("1_8qdwf")
-display_name = "doorbell chime (sound): 555016__oganesson__doorbell"
-author = "oganesson"
+display_name = "fridge hum (sound): 413566__p0lter__refrigerator-hum"
+author = "p0lter"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2021-01-21 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2017-12-15 (before 2022)"
 sound = ExtResource("2_3721i")

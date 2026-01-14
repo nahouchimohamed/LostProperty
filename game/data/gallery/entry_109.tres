@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_f5omr"]
-[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/AMB/AMB_01.wav" id="2_1sfxb"]
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_w4qxd"]
 
 [resource]
-script = ExtResource("1_f5omr")
-display_name = "THRESHOLD — Free Dark Game …: AMB_01"
-author = "DOHSK"
-licence = "Custom: free for commercial use, no attribution"
-ai_evidence = "AI: AI: no; itch page carries the \"No generative AI was used\" tag"
-sound = ExtResource("2_1sfxb")
+script = ExtResource("1_w4qxd")
+display_name = "Room_[simple apartment]  (shown small)"
+author = "yuuuusukeeee"
+licence = "CC BY 4.0"
+ai_evidence = "AI: AI: no evidence; published 2022-09-10, author has 24+ consistent Japanese environment models 2022-2025. Note:…"
+scene_path = "res://game/assets/sketchfab/room_simple_apartment/scene.gltf"
+scale = 0.22

@@ -117,7 +117,7 @@ func c_cat() -> void:
 func c_dishes() -> void:
 	if not Story.has(&"tap_on"):
 		await use("Dishes/Faucet/Tap")
-	for d: String in ["Plate1", "Plate2", "Bowl", "Cup", "StrangeCup"]:
+	for d: String in ["Bowl", "Plate2", "Plate1", "Cup", "StrangeCup"]:  # take from the top of the pile
 		await pick("Dishes/" + d)
 		await use("Dishes/Faucet/Scrub")
 		await put("Dishes", "RackSlot")
@@ -137,10 +137,13 @@ func c_laundry() -> void:
 
 
 func c_eat() -> void:
-	await use("Eat/KettleUse/SwitchOn")
+	await use("Eat/Kettle/Pick/SwitchOn")
 	await finish_timer("Eat/KettleTimer")
+	await pick("Eat/Kettle")
+	await use("Eat/CupNoodles/Pick/Pour")
+	await _wait_until(func() -> bool: return it.carried == null, 2.0)
+	check(Story.has(&"noodles_filled") and it.carried == null, "poured; the kettle went back on its base")
 	await pick("Eat/CupNoodles")
-	await use("Eat/KettleUse/Pour")
 	await put("Eat", "DeskSpot")
 	await finish_timer("Eat/NoodleTimer")
 	await use("Eat/CupNoodles/Pick/Eat")
@@ -162,7 +165,7 @@ func c_rubbish() -> void:
 
 
 func c_dress() -> void:
-	await use("Dress/Closet/Uniform")
+	await use("Dress/UniformUse/Uniform")
 	for n: String in ["Wallet", "NameTag", "Keys"]:
 		await pick("Dress/" + n)
 		await put("Dress/WorkBag", "BagSlot")

@@ -105,6 +105,13 @@ func place_on(spot: Node3D) -> void:
 	placed.emit(spot)
 
 
+## Pouring: run (or stop) the item's water streams.
+func set_pouring(on: bool) -> void:
+	for c: Node in find_children("*", "Node3D", true, false):
+		if c is JHWaterStream:
+			(c as JHWaterStream).forced = on
+
+
 func return_home() -> void:
 	carried = false
 	current_spot = null

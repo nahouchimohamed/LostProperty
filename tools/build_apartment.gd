@@ -36,11 +36,11 @@ const HINTS := {
 	"dishes": ["Faucet|nocarry|hide:tap_on", "Faucet|carry:dish_dirty", "RackUse|carry:dish_clean",
 		"Plate1|nocarry", "Plate2|nocarry", "Bowl|nocarry", "Cup|nocarry", "StrangeCup|nocarry"],
 	"laundry": ["BalconyDoorUse|nocarry|hide:balcony_open", "BasketUse|carry:laundry", "Shirt|nocarry", "Towel|nocarry", "Socks|nocarry"],
-	"eat": ["KettleUse|nocarry|hide:kettle_on", "CupNoodles|nocarry|hide:noodles_filled", "KettleUse|carry:noodles|hide:noodles_filled",
+	"eat": ["Kettle|nocarry|hide:kettle_on", "Kettle|nocarry|hide:noodles_filled", "CupNoodles|carry:kettle|hide:noodles_filled",
 		"DeskTop|carry:noodles", "CupNoodles|any|nocarry"],
 	"teeth": ["Basin|hide:face_washed", "BrushCup|hide:teeth_brushed"],
 	"rubbish": ["Bag|nocarry", "DoorFloor|carry:rubbish"],
-	"dress": ["Closet|hide:dressed", "WorkBag|carry:pack_item", "Wallet|nocarry", "NameTag|nocarry", "Keys|nocarry"],
+	"dress": ["UniformUse|hide:dressed", "WorkBag|carry:pack_item", "Wallet|nocarry", "NameTag|nocarry", "Keys|nocarry"],
 	"leave": ["Shoes|hide:shoes_on", "DoorHandle"],
 }
 
@@ -169,6 +169,31 @@ func carry_fit(item: Node3D, path: String, size_m: float, yaw_deg: float = 0.0, 
 	return fit(item, path, "Visual", item.global_position, size_m, yaw_deg, axis, tint, only_part, rot)
 
 
+## Save a small scene with one model fitted to `size_m`, centred on its origin: used as a tool in
+## the player's hand (JHInteractable.hand_tool).
+func tool_scene(path: String, out_name: String, size_m: float, tint: Material = null, rot: Vector3 = Vector3.ZERO) -> PackedScene:
+	var root := Node3D.new()
+	root.name = out_name
+	lvl.add_child(root)
+	var v := fit(root, path, "Model", Vector3.ZERO, size_m, 0.0, -1, tint, "", rot)
+	var b := aabb_of(v)
+	v.global_position -= b.get_center()
+	lvl.remove_child(root)
+	for c: Node in root.find_children("*", "", true, false):
+		if c.owner == lvl:
+			c.owner = root
+	v.owner = root
+	if tint != null:
+		root.set_editable_instance(v, true)
+	var ps := PackedScene.new()
+	ps.pack(root)
+	var out := DIR + "tools/" + out_name + ".tscn"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR + "tools"))
+	ResourceSaver.save(ps, out)
+	root.free()
+	return load(out) as PackedScene
+
+
 func placeholder(parent: Node, nm: String, size: Vector3, at: Vector3, yaw_deg: float = 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -230,6 +255,57 @@ func carry(parent: Node, script: String, nm: String, at: Vector3, box: Vector3, 
 
 
 ## Visual inside a carryable: a model scaled and centred so its bottom-centre is at the origin.
+## Where an item's spout is, in the item's own space: the vertex sticking out furthest sideways
+## among those above `min_height` (0..1 of the item's height). Used to place the pour stream.
+func spout_point(item: Node3D, min_height: float) -> Vector3:
+	var vis := item.get_node("Visual") as Node3D
+	var box := aabb_of(vis)
+	var c := box.get_center()
+	var best := c
+	var best_d := -1.0
+	for m: Node in vis.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		for si in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+				var w := mi.global_transform * v
+				if w.y < box.position.y + box.size.y * min_height:
+					continue
+				var d := Vector2(w.x - c.x, w.z - c.z).length()
+				if d > best_d:
+					best_d = d
+					best = w
+	return item.global_transform.affine_inverse() * best
+
+
+## A note stuck on a wall or door: paper with handwritten Japanese on it (translated when read).
+## `yaw_deg` turns the paper's front (+Z) toward the viewer; `wall_point` is where it touches.
+func note(parent: Node, nm: String, wall_point: Vector3, yaw_deg: float, size: Vector2, key: StringName, font_px: int, tilt_deg: float) -> Node3D:
+	var paper := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(size.x, size.y, 0.002)
+	paper.mesh = bm
+	paper.material_override = mats["paper"]
+	paper.rotation_degrees = Vector3(0, yaw_deg, tilt_deg)
+	paper.position = wall_point + Basis.from_euler(paper.rotation) * Vector3(0, 0, 0.0015)
+	add(parent, paper, nm)
+	var lab := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
+	lab.font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
+	lab.font_size = font_px
+	lab.pixel_size = 0.001
+	lab.modulate = Color(0.12, 0.14, 0.32)  # blue-black ballpoint ink
+	lab.outline_size = 0
+	lab.width = size.x * 0.84 / lab.pixel_size
+	lab.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lab.line_spacing = 4.0
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	# Label3D puts the text's left/top edge at its origin: start at the paper's top-left corner
+	lab.position = Vector3(-size.x * 0.42, size.y * 0.42, 0.0016)
+	lab.double_sided = false
+	add(paper, lab, "Writing")
+	return paper
+
+
 func carry_visual(item: Node3D, path: String, scale: float = 1.0, yaw_deg: float = 0.0, only_part: String = "") -> Node3D:
 	var v := instance(item, path, "Visual", Vector3.ZERO, yaw_deg, scale)
 	if only_part != "":
@@ -801,20 +877,9 @@ func _props() -> void:
 	fit(p, PP + "sponge/sponge.glb", "Sponge", Vector3(-6.74, 0.92, -5.12), 0.11, 0.0)
 	fit(p, PP + "soap_dispenser/soap_dispenser.glb", "SoapDispenser", Vector3(-9.25, 0.87, -5.8), 0.17, 0.0, 1)
 	fit(p, PP + "toilet_paper/toilet_paper.glb", "ToiletPaper", Vector3(-8.95, 0.62, -5.17), 0.17, 180.0, 1)
-	_box_mesh(p, "CalendarPaper", Vector3(-7.262, 1.3, -6.55), Vector3(-7.258, 1.72, -6.25), mats["paper"])
-	var cal := Label3D.new()
-	cal.text = "calendar_ja"  # translated at runtime (Label3D uses tr())
-	cal.font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
-	cal.font_size = 22
-	cal.pixel_size = 0.0018
-	cal.modulate = Color(0.1, 0.1, 0.1)
-	cal.outline_size = 0
-	cal.width = 260.0
-	cal.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	cal.position = Vector3(-7.255, 1.55, -6.4)
-	cal.rotation_degrees.y = 90.0
-	add(p, cal, "CalendarText")
-	var calb := use_body(p, "CalendarUse", Vector3(-7.26, 1.51, -6.4), Vector3(0.04, 0.42, 0.3))
+	# rubbish-day note on the wall by the kitchen (handwritten, translated when read)
+	note(p, "CalendarPaper", Vector3(-7.258, 1.5, -6.585), -90.0, Vector2(0.2, 0.27), &"calendar_ja", 28, 2.5)
+	var calb := use_body(p, "CalendarUse", Vector3(-7.27, 1.5, -6.56), Vector3(0.04, 0.3, 0.22))
 	interact(calb, "Read", {"prompt_key": &"prompt_read", "translation_key": &"calendar_ja"})
 
 
@@ -824,13 +889,21 @@ func _dirt_material() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	var n := NoiseTexture2D.new()
 	var fn := FastNoiseLite.new()
-	fn.frequency = 0.03
+	fn.frequency = 0.05
 	n.noise = fn
 	n.width = 128
 	n.height = 128
 	n.seamless = true
+	# patchy food stains: the noise becomes see-through except for its darker blotches
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 0))
+	ramp.set_offset(1, 1.0)
+	ramp.set_color(1, Color(0.85, 0.75, 0.55, 1))
+	ramp.add_point(0.6, Color(1, 1, 1, 0))
+	ramp.add_point(0.7, Color(1, 0.85, 0.6, 0.9))
+	n.color_ramp = ramp
 	m.albedo_texture = n
-	m.albedo_color = Color(0.32, 0.24, 0.12, 0.85)
+	m.albedo_color = Color(0.4, 0.25, 0.08, 1.0)  # food stains: dark enough to read under the green light
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.roughness = 1.0
 	m.uv1_triplanar = true
@@ -886,30 +959,34 @@ func _chores() -> Node3D:
 	var cat := node3d(ch, "CatFood")
 	var food := carry(cat, carry_script, "FoodTin", Vector3(-7.08, 1.075, -4.66), Vector3(0.13, 0.04, 0.08),
 		{"item_tag": &"cat_food", "prompt_key": &"prompt_take_food", "require_flags": lit, "pickup_sound": tin, "place_sound": tin})
-	carry_visual(food, PH + "long_life_food/long_life_food.gltf", 1.0, 0.0, "long_life_food_sardines")
-	var bowl := prop(cat, PH + "wooden_bowl_02/wooden_bowl_02.gltf", "FoodBowl", Vector3(-7.36, 0.0, -4.62))
+	carry_fit(food, PP + "cat_food_cans/cat_food_cans.glb", 0.13)
+	var bowl := fit(cat, PP + "pet_bowl_food/pet_bowl_food.glb", "FoodBowl", Vector3(-7.36, 0.0, -4.62), 0.2)
+	lvl.set_editable_instance(bowl, true)
+	for mi: Node in bowl.find_children("*", "MeshInstance3D", true, false):
+		(mi as Node3D).visible = not String(mi.name).begins_with("Sphere")
 	var bb := use_body(cat, "FoodBowlUse", Vector3(-7.38, 0.12, -4.62), Vector3(0.24, 0.26, 0.22))
-	var fill_food := interact(bb, "Fill", {"prompt_key": &"prompt_fill_bowl", "mode": 3, "hold_time": 2.4, "zone_start": 0.55, "zone_end": 0.82,
-		"require_item": &"cat_food", "consume_item": true, "fail_thought_key": &"thought_too_much_food", "fail_sound": tin,
+	var fill_food := interact(bb, "Fill", {"prompt_key": &"prompt_fill_bowl", "mode": 1, "hold_time": 2.4, "pour_tilt_deg": 75.0,
+		"require_item": &"cat_food", "consume_item": true,
 		"set_flags": PackedStringArray(["cat_food_in_bowl"]), "forbid_flags": PackedStringArray(["cat_food_in_bowl"]), "emit_event": &"cat_go_bowl",
 		"hold_loop_sound": fs("496279_cat_eating"), "volume_db": -6.0, "thought_key": &"thought_cat_fed"})
-	var food_in := instance(cat, PH + "long_life_food/long_life_food.gltf", "FoodInBowl", Vector3.ZERO)
-	lvl.set_editable_instance(food_in, true)
-	for mi: Node in food_in.find_children("*", "MeshInstance3D", true, false):
-		(mi as Node3D).visible = String(mi.name).begins_with("long_life_food_sardines")
-	var fb := aabb_of(food_in)
-	food_in.global_position += Vector3(-7.36, 0.035, -4.62) - Vector3(fb.get_center().x, fb.position.y, fb.get_center().z)
+	# the food: the same bowl model with only its kibble shown, inside a holder that grows from the bottom
+	var food_in := node3d(cat, "FoodInBowl", Vector3(-7.36, 0.0, -4.62))
+	var kib := instance(food_in, PP + "pet_bowl_food/pet_bowl_food.glb", "Kibble", Vector3.ZERO)
+	kib.global_transform = bowl.global_transform
+	lvl.set_editable_instance(kib, true)
+	for mi: Node in kib.find_children("*", "MeshInstance3D", true, false):
+		(mi as Node3D).visible = String(mi.name).begins_with("Sphere")
 	reactor(cat, "FoodShown", {"when_flags": PackedStringArray(["cat_food_in_bowl"]), "show_nodes": [NodePath("../" + str(cat.get_path_to(food_in)))]})
 	food_in.visible = false
-	var pv := scripted(Node.new(), "res://addons/jhorror_core/interaction/progress_visual.gd", {"scale_from": Vector3(0.4, 0.1, 0.4), "scale_to": Vector3(1.1, 1.3, 1.1), "keep_flag": &"cat_food_in_bowl"})
+	var pv := scripted(Node.new(), "res://addons/jhorror_core/interaction/progress_visual.gd", {"scale_from": Vector3(1, 0.05, 1), "scale_to": Vector3.ONE, "keep_flag": &"cat_food_in_bowl"})
 	add(cat, pv, "FoodPile")
 	setp(pv, "interactable", pv.get_path_to(fill_food))
 	setp(pv, "target", pv.get_path_to(food_in))
-	var wbowl := prop(cat, PH + "wooden_bowl_01/wooden_bowl_01.gltf", "WaterBowl", Vector3(-7.36, 0.0, -4.38), 0.0, 0.6)
+	var wbowl := fit(cat, PP + "pet_bowl/pet_bowl.glb", "WaterBowl", Vector3(-7.36, 0.0, -4.36), 0.2)
 	var water := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
-	disc.top_radius = 0.075
-	disc.bottom_radius = 0.07
+	disc.top_radius = 0.066
+	disc.bottom_radius = 0.06
 	disc.height = 0.005
 	water.mesh = disc
 	var wm := StandardMaterial3D.new()
@@ -917,12 +994,12 @@ func _chores() -> Node3D:
 	wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	wm.roughness = 0.02
 	water.material_override = wm
-	water.position = Vector3(-7.36, 0.04, -4.38)
+	water.position = Vector3(-7.36, 0.04, -4.36)
 	water.visible = false
 	add(cat, water, "WaterSurface")
 	var wb := use_body(cat, "WaterBowlUse", Vector3(-7.38, 0.12, -4.38), Vector3(0.24, 0.26, 0.22))
-	var fill_water := interact(wb, "Fill", {"prompt_key": &"prompt_fill_water", "mode": 3, "hold_time": 2.0, "zone_start": 0.6, "zone_end": 0.88,
-		"require_item": &"jug", "require_flags": PackedStringArray(["jug_full"]), "fail_thought_key": &"thought_spilled_water",
+	var fill_water := interact(wb, "Fill", {"prompt_key": &"prompt_fill_water", "mode": 1, "hold_time": 2.4, "pour_tilt_deg": 55.0,
+		"require_item": &"jug", "require_flags": PackedStringArray(["jug_full"]),
 		"set_flags": PackedStringArray(["water_filled"]), "clear_flags": PackedStringArray(["jug_full"]), "forbid_flags": PackedStringArray(["water_filled"]),
 		"hold_loop_sound": tap_snd, "volume_db": -10.0, "hide_when_unavailable": true})
 	var pvw := scripted(Node.new(), "res://addons/jhorror_core/interaction/progress_visual.gd", {"scale_from": Vector3(0.7, 1, 0.7), "scale_to": Vector3(1.05, 1, 1.05),
@@ -934,21 +1011,13 @@ func _chores() -> Node3D:
 	var jug := carry(cat, carry_script, "Jug", Vector3(-6.75, 1.075, -4.62), Vector3(0.28, 0.21, 0.17),
 		{"item_tag": &"jug", "prompt_key": &"prompt_take_jug", "require_flags": lit, "pickup_sound": soft, "place_sound": soft, "hold_position": Vector3(0.16, -0.22, -0.45)}, 90.0)
 	carry_visual(jug, PH + "jug_01/jug_01.gltf")
+	var js := Node3D.new()
+	js.position = spout_point(jug, 0.85)
+	add(jug, scripted(js, "res://addons/jhorror_core/visuals/water_stream.gd", {"length": 0.35, "radius": 0.007}), "PourStream")
 	jug.position.z = -4.45
 	jug.position.x = -6.9
 	# memo on the fridge door (Japanese, translated when read)
-	var memo := Label3D.new()
-	memo.text = "memo_komugi"
-	memo.font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
-	memo.font_size = 20
-	memo.pixel_size = 0.0016
-	memo.modulate = Color(0.08, 0.08, 0.12)
-	memo.width = 140.0
-	memo.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	memo.position = Vector3(-7.245, 0.95, -4.72)
-	memo.rotation_degrees.y = -90.0
-	add(cat, memo, "FridgeMemo")
-	_box_mesh(cat, "MemoPaper", Vector3(-7.246, 0.87, -4.785), Vector3(-7.242, 1.03, -4.655), mats["paper"])
+	note(cat, "MemoPaper", Vector3(-7.242, 0.95, -4.72), -90.0, Vector2(0.14, 0.17), &"memo_komugi", 22, -3.0)
 	var mb := use_body(cat, "MemoUse", Vector3(-7.25, 0.95, -4.72), Vector3(0.04, 0.18, 0.15))
 	interact(mb, "Read", {"prompt_key": &"prompt_read", "translation_key": &"memo_komugi"})
 
@@ -957,19 +1026,28 @@ func _chores() -> Node3D:
 	var dish_script := "res://game/scripts/dish.gd"
 	var dirt := _dirt_material()
 	var rack_path := SF + "dish_rack_with_dishes/scene.gltf"
-	var parts := [["Plate1", "DishPlateA", Vector3(-6.98, 0.66, -5.36), 0.0], ["Plate2", "DishPlateB", Vector3(-6.95, 0.69, -5.25), 30.0],
-		["Bowl", "DishBowl", Vector3(-7.02, 0.66, -5.45), 0.0], ["Cup", "DishCup", Vector3(-6.9, 0.66, -5.48), 0.0],
-		["StrangeCup", "DishCup", Vector3(-7.06, 0.66, -5.18), 140.0]]
+	var parts := [["Plate1", "DishPlateA", Vector3(-6.98, 0.66, -5.36), 0.0], ["Plate2", "DishPlateB", Vector3(-6.98, 0.69, -5.36), 0.0],
+		["Bowl", "DishBowl", Vector3(-6.98, 0.66, -5.36), 0.0], ["Cup", "DishCup", Vector3(-6.9, 0.66, -5.12), 0.0],
+		["StrangeCup", "DishCup", Vector3(-7.05, 0.66, -5.6), 140.0]]
+	# plates and bowl stacked in the sink, cups standing beside the stack (nothing cuts through anything)
+	var stack_top := 0.66
 	for p: Array in parts:
 		var nm: String = p[0]
 		var size := Vector3(0.2, 0.08, 0.2) if nm.begins_with("Plate") else Vector3(0.12, 0.12, 0.12)
 		var d := carry(dish, dish_script, nm, p[2], size, {"item_tag": &"dish_dirty", "clean_tag": &"dish_clean", "dirt_material": dirt,
 			"prompt_key": &"prompt_take_dish", "require_flags": lit, "pickup_sound": plate, "place_sound": plate2, "hold_position": Vector3(0.1, -0.2, -0.4)}, p[3])
 		var v := carry_visual(d, rack_path, 1.0, 0.0, p[1])
+		var stacked := nm.begins_with("Plate") or nm == "Bowl"
+		if stacked:
+			d.global_position.y = stack_top
 		if nm.begins_with("Plate"):
-			v.rotation_degrees.z = 75.0  # lying flat in the sink
-			var b2 := aabb_of(v)
-			v.global_position += d.global_position - Vector3(b2.get_center().x, b2.position.y, b2.get_center().z)
+			v.rotation_degrees.z = 90.0  # lying flat in the sink
+		elif nm == "Bowl":
+			v.rotation_degrees.x = 180.0  # the rack keeps it upside down; open side up in the sink
+		var b2 := aabb_of(v)
+		v.global_position += d.global_position - Vector3(b2.get_center().x, b2.position.y, b2.get_center().z)
+		if stacked:
+			stack_top = aabb_of(v).end.y - 0.003
 		if nm == "StrangeCup":
 			setp(d, "first_pickup_thought_key", &"thought_strange_cup")
 			var dark := StandardMaterial3D.new()
@@ -998,9 +1076,10 @@ func _chores() -> Node3D:
 	# tap + scrubbing on the faucet
 	var tb := use_body(dish, "Faucet", Vector3(-6.86, 0.98, -5.31), Vector3(0.22, 0.2, 0.16))
 	interact(tb, "Scrub", {"prompt_key": &"prompt_scrub", "mode": 2, "require_item": &"dish_dirty", "require_flags": PackedStringArray(["tap_on"]),
-		"hold_loop_sound": fs("402166_washing_dishes"), "volume_db": -4.0, "pulse_sound": plate})
-	interact(tb, "FillJug", {"prompt_key": &"prompt_fill_jug", "mode": 3, "hold_time": 2.2, "zone_start": 0.65, "zone_end": 0.9, "require_item": &"jug",
-		"require_flags": PackedStringArray(["tap_on"]), "forbid_flags": PackedStringArray(["jug_full", "water_filled"]), "fail_thought_key": &"thought_jug_overflow",
+		"hold_loop_sound": fs("402166_washing_dishes"), "volume_db": -4.0, "pulse_sound": plate, "focus_carried": true, "focus_position": Vector3(0.0, -0.17, -0.42), "focus_rotation_deg": Vector3(62, 0, 0),
+		"hand_tool": tool_scene(PP + "sponge/sponge.glb", "sponge_tool", 0.09), "hand_tool_offset": Vector3(0.02, -0.122, -0.36), "hand_tool_rotation_deg": Vector3(62, 20, 0)})
+	interact(tb, "FillJug", {"prompt_key": &"prompt_fill_jug", "mode": 1, "hold_time": 2.2, "focus_carried": true, "require_item": &"jug",
+		"require_flags": PackedStringArray(["tap_on"]), "forbid_flags": PackedStringArray(["jug_full", "water_filled"]),
 		"set_flags": PackedStringArray(["jug_full"]), "volume_db": -6.0})
 	interact(tb, "Tap", {"prompt_key": &"prompt_tap", "toggle_flag": &"tap_on", "use_sound": click, "require_flags": lit, "emit_event": &"tap_used"})
 	var tap_loop := AudioStreamPlayer3D.new()
@@ -1014,13 +1093,15 @@ func _chores() -> Node3D:
 
 	# --- laundry ---
 	var lau := node3d(ch, "Laundry")
-	var crate := prop(lau, PH + "plastic_crate_02/plastic_crate_02.gltf", "Basket", Vector3(-8.1, 0.0, -0.45))
-	var cb := use_body(lau, "BasketUse", Vector3(-8.1, 0.15, -0.45), Vector3(0.52, 0.3, 0.42))
+	# laundry basket at the foot of the bed (fold the washing on the bed), out of the walkway
+	var crate := fit(lau, PH + "wicker_basket_01/wicker_basket_01.gltf", "Basket", Vector3(-7.22, 0.69, -1.15), 0.44, 90.0)
+	var cbox := aabb_of(crate)
+	var cb := use_body(lau, "BasketUse", cbox.get_center() + Vector3(0, 0.05, 0), cbox.size + Vector3(0.04, 0.12, 0.04))
 	for i in 3:
 		var nm: String = ["Shirt", "Towel", "Socks"][i]
 		var at := Vector3(-8.6 + i * 0.55, [1.15, 1.27, 1.62][i], 0.75)
 		var sz: Vector3 = [Vector3(0.5, 0.5, 0.1), Vector3(0.36, 0.5, 0.08), Vector3(0.32, 0.22, 0.06)][i]
-		var item := carry(lau, carry_script, nm, at, sz, {"item_tag": &"laundry", "prompt_key": &"prompt_take_laundry", "pickup_sound": cloth, "place_sound": cloth2,
+		var item := carry(lau, "res://game/scripts/laundry_item.gd", nm, at, sz, {"item_tag": &"laundry", "prompt_key": &"prompt_take_laundry", "pickup_sound": cloth, "place_sound": cloth2,
 			"hold_position": Vector3(0.0, -0.3, -0.5)})
 		match nm:
 			"Shirt":
@@ -1032,9 +1113,25 @@ func _chores() -> Node3D:
 			"Socks":
 				carry_fit(item, PP + "socks/socks.glb", 0.3, 0.0, -1, mats["sock"])
 				for k in 3:
-					var peg := fit(item, PP + "clothespin/clothespin.glb", "Peg%d" % k, item.global_position + Vector3(-0.1 + k * 0.1, 0.2, 0), 0.06, 90.0, -1, null, "", Vector3(90, 0, 0))
+					fit(item, PP + "clothespin/clothespin.glb", "Peg%d" % k, item.global_position + Vector3(-0.1 + k * 0.1, 0.2, 0), 0.06, 90.0, -1, null, "", Vector3(90, 0, 0))
+		# folded version, shown once the item lies in the basket
+		var hanging: Array[NodePath] = []
+		for c: Node in item.get_children():
+			if c is Node3D and c.name != "Pick":
+				hanging.append(NodePath(String(c.name)))
+		var folded: Node3D
+		match nm:
+			"Shirt":
+				folded = fit(item, PP + "tshirt_folded/tshirt_folded.glb", "Folded", item.global_position, 0.3, 0.0, -1, mats["shirt"])
+			"Towel":
+				folded = fit(item, PP + "towels_folded/towels_folded.glb", "Folded", item.global_position, 0.3, 0.0, 2)
+			"Socks":
+				folded = fit(item, PP + "socks/socks.glb", "Folded", item.global_position, 0.16, 0.0, -1, mats["sock"], "", Vector3(90, 0, 0))
+		folded.visible = false
+		setp(item, "folded_node", NodePath("Folded"))
+		setp(item, "hanging_nodes", hanging)
 		var spot := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
-		spot.position = Vector3(-8.25 + i * 0.15, 0.1 + i * 0.03, -0.45)
+		spot.position = Vector3(cbox.get_center().x, cbox.position.y + 0.04 + i * 0.045, cbox.get_center().z - 0.08 + i * 0.08)
 		setp(spot, "accept_tags", PackedStringArray(["laundry"]))
 		setp(spot, "prompt_key", &"prompt_put_basket")
 		setp(spot, "add_counter", &"laundry_in")
@@ -1047,12 +1144,15 @@ func _chores() -> Node3D:
 
 	# --- eat: kettle on the fridge, cup noodles on the counter, eat at the desk ---
 	var eat := node3d(ch, "Eat")
-	var kettle := prop(eat, PH + "vintage_electric_kettle/vintage_electric_kettle.gltf", "Kettle", Vector3(-6.92, 1.07, -4.88), -90.0, 0.75)
-	var kb := use_body(eat, "KettleUse", Vector3(-6.92, 1.18, -4.88), Vector3(0.22, 0.24, 0.26))
-	var pour := interact(kb, "Pour", {"prompt_key": &"prompt_pour", "mode": 3, "hold_time": 2.6, "zone_start": 0.68, "zone_end": 0.88, "require_item": &"noodles",
-		"require_flags": PackedStringArray(["kettle_boiled"]), "fail_thought_key": &"thought_overfilled",
-		"forbid_flags": PackedStringArray(["noodles_filled"]), "set_flags": PackedStringArray(["noodles_filled"]), "hold_loop_sound": tap_snd, "volume_db": -12.0, "thought_key": &"thought_noodles_wait"})
-	interact(kb, "SwitchOn", {"prompt_key": &"prompt_kettle", "set_flags": PackedStringArray(["kettle_on"]), "forbid_flags": PackedStringArray(["kettle_on"]), "require_flags": lit, "use_sound": click})
+	var kettle := carry(eat, carry_script, "Kettle", Vector3(-6.92, 1.07, -4.88), Vector3(0.2, 0.22, 0.24),
+		{"item_tag": &"kettle", "prompt_key": &"prompt_take_kettle", "require_flags": PackedStringArray(["kettle_boiled"]), "pickup_sound": soft, "place_sound": soft,
+		"hold_position": Vector3(0.14, -0.24, -0.45)}, -90.0)
+	carry_visual(kettle, PH + "vintage_electric_kettle/vintage_electric_kettle.gltf", 0.75)
+	var kst := Node3D.new()
+	kst.position = spout_point(kettle, 0.35)
+	add(kettle, scripted(kst, "res://addons/jhorror_core/visuals/water_stream.gd", {"length": 0.3, "radius": 0.006, "tint": Color(0.85, 0.88, 0.9, 0.45)}), "PourStream")
+	interact(kettle.get_node("Pick"), "SwitchOn", {"prompt_key": &"prompt_kettle", "set_flags": PackedStringArray(["kettle_on"]), "forbid_flags": PackedStringArray(["kettle_on"]), "require_flags": lit, "use_sound": click})
+	kettle.get_node("Pick").move_child(kettle.get_node("Pick/SwitchOn"), 0)
 	var boil := AudioStreamPlayer3D.new()
 	boil.bus = &"SFX"
 	boil.position = Vector3(-6.92, 1.15, -4.88)
@@ -1072,29 +1172,73 @@ func _chores() -> Node3D:
 	setp(nt, "thought_key", &"thought_noodles_ready")
 	add(eat, nt, "NoodleTimer")
 	var nood := carry(eat, carry_script, "CupNoodles", Vector3(-6.94, 0.92, -5.67), Vector3(0.16, 0.07, 0.16),
-		{"item_tag": &"noodles", "prompt_key": &"prompt_take_noodles", "require_flags": lit, "pickup_sound": soft, "place_sound": soft})
-	carry_visual(nood, PH + "wooden_bowl_01/wooden_bowl_01.gltf", 0.5)
-	var ramen := fit(nood, PP + "ramen/ramen.glb", "Ramen", nood.global_position, 0.15)
-	ramen.visible = false
-	# reactors work both ways: while this is off the plain bowl shows, while on the ramen shows
-	reactor(nood, "RamenShown", {"when_flags": PackedStringArray(["noodles_ready"]), "unless_flags": PackedStringArray(["ate"]), "show_nodes": [NodePath("../Ramen")], "hide_nodes": [NodePath("../Visual")]})
+		{"item_tag": &"noodles", "prompt_key": &"prompt_take_noodles", "require_flags": lit, "forbid_flags": PackedStringArray(["ate"]), "pickup_sound": soft, "place_sound": soft})
+	var pour := interact(nood.get_node("Pick"), "Pour", {"prompt_key": &"prompt_pour", "mode": 1, "hold_time": 2.6, "pour_tilt_deg": 50.0, "require_item": &"kettle",
+		"require_flags": PackedStringArray(["kettle_boiled"]), "forbid_flags": PackedStringArray(["noodles_filled"]), "set_flags": PackedStringArray(["noodles_filled"]),
+		"hold_loop_sound": tap_snd, "volume_db": -12.0, "thought_key": &"thought_noodles_wait", "emit_event": &"poured"})
+	carry_fit(nood, PP + "ramen/ramen.glb", 0.15)
+	# after eating, the bowl is put away
+	reactor(nood, "Finished", {"when_flags": PackedStringArray(["ate"]), "hide_nodes": [NodePath("../Visual")]})
+	var nsteam := GPUParticles3D.new()
+	nsteam.amount = 14
+	nsteam.lifetime = 2.2
+	nsteam.position = Vector3(0, 0.07, 0)
+	var spm := ParticleProcessMaterial.new()
+	spm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	spm.emission_sphere_radius = 0.04
+	spm.direction = Vector3.UP
+	spm.spread = 12.0
+	spm.initial_velocity_min = 0.04
+	spm.initial_velocity_max = 0.08
+	spm.gravity = Vector3(0, 0.02, 0)
+	spm.scale_min = 0.6
+	spm.scale_max = 1.4
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0.0))
+	fade.set_color(1, Color(1, 1, 1, 0.0))
+	fade.add_point(0.25, Color(1, 1, 1, 0.22))
+	var ft := GradientTexture1D.new()
+	ft.gradient = fade
+	spm.color_ramp = ft
+	nsteam.process_material = spm
+	var steam_q := QuadMesh.new()
+	steam_q.size = Vector2(0.06, 0.06)
+	var stm := StandardMaterial3D.new()
+	stm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	stm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	stm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	stm.vertex_color_use_as_albedo = true
+	var soft_dot := GradientTexture2D.new()
+	soft_dot.fill = GradientTexture2D.FILL_RADIAL
+	soft_dot.fill_from = Vector2(0.5, 0.5)
+	soft_dot.fill_to = Vector2(1.0, 0.5)
+	var sg := Gradient.new()
+	sg.set_color(0, Color(1, 1, 1, 1))
+	sg.set_color(1, Color(1, 1, 1, 0))
+	soft_dot.gradient = sg
+	stm.albedo_texture = soft_dot
+	steam_q.material = stm
+	nsteam.draw_pass_1 = steam_q
+	nsteam.visible = false
+	add(nood, nsteam, "Steam")
+	reactor(nood, "Steaming", {"when_flags": PackedStringArray(["noodles_filled"]), "unless_flags": PackedStringArray(["ate"]), "show_nodes": [NodePath("../Steam")]})
 	var broth := MeshInstance3D.new()
 	var bd := CylinderMesh.new()
-	bd.top_radius = 0.066
-	bd.bottom_radius = 0.06
-	bd.height = 0.004
+	bd.top_radius = 0.06
+	bd.bottom_radius = 0.05
+	bd.height = 0.003
 	broth.mesh = bd
 	var bm := StandardMaterial3D.new()
-	bm.albedo_color = Color(0.55, 0.36, 0.16, 0.92)
+	bm.albedo_color = Color(0.62, 0.42, 0.2, 0.55)
 	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	bm.roughness = 0.15
 	broth.material_override = bm
-	broth.position = Vector3(0, 0.035, 0)
+	broth.position = Vector3(0, 0.062, 0)
 	broth.visible = false
 	add(nood, broth, "Broth")
-	reactor(nood, "BrothShown", {"when_flags": PackedStringArray(["noodles_filled"]), "unless_flags": PackedStringArray(["ate", "noodles_ready"]), "show_nodes": [NodePath("../Broth")]})
+	reactor(nood, "BrothShown", {"when_flags": PackedStringArray(["noodles_filled"]), "unless_flags": PackedStringArray(["ate"]), "show_nodes": [NodePath("../Broth")]})
 	var pvb := scripted(Node.new(), "res://addons/jhorror_core/interaction/progress_visual.gd", {"scale_from": Vector3(0.6, 1, 0.6), "scale_to": Vector3(1.05, 1, 1.05),
-		"offset_from": Vector3(0, -0.025, 0), "offset_to": Vector3(0, 0.006, 0), "keep_flag": &"noodles_filled"})
+		"offset_from": Vector3(0, -0.018, 0), "offset_to": Vector3(0, 0.0, 0), "keep_flag": &"noodles_filled"})
 	add(nood, pvb, "BrothRise")
 	setp(pvb, "interactable", pvb.get_path_to(pour))
 	setp(pvb, "target", NodePath("../Broth"))
@@ -1102,6 +1246,7 @@ func _chores() -> Node3D:
 		"forbid_flags": PackedStringArray(["ate"]), "set_flags": PackedStringArray(["ate"]), "emit_event": &"eating", "pulse_sound": fs("382576_slurping_ramen"), "volume_db": -4.0, "thought_key": &"thought_ate"})
 	# the eat interactable must be checked before "pick up": move it first in the target list
 	nood.get_node("Pick").move_child(nood.get_node("Pick/Eat"), 0)
+	nood.get_node("Pick").move_child(nood.get_node("Pick/Pour"), 0)
 	var desk_b := use_body(eat, "DeskTop", Vector3(-9.1, 0.78, -0.55), Vector3(0.34, 0.06, 0.34))
 	var ds := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
 	ds.position = Vector3(-9.1, 0.755, -0.55)
@@ -1116,7 +1261,7 @@ func _chores() -> Node3D:
 	var wash := node3d(ch, "Wash")
 	var sb := use_body(wash, "Basin", Vector3(-9.15, 0.88, -5.56), Vector3(0.4, 0.08, 0.4))
 	var _wf := interact(sb, "WashFace", {"prompt_key": &"prompt_wash_face", "mode": 4, "mash_presses": 5, "mash_decay": 0.1, "set_flags": PackedStringArray(["face_washed"]),
-		"forbid_flags": PackedStringArray(["face_washed"]), "require_flags": lit, "hold_loop_sound": tap_snd, "volume_db": -6.0, "pulse_sound": soft, "emit_event": &"face_splash"})
+		"forbid_flags": PackedStringArray(["face_washed"]), "require_flags": lit, "hold_loop_sound": tap_snd, "volume_db": -6.0, "pulse_sound": soft, "pulse_event": &"hud_splash"})
 	var ws := Node3D.new()
 	ws.position = Vector3(-9.17, 0.9, -5.555)
 	add(wash, scripted(ws, "res://addons/jhorror_core/visuals/water_stream.gd", {"length": 0.16}), "BasinWater")
@@ -1146,7 +1291,8 @@ func _chores() -> Node3D:
 	var cub := use_body(cup, "Use", Vector3(0, 0.1, 0), Vector3(0.12, 0.22, 0.12))
 	interact(cub, "Brush", {"prompt_key": &"prompt_brush", "mode": 2, "hold_time": 2.5, "set_flags": PackedStringArray(["teeth_brushed"]),
 		"forbid_flags": PackedStringArray(["teeth_brushed"]), "require_flags": lit, "thought_key": &"thought_two_brushes", "hold_loop_sound": tap_snd, "volume_db": -14.0,
-		"pulse_sound": sfx(KN + "interface_sounds/Audio/scratch_002.ogg")})
+		"pulse_sound": sfx(KN + "interface_sounds/Audio/scratch_002.ogg"),
+		"hand_tool": tool_scene(PP + "toothbrush/toothbrush.glb", "toothbrush_tool", 0.17, mats["brush_blue"]), "hand_tool_offset": Vector3(0.04, -0.11, -0.3), "hand_tool_rotation_deg": Vector3(0, 60, 15)})
 
 	var ws2 := Node3D.new()
 	ws2.position = Vector3(-9.17, 0.9, -5.555)
@@ -1176,11 +1322,15 @@ func _chores() -> Node3D:
 
 	# --- get dressed and pack ---
 	var dr := node3d(ch, "Dress")
-	var clb := use_body(dr, "Closet", Vector3(-8.84, 1.15, -3.53), Vector3(1.16, 2.2, 0.06))
+	# the work shirt hangs on the closet front, on a hanger hooked over the door top
+	var uni := node3d(dr, "Uniform", Vector3(-8.62, 1.32, -3.47))
+	var uh := fit(uni, PP + "clothes_hanger/clothes_hanger.glb", "Hanger", uni.global_position, 0.42)
+	uh.position.y += 0.45
+	fit(uni, PP + "tshirt/tshirt.glb", "Shirt", uni.global_position, 0.52, 0.0, 1, mats["uniform"])
+	var clb := use_body(dr, "UniformUse", Vector3(-8.62, 1.6, -3.45), Vector3(0.55, 0.75, 0.12))
+	reactor(dr, "UniformTaken", {"when_flags": PackedStringArray(["dressed"]), "hide_nodes": [NodePath("../Uniform")]})
 	interact(clb, "Uniform", {"prompt_key": &"prompt_uniform", "mode": 1, "hold_time": 2.0, "set_flags": PackedStringArray(["dressed"]),
 		"forbid_flags": PackedStringArray(["dressed"]), "require_flags": lit, "emit_event": &"dressing", "thought_key": &"thought_dressed", "hold_loop_sound": cloth})
-	var jacket := fit(dr, PP + "jacket/jacket.glb", "UniformJacket", Vector3(-8.55, 0.72, -3.5), 0.62, 90.0, -1, mats["uniform"])
-	reactor(dr, "JacketTaken", {"when_flags": PackedStringArray(["dressed"]), "hide_nodes": [NodePath("../" + str(dr.get_path_to(jacket)))]})
 	var bag2 := node3d(dr, "WorkBag", Vector3(-8.7, 0.0, -1.05), 20.0)
 	fit(bag2, PP + "backpack/backpack.glb", "Backpack", bag2.global_position, 0.38, 20.0, 1, mats["bag"])
 	var wbb := use_body(bag2, "Use", Vector3(0, 0.15, 0), Vector3(0.42, 0.32, 0.2))
@@ -1343,6 +1493,10 @@ func _markers() -> void:
 	_marker(m, "Shot_Counter", Vector3(-7.75, 0.0, -5.35), -90.0)
 	_marker(m, "Shot_Phone", Vector3(-7.9, 0.0, -0.95), -90.0)
 	_marker(m, "Shot_Laundry", Vector3(-8.0, 0.0, -0.4), 180.0)
+	_marker(m, "Shot_CatBowls", Vector3(-7.75, 0.0, -4.0), -32.0)
+	_marker(m, "Shot_Basket", Vector3(-8.2, 0.0, -2.4), -126.0)
+	_marker(m, "Shot_Closet", Vector3(-8.5, 0.0, -2.2), 0.0)
+	_marker(m, "Shot_Shoes", Vector3(-7.75, 0.0, -6.7), 0.0)
 	_marker(m, "Shot_TV", Vector3(-8.3, 0.0, -2.45), -90.0)
 	_marker(m, "Shot_Balcony", Vector3(-7.9, 0.0, 0.7), 0.0)
 	_marker(m, "Shot_FromBalcony", Vector3(-8.0, 0.0, 0.9), 180.0 + 180.0)

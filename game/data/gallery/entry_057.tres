@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_20tk7"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/402166_washing_dishes/402166__mickael_leroi__wash-the-dishes.wav" id="2_hui5x"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/336368_tap_running/336368__jacksonml__sink-faucet-running.wav" id="2_hui5x"]
 
 [resource]
 script = ExtResource("1_20tk7")
-display_name = "washing dishes (sound): 402166__mickael_leroi__wash-the-d…"
-author = "Mickael_Leroi"
+display_name = "tap running (sound): 336368__jacksonml__sink-faucet-ru…"
+author = "JacksonML"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2017-09-14 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2016-02-13 (before 2022)"
 sound = ExtResource("2_hui5x")

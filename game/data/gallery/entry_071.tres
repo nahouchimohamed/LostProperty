@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_kfxrr"]
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_1amg0"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/593082_distant_train/593082__funwithsound__train-passing-by-146-with-engine-horn-distant.mp3" id="2_ieu3u"]
 
 [resource]
-script = ExtResource("1_kfxrr")
-display_name = "House_[bed]"
-author = "yuuuusukeeee"
-licence = "CC BY 4.0"
-ai_evidence = "AI: AI: no evidence; published 2022-09-29, author has long consistent portfolio"
-scene_path = "res://game/assets/sketchfab/house_bed/scene.gltf"
+script = ExtResource("1_1amg0")
+display_name = "distant train (sound): 593082__funwithsound__train-passi…"
+author = "FunWithSound"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2021-10-21 (before 2022)"
+sound = ExtResource("2_ieu3u")

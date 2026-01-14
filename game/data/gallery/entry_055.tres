@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_1o5kf"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/382576_slurping_ramen/382576__macdaddyno1__slur-slurpa-family-eating-ramen-noodles.mp3" id="2_6dnue"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/126039_kettle_boiling/126039__mhtaylor67__electric-kettle-boiling.wav" id="2_6dnue"]
 
 [resource]
 script = ExtResource("1_1o5kf")
-display_name = "slurping ramen (sound): 382576__macdaddyno1__slur-slurpa-…"
-author = "macdaddyno1"
+display_name = "kettle boiling (sound): 126039__mhtaylor67__electric-kett…"
+author = "mhtaylor67"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2017-03-01 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2011-08-05 (before 2022)"
 sound = ExtResource("2_6dnue")

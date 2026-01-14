@@ -52,6 +52,26 @@ var _mg: Control
 var _mg_label: Label
 var _mg_state: Dictionary = {}
 var _interactor: Node
+var _splash: ColorRect
+var _splash_tween: Tween
+
+const SPLASH_SHADER := """
+shader_type canvas_item;
+uniform float amount = 0.0;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void fragment() {
+	vec2 g = SCREEN_UV * vec2(26.0, 15.0);
+	vec2 cell = floor(g);
+	vec2 f = fract(g) - 0.5 + (vec2(h(cell + 1.3), h(cell + 7.1)) - 0.5) * 0.5;
+	float r = 0.12 + h(cell) * 0.25;
+	float drop = smoothstep(r, r - 0.07, length(f)) * step(0.5, h(cell + 3.0));
+	vec2 uv = SCREEN_UV + f * drop * 0.04 * amount;
+	vec3 col = textureLod(screen_tex, uv, 1.5 * amount).rgb;
+	col = mix(col, col * vec3(0.85, 0.92, 1.0) + 0.06, amount * 0.5);
+	COLOR = vec4(col, amount);
+}
+"""
 
 
 func _ready() -> void:
@@ -62,6 +82,9 @@ func _ready() -> void:
 	EventBus.thought_requested.connect(show_thought)
 	EventBus.line_requested.connect(func(l: Resource) -> void: queue_line(l as JHDialogueLine))
 	EventBus.translation_requested.connect(show_translation)
+	EventBus.event.connect(func(id: StringName, _d: Dictionary) -> void:
+		if id == &"hud_splash":
+			splash())
 	EventBus.fade_requested.connect(fade_to)
 	EventBus.objectives_changed.connect(_refresh_note)
 	Settings.changed.connect(func(k: StringName) -> void:
@@ -132,6 +155,18 @@ func _build() -> void:
 	_mg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mg.draw.connect(_draw_minigame)
 	root.add_child(_mg)
+
+	_splash = ColorRect.new()
+	_splash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_splash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = SPLASH_SHADER
+	sm.shader = sh
+	_splash.material = sm
+	_splash.visible = false
+	root.add_child(_splash)
+	root.move_child(_splash, 0)
 
 	_thought = _label(30, Color(0.92, 0.92, 0.95))
 	_thought.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -453,6 +488,18 @@ func _draw_dot() -> void:
 		_dot.draw_circle(Vector2.ZERO, r, col)
 	if _progress > 0.0 and (_mg_state.is_empty() or int(_mg_state["mode"]) != JHInteractable.Mode.TIMING):
 		_dot.draw_arc(Vector2.ZERO, 14.0, -PI / 2, -PI / 2 + TAU * clampf(_progress, 0, 1), 32, Color(1, 1, 1, 0.95), 3.0, true)
+
+
+## Water on the "eyes": a short wet blur, used when splashing your face.
+func splash() -> void:
+	var m := _splash.material as ShaderMaterial
+	if _splash_tween != null:
+		_splash_tween.kill()
+	_splash.visible = true
+	m.set_shader_parameter(&"amount", 0.9)
+	_splash_tween = create_tween()
+	_splash_tween.tween_method(func(v: float) -> void: m.set_shader_parameter(&"amount", v), 0.9, 0.0, 1.6)
+	_splash_tween.tween_callback(func() -> void: _splash.visible = false)
 
 
 # --- thoughts, translations, objectives -------------------------------------

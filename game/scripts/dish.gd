@@ -24,6 +24,11 @@ func _apply_dirt() -> void:
 		else:
 			var mat := dirt_material.duplicate() as StandardMaterial3D
 			mat.albedo_color.a = (1.0 - clean_amount) * dirt_material.get(&"albedo_color").a
+			# models come in different units: size the stains to the dish, not to its raw numbers
+			if m.mesh != null:
+				var longest := m.mesh.get_aabb().get_longest_axis_size()
+				if longest > 0.0:
+					mat.uv1_scale = Vector3.ONE * (1.3 / longest)
 			m.material_overlay = mat
 
 

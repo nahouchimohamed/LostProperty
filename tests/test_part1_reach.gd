@@ -68,7 +68,19 @@ func test_everything_reachable() -> void:
 		if n.has_meta(&"jh_targets"):
 			bodies.append(n as CollisionObject3D)
 	var unreachable: PackedStringArray = []
+	# dishes stacked in the sink: a lower one is only reachable once the ones above are taken
+	var above := {"Chores/Dishes/Plate1/Pick": ["Chores/Dishes/Plate2/Pick", "Chores/Dishes/Bowl/Pick"],
+		"Chores/Dishes/Plate2/Pick": ["Chores/Dishes/Bowl/Pick"]}
 	for b: CollisionObject3D in bodies:
+		var lifted: Array[CollisionObject3D] = []
+		for path: String in above.get(String(lvl.get_path_to(b)), []):
+			var top := lvl.get_node(path) as CollisionObject3D
+			if top.collision_layer != 0:
+				top.set_meta(&"_layer", top.collision_layer)
+				top.collision_layer = 0
+				lifted.append(top)
+		if not lifted.is_empty():
+			await tree.physics_frame
 		var target := (b as Node3D).global_position
 		var ok := false
 		for c: Vector2i in walk:
@@ -82,6 +94,10 @@ func test_everything_reachable() -> void:
 			if not h.is_empty() and h["collider"] == b:
 				ok = true
 				break
+		for top: CollisionObject3D in lifted:
+			top.collision_layer = int(top.get_meta(&"_layer"))
+		if not lifted.is_empty():
+			await tree.physics_frame
 		if not ok:
 			unreachable.append(String(lvl.get_path_to(b)))
 	for u: String in unreachable:

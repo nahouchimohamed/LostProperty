@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_qd3h2")
-display_name = "Stationery Supplies (model)"
-author = "Mateusz Sadek"
+display_name = "Plastic Broom (model)"
+author = "L"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-03-24"
-scene_path = "res://game/assets/polyhaven/stationery_supplies/stationery_supplies.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-20"
+scene_path = "res://game/assets/polyhaven/plastic_broom/plastic_broom.gltf"

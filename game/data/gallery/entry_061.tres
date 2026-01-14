@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_827mq"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/508686_cat_high_meows/508686__megrez7274__snd_cathighmeows.wav" id="2_nuj0o"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/384487_phone_vibrating/384487__mobaudio__cell-phone-vibrate-glass_loopable.wav" id="2_nuj0o"]
 
 [resource]
 script = ExtResource("1_827mq")
-display_name = "cat high meows (sound): 508686__megrez7274__snd_cathighme…"
-author = "megrez7274"
+display_name = "phone vibrating (sound): 384487__mobaudio__cell-phone-vibr…"
+author = "mobaudio"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2020-03-12 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2017-03-17 (before 2022)"
 sound = ExtResource("2_nuj0o")

@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_okqtw"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/384487_phone_vibrating/384487__mobaudio__cell-phone-vibrate-glass_loopable.wav" id="2_hqfls"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/219372_water_in_pipes/219372__bushi3593__water-going-through-pipping.wav" id="2_hqfls"]
 
 [resource]
 script = ExtResource("1_okqtw")
-display_name = "phone vibrating (sound): 384487__mobaudio__cell-phone-vibr…"
-author = "mobaudio"
+display_name = "water in pipes (sound): 219372__bushi3593__water-going-th…"
+author = "bushi3593"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2017-03-17 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2014-02-17 (before 2022)"
 sound = ExtResource("2_hqfls")

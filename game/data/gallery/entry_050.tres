@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_h8wyf"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/126039_kettle_boiling/126039__mhtaylor67__electric-kettle-boiling.wav" id="2_85fm3"]
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_oetjf"]
 
 [resource]
-script = ExtResource("1_h8wyf")
-display_name = "kettle boiling (sound): 126039__mhtaylor67__electric-kett…"
-author = "mhtaylor67"
+script = ExtResource("1_oetjf")
+display_name = "Vintage Microwave (model)"
+author = "Adam Nekola"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2011-08-05 (before 2022)"
-sound = ExtResource("2_85fm3")
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-07-03"
+scene_path = "res://game/assets/polyhaven/vintage_microwave/vintage_microwave.gltf"

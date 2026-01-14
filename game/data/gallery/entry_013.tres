@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_fx6ws")
-display_name = "Key (model)"
+display_name = "Computer (model)"
 author = "Poly by Google"
 licence = "CC-BY 3.0"
-ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-11, long before generative 3D to…"
-scene_path = "res://game/assets/polypizza/key/key.glb"
+ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-23, long before generative 3D to…"
+scene_path = "res://game/assets/polypizza/computer/computer.glb"

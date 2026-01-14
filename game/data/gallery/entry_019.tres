@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_q18bp")
-display_name = "Tissue Box (model)"
-author = "CreativeTrio"
+display_name = "Slippers (model)"
+author = "Isa Lousberg"
 licence = "CC0 1.0"
-ai_evidence = "AI: Uploaded 2022-01-17; no AI statement on page; small hand-built low-poly mesh (102 tris) from an artist with a…"
-scene_path = "res://game/assets/polypizza/tissue_box/tissue_box.glb"
+ai_evidence = "AI: Uploaded 2024-09-06; no AI statement on page; small hand-built low-poly mesh (360 tris) from an artist with a…"
+scene_path = "res://game/assets/polypizza/slippers/slippers.glb"

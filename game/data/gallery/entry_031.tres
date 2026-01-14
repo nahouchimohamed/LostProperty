@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_rr5pq")
-display_name = "Jug 01 (model)"
+display_name = "Wicker Basket 01 (model)"
 author = "Kuutti Siitonen"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2022-08-26"
-scene_path = "res://game/assets/polyhaven/jug_01/jug_01.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2023-01-06"
+scene_path = "res://game/assets/polyhaven/wicker_basket_01/wicker_basket_01.gltf"

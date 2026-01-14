@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_45nr7")
-display_name = "Sponge (model)"
-author = "Poly by Google"
-licence = "CC-BY 3.0"
-ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-12, long before generative 3D to…"
-scene_path = "res://game/assets/polypizza/sponge/sponge.glb"
+display_name = "Ramen (model)"
+author = "Quaternius"
+licence = "CC0 1.0"
+ai_evidence = "AI: Uploaded 2023-05-05; no AI statement on page; small hand-built low-poly mesh (5582 tris) from an artist with …"
+scene_path = "res://game/assets/polypizza/ramen/ramen.glb"

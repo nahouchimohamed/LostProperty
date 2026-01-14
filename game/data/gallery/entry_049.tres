@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_1qvpb"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/110011_cat_meow/110011__tuberatanka__cat-meow.wav" id="2_si0kx"]
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_k5khw"]
 
 [resource]
-script = ExtResource("1_1qvpb")
-display_name = "cat meow (sound): 110011__tuberatanka__cat-meow"
-author = "tuberatanka"
+script = ExtResource("1_k5khw")
+display_name = "Vintage Electric Kettle (model)"
+author = "SV Garip"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2010-12-06 (before 2022)"
-sound = ExtResource("2_si0kx")
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-20"
+scene_path = "res://game/assets/polyhaven/vintage_electric_kettle/vintage_electric_kettle.gltf"

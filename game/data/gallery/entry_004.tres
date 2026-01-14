@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_2mj72")
-display_name = "Cell phone (model)"
-author = "Poly by Google"
+display_name = "T-Shirt folded (model)"
+author = "sirkitree"
 licence = "CC-BY 3.0"
-ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-09-18, long before generative 3D to…"
-scene_path = "res://game/assets/polypizza/cell_phone/cell_phone.glb"
+ai_evidence = "AI: Uploaded 2018-10-12, before generative 3D tools; artist with a long consistent low-poly history"
+scene_path = "res://game/assets/polypizza/tshirt_folded/tshirt_folded.glb"

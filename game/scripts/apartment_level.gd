@@ -142,6 +142,8 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			_peephole()
 		&"eating":
 			_dip_camera(0.55, 3.2)
+		&"poured":  # the kettle goes back on its base by itself
+			player.interactor.drop_carried_home()
 		&"dressing":
 			hud.fade_to(1.0, 0.5)
 			await get_tree().create_timer(1.4).timeout

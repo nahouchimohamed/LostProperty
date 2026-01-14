@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_1mqr8")
-display_name = "Backpack (model)"
-author = "Quaternius"
-licence = "CC0 1.0"
-ai_evidence = "AI: Uploaded 2021-08-26, before generative 3D tools; artist with a long consistent low-poly history"
-scene_path = "res://game/assets/polypizza/backpack/backpack.glb"
+display_name = "Dog bowl (model)"
+author = "Poly by Google"
+licence = "CC-BY 3.0"
+ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-23, long before generative 3D to…"
+scene_path = "res://game/assets/polypizza/pet_bowl/pet_bowl.glb"

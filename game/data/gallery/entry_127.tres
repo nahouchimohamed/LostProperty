@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_l456c"]
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_e0cyg"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/SAFE FROM STORM OUT SFX.wav" id="2_iuy6n"]
 
 [resource]
-script = ExtResource("1_l456c")
-display_name = "Long Life Food (model)"
-author = "Mia Pecina Zorko"
-licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-07-03. Labels are fic…"
-scene_path = "res://game/assets/polyhaven/long_life_food/long_life_food.gltf"
+script = ExtResource("1_e0cyg")
+display_name = "PSX Horror Music & SFX Pack: SAFE FROM STORM OUT SFX"
+author = "Pablo Alegría"
+licence = "Custom royalty-free, \"free to use in your games\", **credit required**. Commercial use not stated word-for-word (royalty-free)"
+ai_evidence = "AI: AI: no; page states \"100% Human-Created Content — No AI Used\""
+sound = ExtResource("2_iuy6n")

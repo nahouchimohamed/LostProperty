@@ -32,6 +32,23 @@ enum Mode { TAP, HOLD, SCRUB, TIMING, MASH }
 ## Shown when a TIMING attempt fails (too much / too little).
 @export var fail_thought_key: StringName = &""
 @export var fail_sound: AudioStream
+## Sent through EventBus.event on every MASH press / SCRUB stroke (e.g. "hud_splash").
+@export var pulse_event: StringName = &""
+
+@export_group("Action visuals")
+## A small scene shown in the player's hand while the action runs (a sponge, a toothbrush).
+## It wiggles with scrubbing. Its origin is where the hand holds it.
+@export var hand_tool: PackedScene
+@export var hand_tool_offset: Vector3 = Vector3(-0.1, -0.16, -0.36)
+@export var hand_tool_rotation_deg: Vector3 = Vector3.ZERO
+## Bring the carried item to the middle of the view while the action runs (scrubbing a plate).
+@export var focus_carried: bool = false
+## Where (in front of the eyes) and how turned the carried item is held while focused.
+@export var focus_position: Vector3 = Vector3(0.0, -0.17, -0.36)
+@export var focus_rotation_deg: Vector3 = Vector3.ZERO
+## Tilt the carried item by this many degrees while the action runs (pouring); its water
+## streams (JHWaterStream children) run while it is tilted.
+@export var pour_tilt_deg: float = 0.0
 
 @export_group("Availability")
 @export var require_flags: PackedStringArray = []
@@ -143,6 +160,8 @@ func cancel_hold() -> void:
 
 
 func pulse() -> void:
+	if pulse_event != &"":
+		EventBus.event.emit(pulse_event, {"source": self})
 	if pulse_sound != null and _pulse_player != null:
 		_pulse_player.stream = pulse_sound
 		_pulse_player.pitch_scale = randf_range(0.9, 1.1)

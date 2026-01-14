@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_li61u")
-display_name = "Plastic Crate 02 (model)"
-author = "Fabi_G"
+display_name = "Lightbulb 01 (model)"
+author = "Josh Dean"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-09"
-scene_path = "res://game/assets/polyhaven/plastic_crate_02/plastic_crate_02.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2022-11-28"
+scene_path = "res://game/assets/polyhaven/lightbulb_01/lightbulb_01.gltf"

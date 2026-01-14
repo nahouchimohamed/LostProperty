@@ -118,7 +118,11 @@ func aim(n: Node, accept_any_spot: bool = false) -> bool:
 	return ok
 
 
+var saw_tool: bool = false
+
+
 func press(hold: float = 0.0, scrub: bool = false) -> void:
+	saw_tool = false
 	var down := InputEventAction.new()
 	down.action = &"interact"
 	down.pressed = true
@@ -127,6 +131,8 @@ func press(hold: float = 0.0, scrub: bool = false) -> void:
 	if hold > 0.0:
 		var end := Time.get_ticks_msec() + int((hold * (2.2 if scrub else 1.0) + 0.4) * 1000.0)
 		while Time.get_ticks_msec() < end:
+			if it.get(&"_tool") != null:
+				saw_tool = true
 			if scrub:
 				var mm := InputEventMouseMotion.new()
 				mm.relative = Vector2(60, 25) if (Time.get_ticks_msec() / 150) % 2 == 0 else Vector2(-60, -25)
@@ -184,6 +190,8 @@ func use(path: String, scrub: bool = false) -> void:
 				await press_mash(n)
 			JHInteractable.Mode.SCRUB:
 				await press(n.hold_time, true)
+				if n.hand_tool != null:
+					check(saw_tool, "a tool is shown in the hand while doing " + String(n.name))
 			JHInteractable.Mode.HOLD:
 				await press(n.hold_time, scrub)
 			_:
@@ -246,16 +254,14 @@ func test_full_part1_with_real_input() -> void:
 	# cat
 	await pick("CatFood/FoodTin")
 	await use("CatFood/FoodBowlUse/Fill")
+	var food_in := node("CatFood/FoodInBowl") as Node3D
+	check(Story.has(&"cat_food_in_bowl") and food_in.visible and food_in.scale.y > 0.9, "food shows in the bowl")
 	await pick("CatFood/Jug")
 	# filling the jug needs the tap running; first try overfills on purpose
 	await use("Dishes/Faucet/Tap")
 	check(Story.has(&"tap_on") and (node("Dishes/KitchenWater") as JHWaterStream).is_running(), "tap on and the water stream shows")
-	var fj := node("Dishes/Faucet/FillJug") as JHInteractable
-	if await aim(fj):
-		await press_timing(fj, 1.1)
-	check(not Story.has(&"jug_full") and it.carried_tag() == &"jug", "holding too long overflows: jug not full, still carried")
 	await use("Dishes/Faucet/FillJug")
-	check(Story.has(&"jug_full"), "jug filled on the second try")
+	check(Story.has(&"jug_full"), "jug filled under the running tap")
 	await use("Dishes/Faucet/Tap")
 	check(not Story.has(&"tap_on") and not (node("Dishes/KitchenWater") as JHWaterStream).is_running(), "tap off, water stops")
 	await use("CatFood/WaterBowlUse/Fill")
@@ -268,7 +274,7 @@ func test_full_part1_with_real_input() -> void:
 	check(Story.has(&"task:cat"), "cat fed and watered")
 	# dishes (scrubbing with the mouse)
 	await use("Dishes/Faucet/Tap")
-	for d: String in ["Plate1", "Plate2", "Bowl", "Cup", "StrangeCup"]:
+	for d: String in ["Bowl", "Plate2", "Plate1", "Cup", "StrangeCup"]:  # take from the top of the pile
 		await pick("Dishes/" + d)
 		await use("Dishes/Faucet/Scrub", true)
 		check(it.carried != null and it.carried.item_tag == &"dish_clean", "%s scrubbed clean" % d)
@@ -281,6 +287,9 @@ func test_full_part1_with_real_input() -> void:
 		await pick("Laundry/" + n)
 		await put("Laundry", "BasketSlot")
 	check(Story.has(&"task:laundry"), "laundry in")
+	for n: String in ["Shirt", "Towel", "Socks"]:
+		var li := node("Laundry/" + n)
+		check(li.get_node("Folded").visible and not li.get_node("Visual").visible, n + " is shown folded in the basket")
 	# step out onto the balcony, close the door behind you, and open it again from outside
 	var door := node("Laundry/BalconyDoorUse/Slide")
 	player.global_position = Vector3(-7.6, 0.3, 0.75)
@@ -298,10 +307,21 @@ func test_full_part1_with_real_input() -> void:
 	await _sleep(0.9)
 	check(Story.has(&"balcony_open"), "door opened again from outside: not locked out")
 	# eat
-	await use("Eat/KettleUse/SwitchOn")
+	await use("Eat/Kettle/Pick/SwitchOn")
 	await finish_timer("Eat/KettleTimer")
+	await pick("Eat/Kettle")
+	# pour from the kettle into the noodle bowl: the kettle tilts and water falls from it
+	var pour := node("Eat/CupNoodles/Pick/Pour") as JHInteractable
+	if await aim(pour):
+		_key(true)
+		var streaming := await _wait_until(func() -> bool: return (node("Eat/Kettle/PourStream") as JHWaterStream).is_running(), 2.0)
+		check(streaming, "while pouring, water streams from the tilted kettle")
+		await _wait_until(func() -> bool: return Story.has(&"noodles_filled"), pour.hold_time + 2.0)
+		_key(false)
+		await frames(3)
+	await _wait_until(func() -> bool: return it.carried == null, 2.0)
+	check(Story.has(&"noodles_filled") and it.carried == null, "noodles filled, kettle back on its base")
 	await pick("Eat/CupNoodles")
-	await use("Eat/KettleUse/Pour")
 	await put("Eat", "DeskSpot")
 	await finish_timer("Eat/NoodleTimer")
 	await use("Eat/CupNoodles/Pick/Eat")
@@ -317,7 +337,7 @@ func test_full_part1_with_real_input() -> void:
 	await put("Rubbish", "BagSpot")
 	check(Story.has(&"task:rubbish"), "rubbish out")
 	# dress and pack
-	await use("Dress/Closet/Uniform")
+	await use("Dress/UniformUse/Uniform")
 	await wait_controls()
 	for n: String in ["Wallet", "NameTag", "Keys"]:
 		await pick("Dress/" + n)

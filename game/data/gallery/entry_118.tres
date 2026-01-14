@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_c2bkt"]
-[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE 1.wav" id="2_vbexf"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/AMB/AMB_05.wav" id="2_vbexf"]
 
 [resource]
 script = ExtResource("1_c2bkt")
-display_name = "PSX Horror Music & SFX Pack: AMBIENCE 1"
-author = "Pablo Alegría"
-licence = "Custom royalty-free, \"free to use in your games\", **credit required**. Commercial use not stated word-for-word (royalty-free)"
-ai_evidence = "AI: AI: no; page states \"100% Human-Created Content — No AI Used\""
+display_name = "THRESHOLD — Free Dark Game …: AMB_05"
+author = "DOHSK"
+licence = "Custom: free for commercial use, no attribution"
+ai_evidence = "AI: AI: no; itch page carries the \"No generative AI was used\" tag"
 sound = ExtResource("2_vbexf")

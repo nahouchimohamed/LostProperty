@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_qgns5")
-display_name = "Clothes hanger (model)"
+display_name = "Shoes (model)"
 author = "Poly by Google"
 licence = "CC-BY 3.0"
 ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-23, long before generative 3D to…"
-scene_path = "res://game/assets/polypizza/clothes_hanger/clothes_hanger.glb"
+scene_path = "res://game/assets/polypizza/shoes/shoes.glb"

@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_vmq4i")
-display_name = "Wooden Cutting Board (model)"
-author = "Kuutti Siitonen"
+display_name = "Trashbag (model)"
+author = "Benny Weimer"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2024-07-22"
-scene_path = "res://game/assets/polyhaven/wooden_cutting_board/wooden_cutting_board.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-09"
+scene_path = "res://game/assets/polyhaven/trashbag/trashbag.gltf"

@@ -23,6 +23,12 @@ var _hold_point: Node3D
 var _last_prompt: String = "~"
 var _last_progress: float = -2.0
 var _scrub_pulse: float = 0.0
+var _tool: Node3D
+var _tool_base: Vector3
+var _act_time: float = 0.0
+var _wiggle: float = 0.0
+var _carry_rest: Transform3D
+var _carry_moved: bool = false
 
 
 func _ready() -> void:
@@ -100,6 +106,7 @@ func _process(delta: float) -> void:
 			var gain := minf(_scrub_motion / scrub_pixels, 2.0 * delta)
 			_hold_progress += gain * (1.0 / maxf(it.hold_time, 0.1)) * 1.6
 			_scrub_pulse += gain
+			_wiggle = minf(_wiggle + gain * 6.0, 1.0)
 			if _scrub_pulse > 0.35:
 				_scrub_pulse = 0.0
 				it.pulse()
@@ -115,6 +122,7 @@ func _process(delta: float) -> void:
 				_fail_timing()
 				return
 		it.hold_progress.emit(clampf(_hold_progress, 0.0, 1.0))
+		_update_action_visuals(it, delta)
 		if carried != null and carried.has_method(&"on_scrub_progress") and it.mode == JHInteractable.Mode.SCRUB:
 			carried.call(&"on_scrub_progress", clampf(_hold_progress, 0.0, 1.0))
 		if _hold_progress >= 1.0 and it.mode != JHInteractable.Mode.TIMING:
@@ -185,6 +193,7 @@ func _press() -> void:
 			_hold_progress = 0.0
 			_scrub_motion = 0.0
 			it.start_hold_feedback()
+			_begin_action_visuals(it)
 			if it.mode == JHInteractable.Mode.MASH:
 				_mash()
 	elif target is JHCarryable:
@@ -216,12 +225,14 @@ func _release() -> void:
 
 func _mash() -> void:
 	var it := _hold_target as JHInteractable
+	_wiggle = 1.0
 	_hold_progress += 1.0 / float(maxi(it.mash_presses, 1))
 	it.pulse()
 
 
 func _fail_timing() -> void:
 	var it := _hold_target as JHInteractable
+	_end_action_visuals()
 	_hold_active = false
 	_hold_target = null
 	_hold_progress = 0.0
@@ -244,7 +255,72 @@ func release_interact() -> void:
 		_release()
 
 
+# --- what the action looks like: tool in hand, item brought close, pouring tilt ----
+
+func _begin_action_visuals(it: JHInteractable) -> void:
+	_end_action_visuals()
+	_act_time = 0.0
+	_wiggle = 0.0
+	if it.hand_tool != null:
+		_tool = it.hand_tool.instantiate() as Node3D
+		_tool.position = it.hand_tool_offset
+		_tool.rotation_degrees = it.hand_tool_rotation_deg
+		_tool_base = it.hand_tool_offset
+		add_child(_tool)
+	if carried != null and (it.focus_carried or not is_zero_approx(it.pour_tilt_deg)):
+		_carry_rest = carried.transform
+		_carry_moved = true
+
+
+func _update_action_visuals(it: JHInteractable, delta: float) -> void:
+	_act_time += delta
+	_wiggle = maxf(_wiggle - delta * 2.5, 0.0)
+	if _tool != null:
+		var w := 0.25 + _wiggle
+		_tool.position = _tool_base + Vector3(sin(_act_time * 17.0) * 0.035, cos(_act_time * 9.0) * 0.012, 0.0) * w
+	if _carry_moved and carried != null:
+		var t := _carry_rest
+		if it.focus_carried:
+			var kf := clampf(_act_time * 4.0, 0.0, 1.0)
+			t.origin = t.origin.lerp(it.focus_position, kf)
+			if it.focus_rotation_deg != Vector3.ZERO:
+				var goal := Basis.from_euler(it.focus_rotation_deg * (PI / 180.0)) * Basis.from_scale(_carry_rest.basis.get_scale())
+				t.basis = _carry_rest.basis.slerp(goal, kf) if _carry_rest.basis.get_scale().is_equal_approx(Vector3.ONE) else goal
+		if not is_zero_approx(it.pour_tilt_deg):
+			_pour_pose(it, clampf(_act_time * 2.0, 0.0, 1.0))
+			return
+		carried.transform = t
+
+
+## Move the carried item over the thing it pours into and tip it so its spout points down.
+## The spout is the item's "PourStream" child (a JHWaterStream); without one the item's middle is used.
+func _pour_pose(it: JHInteractable, k: float) -> void:
+	var rest_g := (carried.get_parent() as Node3D).global_transform * _carry_rest
+	var stream := carried.get_node_or_null(^"PourStream") as Node3D
+	var spout := stream.position if stream != null else Vector3.ZERO
+	var flat := Vector3(spout.x, 0.0, spout.z)
+	var axis := Vector3.UP.cross(flat.normalized()) if flat.length() > 0.001 else Vector3.RIGHT
+	var basis_g := rest_g.basis * Basis(axis, deg_to_rad(absf(it.pour_tilt_deg)) * k)
+	var body := it.get_parent() as Node3D
+	var drop := (stream as JHWaterStream).length * 0.85 if stream is JHWaterStream else 0.16
+	var goal_spout := body.global_position + Vector3.UP * (drop + 0.03)
+	var goal_origin := goal_spout - basis_g * spout
+	carried.global_transform = Transform3D(basis_g, rest_g.origin.lerp(goal_origin, k))
+	carried.set_pouring(k > 0.75)
+
+
+func _end_action_visuals() -> void:
+	if _tool != null:
+		_tool.queue_free()
+		_tool = null
+	if _carry_moved and carried != null:
+		carried.transform = _carry_rest
+		carried.set_pouring(false)
+	_carry_moved = false
+
+
 func _finish_hold() -> void:
+	_end_action_visuals()
 	var it := _hold_target as JHInteractable
 	_hold_active = false
 	_hold_target = null
@@ -254,6 +330,7 @@ func _finish_hold() -> void:
 
 
 func _cancel_hold() -> void:
+	_end_action_visuals()
 	if _hold_target != null:
 		(_hold_target as JHInteractable).cancel_hold()
 	if carried != null and carried.has_method(&"on_scrub_cancel"):

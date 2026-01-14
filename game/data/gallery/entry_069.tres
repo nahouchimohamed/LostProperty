@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_w853q"]
+[ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_5ib1k"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/574100_switch_fluorescent_start/574100__trp__light-switch-fluorescent-flickering-electric-bulb-banff-190107.wav" id="2_jj5gh"]
 
 [resource]
-script = ExtResource("1_w853q")
-display_name = "Black Cat PSX"
-author = "Bonvikt"
-licence = "CC BY 4.0"
-ai_evidence = "AI: AI: unknown, no statement on page. 466-tri hand rig, consistent PSX portfolio. Approved by user 2026-12-19"
-scene_path = "res://game/assets/sketchfab/black_cat_psx/scene.gltf"
+script = ExtResource("1_5ib1k")
+display_name = "switch + fluorescent start …: 574100__trp__light-switch-fluores…"
+author = "TRP"
+licence = "CC0"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2021-06-03 (before 2022)"
+sound = ExtResource("2_jj5gh")

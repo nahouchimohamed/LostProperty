@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_5enaf")
-display_name = "Wall Clock (model)"
-author = "PierreB3D"
+display_name = "Television 02 (model)"
+author = "Benny Weimer"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-09"
-scene_path = "res://game/assets/polyhaven/wall_clock/wall_clock.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-07-03"
+scene_path = "res://game/assets/polyhaven/television_02/television_02.gltf"

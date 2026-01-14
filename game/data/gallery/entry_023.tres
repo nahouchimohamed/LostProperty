@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_u1m4i")
-display_name = "Towel and Towel Rack (model)"
-author = "Jarlan Perez"
-licence = "CC-BY 3.0"
-ai_evidence = "AI: Uploaded 2017-06-02, before generative 3D tools; artist with a long consistent low-poly history"
-scene_path = "res://game/assets/polypizza/towel_rack/towel_rack.glb"
+display_name = "Tissue Box (model)"
+author = "CreativeTrio"
+licence = "CC0 1.0"
+ai_evidence = "AI: Uploaded 2022-01-17; no AI statement on page; small hand-built low-poly mesh (102 tris) from an artist with a…"
+scene_path = "res://game/assets/polypizza/tissue_box/tissue_box.glb"

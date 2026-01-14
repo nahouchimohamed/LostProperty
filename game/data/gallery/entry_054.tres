@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_7k6ii"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/348224_light_switch_click/348224__tbrook__switch-light-06.wav" id="2_jjyxe"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/110011_cat_meow/110011__tuberatanka__cat-meow.wav" id="2_jjyxe"]
 
 [resource]
 script = ExtResource("1_7k6ii")
-display_name = "light switch click (sound): 348224__tbrook__switch-light-06"
-author = "tbrook"
+display_name = "cat meow (sound): 110011__tuberatanka__cat-meow"
+author = "tuberatanka"
 licence = "CC0"
-ai_evidence = "AI: AI: no evidence of AI; uploaded 2016-06-22 (before 2022)"
+ai_evidence = "AI: AI: no evidence of AI; uploaded 2010-12-06 (before 2022)"
 sound = ExtResource("2_jjyxe")

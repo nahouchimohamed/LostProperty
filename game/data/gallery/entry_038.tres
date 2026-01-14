@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_76rjh")
-display_name = "Pot Enamel 01 (model)"
-author = "Kuutti Siitonen"
+display_name = "Multi Cleaner Bottle (model)"
+author = "James Ray Cock"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2022-09-09"
-scene_path = "res://game/assets/polyhaven/pot_enamel_01/pot_enamel_01.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2023-04-14"
+scene_path = "res://game/assets/polyhaven/multi_cleaner_bottle/multi_cleaner_bottle.gltf"

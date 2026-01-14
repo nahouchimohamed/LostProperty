@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_m13l4")
-display_name = "Time Hotel 5.20 (ID Card) (model)"
-author = "S. Paul Michael"
+display_name = "Clothes hanger (model)"
+author = "Poly by Google"
 licence = "CC-BY 3.0"
-ai_evidence = "AI: Uploaded 2018-01-21, before generative 3D tools; artist with a long consistent low-poly history"
-scene_path = "res://game/assets/polypizza/id_card/id_card.glb"
+ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-23, long before generative 3D to…"
+scene_path = "res://game/assets/polypizza/clothes_hanger/clothes_hanger.glb"

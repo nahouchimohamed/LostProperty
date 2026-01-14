@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_25fqf"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/interface_sounds/Audio/click_002.ogg" id="2_uqv2x"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/interface_sounds/Audio/back_002.ogg" id="2_uqv2x"]
 
 [resource]
 script = ExtResource("1_25fqf")
-display_name = "Kenney interface-sounds: click_002"
+display_name = "Kenney interface-sounds: back_002"
 author = "Kenney (kenney.nl)"
 licence = "CC0"
 ai_evidence = "AI: AI: no evidence; Kenney packs predate 2022, consistent catalogue since 2012"

@@ -12,4 +12,4 @@ done_flags = PackedStringArray("dressed")
 done_counts = {
 &"packed": 3
 }
-hint_targets = PackedStringArray("Closet|hide:dressed", "WorkBag|carry:pack_item", "Wallet|nocarry", "NameTag|nocarry", "Keys|nocarry")
+hint_targets = PackedStringArray("UniformUse|hide:dressed", "WorkBag|carry:pack_item", "Wallet|nocarry", "NameTag|nocarry", "Keys|nocarry")

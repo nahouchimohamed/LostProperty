@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_ko51i")
-display_name = "Throw Pillows 01 (model)"
-author = "Serhii Khromov"
+display_name = "Plastic Crate 02 (model)"
+author = "Fabi_G"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2021-08-27"
-scene_path = "res://game/assets/polyhaven/throw_pillows_01/throw_pillows_01.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-09"
+scene_path = "res://game/assets/polyhaven/plastic_crate_02/plastic_crate_02.gltf"

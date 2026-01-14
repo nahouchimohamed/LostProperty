@@ -4,9 +4,8 @@
 
 [resource]
 script = ExtResource("1_ta44o")
-display_name = "Room_[simple apartment]  (shown small)"
-author = "yuuuusukeeee"
+display_name = "Kitchen Sink"
+author = "HippoStance"
 licence = "CC BY 4.0"
-ai_evidence = "AI: AI: no evidence; published 2022-09-10, author has 24+ consistent Japanese environment models 2022-2025. Note:…"
-scene_path = "res://game/assets/sketchfab/room_simple_apartment/scene.gltf"
-scale = 0.22
+ai_evidence = "AI: AI: no evidence; see docs/ASSET_CANDIDATES.md (hand-made texture sets, author portfolio)"
+scene_path = "res://game/assets/sketchfab/kitchen_sink/scene.gltf"

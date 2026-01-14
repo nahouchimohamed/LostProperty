@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_df2cm")
-display_name = "Wicker Basket 02 (model)"
-author = "Kuutti Siitonen"
+display_name = "Throw Pillows 01 (model)"
+author = "Serhii Khromov"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2024-07-31"
-scene_path = "res://game/assets/polyhaven/wicker_basket_02/wicker_basket_02.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2021-08-27"
+scene_path = "res://game/assets/polyhaven/throw_pillows_01/throw_pillows_01.gltf"

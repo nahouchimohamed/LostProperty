@@ -4,8 +4,9 @@
 
 [resource]
 script = ExtResource("1_06mhe")
-display_name = "House_[entrance door]"
+display_name = "Apartment_[exterior]  (shown small)"
 author = "yuuuusukeeee"
 licence = "CC BY 4.0"
-ai_evidence = "AI: AI: no evidence; published 2022-09-29, author has long consistent portfolio"
-scene_path = "res://game/assets/sketchfab/house_entrance_door/scene.gltf"
+ai_evidence = "AI: AI: no evidence; published 2022-10-30, author has long consistent portfolio"
+scene_path = "res://game/assets/sketchfab/apartment_exterior/scene.gltf"
+scale = 0.12

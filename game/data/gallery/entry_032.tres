@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_6sdyj")
-display_name = "Lightbulb 01 (model)"
-author = "Josh Dean"
+display_name = "Alarm Clock 01 (model)"
+author = "Yann Kervran, James Ray Cock"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2022-11-28"
-scene_path = "res://game/assets/polyhaven/lightbulb_01/lightbulb_01.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2021-08-13"
+scene_path = "res://game/assets/polyhaven/alarm_clock_01/alarm_clock_01.gltf"

@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_hjv8h")
-display_name = "Plastic Broom (model)"
-author = "L"
+display_name = "Exterior Aircon Unit (model)"
+author = "Monsta3D"
 licence = "CC0"
-ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2026-06-20"
-scene_path = "res://game/assets/polyhaven/plastic_broom/plastic_broom.gltf"
+ai_evidence = "AI: Poly Haven: all assets are original work of staff or contracted artists; published 2023-08-16"
+scene_path = "res://game/assets/polyhaven/exterior_aircon_unit/exterior_aircon_unit.gltf"

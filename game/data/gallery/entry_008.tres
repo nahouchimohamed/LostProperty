@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_ysh32")
-display_name = "Computer (model)"
-author = "Poly by Google"
+display_name = "Book Stack (model)"
+author = "Danni Bittman"
 licence = "CC-BY 3.0"
-ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-23, long before generative 3D to…"
-scene_path = "res://game/assets/polypizza/computer/computer.glb"
+ai_evidence = "AI: Uploaded 2017-07-06, before generative 3D tools; artist with a long consistent low-poly history"
+scene_path = "res://game/assets/polypizza/book_stack/book_stack.glb"

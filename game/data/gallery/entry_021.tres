@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_2coor")
-display_name = "Toothbrush (model)"
-author = "Poly by Google"
+display_name = "Socks (model)"
+author = "MiniPoly"
 licence = "CC-BY 3.0"
-ai_evidence = "AI: Google Poly archive (Google's own 3D library, closed 2021); uploaded 2017-10-22, long before generative 3D to…"
-scene_path = "res://game/assets/polypizza/toothbrush/toothbrush.glb"
+ai_evidence = "AI: Uploaded 2024-12-16; no AI statement on page; small hand-built low-poly mesh (618 tris) from an artist with a…"
+scene_path = "res://game/assets/polypizza/socks/socks.glb"

@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="JHGalleryEntry" format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/debug/gallery_entry.gd" id="1_g4v78"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/rpg_audio/Audio/bookPlace1.ogg" id="2_2gqde"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/rpg_audio/Audio/bookClose.ogg" id="2_2gqde"]
 
 [resource]
 script = ExtResource("1_g4v78")
-display_name = "Kenney rpg-audio: bookPlace1"
+display_name = "Kenney rpg-audio: bookClose"
 author = "Kenney (kenney.nl)"
 licence = "CC0"
 ai_evidence = "AI: AI: no evidence; Kenney packs predate 2022, consistent catalogue since 2012"

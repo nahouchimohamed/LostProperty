@@ -45,6 +45,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 ### Fonts
 
 - Klee One, Caveat, Noto Sans JP (Google Fonts), SIL Open Font License 1.1
+- Yomogi by Satsuyako, SIL Open Font License 1.1
 
 ## Models from Poly Pizza (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/)
 
@@ -66,3 +67,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - Trash can: "Trash can" by Poly by Google, Poly Pizza (CC BY 3.0)
 - T-shirt: "T-shirt" by Poly by Google, Poly Pizza (CC BY 3.0)
 - Wallet: "Wallet" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Dog bowl: "Dog bowl" by Poly by Google, Poly Pizza (CC BY 3.0)
+- Cat Food Cans | closed, open: "Cat Food Cans | closed, open" by sirkitree, Poly Pizza (CC BY 3.0)
+- T-Shirt folded: "T-Shirt folded" by sirkitree, Poly Pizza (CC BY 3.0)
+- Folded Towels: "Folded Towels" by Jarlan Perez, Poly Pizza (CC BY 3.0)
