@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="JHTaskList" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task_list.gd" id="1_6h235"]
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="2_tsybl"]
+[ext_resource type="Resource" path="res://examples/minimal_room/data/task_light.tres" id="3_a0wsl"]
+
+[resource]
+script = ExtResource("1_6h235")
+tasks = Array[ExtResource("2_tsybl")]([ExtResource("3_a0wsl")])
+all_done_flag = &"mr_all_done"

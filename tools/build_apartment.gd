@@ -1093,8 +1093,8 @@ func _chores() -> Node3D:
 
 	# --- laundry ---
 	var lau := node3d(ch, "Laundry")
-	# laundry basket at the foot of the bed (fold the washing on the bed), out of the walkway
-	var crate := fit(lau, PH + "wicker_basket_01/wicker_basket_01.gltf", "Basket", Vector3(-7.22, 0.69, -1.15), 0.44, 90.0)
+	# laundry basket out on the balcony, just right of the door: take the washing down straight into it
+	var crate := fit(lau, PH + "wicker_basket_01/wicker_basket_01.gltf", "Basket", Vector3(-7.05, 0.0, 0.45), 0.44, 90.0)
 	var cbox := aabb_of(crate)
 	var cb := use_body(lau, "BasketUse", cbox.get_center() + Vector3(0, 0.05, 0), cbox.size + Vector3(0.04, 0.12, 0.04))
 	for i in 3:

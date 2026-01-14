@@ -1,0 +1,6 @@
+keys,en,ja,_review
+mr_title,Minimal Room,最小の部屋,needs_native_review
+mr_task_light,Turn on the light,電気をつける,needs_native_review
+mr_prompt_switch,Turn on the light (hold),電気をつける（長押し）,needs_native_review
+mr_line_start,It's dark. The switch should be by the door.,暗い。スイッチはドアのそばのはず。,needs_native_review
+mr_line_scare,...Did something just move in that corner?,……今、あの隅で何か動いた？,needs_native_review

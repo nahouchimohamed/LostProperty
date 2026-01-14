@@ -68,6 +68,6 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - T-shirt: "T-shirt" by Poly by Google, Poly Pizza (CC BY 3.0)
 - Wallet: "Wallet" by Poly by Google, Poly Pizza (CC BY 3.0)
 - Dog bowl: "Dog bowl" by Poly by Google, Poly Pizza (CC BY 3.0)
-- Cat Food Cans | closed, open: "Cat Food Cans | closed, open" by sirkitree, Poly Pizza (CC BY 3.0)
+- Cat Food Cans (closed, open): "Cat Food Cans (closed, open)" by sirkitree, Poly Pizza (CC BY 3.0)
 - T-Shirt folded: "T-Shirt folded" by sirkitree, Poly Pizza (CC BY 3.0)
 - Folded Towels: "Folded Towels" by Jarlan Perez, Poly Pizza (CC BY 3.0)

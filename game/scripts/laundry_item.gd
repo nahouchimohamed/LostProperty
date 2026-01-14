@@ -24,6 +24,16 @@ func _fold(folded: bool) -> void:
 	var f := get_node_or_null(folded_node) as Node3D
 	if f != null:
 		f.visible = folded
+	# folded in the basket it stays there, and must not block the basket for the next piece
+	if folded:
+		_block_pick.call_deferred()
+
+
+func _block_pick() -> void:
+	if current_spot == null:
+		return
+	for b: Node in find_children("*", "CollisionObject3D", true, false):
+		(b as CollisionObject3D).collision_layer = 0
 
 
 func _load_extra(_d: Dictionary) -> void:

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="JHDialogueLine" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_8th6f"]
+
+[resource]
+script = ExtResource("1_8th6f")
+text_key = &"mr_line_start"
+delay_before = 1.0

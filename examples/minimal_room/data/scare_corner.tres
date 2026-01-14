@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JHScare" format=3]
+
+[ext_resource type="Resource" path="res://examples/minimal_room/data/line_scare.tres" id="1_r33wt"]
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/scare.gd" id="2_e8fb4"]
+
+[resource]
+script = ExtResource("2_e8fb4")
+id = &"corner_flicker"
+require_flags = PackedStringArray("mr_light_on")
+trigger_event = &"zone_enter:corner"
+at_marker = &"Spot_Corner"
+emit_event = &"mr_flicker"
+lines = Array[Resource]([ExtResource("1_r33wt")])

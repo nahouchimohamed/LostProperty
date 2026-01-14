@@ -34,7 +34,13 @@ func _run() -> void:
 		await get_tree().scene_changed
 	await get_tree().process_frame
 	if args.has("flags"):
-		dev_flags.emit(PackedStringArray(String(args["flags"]).split(",", false)))
+		var flags := PackedStringArray(String(args["flags"]).split(",", false))
+		if dev_flags.get_connections().is_empty():
+			# no level-specific handler: just set the flags
+			for f: String in flags:
+				Story.set_flag(StringName(f), true)
+		else:
+			dev_flags.emit(flags)
 	var wait := int(args.get("wait", "30"))
 
 	if args.has("shots"):

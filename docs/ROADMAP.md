@@ -4,8 +4,8 @@ Only Part 1 is being built. Everything else is listed here so nobody writes empt
 
 | # | Part | Contents | Status |
 |---|---|---|---|
-| 1 | Apartment and chores | Waking up, chores, quiet wrongness, title card, asset gallery, example room | **In progress** |
-| 2 | Leaving home | Corridor, locking the door, the Mrs. Sonoda scare, the walk to work at night | Not started |
+| 1 | Apartment and chores | Waking up, chores, quiet wrongness, title card, asset gallery, example room | **Done** (tag `part-1`), awaiting approval |
+| 2 | Leaving home | Corridor, locking the door, the Mrs. Sonoda scare, the walk to work at night; arrive at the store, evening clerk hands over (time clock, tasks) and leaves | Next |
 | 3 | The store, Night 1 | Register, customers, coffee, hot food, shelves, toilet cleaning, rubbish, first calls, the locked door | Not started |
 | 4 | Nights 2 and 3 | Changes at home and work, cameras, Aoi's name tag, Ren | Not started |
 | 5 | Nights 4 and 5 | The ringing behind the door, the Lost Property room, three endings | Not started |

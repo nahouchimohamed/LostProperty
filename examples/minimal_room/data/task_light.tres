@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_l21oh"]
+
+[resource]
+script = ExtResource("1_l21oh")
+id = &"mr_light"
+title_key = &"mr_task_light"
+visible_after_flags = PackedStringArray()
+done_flags = PackedStringArray("mr_light_on")
+hint_targets = PackedStringArray("Switch")

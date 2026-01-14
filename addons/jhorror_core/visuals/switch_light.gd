@@ -75,6 +75,18 @@ func set_on_animated(on: bool, animate: bool) -> void:
 		_set_level(1.0)
 
 
+## A short scary flicker while on (for scares). Safe to call from a JHFlagReactor (call_method).
+func flicker(_on: bool = true) -> void:
+	if not is_on or not is_inside_tree():
+		return
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	for step: Array in [[0.0, 0.08], [0.8, 0.05], [0.0, 0.3], [0.4, 0.06], [0.0, 0.5], [1.0, 0.0]]:
+		_tween.tween_callback(_set_level.bind(float(step[0])))
+		_tween.tween_interval(float(step[1]))
+
+
 func _process(delta: float) -> void:
 	if unsteady <= 0.0 or not is_on or (_tween != null and _tween.is_running()):
 		return

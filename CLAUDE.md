@@ -71,4 +71,9 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
 
 ## Current status
 
-- Part 1: setup and grey box done. Asset hunt done; waiting at Checkpoint A for manual downloads (see docs/ASSET_CANDIDATES.md).
+- Part 1 (apartment) complete, tagged `part-1`; at Checkpoint B waiting for the user's approval.
+- Next (user decision 19 Dec 2026): Part 2, leave home, walk at night to the konbini, an evening-shift clerk hands
+  over (time clock, task list) and leaves, so Haru is alone. New asset hunt first (corridor, street, store, NPC).
+- Build: `tools\godot.cmd --headless --path . --export-release "Windows Desktop" build/windows/LostProperty.exe`
+- Other tools: `tools/build_apartment.gd`, `tools/build_minimal_room.gd`, `tools/build_gallery.gd`,
+  `tools/contact_sheet.gd` (window), `tools/measure_fps.gd` (window), `tools/new_game.py`.
