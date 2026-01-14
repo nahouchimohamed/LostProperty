@@ -16,11 +16,18 @@ signal item_placed(item: Node)
 @export var lock_items: bool = false
 @export var place_sound: AudioStream
 
+## Optional: register on another collider (several spots can share one, e.g. slots in a rack).
+@export var target_body: NodePath
+
 var item: Node = null
 
 
 func _ready() -> void:
-	for c: Node in find_children("*", "CollisionObject3D", true, false):
+	var bodies := find_children("*", "CollisionObject3D", true, false)
+	var extra := get_node_or_null(target_body)
+	if extra != null:
+		bodies.append(extra)
+	for c: Node in bodies:
 		var body := c as CollisionObject3D
 		var list: Array = body.get_meta(&"jh_targets", [])
 		list.append(self)

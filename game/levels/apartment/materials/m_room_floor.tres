@@ -1,7 +1,17 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/laminate_floor_02/laminate_floor_02_diffuse_1k.jpg" id="1_nigmi"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/laminate_floor_02/laminate_floor_02_nor_gl_1k.jpg" id="2_n711r"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/laminate_floor_02/laminate_floor_02_rough_1k.jpg" id="3_axsri"]
+
 [resource]
-albedo_color = Color(0.52, 0.42, 0.32, 1)
-roughness = 0.85
+resource_name = "m_room_floor"
+albedo_color = Color(0.82, 0.74, 0.66, 1)
+albedo_texture = ExtResource("1_nigmi")
+roughness_texture = ExtResource("3_axsri")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_n711r")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
 uv1_triplanar = true
 uv1_world_triplanar = true

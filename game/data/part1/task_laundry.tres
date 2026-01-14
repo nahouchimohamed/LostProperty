@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_b8d7e"]
+
+[resource]
+script = ExtResource("1_b8d7e")
+id = &"laundry"
+title_key = &"task_laundry"
+order = 4
+visible_after_flags = PackedStringArray("woke")
+done_flags = PackedStringArray()
+done_counts = {
+&"laundry_in": 3
+}
+hint_targets = PackedStringArray("BalconyDoorUse|nocarry|hide:balcony_open", "BasketUse|carry:laundry", "Shirt|nocarry", "Towel|nocarry", "Socks|nocarry")

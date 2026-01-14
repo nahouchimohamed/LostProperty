@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_i4fq2"]
+
+[resource]
+script = ExtResource("1_i4fq2")
+id = &"eat"
+title_key = &"task_eat"
+order = 5
+visible_after_flags = PackedStringArray("woke")
+done_flags = PackedStringArray("ate")
+hint_targets = PackedStringArray("KettleUse|nocarry|hide:kettle_on", "CupNoodles|nocarry|hide:noodles_filled", "KettleUse|carry:noodles|hide:noodles_filled", "DeskTop|carry:noodles", "CupNoodles|any|nocarry")

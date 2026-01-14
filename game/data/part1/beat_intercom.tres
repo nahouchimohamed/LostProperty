@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_xf8cb"]
+
+[resource]
+script = ExtResource("1_xf8cb")
+id = &"intercom"
+require_flags = PackedStringArray("light_on_once")
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_enter:wash"
+delay_seconds = 2.0
+gap_after = PackedStringArray("phone")
+min_gap_seconds = 60.0
+wait_for_gap = false
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="JHFootstepSet" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_kdxbv"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_000.ogg" id="2_jmt5u"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_001.ogg" id="3_n28bh"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_002.ogg" id="4_6wffg"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_003.ogg" id="5_mryc3"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_004.ogg" id="6_0dacw"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_000.ogg" id="7_a236y"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_001.ogg" id="8_bqnm2"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_002.ogg" id="9_cuvsm"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_003.ogg" id="10_qbagt"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_004.ogg" id="11_bq804"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_carpet_000.ogg" id="12_hdf52"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_carpet_001.ogg" id="13_cke7g"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_carpet_002.ogg" id="14_cn7oa"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_carpet_003.ogg" id="15_5nd3y"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_carpet_004.ogg" id="16_lar1k"]
+
+[resource]
+script = ExtResource("1_kdxbv")
+surfaces = {
+&"carpet": Array[AudioStream]([ExtResource("12_hdf52"), ExtResource("13_cke7g"), ExtResource("14_cn7oa"), ExtResource("15_5nd3y"), ExtResource("16_lar1k")]),
+&"concrete": Array[AudioStream]([ExtResource("7_a236y"), ExtResource("8_bqnm2"), ExtResource("9_cuvsm"), ExtResource("10_qbagt"), ExtResource("11_bq804")]),
+&"wood": Array[AudioStream]([ExtResource("2_jmt5u"), ExtResource("3_n28bh"), ExtResource("4_6wffg"), ExtResource("5_mryc3"), ExtResource("6_0dacw")])
+}
+volume_db = -14.0

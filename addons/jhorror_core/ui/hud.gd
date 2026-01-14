@@ -8,6 +8,8 @@ extends CanvasLayer
 @export var hand_font: Font  ## handwriting for the note
 @export var jp_font: Font  ## Japanese text
 @export var note_title_key: StringName = &"note_title"
+## Where to look for the objective marker's target nodes (empty = the whole scene).
+@export var hint_search_root: NodePath
 
 const PAPER := Color(0.93, 0.9, 0.82)
 const INK := Color(0.16, 0.15, 0.2)
@@ -40,6 +42,12 @@ var _line_busy: bool = false
 var _voice: AudioStreamPlayer
 var _line_sfx: AudioStreamPlayer
 var note_open: bool = false
+var _hint: Control
+var _current: Label
+var _hint_pos: Vector2 = Vector2.ZERO
+var _hint_on_screen: bool = true
+var _hint_visible: bool = false
+var _hint_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -177,6 +185,7 @@ func _build() -> void:
 	_objective.offset_right = 900
 	_objective.modulate.a = 0.0
 	root.add_child(_objective)
+	_build_hint(root)
 
 	_note = PanelContainer.new()
 	var nsb := StyleBoxFlat.new()
@@ -222,6 +231,134 @@ func _build() -> void:
 	_line_sfx = AudioStreamPlayer.new()
 	_line_sfx.bus = &"SFX"
 	add_child(_line_sfx)
+
+
+# --- objective marker -------------------------------------------------------
+
+func _build_hint(root: Control) -> void:
+	_hint = Control.new()
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hint.draw.connect(_draw_hint)
+	root.add_child(_hint)
+	_current = _label(22, Color(0.92, 0.92, 0.88, 0.75), ui_font)
+	_current.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_current.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_current.offset_left = 48
+	_current.offset_top = 92
+	_current.offset_right = 900
+	root.add_child(_current)
+
+
+## The task the marker is about: the first unfinished visible task, required ones first.
+func current_task() -> JHTask:
+	var tracker := get_tree().get_first_node_in_group(&"jh_task_tracker") as JHTaskTracker
+	if tracker == null:
+		return null
+	var fallback: JHTask = null
+	for e: Dictionary in tracker.visible_tasks():
+		var t: JHTask = e["task"]
+		if e["done"]:
+			continue
+		if not t.optional:
+			return t
+		if fallback == null:
+			fallback = t
+	return fallback
+
+
+func _find_hint_node(nm: String) -> Node3D:
+	var n: Node3D = _hint_cache.get(nm)
+	if n != null and is_instance_valid(n) and n.is_inside_tree():
+		return n
+	var base := get_node_or_null(hint_search_root) if hint_search_root != NodePath() else get_tree().current_scene
+	if base == null:
+		return null
+	n = base.find_child(nm, true, false) as Node3D
+	_hint_cache[nm] = n
+	return n
+
+
+## World position the marker should point at, or null.
+func hint_target() -> Variant:
+	var t := current_task()
+	if t == null:
+		return null
+	var interactor := get_tree().get_first_node_in_group(&"player").find_child("Interactor", true, false) if get_tree().get_first_node_in_group(&"player") != null else null
+	var tag: StringName = interactor.call(&"carried_tag") if interactor != null else &""
+	for entry: String in t.hint_targets:
+		var parts := entry.split("|")
+		var ok := true
+		var allow_placed := false
+		for i in range(1, parts.size()):
+			var rule := parts[i]
+			if rule.begins_with("hide:"):
+				for f: String in rule.trim_prefix("hide:").split(","):
+					if Story.has(StringName(f)):
+						ok = false
+			elif rule.begins_with("carry:"):
+				ok = ok and tag == StringName(rule.trim_prefix("carry:"))
+			elif rule == "nocarry":
+				ok = ok and tag == &""
+			elif rule == "any":
+				allow_placed = true
+		if not ok:
+			continue
+		var n := _find_hint_node(parts[0])
+		if n == null or not n.is_visible_in_tree():
+			continue
+		if n is JHCarryable:
+			var c := n as JHCarryable
+			if c.carried or (c.current_spot != null and not allow_placed):
+				continue
+		return n.global_position + Vector3(0, 0.08, 0)
+	return null
+
+
+func _process(_delta: float) -> void:
+	if _hint == null:
+		return
+	var show := bool(Settings.get_value(&"objective_hints")) and _fade.modulate.a < 0.3 and not get_tree().paused
+	var t := current_task() if show else null
+	_current.text = tr(t.title_key) if t != null else ""
+	var target: Variant = hint_target() if show else null
+	var cam := get_viewport().get_camera_3d()
+	_hint_visible = target != null and cam != null
+	if _hint_visible:
+		var p: Vector3 = target
+		var size := _hint.size
+		var behind := cam.is_position_behind(p)
+		var sp := cam.unproject_position(p)
+		if behind:
+			sp = size - sp  # mirror so the edge arrow points the right way
+		var margin := 40.0
+		_hint_on_screen = not behind and sp.x > margin and sp.y > margin and sp.x < size.x - margin and sp.y < size.y - margin
+		if not _hint_on_screen:
+			var c := size * 0.5
+			var d := sp - c
+			if behind and d.length() < 1.0:
+				d = Vector2(0, 1)
+			var sx := (c.x - margin) / maxf(absf(d.x), 0.001)
+			var sy := (c.y - margin) / maxf(absf(d.y), 0.001)
+			sp = c + d * minf(sx, sy)
+		_hint_pos = sp
+	_hint.queue_redraw()
+
+
+func _draw_hint() -> void:
+	if not _hint_visible:
+		return
+	var col := Color(1.0, 0.93, 0.7, 0.65)
+	var p := _hint_pos
+	if _hint_on_screen:
+		var r := 9.0
+		var pts := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0), p + Vector2(0, -r)])
+		_hint.draw_polyline(pts, col, 2.0, true)
+		_hint.draw_circle(p, 2.0, col)
+	else:
+		var dir := (p - _hint.size * 0.5).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		_hint.draw_colored_polygon(PackedVector2Array([p + dir * 12.0, p - dir * 6.0 + side * 9.0, p - dir * 6.0 - side * 9.0]), col)
 
 
 func _apply_sub_size() -> void:

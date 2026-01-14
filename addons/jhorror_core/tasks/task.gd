@@ -13,6 +13,12 @@ extends Resource
 @export var done_counts: Dictionary = {}
 ## Optional tasks are listed but not needed to finish.
 @export var optional: bool = false
+## Where the on-screen objective marker points, step by step. Each entry is a node name, then
+## optional rules separated by "|":  hide:flag1,flag2 (skip once any is set),
+## carry:tag (only while carrying that item), nocarry (only with empty hands),
+## any (also point at items already put down). The first entry that applies is shown;
+## carried, consumed or put-down items are skipped automatically.
+@export var hint_targets: PackedStringArray = []
 
 
 func is_visible_now() -> bool:

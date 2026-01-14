@@ -68,3 +68,4 @@ speaker_kuroda,Mr. Kuroda,黒田さん,needs_native_review
 phone_kuroda_thanks,Thank you for feeding her.,餌をやってくれて、ありがとう。,needs_native_review
 memo_komugi,"Komugi: food morning and night. Water every day.",こむぎ　ごはん　朝と夜。お水は毎日。,needs_native_review
 calendar_ja,"November. Burnable rubbish: Tuesday and Friday.",11月　燃えるゴミ：火・金,needs_native_review
+prompt_balcony,Slide the balcony door,ベランダの戸を開け閉めする,needs_native_review

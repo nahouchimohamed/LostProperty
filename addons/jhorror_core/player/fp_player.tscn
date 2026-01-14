@@ -1,12 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/jhorror_core/player/fp_player.gd" id="1_egkbq"]
+[ext_resource type="Script" path="res://addons/jhorror_core/interaction/interactor.gd" id="2_inter"]
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/footsteps.gd" id="3_steps"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_p4wd0"]
 radius = 0.22
 height = 1.6
 
 [node name="Player" type="CharacterBody3D" unique_id=2092788367]
+collision_mask = 3
 floor_max_angle = 0.80285144
 floor_snap_length = 0.25
 script = ExtResource("1_egkbq")
@@ -22,3 +25,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 current = true
 fov = 70.0
 near = 0.03
+
+[node name="Interactor" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("2_inter")
+reach = 2.0
+collision_mask = 5
+
+[node name="PhoneLight" type="SpotLight3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.18, -0.1)
+visible = false
+light_color = Color(0.86, 0.92, 1, 1)
+light_energy = 2.2
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 32.0
+spot_attenuation = 1.4
+
+[node name="Footsteps" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+unit_size = 3.0
+script = ExtResource("3_steps")

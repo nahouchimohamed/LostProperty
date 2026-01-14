@@ -35,6 +35,8 @@ var controls_enabled: bool = true:
 			interactor.enabled = v
 			if not v:
 				EventBus.prompt_changed.emit("", -1.0)
+## While controls are off, still allow looking around (e.g. lying in bed at the start).
+var look_only: bool = false
 var _bob_phase: float = 0.0
 var _head_base_y: float = 0.0
 var _gravity: float = 9.8
@@ -103,7 +105,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and controls_enabled:
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and (controls_enabled or look_only) and not interactor.is_scrubbing():
 		var m := event as InputEventMouseMotion
 		var s := mouse_sensitivity * float(Settings.get_value(&"mouse_sensitivity"))
 		_apply_look(-m.relative.x * s, -m.relative.y * s)
@@ -123,6 +125,7 @@ func _physics_process(delta: float) -> void:
 	var input_dir := Vector2.ZERO
 	if controls_enabled:
 		input_dir = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	if controls_enabled or look_only:
 		var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
 		if look != Vector2.ZERO:
 			_apply_look(-look.x * pad_look_speed * delta, -look.y * pad_look_speed * delta)
@@ -144,6 +147,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_head_bob(delta: float, speed: float) -> void:
+	if not controls_enabled:
+		return  # cutscenes own the head position
 	if not bool(Settings.get_value(&"head_bob")) or speed < 0.1 or not is_on_floor():
 		head.position.y = lerpf(head.position.y, _head_base_y, 8.0 * delta)
 		head.position.x = lerpf(head.position.x, 0.0, 8.0 * delta)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_nv5kk"]
+
+[resource]
+script = ExtResource("1_nv5kk")
+id = &"leave"
+title_key = &"task_leave"
+order = 9
+visible_after_flags = PackedStringArray("chores_done")
+done_flags = PackedStringArray("left")
+optional = true
+hint_targets = PackedStringArray("Shoes|hide:shoes_on", "DoorHandle")

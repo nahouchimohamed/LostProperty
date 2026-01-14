@@ -173,6 +173,7 @@ func _build_settings() -> Control:
 	_option(grid, &"set_retro", &"retro_preset", [&"set_retro_clean", &"set_retro_retro", &"set_retro_heavy"])
 	_option(grid, &"set_quality", &"quality", [&"set_quality_low", &"set_quality_high"])
 	_check(grid, &"set_head_bob", &"head_bob")
+	_check(grid, &"set_hints", &"objective_hints")
 	_option(grid, &"set_subtitles", &"subtitle_size", [&"set_size_small", &"set_size_medium", &"set_size_large"])
 	_option(grid, &"set_window", &"window_mode", [&"set_window_windowed", &"set_window_fullscreen", &"set_window_borderless"])
 	_option(grid, &"set_hold", &"hold_toggle", [&"set_hold_hold", &"set_hold_toggle"])

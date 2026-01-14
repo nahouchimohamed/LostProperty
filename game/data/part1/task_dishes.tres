@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_0y4uy"]
+
+[resource]
+script = ExtResource("1_0y4uy")
+id = &"dishes"
+title_key = &"task_dishes"
+order = 3
+visible_after_flags = PackedStringArray("woke")
+done_flags = PackedStringArray()
+done_counts = {
+&"dishes_racked": 5
+}
+hint_targets = PackedStringArray("Faucet|nocarry|hide:tap_on", "Faucet|carry:dish_dirty", "RackUse|carry:dish_clean", "Plate1|nocarry", "Plate2|nocarry", "Bowl|nocarry", "Cup|nocarry", "StrangeCup|nocarry")

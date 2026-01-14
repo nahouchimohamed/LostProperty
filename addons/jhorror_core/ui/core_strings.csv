@@ -44,3 +44,4 @@ set_hold_hold,Hold the key,キーを押し続ける,needs_native_review
 set_hold_toggle,Press to start and stop,押して開始・停止,needs_native_review
 gallery_help,"ASSET GALLERY. Walk with WASD. R: switch Clean / Retro / Heavy VHS. Tab: free the mouse to click sounds. Esc: back.","アセットギャラリー。WASDで移動。R：表示切替。Tab：マウス解放。Esc：戻る。",needs_native_review
 gallery_tris,%d triangles,%d ポリゴン,needs_native_review
+set_hints,Objective marker,目標マーカー,needs_native_review

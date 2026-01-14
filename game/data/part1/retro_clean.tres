@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="JHRetroPreset" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/visuals/retro_preset.gd" id="1_e2esn"]
+
+[resource]
+script = ExtResource("1_e2esn")
+name_key = &"settings_preset_clean"
+contrast = 1.02
+saturation = 0.95
+vignette = 0.25

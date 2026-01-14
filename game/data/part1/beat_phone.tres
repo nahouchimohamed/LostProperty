@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_334a6"]
+
+[resource]
+script = ExtResource("1_334a6")
+id = &"phone"
+require_flags = PackedStringArray("cat_food_in_bowl")
+forbid_flags = PackedStringArray()
+delay_seconds = 8.0
+gap_after = PackedStringArray("intercom")
+min_gap_seconds = 60.0
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

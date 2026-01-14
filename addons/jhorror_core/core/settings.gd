@@ -17,6 +17,7 @@ const DEFAULTS := {
 	&"retro_preset": 1,  # 0 Clean, 1 Retro, 2 Heavy VHS
 	&"quality": 1,  # 0 Low, 1 High
 	&"head_bob": true,
+	&"objective_hints": true,
 	&"subtitle_size": 1,  # 0 small, 1 medium, 2 large
 	&"window_mode": 0,  # 0 windowed, 1 fullscreen, 2 borderless
 	&"hold_toggle": false,  # false = hold, true = toggle (press once to start/stop holding)

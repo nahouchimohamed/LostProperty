@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_rbd4y"]
+
+[resource]
+script = ExtResource("1_rbd4y")
+id = &"cat"
+title_key = &"task_cat"
+order = 2
+visible_after_flags = PackedStringArray("woke")
+done_flags = PackedStringArray("cat_food_in_bowl", "water_filled")
+hint_targets = PackedStringArray("FoodTin|nocarry|hide:cat_food_in_bowl", "FoodBowlUse|carry:cat_food", "Jug|nocarry|hide:water_filled", "Faucet|carry:jug|hide:jug_full", "WaterBowlUse|carry:jug")

@@ -1,5 +1,5 @@
 CC0 1.0 Universal (public domain dedication)
-Sound: 574100__trp__light-switch-fluorescent-flickering-electric-bulb-banff-190107.flac
+Sound: 574100__trp__light-switch-fluorescent-flickering-electric-bulb-banff-190107.wav (converted from FLAC)
 Page: https://freesound.org/people/TRP/sounds/574100/
 Uploader: TRP
 Uploaded: 2021-06-03

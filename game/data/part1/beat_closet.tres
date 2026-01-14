@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_hssja"]
+
+[resource]
+script = ExtResource("1_hssja")
+id = &"closet"
+require_flags = PackedStringArray("light_on_once", "task:dishes")
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_exit:main"
+gap_after = PackedStringArray()
+set_flags = PackedStringArray()
+emit_events = PackedStringArray("closet_creep")

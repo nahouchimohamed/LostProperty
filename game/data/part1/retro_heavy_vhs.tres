@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="JHRetroPreset" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/visuals/retro_preset.gd" id="1_p8r6i"]
+
+[resource]
+script = ExtResource("1_p8r6i")
+name_key = &"settings_preset_vhs"
+render_scale = 0.38
+contrast = 1.12
+saturation = 0.6
+tint = Color(0.9, 1, 0.9, 1)
+grain = 0.11
+dither_levels = 20.0
+vignette = 0.7
+chroma_shift = 0.0035
+vhs_wobble = 0.0018
+scanlines = 0.14
+black_lift = 0.03

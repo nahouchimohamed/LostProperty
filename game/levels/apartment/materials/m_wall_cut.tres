@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/levels/apartment/wall_cut.gdshader" id="1_518hq"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/Plaster003/Plaster003_1K-JPG_Color.jpg" id="2_8qgj3"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/Plaster003/Plaster003_1K-JPG_NormalGL.jpg" id="3_n1aa0"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_518hq")
+shader_parameter/albedo_tex = ExtResource("2_8qgj3")
+shader_parameter/normal_tex = ExtResource("3_n1aa0")
+shader_parameter/tint = Color(0.86, 0.85, 0.8, 1)
+shader_parameter/tex_scale = 0.5
+shader_parameter/roughness_value = null
+shader_parameter/cut_min = Vector3(-8.5, -0.5, -0.06)
+shader_parameter/cut_max = Vector3(-6.74, 2, 0.4)

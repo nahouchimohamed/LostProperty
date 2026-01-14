@@ -34,15 +34,35 @@ func carried_tag() -> StringName:
 	return carried.item_tag if carried != null else &""
 
 
+## True while the player holds the button on a SCRUB object: mouse movement scrubs instead of
+## turning the camera (the player script checks this).
+func is_scrubbing() -> bool:
+	return _hold_active and _hold_target != null and (_hold_target as JHInteractable).mode == JHInteractable.Mode.SCRUB
+
+
 func _physics_process(_delta: float) -> void:
 	var new_target: Node = null
 	if enabled:
 		new_target = _find_target()
+		# Keep a running hold even if the view drifts a little, as long as it stays close by.
+		if _hold_active and _hold_target != null and new_target != _hold_target and _still_near(_hold_target):
+			new_target = _hold_target
 	if new_target != target:
 		if _hold_active and new_target != _hold_target:
 			_cancel_hold()
 		target = new_target
 		target_changed.emit(target)
+
+
+func _still_near(t: Node) -> bool:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not (t is JHInteractable):
+		return false
+	var p := (t as JHInteractable).world_position()
+	var to := p - cam.global_position
+	if to.length() > reach + 0.6:
+		return false
+	return (-cam.global_transform.basis.z).angle_to(to.normalized()) < deg_to_rad(35.0)
 
 
 func _find_target() -> Node:
