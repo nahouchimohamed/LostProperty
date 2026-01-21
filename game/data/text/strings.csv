@@ -85,3 +85,42 @@ pc_title,Minase's PC,ミナセのPC,needs_native_review
 pc_line_1,"Shift tonight: 22:00 – 06:00. Kagehara Station branch.",今夜のシフト　22:00〜06:00　影原駅前店,needs_native_review
 pc_line_2,"New message from Kuroda: ""Don't be late. And lock up properly tonight.""",黒田さんから新着メッセージ「遅れないように。今夜はちゃんと鍵を閉めてね。」,needs_native_review
 pc_line_3,"Open tab: ""Kagehara woman still missing – police search the station area""",開いているタブ「影原町の女性、依然行方不明　警察が駅周辺を捜索」,needs_native_review
+note_title_p2,Tonight,今夜,needs_native_review
+objective_lock,Lock the front door.,玄関の鍵をかける。,needs_native_review
+objective_walk,"Walk to Yoake Mart. Up the street, then right at the main road.",夜明けマートへ行く。通りを上って、大通りを右へ。,needs_native_review
+objective_follow,Follow Sasaki to the back.,佐々木さんについて奥へ行く。,needs_native_review
+objective_clock,Clock in at the time clock.,タイムレコーダーで出勤を打刻する。,needs_native_review
+task_lock,Lock the door,鍵をかける,needs_native_review
+task_walk,Walk to the store,店まで歩く,needs_native_review
+task_meet,Meet the evening clerk,夕勤の人に会う,needs_native_review
+task_clock,Clock in,出勤を打刻する,needs_native_review
+task_n_register,Count the register,レジ点検,needs_native_review
+task_n_drinks,Restock the drinks fridge,ドリンクの補充,needs_native_review
+task_n_hotfood,Clean the hot food case,ホットケースの清掃,needs_native_review
+task_n_toilet,Clean the toilet,トイレ清掃,needs_native_review
+task_n_rubbish,Take out the rubbish,ゴミ出し,needs_native_review
+prompt_lock_door,Lock the door,鍵をかける,needs_native_review
+prompt_clock_in,Clock in,出勤を打刻する,needs_native_review
+prompt_lost_property,Lost Property,忘れ物,needs_native_review
+thought_locked_room,Locked. Of course it is.,鍵がかかってる。当然か。,needs_native_review
+prompt_vending,Vending machine,自販機,needs_native_review
+thought_no_money,Not now. I'll be late.,今はいい。遅れちゃう。,needs_native_review
+speaker_sonoda,Mrs. Sonoda,園田さん,needs_native_review
+sonoda_careful,...Be careful.,……気をつけてね。,needs_native_review
+sonoda_nights,The nights here are long.,ここの夜は、長いから。,needs_native_review
+thought_sonoda,How long was she standing there?,いつからそこにいたんだろう。,needs_native_review
+phone_kuroda_walk,Sasaki-kun will show you the time clock. He likes to leave on time.,佐々木くんがタイムレコーダーを教えてくれます。時間通りに帰りたい人だから。,needs_native_review
+thought_vending,...I didn't press anything.,……何も押してないのに。,needs_native_review
+speaker_sasaki,Sasaki,佐々木,needs_native_review
+sasaki_hello,Ah. You're the new night person? Minase-san.,あ、新しい夜勤の人？　水瀬さんだよね。,needs_native_review
+sasaki_follow,Time clock's in the back. Come on.,タイムレコーダーは奥。こっち。,needs_native_review
+sasaki_clock,Your card's already in there. Kuroda-san made it.,カードはもう入ってるよ。黒田さんが作ったって。,needs_native_review
+sasaki_list,Same list every night. It's on your phone now.,毎晩同じリスト。スマホに送っといたから。,needs_native_review
+sasaki_kuroda,Kuroda-san calls around one. Just... answer it.,黒田さんは一時ごろ電話してくる。……ちゃんと出てね。,needs_native_review
+sasaki_door,That door... nobody uses it. Leave it alone.,あのドアは……誰も使わない。触らないで。,needs_native_review
+sasaki_bye,Right. I'm off. Good luck.,じゃ、お先に。がんばって。,needs_native_review
+thought_alone,So it's just me now.,これで、私ひとりか。,needs_native_review
+night1_title,NIGHT 1,一日目,needs_native_review
+lost_property_sign,忘れ物,忘れ物,needs_native_review
+store_sign,Yoake Mart,夜明けマート,needs_native_review
+staff_only_sign,STAFF ONLY,関係者以外立入禁止,needs_native_review

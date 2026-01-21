@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="JHFootstepSet" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_47jec"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_000.ogg" id="2_yujit"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_001.ogg" id="3_2170f"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_002.ogg" id="4_e88pk"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_003.ogg" id="5_g3rfi"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_004.ogg" id="6_8b31p"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_000.ogg" id="7_eugvv"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_001.ogg" id="8_2ywke"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_002.ogg" id="9_x6h13"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_003.ogg" id="10_smja6"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_004.ogg" id="11_ttv1i"]
+
+[resource]
+script = ExtResource("1_47jec")
+surfaces = {
+&"concrete": Array[AudioStream]([ExtResource("2_yujit"), ExtResource("3_2170f"), ExtResource("4_e88pk"), ExtResource("5_g3rfi"), ExtResource("6_8b31p")]),
+&"wood": Array[AudioStream]([ExtResource("7_eugvv"), ExtResource("8_2ywke"), ExtResource("9_x6h13"), ExtResource("10_smja6"), ExtResource("11_ttv1i")])
+}
+default_surface = &"concrete"
+volume_db = -14.0

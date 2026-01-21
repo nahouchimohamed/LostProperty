@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_6k6je"]
+
+[resource]
+script = ExtResource("1_6k6je")
+id = &"walk"
+title_key = &"task_walk"
+order = 2
+visible_after_flags = PackedStringArray("sonoda_gone")
+done_flags = PackedStringArray("arrived")
+hint_targets = PackedStringArray("StoreDoorHint")

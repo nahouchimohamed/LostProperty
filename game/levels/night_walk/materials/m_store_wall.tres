@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Color.jpg" id="1_ev3va"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_NormalGL.jpg" id="2_6nx0k"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Roughness.jpg" id="3_iqgh5"]
+
+[resource]
+resource_name = "m_store_wall"
+albedo_color = Color(0.93, 0.94, 0.92, 1)
+albedo_texture = ExtResource("1_ev3va")
+roughness_texture = ExtResource("3_iqgh5")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_6nx0k")
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_world_triplanar = true

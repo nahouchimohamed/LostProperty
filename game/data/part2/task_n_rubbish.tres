@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_db1e5"]
+
+[resource]
+script = ExtResource("1_db1e5")
+id = &"n_rubbish"
+title_key = &"task_n_rubbish"
+order = 8
+visible_after_flags = PackedStringArray("clocked_in")
+done_flags = PackedStringArray("night1_rubbish")
+hint_targets = PackedStringArray()

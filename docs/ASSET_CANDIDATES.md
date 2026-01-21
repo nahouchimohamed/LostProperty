@@ -224,3 +224,25 @@ strong vignette, VHS grain. This shapes the "Retro" preset.
 - Poly Pizza Videogame Controller (6365MG_Pr_f): copies a real console brand's controller. Rule 4.
 - Poly Pizza Time Hotel ID card texture: fictional brand text; used only with plain colour override.
 - Poly Pizza phone charger (LKHJcD9Ocy): uploaded 2026, nothing gained over leaving it out.
+
+## Part 2: leaving home, the walk, the store (hunt of 19 Dec 2026)
+
+Downloaded directly (Poly Pizza, registered): `casual_character` (clerk, Quaternius CC0, Idle/Walk/Wave/Interact),
+`pos_machine` (J-Toastie CC-BY, possibly AI: unknown), `vending_machine` (Don Carson 2018 CC-BY), `street_light` (Quaternius CC0).
+
+Already in the project: `sketchfab/apartment_exterior` (yuuuusukeeee): two-floor block with open corridor and stairs.
+
+For the user to download (Sketchfab, glTF):
+
+| # | What | Model | Maker, date | Licence | Notes |
+|---|---|---|---|---|---|
+| 1 | Night street with apartment block, houses, wires | https://sketchfab.com/3d-models/f6ffeb1103814fd08f093c21575776e5 | yuuuusukeeee, 2023 | CC BY | Same artist as the apartment set; 12 comments, no rip concerns |
+| 2 | Store interior base: counter, register, shelves | https://sketchfab.com/3d-models/b4979d79c23f4e24bed3832944849bff | carloleal30, 2020 | CC BY | Simple flat style; check product textures for brands |
+| 3 | Store shelves with jars and tins | https://sketchfab.com/3d-models/15db5f6f195c4995898af1b0ce431f80 | ellieharrodine, 2019 | CC BY | Check labels for brands |
+| 4 | Drinks fridge (generic "Drinks" sign) | https://sketchfab.com/3d-models/2174e1e4f1f24f1a95aa110ee060f473 | foon., 2021 | CC BY | |
+| 5 | Punch clock (time clock) | https://sketchfab.com/3d-models/49c04ed7c97e4580860f3a48183ccf48 | gallagherpat, 2021 | CC BY | Worn green, made for a game |
+| 6 | Staff locker | https://sketchfab.com/3d-models/1807cfeea89c4a57997cbe5fce569b53 | Teslov, 2021 | CC BY | |
+
+Rejected: Low Poly Gas Station Fridge (cola brand tags), psx supermarket shelf (comment recognises real juice
+brands), "7 eleven" models (real brand), Katydid. store scenes (very high upload rate, anime stickers, unclear origin),
+TehMerow store (cartoon outline style clashes).

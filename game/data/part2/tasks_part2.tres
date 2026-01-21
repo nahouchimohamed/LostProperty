@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="JHTaskList" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task_list.gd" id="1_gud8u"]
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="2_up26d"]
+[ext_resource type="Resource" path="res://game/data/part2/task_lock.tres" id="3_rvick"]
+[ext_resource type="Resource" path="res://game/data/part2/task_walk.tres" id="4_1hvmn"]
+[ext_resource type="Resource" path="res://game/data/part2/task_clock.tres" id="5_5h845"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_register.tres" id="6_w574f"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_drinks.tres" id="7_xf5kq"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_hotfood.tres" id="8_dl1g4"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_toilet.tres" id="9_8mjq4"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_rubbish.tres" id="10_st7ro"]
+
+[resource]
+script = ExtResource("1_gud8u")
+title_key = &"note_title_p2"
+tasks = Array[ExtResource("2_up26d")]([ExtResource("3_rvick"), ExtResource("4_1hvmn"), ExtResource("5_5h845"), ExtResource("6_w574f"), ExtResource("7_xf5kq"), ExtResource("8_dl1g4"), ExtResource("9_8mjq4"), ExtResource("10_st7ro")])
+all_done_flag = &"part2_tasks_done"

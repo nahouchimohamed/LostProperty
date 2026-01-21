@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_ynakj"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactMetal_medium_002.ogg" id="2_bem13"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="3_kg3lu"]
+
+[sub_resource type="Resource" id="Resource_7uf7o"]
+script = ExtResource("1_ynakj")
+text_key = &"thought_vending"
+delay_before = 1.4
+sound = ExtResource("2_bem13")
+
+[resource]
+script = ExtResource("3_kg3lu")
+id = &"vending"
+require_flags = PackedStringArray("sonoda_gone")
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_enter:vending"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_7uf7o")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_t3f8a"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_meuy7"]
+
+[sub_resource type="Resource" id="Resource_cv52r"]
+script = ExtResource("1_t3f8a")
+style = 1
+speaker_key = &"speaker_sonoda"
+text_key = &"sonoda_careful"
+show_japanese = true
+duration = 3.2
+
+[sub_resource type="Resource" id="Resource_smblf"]
+script = ExtResource("1_t3f8a")
+style = 1
+speaker_key = &"speaker_sonoda"
+text_key = &"sonoda_nights"
+show_japanese = true
+duration = 3.6
+delay_before = 0.6
+
+[resource]
+script = ExtResource("2_meuy7")
+id = &"sonoda_lines"
+require_flags = PackedStringArray("sonoda_seen")
+forbid_flags = PackedStringArray()
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_cv52r"), SubResource("Resource_smblf")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

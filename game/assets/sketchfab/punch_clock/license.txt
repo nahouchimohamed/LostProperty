@@ -1,0 +1,11 @@
+Model Information:
+* title:	Punch Clock
+* source:	https://sketchfab.com/3d-models/punch-clock-49c04ed7c97e4580860f3a48183ccf48
+* author:	Patrick Gallagher (https://sketchfab.com/gallagherpat)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Punch Clock" (https://sketchfab.com/3d-models/punch-clock-49c04ed7c97e4580860f3a48183ccf48) by Patrick Gallagher (https://sketchfab.com/gallagherpat) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

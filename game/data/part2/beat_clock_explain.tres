@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_ijb87"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_4eg30"]
+
+[sub_resource type="Resource" id="Resource_tpnyb"]
+script = ExtResource("1_ijb87")
+style = 1
+speaker_key = &"speaker_sasaki"
+text_key = &"sasaki_clock"
+show_japanese = true
+duration = 3.8
+
+[resource]
+script = ExtResource("2_4eg30")
+id = &"clock_explain"
+require_flags = PackedStringArray("sasaki_at_clock", "in_zone:back")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_tpnyb")])
+set_flags = PackedStringArray("can_clock")
+emit_events = PackedStringArray("clock_ready")

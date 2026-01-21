@@ -11,6 +11,12 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 ### 3D models (CC BY 4.0, credit required)
 
 - "Apartment_[exterior]" by yuuuusukeeee, https://sketchfab.com/3d-models/apartment-exterior-b201517e8f594a1a9791721e6bbc932f, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Street_[town]" by yuuuusukeeee, https://sketchfab.com/3d-models/street-town-f6ffeb1103814fd08f093c21575776e5, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "convenience_store" by carloleal30, https://sketchfab.com/3d-models/convenience-store-b4979d79c23f4e24bed3832944849bff, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Convenience Store Shelves" by ellieharrodine, https://sketchfab.com/3d-models/convenience-store-shelves-15db5f6f195c4995898af1b0ce431f80, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Punch Clock" by gallagherpat, https://sketchfab.com/3d-models/punch-clock-49c04ed7c97e4580860f3a48183ccf48, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Metal Locker" by Teslov, https://sketchfab.com/3d-models/metal-locker-1807cfeea89c4a57997cbe5fce569b53, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Commercial Fridge" by foon. (Sean Thomas), https://sketchfab.com/3d-models/commercial-fridge-2174e1e4f1f24f1a95aa110ee060f473, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - "Bathtub with Shower" by HippoStance, https://sketchfab.com/3d-models/bathtub-with-shower-22e187363dd14bc3a3e1b4611830236a, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - "Black Cat PSX" by Bonvikt, https://sketchfab.com/3d-models/black-cat-psx-62416ff46cef45599c51dc9bc0b83b43, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - "Dish Rack with Dishes" by HippoStance, https://sketchfab.com/3d-models/dish-rack-with-dishes-ce69014964624fbb808a028e5c55d88b, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
@@ -71,3 +77,5 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - Cat Food Cans (closed, open): "Cat Food Cans (closed, open)" by sirkitree, Poly Pizza (CC BY 3.0)
 - T-Shirt folded: "T-Shirt folded" by sirkitree, Poly Pizza (CC BY 3.0)
 - Folded Towels: "Folded Towels" by Jarlan Perez, Poly Pizza (CC BY 3.0)
+- POS Machine: "POS Machine" by J-Toastie, Poly Pizza (CC BY 3.0)
+- Vending Machine: "Vending Machine" by Don Carson, Poly Pizza (CC BY 3.0)

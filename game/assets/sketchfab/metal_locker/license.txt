@@ -1,0 +1,11 @@
+Model Information:
+* title:	Metal Locker
+* source:	https://sketchfab.com/3d-models/metal-locker-1807cfeea89c4a57997cbe5fce569b53
+* author:	Teslov (https://sketchfab.com/Teslov)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Metal Locker" (https://sketchfab.com/3d-models/metal-locker-1807cfeea89c4a57997cbe5fce569b53) by Teslov (https://sketchfab.com/Teslov) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

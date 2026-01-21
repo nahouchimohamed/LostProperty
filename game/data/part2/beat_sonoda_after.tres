@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_3atuj"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_j3xcq"]
+
+[sub_resource type="Resource" id="Resource_wcipp"]
+script = ExtResource("1_3atuj")
+text_key = &"thought_sonoda"
+
+[resource]
+script = ExtResource("2_j3xcq")
+id = &"sonoda_after"
+require_flags = PackedStringArray("sonoda_gone")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.6
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_wcipp")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

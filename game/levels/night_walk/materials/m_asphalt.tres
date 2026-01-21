@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/asphalt_02/asphalt_02_diffuse_1k.jpg" id="1_2fvgo"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg" id="2_jx1u3"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg" id="3_tojsq"]
+
+[resource]
+resource_name = "m_asphalt"
+albedo_color = Color(0.55, 0.55, 0.58, 1)
+albedo_texture = ExtResource("1_2fvgo")
+roughness = 0.75
+roughness_texture = ExtResource("3_tojsq")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_jx1u3")
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true

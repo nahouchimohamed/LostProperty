@@ -1,0 +1,11 @@
+Model Information:
+* title:	convenience_store
+* source:	https://sketchfab.com/3d-models/convenience-store-b4979d79c23f4e24bed3832944849bff
+* author:	carloleal30 (https://sketchfab.com/carloleal30)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "convenience_store" (https://sketchfab.com/3d-models/convenience-store-b4979d79c23f4e24bed3832944849bff) by carloleal30 (https://sketchfab.com/carloleal30) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

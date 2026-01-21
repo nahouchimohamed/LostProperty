@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_m1m78"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_d8c5d"]
+
+[sub_resource type="Resource" id="Resource_ej1w3"]
+script = ExtResource("1_m1m78")
+style = 1
+speaker_key = &"speaker_sasaki"
+text_key = &"sasaki_bye"
+show_japanese = true
+duration = 3.0
+
+[resource]
+script = ExtResource("2_d8c5d")
+id = &"handover3"
+require_flags = PackedStringArray("beat:handover2")
+forbid_flags = PackedStringArray()
+delay_seconds = 6.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_ej1w3")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray("sasaki_leave")
