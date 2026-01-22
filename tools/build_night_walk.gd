@@ -455,10 +455,13 @@ func _street() -> void:
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
 		var b := mi.global_transform * mi.get_aabb()
-		if (sb.encloses(AABB(b.get_center(), Vector3.ZERO)) and b.size.y > 0.3) or String(mi.name) == "Object_390":
+		# every tall block of the old town goes: the Japanese buildings below replace them
+		var tall := b.size.y > 2.5 and b.size.x * b.size.z > 4.0
+		if (sb.encloses(AABB(b.get_center(), Vector3.ZERO)) and b.size.y > 0.3) or String(mi.name) == "Object_390" or tall:
 			mi.visible = false
 			hidden += 1
-	print("street meshes hidden for the shop: ", hidden)
+	print("street meshes hidden: ", hidden)
+	_japanese_town(s)
 	# poles and other thin tall things on the route get small boxes
 	var col := node3d(s, "PoleCollision")
 	var route: Array[AABB] = [AABB(Vector3(-3.6, 0, -12.5), Vector3(7.5, 3, 33.0)), AABB(Vector3(-26, 0, -20.5), Vector3(52, 3, 8.0))]
@@ -499,6 +502,31 @@ func _street() -> void:
 	_marker(markers, "Shot_Street", Vector3(0.5, 0, 12.0), 0.0)
 	_marker(markers, "Shot_Junction", Vector3(1.0, 0, -11.0), -20.0)
 	_marker(markers, "Shot_Vending", Vector3(-1.0, 0, -9.5), 120.0)
+
+
+## Japanese buildings for the street (CC BY, see docs/ASSETS.md). Each entry: model, the point its centre
+## should stand on (x, z), its scale, and the offset (metres) of the model's own centre from its origin.
+func _japanese_town(s: Node3D) -> void:
+	var town := node3d(s, "JapaneseTown")
+	var sf := "res://game/assets/sketchfab/"
+	var homes: Array = [
+		["Home1", sf + "japanese_residential_home_01/scene.gltf", Vector2(-19.0, -2.0), 0.01, Vector3.ZERO],
+		["Home2", sf + "japanese_residential_home_02/scene.gltf", Vector2(-19.0, 12.0), 0.01, Vector3.ZERO],
+		["Home3", sf + "japanese_residential_home_03/scene.gltf", Vector2(16.0, -30.0), 0.01, Vector3(-2.174, 0, -2.394)],
+		["Home4", sf + "japanese_residential_home_02/scene.gltf", Vector2(-10.0, -30.0), 0.01, Vector3.ZERO],
+		["Home5", sf + "japanese_residential_home_01/scene.gltf", Vector2(-21.0, -30.0), 0.01, Vector3.ZERO],
+		["Alley", sf + "japanese_street_at_night/scene.gltf", Vector2(16.0, 10.0), 1.0, Vector3(0.44, 0, -5.085)],
+	]
+	for h: Array in homes:
+		var nm: String = h[0]
+		var sc: float = h[3]
+		var off: Vector3 = h[4]
+		var centre := Vector3(h[2].x, 0.0, h[2].y)
+		var origin := centre - off  # the offset is already in metres
+		var model := instance(town, h[1], nm, origin, 0.0, sc)
+		var b := aabb_of(model)
+		box_body(town, nm + "Collision", b.get_center(), Vector3(b.size.x, b.size.y, b.size.z), L_WALL)
+		print("placed ", nm, " ", b.size.snappedf(0.1))
 
 
 # ---------------------------------------------------------------------------- Yoake Mart
@@ -566,7 +594,8 @@ func _store() -> void:
 		slab(sh, "Mullion%d" % int(x * 10), Vector3(x - 0.03, 0.35, ST_Z1 - 0.04), Vector3(x + 0.03, 2.2, ST_Z1 + 0.04), m2["frame"], false)
 	# automatic door: two glass panels that slide apart
 	var door := scripted(Node3D.new(), "res://addons/jhorror_core/world/auto_door.gd", {}) as Node3D
-	door.position = Vector3((SDOOR_X0 + SDOOR_X1) * 0.5, 1.0, ST_Z1)
+	# on the floor, so the open distance is measured across the ground (a door centre 1 m up cut the reach short)
+	door.position = Vector3((SDOOR_X0 + SDOOR_X1) * 0.5, 0.0, ST_Z1)
 	add(s, door, "AutoDoor")
 	var half := (SDOOR_X1 - SDOOR_X0) * 0.5
 	var pl := MeshInstance3D.new()
@@ -584,7 +613,7 @@ func _store() -> void:
 	setp(door, "open_offsets", [Vector3(-half * 0.95, 0, 0), Vector3(half * 0.95, 0, 0)])
 	setp(door, "block_shape", NodePath("Block/Shape"))
 	setp(door, "open_sound", load(PSX + "Creepy Events Sounds/open door store.wav"))
-	setp(door, "radius", 2.0)
+	setp(door, "radius", 2.4)
 	_marker(it_root, "StoreDoorHint", Vector3((SDOOR_X0 + SDOOR_X1) * 0.5, 1.2, ST_Z1 + 0.2), 0.0)
 	# the sign above the front
 	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
@@ -626,9 +655,23 @@ func _stock(s: Node3D, col: Node3D) -> void:
 		var fr := fit(st, fridge, "DrinksFridge%d" % k, Vector3(x, 0, ST_Z0 + 0.52), 2.0, 180.0, 1)
 		var fb := aabb_of(fr)
 		box_body(col, "FridgeBody%d" % k, fb.get_center(), fb.size, L_FURN)
+		_fridge_drinks(st, fb, k)
 	fit(st, PP + "pos_machine/pos_machine.glb", "Till", _st(-160, 76.5, 360), 0.45, 90.0, 0)
 	_marker(markers, "Shot_Aisle", Vector3(6.1, 0, -25.4), 180.0)
 	_marker(markers, "Shot_Fridges", Vector3(5.9, 0, -28.9), 0.0)
+
+
+## Drinks on four shelves inside each fridge (YumeForge konbini pack, 1 unit = 1 m).
+func _fridge_drinks(st: Node3D, fb: AABB, k: int) -> void:
+	var drinks := ["Water", "SportsDrink", "BarleyTea", "Milk_Blue"]
+	var root_drinks := node3d(st, "FridgeDrinks%d" % k)
+	var n := int((fb.size.x - 0.1) / 0.13)
+	for row in drinks.size():
+		var y := fb.position.y + 0.32 + row * 0.44
+		for i in n:
+			var x := fb.position.x + 0.07 + i * 0.13
+			instance(root_drinks, "res://game/assets/itch/yumeforge_konbini_drinks/glTF/%s.gltf" % drinks[row],
+				"Drink%d_%d" % [row, i], Vector3(x, y, fb.get_center().z), 0.0, 1.0)
 
 
 func _back_corridor() -> void:
@@ -781,6 +824,13 @@ func rb_library(nm: String, clips: Dictionary, loops: Array) -> AnimationLibrary
 		for t in range(a.get_track_count() - 1, -1, -1):
 			if not String(a.track_get_path(t)).begins_with("Skeleton3D:"):
 				a.remove_track(t)
+			elif String(a.track_get_path(t)) == "Skeleton3D:Bip01" and a.track_get_type(t) == Animation.TYPE_POSITION_3D:
+				# walk in place: the clip carries the body forward and snaps back each cycle; the game moves
+				# the person instead, so keep only the up-and-down bob of the hips
+				var x0: Vector3 = a.track_get_key_value(t, 0)
+				for i in a.track_get_key_count(t):
+					var v: Vector3 = a.track_get_key_value(t, i)
+					a.track_set_key_value(t, i, Vector3(x0.x, v.y, x0.z))
 		lib.add_animation(StringName(key), a)
 		sc.free()
 	return save_res(lib, DATA2 + "anims_%s.tres" % nm) as AnimationLibrary
@@ -838,7 +888,7 @@ func _people() -> Dictionary:
 	# Sasaki, the evening clerk, behind the counter
 	var cpos := (markers.get_node("ClerkCounter") as Node3D).position
 	var clerk := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
-		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 1.2, "step_sounds": steps, "animation_library": male}) as Node3D
+		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 1.0, "step_interval": 0.6, "step_sounds": steps, "animation_library": male}) as Node3D
 	clerk.position = cpos
 	clerk.rotation_degrees.y = 90.0
 	add(p, clerk, "Clerk")
@@ -846,7 +896,7 @@ func _people() -> Dictionary:
 	rb_person(clerk, "male_adult_09", "Male_Adult_09.fbx", "m017", 1.72)
 	# Mrs. Sonoda: hidden until she is suddenly behind Haru
 	var sonoda := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
-		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 0.55, "step_sounds": steps, "step_interval": 0.8,
+		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 0.88, "step_sounds": steps, "step_interval": 0.75,
 		"step_volume_db": -18.0, "animation_library": female}) as Node3D
 	sonoda.position = _apt(12.95, FLOOR2, 1.4)
 	add(p, sonoda, "Sonoda")

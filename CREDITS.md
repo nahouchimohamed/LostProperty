@@ -35,6 +35,16 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Toiletries" by HippoStance, https://sketchfab.com/3d-models/toiletries-f00fd952b5c640a1babf70cce5312d79, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - "Washing Machine Top Load" by djangospel, https://sketchfab.com/3d-models/washing-machine-top-load-43ca47cd6473442cbaed866fa3633278, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
+- "Japanese street at night" by AFX/CGMotion 3DModel Maker, https://sketchfab.com/3d-models/fb1bdcd71a5544d699379d2d13dd1171, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Japan street" by abhayexe, https://sketchfab.com/3d-models/e5cdc0a52c074d82af6b7d087043acba, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). AI: possibly AI-made (not confirmed)
+- "Japanese Residential Home 01" by Morrissey Alexander (reckzilla), https://sketchfab.com/3d-models/d690f83d8e8d48e6a532bebe84901595, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Japanese Residential Home 02" by Morrissey Alexander (reckzilla), https://sketchfab.com/3d-models/c31697f09152453cb3ed215482e7a810, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Japanese Residential Home 03" by Morrissey Alexander (reckzilla), https://sketchfab.com/3d-models/1c53f4f37fc44c32a8874464025aea48, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+### Free 3D models (other licences)
+
+- "Japanese Konbini Fridge & Drinks" by YumeForge, https://yumeforge.itch.io/japanese-convenience-store-drinks, free pack licence (personal and commercial use, no resale or raw redistribution)
+
 ### Sounds
 
 - Music and sound effects: Pablo Alegria – Music Producer (PSX Horror Music & SFX Pack)

@@ -63,6 +63,23 @@ func test_part2_plays_through() -> void:
 	await frames(2)
 
 
+func test_shop_door_opens_from_the_glass_edges() -> void:
+	# approaches that used to bump the closed glass: from the left edge and the right edge of the door
+	for x: float in [7.2, 8.4]:
+		Story.reset()
+		tree.change_scene_to_file(SCENE)
+		await frames(3)
+		lvl = tree.current_scene
+		player = tree.get_first_node_in_group(&"player") as CharacterBody3D
+		await _wait(func() -> bool: return bool(player.get(&"controls_enabled")), 8.0)
+		_put(Vector3(x, 0.05, -18.6))
+		await physics_frames(5)
+		await _walk_to(Vector3(x, 0, -24.5), 7.0)
+		check(player.global_position.z < -23.5, "walked in at x %.1f past the closed-looking door (z %.2f)" % [x, player.global_position.z])
+		tree.current_scene.queue_free()
+		await frames(2)
+
+
 func test_stairs_and_route_walkable() -> void:
 	Story.reset()
 	tree.change_scene_to_file(SCENE)
