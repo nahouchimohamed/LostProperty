@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/long_white_tiles/long_white_tiles_diffuse_1k.jpg" id="1_y5cxy"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/long_white_tiles/long_white_tiles_nor_gl_1k.jpg" id="2_fnknb"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/long_white_tiles/long_white_tiles_rough_1k.jpg" id="3_y70yu"]
+
+[resource]
+resource_name = "m_shop_floor"
+albedo_color = Color(0.8, 0.82, 0.8, 1)
+albedo_texture = ExtResource("1_y5cxy")
+roughness_texture = ExtResource("3_y70yu")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_fnknb")
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_world_triplanar = true

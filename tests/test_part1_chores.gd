@@ -32,6 +32,8 @@ func _load_level() -> void:
 	Story.reset()
 	lvl = (load("res://game/levels/apartment/apartment.tscn") as PackedScene).instantiate()
 	lvl.set(&"skip_opening", true)
+	check(String(lvl.get(&"next_scene")).ends_with("night_walk.tscn"), "leaving the flat leads on to Part 2")
+	lvl.set(&"next_scene", "")  # these tests end at the Part 1 end card
 	tree.root.add_child(lvl)
 	tree.current_scene = lvl
 	player = lvl.get_node("Player") as JHPlayer

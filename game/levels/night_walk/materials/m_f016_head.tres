@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/rocketbox/business_female_03/textures/f016_head_color.png" id="1_bhb2s"]
+[ext_resource type="Texture2D" path="res://game/assets/rocketbox/business_female_03/textures/f016_head_normal.png" id="2_djlip"]
+
+[resource]
+resource_name = "m_f016_head"
+albedo_texture = ExtResource("1_bhb2s")
+roughness = 0.6
+normal_enabled = true
+normal_texture = ExtResource("2_djlip")

@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/rocketbox/male_adult_09/textures/m017_body_color.png" id="1_fiti2"]
+[ext_resource type="Texture2D" path="res://game/assets/rocketbox/male_adult_09/textures/m017_body_normal.png" id="2_0qdn3"]
+
+[resource]
+resource_name = "m_m017_body"
+albedo_texture = ExtResource("1_fiti2")
+roughness = 0.75
+normal_enabled = true
+normal_texture = ExtResource("2_0qdn3")

@@ -216,6 +216,16 @@ func _build() -> void:
 	print("saved ", OUT2, " err=", err)
 	print("placeholders: ", ", ".join(made_placeholders))
 	lvl.free()
+	m2.clear()
+	_window_lit = null
+	_window_dark = null
+	_window_curtain = null
+	mats.clear()
+	pending.clear()
+	level_cfg.clear()
+	player_cfg.clear()
+	player_steps = null
+	placeholder_mat = null
 	quit()
 
 
@@ -240,6 +250,33 @@ func _mats2() -> void:
 	sb.emission_energy_multiplier = 0.6
 	m2["sign_green"] = mat2("m_sign_green", sb)
 	m2["uniform"] = flat2("m_clerk_uniform", Color(0.2, 0.45, 0.4), 0.85)
+	# the street and the block: the same textures as the flat, toned for night
+	var pl := "res://game/assets/ambientcg/Plaster003/"
+	m2["wall_light"] = pbr2("m_out_wall_light", pl, "Plaster003", 0.45, Color(0.78, 0.78, 0.74))
+	m2["wall_beige"] = pbr2("m_out_wall_beige", pl, "Plaster003", 0.45, Color(0.8, 0.76, 0.66))
+	m2["wall_grey"] = pbr2("m_out_wall_grey", pl, "Plaster003", 0.45, Color(0.55, 0.56, 0.56))
+	m2["concrete_dark"] = pbr2("m_out_concrete_dark", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.45, Color(0.38, 0.38, 0.37))
+	m2["pavement"] = pbr2("m_out_pavement", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.35, Color(0.6, 0.6, 0.58))
+	m2["road"] = pbr2("m_out_road", PH + "asphalt_02/", "asphalt_02", 0.2, Color(0.42, 0.42, 0.44), 0.85)
+	m2["brown"] = flat2("m_out_brown", Color(0.2, 0.15, 0.11), 0.75)
+	m2["metal"] = flat2("m_out_metal", Color(0.5, 0.51, 0.52), 0.45, 0.75)
+	_window_dark = flat2("m_window_dark", Color(0.03, 0.035, 0.05), 0.08, 0.6)
+	var lit := StandardMaterial3D.new()
+	lit.albedo_color = Color(0.3, 0.24, 0.15)
+	lit.emission_enabled = true
+	lit.emission = Color(1.0, 0.78, 0.45)
+	lit.emission_energy_multiplier = 1.3
+	_window_lit = mat2("m_window_lit", lit) as StandardMaterial3D
+	var cur := StandardMaterial3D.new()
+	cur.albedo_color = Color(0.2, 0.22, 0.2)
+	cur.emission_enabled = true
+	cur.emission = Color(0.55, 0.75, 0.65)
+	cur.emission_energy_multiplier = 0.35
+	_window_curtain = mat2("m_window_tv", cur) as StandardMaterial3D
+	# the shop
+	m2["shop_floor"] = pbr2("m_shop_floor", PH + "long_white_tiles/", "long_white_tiles", 0.6, Color(0.8, 0.82, 0.8))
+	m2["shop_ceiling"] = pbr2("m_shop_ceiling", PH + "ceiling_interior/", "ceiling_interior", 0.5, Color(0.85, 0.86, 0.84))
+	m2["shop_fitting"] = flat2("m_shop_fitting", Color(0.72, 0.74, 0.72), 0.55, 0.2)
 	m2["grey_hair"] = flat2("m_grey_hair", Color(0.62, 0.62, 0.6), 0.9)
 	m2["cardigan"] = flat2("m_cardigan", Color(0.22, 0.2, 0.24), 0.95)
 	m2["skirt"] = flat2("m_dark_skirt", Color(0.14, 0.14, 0.16), 0.95)
@@ -280,7 +317,7 @@ func _ground_and_bounds() -> void:
 # ---------------------------------------------------------------------------- apartment block
 
 ## Collision from a model's own triangles (saved as a binary resource next to the level).
-func trimesh_body(parent: Node, nm: String, model: Node3D, skip_prefixes: Array = []) -> void:
+func trimesh_body(parent: Node, nm: String, model: Node3D, skip_prefixes: Array = [], skip_box: AABB = AABB()) -> void:
 	var faces := PackedVector3Array()
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
@@ -293,8 +330,18 @@ func trimesh_body(parent: Node, nm: String, model: Node3D, skip_prefixes: Array 
 		if skip:
 			continue
 		var xf := mi.global_transform
-		for v: Vector3 in mi.mesh.get_faces():
-			faces.append(xf * v)
+		var f := mi.mesh.get_faces()
+		for i in range(0, f.size(), 3):
+			var v0 := xf * f[i]
+			var v1 := xf * f[i + 1]
+			var v2 := xf * f[i + 2]
+			if skip_box.size != Vector3.ZERO and skip_box.has_point((v0 + v1 + v2) / 3.0):
+				var nrm := (v1 - v0).cross(v2 - v0).normalized()
+				if absf(nrm.x) < 0.7:
+					continue  # a tread or riser of the stairs: the ramp replaces it (side walls stay)
+			faces.append(v0)
+			faces.append(v1)
+			faces.append(v2)
 	var shape := ConcavePolygonShape3D.new()
 	shape.backface_collision = true
 	shape.set_faces(faces)
@@ -310,13 +357,63 @@ func trimesh_body(parent: Node, nm: String, model: Node3D, skip_prefixes: Array 
 	add(parent, b, nm)
 
 
+var _window_lit: StandardMaterial3D
+var _window_dark: StandardMaterial3D
+var _window_curtain: StandardMaterial3D
+
+
+## Gives the flat-coloured street and block models the same textures as the flat in Part 1.
+func retexture(model: Node3D) -> void:
+	lvl.set_editable_instance(model, true)
+	var n := 0
+	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var b := mi.global_transform * mi.get_aabb()
+		n += 1
+		for si in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(si) as StandardMaterial3D
+			if src == null:
+				continue
+			var key := src.resource_name
+			var col := src.albedo_color
+			var lum := col.get_luminance()
+			var m: Material = null
+			if key in ["color-window", "C-Window"]:
+				var h := absi(hash(String(mi.name) + str(si))) % 100
+				m = _window_lit if h < 12 else (_window_curtain if h < 20 else _window_dark)
+			elif key == "Emissive" or key == "color_yellow":
+				m = null
+			elif key in ["galvanize_gate", "metal-Grey", "M-darkGrey"]:
+				m = m2["metal"]
+			elif b.size.y < 0.35 and b.size.x * b.size.z > 12.0 and lum < 0.45:
+				m = m2["road"]
+			elif b.size.y < 0.4 and b.size.x * b.size.z > 3.0:
+				m = m2["pavement"]
+			elif key == "color_brown":
+				m = m2["brown"]
+			elif lum < 0.35:
+				m = m2["concrete_dark"]
+			elif key == "C-beige":
+				m = m2["wall_beige"]
+			elif lum > 0.8:
+				m = m2["wall_light"]
+			else:
+				m = m2["wall_grey"]
+			if m != null:
+				mi.set_surface_override_material(si, m)
+	print("retextured meshes: ", n)
+
+
 func _apartment_block() -> void:
 	var a := node3d(lvl, "ApartmentBlock")
 	var model := instance(a, APT, "Model", Vector3(APT_X, 0, APT_Z), 180.0)
-	trimesh_body(a, "BlockCollision", model)
+	retexture(model)
+	# the stairs' own steps are left out of the collision; one smooth ramp replaces them
+	var stair_box := AABB(Vector3(APT_X - 15.95, 0.24, APT_Z - 0.18), Vector3(0.85, FLOOR2 - 0.3, 3.5))
+	trimesh_body(a, "BlockCollision", model, [], stair_box)
 	# the stairs: one smooth ramp over the steps (top landing to the ground behind the block)
-	var top := _apt(15.55, FLOOR2, 0.2)
-	var bottom := _apt(15.55, 0.2, -3.45)
+	var top := _apt(15.55, FLOOR2, 0.15)
+	var bottom := _apt(15.55, 0.18, -3.35)
 	var rb := StaticBody3D.new()
 	rb.collision_layer = L_WALL
 	rb.collision_mask = 0
@@ -331,14 +428,15 @@ func _apartment_block() -> void:
 	rb.look_at_from_position(rb.position, (top + Vector3(0, -0.05, 0)), Vector3.UP)
 	add(a, rb, "StairRamp")
 	# Haru's door (third from the left as seen from the street) and Mrs. Sonoda's next to it
-	var door := use_body(it_root, "HaruDoor", _apt(9.45, FLOOR2 + 1.05, 0.92), Vector3(0.95, 2.0, 0.12))
+	var door := use_body(it_root, "HaruDoor", _apt(9.45, FLOOR2 + 1.05, 1.3), Vector3(0.95, 2.0, 0.14))
 	interact(door, "Lock", {"prompt_key": &"prompt_lock_door", "mode": 1, "hold_time": 1.6,
 		"set_flags": PackedStringArray(["door_locked"]), "forbid_flags": PackedStringArray(["door_locked"]), "emit_event": &"door_locked",
 		"use_sound": load(PSX + "Creepy Events Sounds/door key.wav"), "volume_db": -4.0})
-	var start := _marker(markers, "Spawn_Door", _apt(9.45, FLOOR2, 1.55), 180.0)
+	var start := _marker(markers, "Spawn_Door", _apt(9.45, FLOOR2, 1.72), 180.0)
 	start.rotation_degrees.y = 0.0  # facing the door (towards +z in the world)
 	start.look_at_from_position(start.position, start.position + Vector3(0, 0, 1), Vector3.UP)
-	_marker(markers, "SonodaDoor", _apt(12.95, FLOOR2, 1.25), 0.0)
+	_marker(markers, "SonodaDoor", _apt(12.95, FLOOR2, 1.6), 0.0)
+	_marker(markers, "SonodaScareSpot", _apt(10.1, FLOOR2, 1.98), 0.0)
 	_marker(markers, "Shot_Corridor2", _apt(7.0, FLOOR2, 1.5), 90.0)
 	_marker(markers, "Shot_Stairs", _apt(14.6, FLOOR2, 1.4), -90.0)
 	_marker(markers, "Shot_Yard", Vector3(-6.0, 0, 21.5), 140.0)
@@ -349,6 +447,7 @@ func _apartment_block() -> void:
 func _street() -> void:
 	var s := node3d(lvl, "Street")
 	var model := instance(s, STREET, "Model", Vector3.ZERO, 0.0)
+	retexture(model)
 	# hide the street's own building where Yoake Mart stands (our shop replaces it)
 	var hidden := 0
 	var sb := AABB(Vector3(ST_X0 - 0.4, -1, BACK_Z - 0.6), Vector3(ST_X1 - ST_X0 + 0.8, 30, ST_Z1 - BACK_Z + 0.9))
@@ -356,7 +455,7 @@ func _street() -> void:
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
 		var b := mi.global_transform * mi.get_aabb()
-		if sb.encloses(AABB(b.get_center(), Vector3.ZERO)) and b.size.y > 0.3:
+		if (sb.encloses(AABB(b.get_center(), Vector3.ZERO)) and b.size.y > 0.3) or String(mi.name) == "Object_390":
 			mi.visible = false
 			hidden += 1
 	print("street meshes hidden for the shop: ", hidden)
@@ -406,10 +505,15 @@ func _street() -> void:
 
 func _store() -> void:
 	var s := node3d(lvl, "YoakeMart")
-	var model := instance(s, STORE, "Model", Vector3(ST_X, -0.088, ST_Z), 0.0, 0.01)
+	var model := instance(s, STORE, "Model", Vector3(ST_X, -0.076, ST_Z), 0.0, 0.01)
 	lvl.set_editable_instance(model, true)
 	var hide := ["walls1", "window_panes1", "door_window2", "door_upper", "door_poster", "walkway", "road",
-		"polySurface4_slirp", "polySurface2_metallic_slurp"]
+		"polySurface4_slirp", "polySurface2_metallic_slurp", "door_frame", "door_handles",
+		# blank product pictures (their brand photos were removed) and the bare gondolas / fridges they sat on:
+		# real shelf and fridge models replace them below
+		"polySurface20", "polySurface23", "polySurface22", "polySurface19", "polySurface5", "polySurface6", "polySurface7",
+		"bottles", "group14", "pCube10", "pCube16", "pCube17", "body_ref5", "frame_ref", "glass_glass", "ref_light",
+		"pCube6", "pCube7", "pCube8", "pCube9"]
 	var colliders: Array[MeshInstance3D] = []
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
@@ -419,6 +523,12 @@ func _store() -> void:
 			if nm.begins_with(h):
 				off = true
 		mi.visible = not off
+		if nm.begins_with("floor"):
+			mi.set_surface_override_material(0, m2["shop_floor"])
+		elif nm.begins_with("ceiling_lambert"):
+			mi.set_surface_override_material(0, m2["shop_ceiling"])
+		elif not off and mi.mesh.surface_get_material(0) != null and mi.mesh.surface_get_material(0).resource_name in ["lambert1", "blinn6", "patungan", "stash_big", "mini_stash"]:
+			mi.set_surface_override_material(0, m2["shop_fitting"])
 		if not off and not nm.begins_with("floor") and not nm.begins_with("ceiling") and not nm.begins_with("bottles") \
 				and not nm.begins_with("group14") and not nm.begins_with("frame_ref") and not nm.begins_with("glass_glass"):
 			colliders.append(mi)
@@ -432,6 +542,7 @@ func _store() -> void:
 		box_body(col, "Fit%d" % n, b.get_center(), b.size, L_FURN)
 		n += 1
 	print("shop fitting boxes: ", n)
+	_stock(s, col)
 	# the shell: plain walls, glass front with the automatic door, ceiling above the back corridor
 	var sh := node3d(s, "Shell")
 	var t := 0.12
@@ -444,7 +555,7 @@ func _store() -> void:
 	slab(sh, "PartitionTop", Vector3(STAFF_X0, 2.05, ST_Z0 - t), Vector3(STAFF_X1, SHOP_H, ST_Z0), m2["plaster"])
 	slab(sh, "Roof", Vector3(ST_X0 - t, SHOP_H, BACK_Z - t), Vector3(ST_X1 + t, SHOP_H + 0.25, ST_Z1 + 0.6), m2["frame"])
 	slab(sh, "CorridorCeiling", Vector3(ST_X0, 2.55, BACK_Z), Vector3(ST_X1, 2.6, ST_Z0 - t), m2["corridor_wall"], false)
-	slab(sh, "CorridorFloor", Vector3(ST_X0, -0.01, BACK_Z), Vector3(ST_X1, 0.004, ST_Z0 - t), m2["concrete"], false)
+	slab(sh, "CorridorFloor", Vector3(ST_X0, -0.01, BACK_Z), Vector3(ST_X1, 0.012, ST_Z0 - t), m2["concrete"], false)
 	# glass front: low frame, glass panes either side of the door, a header above
 	slab(sh, "FrontBase", Vector3(ST_X0, 0, ST_Z1 - 0.05), Vector3(SDOOR_X0, 0.35, ST_Z1 + 0.05), m2["frame"])
 	slab(sh, "FrontBaseE", Vector3(SDOOR_X1, 0, ST_Z1 - 0.05), Vector3(ST_X1, 0.35, ST_Z1 + 0.05), m2["frame"])
@@ -492,9 +603,32 @@ func _store() -> void:
 	_marker(markers, "ClerkOut3", Vector3(7.8, 0, ST_Z1 + 0.8), 0.0)
 	_marker(markers, "ClerkOut4", Vector3(6.0, 0, -17.0), 0.0)
 	_marker(markers, "ClerkOut5", Vector3(-14.0, 0, -16.5), 0.0)
-	_marker(markers, "Shot_StoreFront", Vector3(7.0, 0, -15.5), 175.0)
-	_marker(markers, "Shot_StoreIn", Vector3(7.8, 0, -23.4), 160.0)
-	_marker(markers, "Shot_Counter2", Vector3(6.2, 0, -24.0), 75.0)
+	_marker(markers, "Shot_StoreFront", Vector3(6.0, 0, -15.0), 0.0)
+	_marker(markers, "Shot_StoreIn", Vector3(7.8, 0, -23.3), 10.0)
+	_marker(markers, "Shot_Counter2", Vector3(6.4, 0, -24.6), 70.0)
+
+
+## Shelves of goods in the two aisles, drinks fridges along the back wall, the till on the counter.
+func _stock(s: Node3D, col: Node3D) -> void:
+	var st := node3d(s, "Stock")
+	var shelf := SF + "convenience_store_shelves/scene.gltf"
+	var i := 0
+	for gx: float in [_st(-58.36, 0, 0).x, _st(144.35, 0, 0).x]:
+		for side: int in [-1, 1]:
+			for k in 2:
+				var z := -27.75 + (k - 0.5) * 1.62
+				var sh := fit(st, shelf, "Shelf%d" % i, Vector3(gx + side * 0.24, 0, z), 1.6, 90.0 * side, 2)
+				i += 1
+		box_body(col, "Gondola%d" % int(gx * 10), Vector3(gx, 0.8, -27.75), Vector3(0.95, 1.6, 3.3), L_FURN)
+	var fridge := SF + "commercial_fridge/scene.gltf"
+	for k in 6:
+		var x := 3.15 + 0.85 * k + 0.425
+		var fr := fit(st, fridge, "DrinksFridge%d" % k, Vector3(x, 0, ST_Z0 + 0.52), 2.0, 180.0, 1)
+		var fb := aabb_of(fr)
+		box_body(col, "FridgeBody%d" % k, fb.get_center(), fb.size, L_FURN)
+	fit(st, PP + "pos_machine/pos_machine.glb", "Till", _st(-160, 76.5, 360), 0.45, 90.0, 0)
+	_marker(markers, "Shot_Aisle", Vector3(6.1, 0, -25.4), 180.0)
+	_marker(markers, "Shot_Fridges", Vector3(5.9, 0, -28.9), 0.0)
 
 
 func _back_corridor() -> void:
@@ -538,9 +672,12 @@ func _lights_and_env() -> void:
 	env.tonemap_exposure = 1.05
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.05, 0.06, 0.09)
-	env.fog_density = 0.035
+	env.fog_density = 0.028
+	env.ssao_enabled = true
+	env.ssao_radius = 0.6
+	env.ssao_intensity = 1.6
 	env.glow_enabled = true
-	env.glow_intensity = 0.6
+	env.glow_intensity = 0.45
 	env.glow_hdr_threshold = 1.1
 	we.environment = env
 	add(l, we, "WorldEnvironment")
@@ -567,6 +704,7 @@ func _lights_and_env() -> void:
 	spill.spot_range = 9.0
 	spill.spot_angle = 60.0
 	add(l, spill, "ShopSpill")
+	omni2(l, "StairFootLamp", _apt(15.55, 2.4, -3.8), Color(0.85, 0.92, 1.0), 0.6, 4.0)
 	omni2(l, "BackLight", Vector3(6.0, 2.4, (ST_Z0 + BACK_Z) * 0.5), Color(0.85, 1.0, 0.85), 0.55, 4.5, true)
 	omni2(l, "BackLightDoorEnd", Vector3(3.2, 2.4, (ST_Z0 + BACK_Z) * 0.5), Color(0.85, 1.0, 0.85), 0.12, 2.5)
 
@@ -628,33 +766,92 @@ func recolour(model: Node3D, by_name: Dictionary) -> void:
 				mi.set_surface_override_material(i, by_name[m.resource_name])
 
 
+const RB := "res://game/assets/rocketbox/"
+
+
+## Animations from separate motion files (same skeleton as the Rocketbox people), saved as a library.
+func rb_library(nm: String, clips: Dictionary, loops: Array) -> AnimationLibrary:
+	var lib := AnimationLibrary.new()
+	for key: String in clips:
+		var sc: Node = (load(RB + "animations/" + clips[key] + ".fbx") as PackedScene).instantiate()
+		var ap := sc.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+		var a := (ap.get_animation(ap.get_animation_list()[0]) as Animation).duplicate(true) as Animation
+		a.loop_mode = Animation.LOOP_LINEAR if key in loops else Animation.LOOP_NONE
+		# keep only bone tracks: the motion files' helper nodes do not exist on the people
+		for t in range(a.get_track_count() - 1, -1, -1):
+			if not String(a.track_get_path(t)).begins_with("Skeleton3D:"):
+				a.remove_track(t)
+		lib.add_animation(StringName(key), a)
+		sc.free()
+	return save_res(lib, DATA2 + "anims_%s.tres" % nm) as AnimationLibrary
+
+
+## A Rocketbox person with its own textures (body, head, hair/eyelash cut-outs).
+func rb_person(parent: Node3D, folder: String, file: String, pre: String, height: float, tint_body: Color = Color.WHITE) -> Node3D:
+	var m := instance(parent, RB + folder + "/" + file, "Model", Vector3.ZERO, 0.0)
+	m.position = Vector3.ZERO
+	lvl.set_editable_instance(m, true)
+	# size by the skeleton (the unposed mesh lies on its side, so its box is no use)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var top := sk.find_bone("Bip01 HeadNub")
+	var head_top := sk.get_bone_global_rest(top).origin.y if top >= 0 else sk.get_bone_global_rest(sk.find_bone("Bip01 Head")).origin.y + 0.14
+	m.scale = Vector3.ONE * (height / head_top)
+	print(file, " head top ", head_top, " scale ", height / head_top)
+	var t := RB + folder + "/textures/" + pre
+	var body := StandardMaterial3D.new()
+	body.albedo_texture = tex(t + "_body_color.png")
+	body.albedo_color = tint_body
+	body.normal_enabled = true
+	body.normal_texture = tex(t + "_body_normal.png")
+	body.roughness = 0.75
+	var head := StandardMaterial3D.new()
+	head.albedo_texture = tex(t + "_head_color.png")
+	head.normal_enabled = true
+	head.normal_texture = tex(t + "_head_normal.png")
+	head.roughness = 0.6
+	var cut := StandardMaterial3D.new()
+	cut.albedo_texture = tex(t + "_opacity_color.png")
+	cut.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	cut.alpha_scissor_threshold = 0.4
+	cut.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cut.roughness = 0.7
+	var by_suffix := {"_body": mat2("m_%s_body" % pre, body), "_head": mat2("m_%s_head" % pre, head), "_opacity": mat2("m_%s_cutout" % pre, cut)}
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i)
+			var nm := src.resource_name if src != null else ""
+			for suf: String in by_suffix:
+				if nm.ends_with(suf):
+					mi.set_surface_override_material(i, by_suffix[suf])
+	return m
+
+
 func _people() -> Dictionary:
 	var p := node3d(lvl, "People")
 	var steps: Array = []
 	for i in 5:
 		steps.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
-	# the evening clerk behind the counter
+	var male := rb_library("male", {"idle": "m_idle_neutral_01", "walk": "m_walk_neutral_01", "talk": "m_gestic_talk_neutral_01",
+		"Interact": "m_idle_look_around_01"}, ["idle", "walk", "talk"])
+	var female := rb_library("female", {"idle": "f_idle_neutral_01", "walk": "f_walk_slow_01"}, ["idle", "walk"])
+	# Sasaki, the evening clerk, behind the counter
 	var cpos := (markers.get_node("ClerkCounter") as Node3D).position
 	var clerk := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
-		{"idle_anim": &"Idle_Neutral", "walk_anim": &"Walk", "walk_speed": 1.2, "step_sounds": steps}) as Node3D
+		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 1.2, "step_sounds": steps, "animation_library": male}) as Node3D
 	clerk.position = cpos
 	clerk.rotation_degrees.y = 90.0
 	add(p, clerk, "Clerk")
 	clerk.add_to_group(&"door_opener", true)
-	var cm := fit(clerk, PP + "casual_character/casual_character.glb", "Model", cpos, 1.72, 0.0, 1)
-	cm.position = Vector3.ZERO
-	cm.rotation = Vector3.ZERO
-	recolour(cm, {"White": m2["uniform"]})
+	rb_person(clerk, "male_adult_09", "Male_Adult_09.fbx", "m017", 1.72)
 	# Mrs. Sonoda: hidden until she is suddenly behind Haru
 	var sonoda := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
-		{"idle_anim": &"Standing", "walk_anim": &"Walk", "walk_speed": 0.55, "step_sounds": steps, "step_interval": 0.8, "step_volume_db": -18.0}) as Node3D
+		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 0.55, "step_sounds": steps, "step_interval": 0.8,
+		"step_volume_db": -18.0, "animation_library": female}) as Node3D
 	sonoda.position = _apt(12.95, FLOOR2, 1.4)
 	add(p, sonoda, "Sonoda")
-	var sm := fit(sonoda, PP + "woman_neighbour/woman_neighbour.glb", "Model", sonoda.position, 1.52, 0.0, 1)
-	sm.position = Vector3.ZERO
-	sm.rotation = Vector3(deg_to_rad(6.0), 0.0, 0.0)  # a slight stoop
-	recolour(sm, {"Hair": m2["grey_hair"], "HairBase": m2["grey_hair"], "Jacket": m2["cardigan"], "LightJacket": m2["cardigan"],
-		"Shirt": m2["cardigan"], "Pants": m2["skirt"], "Shoes": m2["skirt"]})
+	var sm := rb_person(sonoda, "business_female_03", "Business_Female_03.fbx", "f016", 1.55, Color(0.62, 0.6, 0.6))
+	sm.rotation = Vector3(deg_to_rad(5.0), 0.0, 0.0)  # a slight stoop
 	return {"clerk": clerk, "sonoda": sonoda}
 
 
@@ -750,6 +947,7 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["start_marker"] = lvl.get_path_to(start)
 	level_cfg["sonoda_path"] = lvl.get_path_to(people["sonoda"])
 	level_cfg["sonoda_door_marker"] = lvl.get_path_to(markers.get_node("SonodaDoor"))
+	level_cfg["sonoda_scare_marker"] = lvl.get_path_to(markers.get_node("SonodaScareSpot"))
 	level_cfg["clerk_path"] = lvl.get_path_to(people["clerk"])
 	var to_clock: Array[NodePath] = []
 	for m: String in ["ClerkP1", "ClerkP2", "ClerkP3", "ClerkP4", "ClerkClock"]:

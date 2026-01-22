@@ -23,6 +23,8 @@ extends Node3D
 @export var door_look_target: NodePath
 @export var objective_key: StringName = &"objective_get_ready"
 @export var skip_opening: bool = false
+## The next part, loaded after leaving the flat. Empty = show the end card instead.
+@export_file("*.tscn") var next_scene: String = ""
 
 var player: JHPlayer
 var hud: JHHud
@@ -247,7 +249,10 @@ func _ending_sequence() -> void:
 	await get_tree().create_timer(2.8).timeout
 	hud.fade_to(1.0, 0.25)
 	await get_tree().create_timer(1.5).timeout
-	menus.show_end_screen(3.0)
+	if next_scene != "":
+		get_tree().change_scene_to_file(next_scene)
+	else:
+		menus.show_end_screen(3.0)
 
 
 func restart() -> void:

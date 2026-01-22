@@ -11,6 +11,8 @@ extends Node3D
 @export var start_marker: NodePath
 @export var sonoda_path: NodePath
 @export var sonoda_door_marker: NodePath
+## Where she is standing when Haru turns round (just behind her, towards the stairs).
+@export var sonoda_scare_marker: NodePath
 @export var clerk_path: NodePath
 ## Where the clerk walks: counter -> time clock, and time clock -> out of the shop and away.
 @export var clerk_to_clock: Array[NodePath] = []
@@ -87,16 +89,8 @@ func _sonoda_scare() -> void:
 	await get_tree().create_timer(1.1).timeout
 	if not is_inside_tree():
 		return
-	# she stands right behind Haru, a little towards the stairs (her own door)
-	var behind := player.global_basis.z
-	behind.y = 0.0
-	behind = behind.normalized()
-	var side := behind.cross(Vector3.UP).normalized()
-	var to_door := (get_node(sonoda_door_marker) as Node3D).global_position - player.global_position
-	if side.dot(to_door) < 0.0:
-		side = -side
-	sonoda.global_position = player.global_position + behind * 0.62 + side * 0.22
-	sonoda.global_position.y = player.global_position.y
+	# she is suddenly standing right behind Haru, between her and the stairs
+	sonoda.global_position = (get_node(sonoda_scare_marker) as Node3D).global_position
 	sonoda.look_at(Vector3(player.global_position.x, sonoda.global_position.y, player.global_position.z), Vector3.UP, true)
 	sonoda.visible = true
 	await get_tree().create_timer(1.4).timeout  # the quiet before

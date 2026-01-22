@@ -1614,6 +1614,7 @@ func _systems(_chores: Node3D, _cat_node: Node3D) -> void:
 	level_cfg["hud_path"] = lvl.get_path_to(hud)
 	level_cfg["menus_path"] = lvl.get_path_to(menus)
 	level_cfg["wake_marker"] = lvl.get_path_to(m_wake)
+	level_cfg["next_scene"] = "res://game/levels/night_walk/night_walk.tscn"
 	level_cfg["stand_marker"] = lvl.get_path_to(m_stand)
 	level_cfg["door_look_target"] = lvl.get_path_to(m_look)
 	level_cfg["phone_path"] = lvl.get_path_to(lvl.get_node("Chores/Phone"))

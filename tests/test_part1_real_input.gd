@@ -230,6 +230,7 @@ func wait_controls() -> void:
 func test_full_part1_with_real_input() -> void:
 	Story.reset()
 	lvl = (load("res://game/levels/apartment/apartment.tscn") as PackedScene).instantiate()
+	lvl.set(&"next_scene", "")  # this test ends at the Part 1 end card
 	tree.root.add_child(lvl)
 	tree.current_scene = lvl
 	player = lvl.get_node("Player") as JHPlayer

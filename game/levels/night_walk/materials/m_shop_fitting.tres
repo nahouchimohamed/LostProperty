@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "m_shop_fitting"
+albedo_color = Color(0.72, 0.74, 0.72, 1)
+metallic = 0.2
+roughness = 0.55

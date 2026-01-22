@@ -53,6 +53,15 @@ func _run() -> void:
 		if obj.has_method(&"teardown"):
 			await obj.call(&"teardown")
 	print("\nRESULT: %d passed, %d failed" % [passes, failures])
+	# close whatever level a test left open and let its looping sounds stop before quitting,
+	# so nothing is reported as leaked at exit
+	for n: Node in root.get_children():
+		if n == current_scene or (n is Node3D):
+			n.queue_free()
+	for p: Node in root.find_children("*", "AudioStreamPlayer*", true, false):
+		p.call(&"stop")
+	for i in 10:
+		await process_frame
 	quit(1 if failures > 0 else 0)
 
 

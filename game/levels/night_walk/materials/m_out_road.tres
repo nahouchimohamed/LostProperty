@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/asphalt_02/asphalt_02_diffuse_1k.jpg" id="1_ax180"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg" id="2_p37y8"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg" id="3_rcffh"]
+
+[resource]
+resource_name = "m_out_road"
+albedo_color = Color(0.42, 0.42, 0.44, 1)
+albedo_texture = ExtResource("1_ax180")
+roughness = 0.85
+roughness_texture = ExtResource("3_rcffh")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_p37y8")
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true
+uv1_world_triplanar = true

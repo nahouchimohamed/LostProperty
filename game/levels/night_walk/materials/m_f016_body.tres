@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/rocketbox/business_female_03/textures/f016_body_color.png" id="1_k05sk"]
+[ext_resource type="Texture2D" path="res://game/assets/rocketbox/business_female_03/textures/f016_body_normal.png" id="2_mxwy5"]
+
+[resource]
+resource_name = "m_f016_body"
+albedo_color = Color(0.62, 0.6, 0.6, 1)
+albedo_texture = ExtResource("1_k05sk")
+roughness = 0.75
+normal_enabled = true
+normal_texture = ExtResource("2_mxwy5")

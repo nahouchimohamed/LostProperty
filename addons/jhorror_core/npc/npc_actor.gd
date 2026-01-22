@@ -8,6 +8,9 @@ signal arrived
 
 @export var idle_anim: StringName = &"Idle"
 @export var walk_anim: StringName = &"Walk"
+## Optional extra animations for models that ship without their own (for example motion files that
+## share the model's skeleton). Added to the model's AnimationPlayer as the library "npc".
+@export var animation_library: AnimationLibrary
 @export_range(0.3, 4.0, 0.05) var walk_speed: float = 1.15  ## metres per second
 @export_range(30.0, 720.0, 10.0) var turn_speed_deg: float = 240.0
 ## Footstep sounds played while walking (one picked at random per step).
@@ -25,6 +28,8 @@ func _ready() -> void:
 	var found := find_children("*", "AnimationPlayer", true, false)
 	if not found.is_empty():
 		anim = found[0] as AnimationPlayer
+		if animation_library != null and not anim.has_animation_library(&"npc"):
+			anim.add_animation_library(&"npc", animation_library)
 		for a: StringName in [idle_anim, walk_anim]:
 			var full := _full_name(a)
 			if full != &"" and anim.has_animation(full):
@@ -43,6 +48,8 @@ func _full_name(a: StringName) -> StringName:
 		return &""
 	if anim.has_animation(a):
 		return a
+	if anim.has_animation(StringName("npc/" + String(a))):
+		return StringName("npc/" + String(a))
 	for n: StringName in anim.get_animation_list():
 		if String(n).ends_with("|" + String(a)) or String(n).ends_with("_" + String(a)):
 			return n
