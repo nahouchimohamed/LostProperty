@@ -35,8 +35,15 @@ func test_part2_plays_through() -> void:
 
 	# the walk: street zone (phone message), then the shop
 	_put(Vector3(0.0, 0.05, 4.0))
-	await _wait(func() -> bool: return Story.has(&"beat:kuroda_walk"), 5.0)
-	check(Story.has(&"beat:kuroda_walk"), "Kuroda's message arrives on the street")
+	await _wait(func() -> bool: return Story.has(&"beat:kuroda_ring"), 5.0)
+	check(Story.has(&"beat:kuroda_ring"), "the phone rings on the street")
+	await frames(10)
+	check(not Story.has(&"beat:kuroda_walk"), "Kuroda does not speak before Haru answers")
+	Input.action_press(&"interact")
+	await frames(2)
+	Input.action_release(&"interact")
+	await _wait(func() -> bool: return Story.has(&"beat:kuroda_walk"), 4.0)
+	check(Story.has(&"beat:kuroda_walk"), "pressing E answers the phone and Kuroda speaks")
 	_put(Vector3(7.8, 0.05, -18.0))
 	await physics_frames(5)
 	_put(Vector3(7.8, 0.05, -24.0))

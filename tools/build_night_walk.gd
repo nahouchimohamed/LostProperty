@@ -25,7 +25,8 @@ const FLOOR2 := 3.17
 const ST_X := 5.65
 const ST_Z := -27.25
 const ST_X0 := 2.11
-const ST_X1 := 9.19
+const ST_X1 := 14.6  # the shop is widened east past the store model's own end
+const MODEL_X1 := 9.19
 const ST_Z0 := -31.73  # back wall of the shop floor
 const ST_Z1 := -22.77  # glass front
 const BACK_Z := -34.0  # end of the back corridor
@@ -275,7 +276,9 @@ func _mats2() -> void:
 	_window_curtain = mat2("m_window_tv", cur) as StandardMaterial3D
 	# the shop
 	m2["shop_floor"] = pbr2("m_shop_floor", PH + "long_white_tiles/", "long_white_tiles", 0.6, Color(0.8, 0.82, 0.8))
-	m2["shop_ceiling"] = pbr2("m_shop_ceiling", PH + "ceiling_interior/", "ceiling_interior", 0.5, Color(0.85, 0.86, 0.84))
+	m2["shop_ceiling"] = flat2("m_shop_ceiling", Color(0.93, 0.94, 0.93), 0.85)
+	m2["stripe"] = flat2("m_shop_stripe", Color(0.96, 0.47, 0.12), 0.6)
+	m2["stripe2"] = flat2("m_shop_stripe2", Color(0.12, 0.42, 0.78), 0.6)
 	m2["shop_fitting"] = flat2("m_shop_fitting", Color(0.72, 0.74, 0.72), 0.55, 0.2)
 	m2["grey_hair"] = flat2("m_grey_hair", Color(0.62, 0.62, 0.6), 0.9)
 	m2["cardigan"] = flat2("m_cardigan", Color(0.22, 0.2, 0.24), 0.95)
@@ -493,7 +496,9 @@ func _street() -> void:
 		i += 1
 	# the vending machine at the corner of the side street
 	var vpos := Vector3(-3.0, 0, -11.2)
-	var vm := fit(s, PP + "vending_machine/vending_machine.glb", "VendingMachine", vpos, 1.82, 90.0, 1)
+	# a pair of Japanese drink machines taken from the afx night street (red and blue, lit fronts), facing the street
+	var vm := model_parts(s, "res://game/assets/sketchfab/japanese_street_at_night/scene.gltf", "VendingMachines",
+		["Object_4", "Object_6", "Object_8", "Object_10"], vpos, 180.0)
 	var vb := aabb_of(vm)
 	box_body(col, "VendingBody", vb.get_center(), vb.size, L_WALL)
 	var vu := use_body(it_root, "VendingUse", vb.get_center() + Vector3(0.1, 0, 0), vb.size + Vector3(0.1, 0, 0))
@@ -504,6 +509,17 @@ func _street() -> void:
 	_marker(markers, "Shot_Vending", Vector3(-1.0, 0, -9.5), 120.0)
 
 
+## Instance a model showing only the meshes named exactly in `names`, standing with their bottom centre on `at`.
+func model_parts(parent: Node3D, path: String, nm: String, names: Array, at: Vector3, yaw_deg: float) -> Node3D:
+	var n := instance(parent, path, nm, Vector3.ZERO, yaw_deg, 1.0)
+	lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		(c as Node3D).visible = String(c.name) in names
+	var b := aabb_of(n)
+	n.global_position += at - Vector3(b.get_center().x, b.position.y, b.get_center().z)
+	return n
+
+
 ## Japanese buildings for the street (CC BY, see docs/ASSETS.md). Each entry: model, the point its centre
 ## should stand on (x, z), its scale, and the offset (metres) of the model's own centre from its origin.
 func _japanese_town(s: Node3D) -> void:
@@ -512,7 +528,7 @@ func _japanese_town(s: Node3D) -> void:
 	var homes: Array = [
 		["Home1", sf + "japanese_residential_home_01/scene.gltf", Vector2(-19.0, -2.0), 0.01, Vector3.ZERO],
 		["Home2", sf + "japanese_residential_home_02/scene.gltf", Vector2(-19.0, 12.0), 0.01, Vector3.ZERO],
-		["Home3", sf + "japanese_residential_home_03/scene.gltf", Vector2(16.0, -30.0), 0.01, Vector3(-2.174, 0, -2.394)],
+		["Home3", sf + "japanese_residential_home_03/scene.gltf", Vector2(21.2, -30.0), 0.01, Vector3(-2.174, 0, -2.394)],
 		["Home4", sf + "japanese_residential_home_02/scene.gltf", Vector2(-10.0, -30.0), 0.01, Vector3.ZERO],
 		["Home5", sf + "japanese_residential_home_01/scene.gltf", Vector2(-21.0, -30.0), 0.01, Vector3.ZERO],
 		["Alley", sf + "japanese_street_at_night/scene.gltf", Vector2(16.0, 10.0), 1.0, Vector3(0.44, 0, -5.085)],
@@ -571,6 +587,7 @@ func _store() -> void:
 		n += 1
 	print("shop fitting boxes: ", n)
 	_stock(s, col)
+	_shop_extension(s, col)
 	# the shell: plain walls, glass front with the automatic door, ceiling above the back corridor
 	var sh := node3d(s, "Shell")
 	var t := 0.12
@@ -590,7 +607,12 @@ func _store() -> void:
 	slab(sh, "FrontHeader", Vector3(ST_X0, 2.2, ST_Z1 - 0.06), Vector3(ST_X1, SHOP_H, ST_Z1 + 0.06), m2["frame"])
 	slab(sh, "GlassW", Vector3(ST_X0, 0.35, ST_Z1 - 0.01), Vector3(SDOOR_X0, 2.2, ST_Z1 + 0.01), m2["glass"])
 	slab(sh, "GlassE", Vector3(SDOOR_X1, 0.35, ST_Z1 - 0.01), Vector3(ST_X1, 2.2, ST_Z1 + 0.01), m2["glass"])
-	for x: float in [ST_X0 + 1.6, ST_X0 + 3.2, SDOOR_X0, SDOOR_X1]:
+	var mull: Array[float] = [ST_X0 + 1.6, ST_X0 + 3.2, SDOOR_X0, SDOOR_X1]
+	var mx := SDOOR_X1 + 1.5
+	while mx < ST_X1 - 0.5:
+		mull.append(mx)
+		mx += 1.5
+	for x: float in mull:
 		slab(sh, "Mullion%d" % int(x * 10), Vector3(x - 0.03, 0.35, ST_Z1 - 0.04), Vector3(x + 0.03, 2.2, ST_Z1 + 0.04), m2["frame"], false)
 	# automatic door: two glass panels that slide apart
 	var door := scripted(Node3D.new(), "res://addons/jhorror_core/world/auto_door.gd", {}) as Node3D
@@ -618,7 +640,19 @@ func _store() -> void:
 	# the sign above the front
 	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
 	slab(sh, "SignBoard", Vector3(ST_X0 + 0.3, 2.3, ST_Z1 + 0.06), Vector3(ST_X1 - 0.3, 2.78, ST_Z1 + 0.16), m2["sign_green"], false)
-	label3d(sh, "SignText", &"store_sign", Vector3(ST_X, 2.54, ST_Z1 + 0.17), 0.0, 120, Color(1, 1, 1), sign_font)
+	var cx := (ST_X0 + ST_X1) * 0.5
+	label3d(sh, "SignText", &"store_sign", Vector3(cx, 2.54, ST_Z1 + 0.17), 0.0, 120, Color(1, 1, 1), sign_font)
+	# konbini colour bands under the sign
+	slab(sh, "StripeOrange", Vector3(ST_X0, 2.2, ST_Z1 + 0.06), Vector3(ST_X1, 2.25, ST_Z1 + 0.1), m2["stripe"], false)
+	slab(sh, "StripeBlue", Vector3(ST_X0, 2.25, ST_Z1 + 0.06), Vector3(ST_X1, 2.29, ST_Z1 + 0.1), m2["stripe2"], false)
+	# posters on the inside of the glass, readable from the street
+	var poster_font: Font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
+	var posters: Array = [[&"shop_poster_24h", ST_X0 + 0.8, Color(0.85, 0.1, 0.1)], [&"shop_poster_onigiri", ST_X0 + 2.4, Color(0.1, 0.35, 0.75)],
+		[&"shop_poster_oden", SDOOR_X1 + 0.75, Color(0.75, 0.35, 0.05)], [&"shop_poster_atm", SDOOR_X1 + 2.25, Color(0.1, 0.45, 0.2)]]
+	for ps: Array in posters:
+		var px: float = ps[1]
+		slab(sh, "Poster_%s" % ps[0], Vector3(px - 0.42, 1.25, ST_Z1 - 0.03), Vector3(px + 0.42, 1.9, ST_Z1 - 0.015), m2["paper"], false)
+		label3d(sh, "PosterText_%s" % ps[0], ps[0], Vector3(px, 1.58, ST_Z1 - 0.005), 0.0, 52, ps[2], poster_font)
 	omni2(sh, "SignGlow", Vector3(ST_X, 2.5, ST_Z1 + 1.2), Color(0.6, 1.0, 0.9), 0.9, 4.5)
 	# the clerk's spot and the path to the back
 	_marker(markers, "ClerkCounter", _st(-290, 0, 330), 90.0)
@@ -674,6 +708,72 @@ func _fridge_drinks(st: Node3D, fb: AABB, k: int) -> void:
 				"Drink%d_%d" % [row, i], Vector3(x, y, fb.get_center().z), 0.0, 1.0)
 
 
+## The shop's east section (past the store model): floor and ceiling shell, the model's own fluorescent
+## strips repeated, gondolas, a back wall of konbini drinks fridges, and hanging aisle signs.
+func _shop_extension(s: Node3D, col: Node3D) -> void:
+	var ex := node3d(s, "Extension")
+	slab(ex, "Floor", Vector3(MODEL_X1, -0.04, ST_Z0), Vector3(ST_X1, 0.01, ST_Z1), m2["shop_floor"], false)
+	slab(ex, "Ceiling", Vector3(MODEL_X1 - 0.03, 2.69, ST_Z0), Vector3(ST_X1, 2.74, ST_Z1), m2["shop_ceiling"], false)
+	# light strips: a second copy of the store model showing only its ceiling strips, moved 5.6 m east
+	var strips := instance(ex, STORE, "LightStrips", Vector3(ST_X + 5.6, -0.076, ST_Z), 0.0, 0.01)
+	lvl.set_editable_instance(strips, true)
+	for c: Node in strips.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var b := mi.global_transform * mi.get_aabb()
+		mi.visible = String(mi.name).begins_with("ceiling_L") and b.position.x > MODEL_X1 - 0.1 and b.end.x < ST_X1 - 0.2
+	# gondolas down the middle of the new section
+	var shelf := SF + "convenience_store_shelves/scene.gltf"
+	var gx := 11.9
+	var i := 0
+	for side: int in [-1, 1]:
+		for k in 2:
+			var z := -27.75 + (k - 0.5) * 1.62
+			fit(ex, shelf, "Shelf%d" % i, Vector3(gx + side * 0.24, 0, z), 1.6, 90.0 * side, 2)
+			i += 1
+	box_body(col, "GondolaExt", Vector3(gx, 0.8, -27.75), Vector3(0.95, 1.6, 3.3), L_FURN)
+	# konbini drinks fridges along the back wall (YumeForge, Japanese labels)
+	var yf := "res://game/assets/itch/yumeforge_konbini_drinks/glTF/Fridge.gltf"
+	for k in 5:
+		var x := MODEL_X1 + 0.55 + k * 1.02
+		var fr := instance(ex, yf, "KonbiniFridge%d" % k, Vector3(x, 0, ST_Z0 + 0.42), 0.0, 1.0)
+		_konbini_materials(fr)
+		var fb := aabb_of(fr)
+		box_body(col, "KonbiniFridgeBody%d" % k, fb.get_center(), fb.size, L_FURN)
+		_fridge_drinks(ex, fb, 10 + k)
+	# hanging aisle signs, in Japanese
+	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
+	var hangs: Array = [[&"shop_sign_drinks", Vector3(11.9, 2.25, ST_Z0 + 1.6)], [&"shop_sign_snacks", Vector3(_st(-58.36, 0, 0).x, 2.25, -27.75)],
+		[&"shop_sign_daily", Vector3(_st(144.35, 0, 0).x, 2.25, -27.75)], [&"shop_sign_bento", Vector3(gx, 2.25, -27.75)],
+		[&"shop_sign_drinks", Vector3(5.7, 2.25, ST_Z0 + 1.6)]]
+	var n := 0
+	for h: Array in hangs:
+		var at: Vector3 = h[1]
+		slab(ex, "HangSign%d" % n, at + Vector3(-0.55, -0.16, -0.01), at + Vector3(0.55, 0.16, 0.01), m2["paper"], false)
+		label3d(ex, "HangText%dF" % n, h[0], at + Vector3(0, 0, 0.012), 0.0, 64, Color(0.08, 0.3, 0.55), sign_font)
+		label3d(ex, "HangText%dB" % n, h[0], at + Vector3(0, 0, -0.012), 180.0, 64, Color(0.08, 0.3, 0.55), sign_font)
+		n += 1
+
+
+## The YumeForge pack asks for its glass to be alpha-blended and its label sheet to use the texture's alpha.
+func _konbini_materials(model: Node3D) -> void:
+	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for si in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(si) as BaseMaterial3D
+			if m == null:
+				continue
+			if m.resource_name == "Transparent":
+				var g := m.duplicate() as BaseMaterial3D
+				g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				g.albedo_color.a = minf(g.albedo_color.a, 0.25)
+				mi.set_surface_override_material(si, mat2("m_konbini_glass", g))
+			elif m.resource_name == "Drawing":
+				var d := m.duplicate() as BaseMaterial3D
+				d.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				d.alpha_scissor_threshold = 0.4
+				mi.set_surface_override_material(si, mat2("m_konbini_labels", d))
+
+
 func _back_corridor() -> void:
 	var b := node3d(lvl, "BackCorridor")
 	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
@@ -690,7 +790,7 @@ func _back_corridor() -> void:
 		var lb := aabb_of(lk)
 		box_body(b, "LockerBody%d" % i, lb.get_center(), lb.size, L_FURN)
 	# the Lost Property door at the dark end of the corridor
-	var door := fit(b, SF + "house_entrance_door/scene.gltf", "LostPropertyDoor", Vector3(ST_X0 + 0.04, 0, (ST_Z0 + BACK_Z) * 0.5), 2.05, 90.0, 1)
+	var door := fit(b, SF + "house_entrance_door/scene.gltf", "LostPropertyDoor", Vector3(ST_X0 + 0.04, 0, (ST_Z0 + BACK_Z) * 0.5), 2.05, 0.0, 1)
 	var db := aabb_of(door)
 	slab(b, "LostSignPaper", Vector3(ST_X0 + 0.06, 1.48, db.get_center().z - 0.17), Vector3(ST_X0 + 0.07, 1.72, db.get_center().z + 0.17), m2["paper"], false)
 	label3d(b, "LostSign", &"lost_property_sign", Vector3(ST_X0 + 0.075, 1.6, db.get_center().z), 90.0, 64, Color(0.08, 0.08, 0.1), sign_font, false)
@@ -736,11 +836,11 @@ func _lights_and_env() -> void:
 		omni2(l, "CorridorLamp%d" % i, _apt(lx - 0.6, FLOOR2 + 2.2, 1.3), Color(0.85, 0.92, 1.0), 0.9 if i != 1 else 0.5, 3.6, i == 2)
 		omni2(l, "GroundLamp%d" % i, _apt(lx - 0.6, 2.2, 1.3), Color(0.85, 0.92, 1.0), 0.6, 3.2)
 	# shop: bright cold fluorescent light, spilling out onto the pavement
-	for x: float in [3.6, 5.65, 7.7]:
+	for x: float in [3.6, 5.65, 7.7, 9.9, 12.1, 14.0]:
 		for z: float in [-24.5, -27.3, -30.0]:
 			omni2(l, "ShopLight_%d_%d" % [int(x * 10), int(-z * 10)], Vector3(x, 2.55, z), Color(0.93, 1.0, 0.98), 0.85, 5.0, x == 5.65 and z == -27.3)
 	var spill := SpotLight3D.new()
-	spill.position = Vector3(ST_X, 2.3, ST_Z1 - 0.6)
+	spill.position = Vector3((ST_X0 + ST_X1) * 0.5, 2.3, ST_Z1 - 0.6)
 	spill.rotation_degrees = Vector3(-40, 0, 0)
 	spill.light_color = Color(0.9, 1.0, 0.97)
 	spill.light_energy = 2.5
@@ -749,6 +849,7 @@ func _lights_and_env() -> void:
 	add(l, spill, "ShopSpill")
 	omni2(l, "StairFootLamp", _apt(15.55, 2.4, -3.8), Color(0.85, 0.92, 1.0), 0.6, 4.0)
 	omni2(l, "BackLight", Vector3(6.0, 2.4, (ST_Z0 + BACK_Z) * 0.5), Color(0.85, 1.0, 0.85), 0.55, 4.5, true)
+	omni2(l, "BackLightEast", Vector3(12.0, 2.4, (ST_Z0 + BACK_Z) * 0.5), Color(0.85, 1.0, 0.85), 0.35, 4.5)
 	omni2(l, "BackLightDoorEnd", Vector3(3.2, 2.4, (ST_Z0 + BACK_Z) * 0.5), Color(0.85, 1.0, 0.85), 0.12, 2.5)
 
 
@@ -957,8 +1058,10 @@ func _systems2(people: Dictionary) -> void:
 			"lines": [_line(1, "sonoda_careful", "speaker_sonoda", true, 0.0, null, 3.2), _line(1, "sonoda_nights", "speaker_sonoda", true, 0.6, null, 3.6)]}),
 		beat2("sonoda_after", {"require_flags": PackedStringArray(["sonoda_gone"]), "delay_seconds": 0.6,
 			"lines": [_line(0, "thought_sonoda", "", false, 0.0, null, 3.5)]}),
-		beat2("kuroda_walk", {"trigger_event": &"zone_enter:street", "require_flags": PackedStringArray(["sonoda_gone"]), "delay_seconds": 1.5,
-			"lines": [_line(2, "phone_kuroda_walk", "speaker_kuroda", true, 0.0, vib, 5.5)]}),
+		beat2("kuroda_ring", {"trigger_event": &"zone_enter:street", "require_flags": PackedStringArray(["sonoda_gone"]), "delay_seconds": 1.5,
+			"emit_events": PackedStringArray(["phone_ring"])}),
+		beat2("kuroda_walk", {"trigger_event": &"phone_answered",
+			"lines": [_line(2, "phone_kuroda_walk", "speaker_kuroda", true, 0.4, null, 5.5)]}),
 		beat2("vending", {"trigger_event": &"zone_enter:vending", "require_flags": PackedStringArray(["sonoda_gone"]),
 			"lines": [_line(0, "thought_vending", "", false, 1.4, sfx(KN + "impact_sounds/Audio/impactMetal_medium_002.ogg"), 3.5)]}),
 		beat2("store_hello", {"trigger_event": &"zone_enter:store", "set_flags": PackedStringArray(["arrived"]),
@@ -1009,5 +1112,8 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["clerk_leave"] = leave
 	level_cfg["lost_door_marker"] = lvl.get_path_to(markers.get_node("LostDoorLook"))
 	level_cfg["scare_sound"] = load(PSX + "Creepy Events Sounds/scary impact.wav")
+	level_cfg["scare_hit"] = load("res://game/assets/itch/threshold/HIT/HIT_06.wav")
+	level_cfg["breath_sound"] = load(PSX + "Creepy Events Sounds/strong breathe person.wav")
+	level_cfg["ring_sound"] = fs("384487_phone_vibrating")
 	level_cfg["door_sound"] = load(PSX + "Creepy Events Sounds/closing wood door.wav")
 	level_cfg["clock_sound"] = sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg")

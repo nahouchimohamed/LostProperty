@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_16wi7"]
+
+[resource]
+script = ExtResource("1_16wi7")
+id = &"kuroda_ring"
+require_flags = PackedStringArray("sonoda_gone")
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_enter:street"
+delay_seconds = 1.5
+gap_after = PackedStringArray()
+set_flags = PackedStringArray()
+emit_events = PackedStringArray("phone_ring")

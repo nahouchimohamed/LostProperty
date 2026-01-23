@@ -19,6 +19,12 @@ extends Node3D
 @export var clerk_leave: Array[NodePath] = []
 @export var lost_door_marker: NodePath
 @export var scare_sound: AudioStream
+## Played with scare_sound at the moment Haru sees her: a second, low hit so the scare lands hard.
+@export var scare_hit: AudioStream
+## A breath just behind Haru before she turns round.
+@export var breath_sound: AudioStream
+## The phone vibrating in Haru's pocket until she answers.
+@export var ring_sound: AudioStream
 @export var door_sound: AudioStream
 @export var clock_sound: AudioStream
 
@@ -28,6 +34,8 @@ var menus: JHMenus
 var sonoda: JHNpcActor
 var clerk: JHNpcActor
 var _ending: bool = false
+var _ringing: bool = false
+var _ring_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -67,6 +75,8 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 	match id:
 		&"door_locked":
 			_sonoda_scare()
+		&"phone_ring":
+			_start_ringing()
 		&"sasaki_to_back":
 			_clerk_walk(clerk_to_clock, &"sasaki_at_clock")
 			hud.show_objective(&"objective_follow")
@@ -86,19 +96,26 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 
 func _sonoda_scare() -> void:
 	player.controls_enabled = false
-	await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(0.9).timeout
 	if not is_inside_tree():
 		return
 	# she is suddenly standing right behind Haru, between her and the stairs
 	sonoda.global_position = (get_node(sonoda_scare_marker) as Node3D).global_position
 	sonoda.look_at(Vector3(player.global_position.x, sonoda.global_position.y, player.global_position.z), Vector3.UP, true)
 	sonoda.visible = true
-	await get_tree().create_timer(1.4).timeout  # the quiet before
+	# a breath, close, behind Haru's shoulder; then nothing
+	if breath_sound != null:
+		_play(breath_sound, sonoda.global_position + Vector3.UP * 1.4, -2.0)
+	await get_tree().create_timer(1.8).timeout
+	# Haru spins round: the turn is fast and the hit lands as her face fills the view
 	var face := sonoda.global_position + Vector3.UP * 1.42
-	var turn := player.look_toward(face, 1.5)
-	await get_tree().create_timer(1.0).timeout
+	var turn := player.look_toward(face, 0.32)
+	await get_tree().create_timer(0.22).timeout
 	if scare_sound != null:
-		_play(scare_sound, player.global_position, 0.0)
+		_play_flat(scare_sound, 4.0)
+	if scare_hit != null:
+		_play_flat(scare_hit, 2.0)
+	_shake(0.55, 0.06)
 	await turn.finished
 	await get_tree().create_timer(2.6).timeout  # she just stares
 	Story.set_flag(&"sonoda_seen", true)  # the beat with her lines fires on this flag
@@ -157,6 +174,65 @@ func _end() -> void:
 	hud.fade_to(1.0, 2.0)
 	await get_tree().create_timer(2.6).timeout
 	menus.show_end_screen(3.0)
+
+
+## A sound with no position (in Haru's head): for the scare hit and the phone in her pocket.
+func _play_flat(stream: AudioStream, db: float) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.bus = &"SFX"
+	p.volume_db = db
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+	return p
+
+
+## Shakes the view for `seconds`, `strength` metres at the start and fading out.
+func _shake(seconds: float, strength: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var t := 0.0
+	while t < seconds and is_inside_tree():
+		var k := strength * (1.0 - t / seconds)
+		cam.h_offset = randf_range(-k, k)
+		cam.v_offset = randf_range(-k, k)
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	cam.h_offset = 0.0
+	cam.v_offset = 0.0
+
+
+# --- the phone -----------------------------------------------------------------
+
+func _start_ringing() -> void:
+	if _ringing or Story.has(&"beat:kuroda_walk"):
+		return
+	_ringing = true
+	_ring_loop()
+	EventBus.prompt_changed.emit(tr(&"prompt_answer_phone"), -1.0)
+
+
+func _ring_loop() -> void:
+	while _ringing and is_inside_tree():
+		if ring_sound != null:
+			_ring_player = _play_flat(ring_sound, -2.0)
+			await _ring_player.finished
+		else:
+			await get_tree().create_timer(1.0).timeout
+		if _ringing:
+			await get_tree().create_timer(0.6).timeout
+
+
+func _process(_delta: float) -> void:
+	if _ringing and player.controls_enabled and Input.is_action_just_pressed(&"interact"):
+		_ringing = false
+		if is_instance_valid(_ring_player):
+			_ring_player.stop()
+			_ring_player.queue_free()
+		EventBus.prompt_changed.emit("", -1.0)
+		EventBus.event.emit(&"phone_answered", {})
 
 
 func _play(stream: AudioStream, at: Vector3, db: float) -> void:

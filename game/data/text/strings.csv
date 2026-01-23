@@ -124,3 +124,12 @@ night1_title,NIGHT 1,一日目,needs_native_review
 lost_property_sign,忘れ物,忘れ物,needs_native_review
 store_sign,Yoake Mart,夜明けマート,needs_native_review
 staff_only_sign,STAFF ONLY,関係者以外立入禁止,needs_native_review
+prompt_answer_phone,Answer the phone (Mr. Kuroda),電話に出る（黒田さん）,needs_native_review
+shop_sign_drinks,Drinks,飲料,needs_native_review
+shop_sign_snacks,Snacks,お菓子,needs_native_review
+shop_sign_daily,Daily goods,日用品,needs_native_review
+shop_sign_bento,Bento & onigiri,お弁当・おにぎり,needs_native_review
+shop_poster_24h,Open 24 hours,24時間営業,needs_native_review
+shop_poster_onigiri,Onigiri sale,おにぎり100円セール,needs_native_review
+shop_poster_oden,Oden now on sale,おでん始めました,needs_native_review
+shop_poster_atm,ATM inside,ATMあります,needs_native_review

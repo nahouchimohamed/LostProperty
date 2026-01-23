@@ -1,26 +1,24 @@
 [gd_resource type="Resource" script_class="JHStoryBeat" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_icgix"]
-[ext_resource type="AudioStream" path="res://game/assets/freesound/384487_phone_vibrating/384487__mobaudio__cell-phone-vibrate-glass_loopable.wav" id="2_mcbb6"]
-[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="3_0w05w"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_810b8"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_icgix"]
 
-[sub_resource type="Resource" id="Resource_8uctp"]
-script = ExtResource("1_icgix")
+[sub_resource type="Resource" id="Resource_mcbb6"]
+script = ExtResource("1_810b8")
 style = 2
 speaker_key = &"speaker_kuroda"
 text_key = &"phone_kuroda_walk"
 show_japanese = true
 duration = 5.5
-sound = ExtResource("2_mcbb6")
+delay_before = 0.4
 
 [resource]
-script = ExtResource("3_0w05w")
+script = ExtResource("2_icgix")
 id = &"kuroda_walk"
-require_flags = PackedStringArray("sonoda_gone")
+require_flags = PackedStringArray()
 forbid_flags = PackedStringArray()
-trigger_event = &"zone_enter:street"
-delay_seconds = 1.5
+trigger_event = &"phone_answered"
 gap_after = PackedStringArray()
-lines = Array[Resource]([SubResource("Resource_8uctp")])
+lines = Array[Resource]([SubResource("Resource_mcbb6")])
 set_flags = PackedStringArray()
 emit_events = PackedStringArray()
