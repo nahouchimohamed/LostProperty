@@ -2,5 +2,6 @@
 
 [resource]
 resource_name = "m_sign_board"
+cull_mode = 2
 albedo_color = Color(0.95, 0.97, 1, 1)
 roughness = 0.6

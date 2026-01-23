@@ -58,6 +58,10 @@ func _st(cx: float, cy: float, cz: float) -> Vector3:  # store model centimetres
 func mat2(nm: String, m: Material) -> Material:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR2 + "materials"))
 	m.resource_name = nm
+	# the street and block models are made of one-sided walls drawn from both sides (their own materials are
+	# double-sided); ours must be too, or every wall seen from behind turns invisible
+	if m is BaseMaterial3D:
+		(m as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	return save_res(m, DIR2 + "materials/" + nm + ".tres") as Material
 
 
@@ -797,6 +801,9 @@ func _back_corridor() -> void:
 	var du := use_body(it_root, "LostPropertyUse", db.get_center() + Vector3(0.05, 0, 0), Vector3(0.12, db.size.y, maxf(db.size.z, 0.8)))
 	interact(du, "Try", {"prompt_key": &"prompt_lost_property", "thought_key": &"thought_locked_room", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	_marker(markers, "LostDoorLook", db.get_center(), 0.0)
+	# a thin warm light leaking from under the locked door, low on the floor (it flickers in play)
+	var leak := omni2(b, "LostDoorLeak", Vector3(ST_X0 + 0.16, 0.04, db.get_center().z), Color(1.0, 0.42, 0.22), 0.9, 1.3)
+	leak.shadow_enabled = false
 	_marker(markers, "Shot_Back", Vector3(8.6, 0, BACK_Z + 1.2), 90.0)
 
 
@@ -1062,7 +1069,7 @@ func _systems2(people: Dictionary) -> void:
 			"emit_events": PackedStringArray(["phone_ring"])}),
 		beat2("kuroda_walk", {"trigger_event": &"phone_answered",
 			"lines": [_line(2, "phone_kuroda_walk", "speaker_kuroda", true, 0.4, null, 5.5)]}),
-		beat2("vending", {"trigger_event": &"zone_enter:vending", "require_flags": PackedStringArray(["sonoda_gone"]),
+		beat2("vending", {"trigger_event": &"zone_enter:vending", "require_flags": PackedStringArray(["sonoda_gone", "beat:kuroda_walk"]),
 			"lines": [_line(0, "thought_vending", "", false, 1.4, sfx(KN + "impact_sounds/Audio/impactMetal_medium_002.ogg"), 3.5)]}),
 		beat2("store_hello", {"trigger_event": &"zone_enter:store", "set_flags": PackedStringArray(["arrived"]),
 			"lines": [_line(1, "sasaki_hello", "speaker_sasaki", true, 0.8, null, 3.8), _line(1, "sasaki_follow", "speaker_sasaki", true, 0.3, null, 3.0)],
@@ -1115,5 +1122,9 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["scare_hit"] = load("res://game/assets/itch/threshold/HIT/HIT_06.wav")
 	level_cfg["breath_sound"] = load(PSX + "Creepy Events Sounds/strong breathe person.wav")
 	level_cfg["ring_sound"] = fs("384487_phone_vibrating")
+	level_cfg["phone_model"] = load(PP + "cell_phone/cell_phone.glb")
+	level_cfg["phone_material"] = load("res://game/levels/apartment/materials/m_phone.tres")
+	level_cfg["knock_sound"] = load(PSX + "Creepy Events Sounds/knock door.wav")
+	level_cfg["lost_door_light"] = NodePath("BackCorridor/LostDoorLeak")
 	level_cfg["door_sound"] = load(PSX + "Creepy Events Sounds/closing wood door.wav")
 	level_cfg["clock_sound"] = sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg")

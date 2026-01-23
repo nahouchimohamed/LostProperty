@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "m_shop_fitting"
+cull_mode = 2
 albedo_color = Color(0.72, 0.74, 0.72, 1)
 metallic = 0.2
 roughness = 0.55

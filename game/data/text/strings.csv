@@ -110,7 +110,7 @@ sonoda_careful,...Be careful.,……気をつけてね。,needs_native_review
 sonoda_nights,The nights here are long.,ここの夜は、長いから。,needs_native_review
 thought_sonoda,How long was she standing there?,いつからそこにいたんだろう。,needs_native_review
 phone_kuroda_walk,Sasaki-kun will show you the time clock. He likes to leave on time.,佐々木くんがタイムレコーダーを教えてくれます。時間通りに帰りたい人だから。,needs_native_review
-thought_vending,...I didn't press anything.,……何も押してないのに。,needs_native_review
+thought_vending,"...A can just dropped out. I didn't press anything.",……缶が落ちてきた。何も押してないのに。,needs_native_review
 speaker_sasaki,Sasaki,佐々木,needs_native_review
 sasaki_hello,Ah. You're the new night person? Minase-san.,あ、新しい夜勤の人？　水瀬さんだよね。,needs_native_review
 sasaki_follow,Time clock's in the back. Come on.,タイムレコーダーは奥。こっち。,needs_native_review
@@ -133,3 +133,5 @@ shop_poster_24h,Open 24 hours,24時間営業,needs_native_review
 shop_poster_onigiri,Onigiri sale,おにぎり100円セール,needs_native_review
 shop_poster_oden,Oden now on sale,おでん始めました,needs_native_review
 shop_poster_atm,ATM inside,ATMあります,needs_native_review
+phone_incoming,Incoming call / Mr. Kuroda,着信 / 黒田さん,needs_native_review
+phone_in_call,On call / Mr. Kuroda,通話中 / 黒田さん,needs_native_review

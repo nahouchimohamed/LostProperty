@@ -5,6 +5,7 @@
 
 [resource]
 resource_name = "m_f016_body"
+cull_mode = 2
 albedo_color = Color(0.62, 0.6, 0.6, 1)
 albedo_texture = ExtResource("1_k05sk")
 roughness = 0.75

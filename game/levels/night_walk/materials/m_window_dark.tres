@@ -2,6 +2,7 @@
 
 [resource]
 resource_name = "m_window_dark"
+cull_mode = 2
 albedo_color = Color(0.03, 0.035, 0.05, 1)
 metallic = 0.6
 roughness = 0.08

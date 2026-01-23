@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "m_out_road"
+cull_mode = 2
 albedo_color = Color(0.42, 0.42, 0.44, 1)
 albedo_texture = ExtResource("1_ax180")
 roughness = 0.85

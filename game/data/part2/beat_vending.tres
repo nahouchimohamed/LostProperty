@@ -13,7 +13,7 @@ sound = ExtResource("2_bem13")
 [resource]
 script = ExtResource("3_kg3lu")
 id = &"vending"
-require_flags = PackedStringArray("sonoda_gone")
+require_flags = PackedStringArray("sonoda_gone", "beat:kuroda_walk")
 forbid_flags = PackedStringArray()
 trigger_event = &"zone_enter:vending"
 gap_after = PackedStringArray()

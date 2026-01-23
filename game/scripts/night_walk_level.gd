@@ -25,6 +25,12 @@ extends Node3D
 @export var breath_sound: AudioStream
 ## The phone vibrating in Haru's pocket until she answers.
 @export var ring_sound: AudioStream
+## Haru's phone, held up in view while it rings and during the call (same model and look as in Part 1).
+@export var phone_model: PackedScene
+@export var phone_material: Material
+## Knocks from behind the Lost Property door, and the light that leaks out under it.
+@export var knock_sound: AudioStream
+@export var lost_door_light: NodePath
 @export var door_sound: AudioStream
 @export var clock_sound: AudioStream
 
@@ -36,6 +42,11 @@ var clerk: JHNpcActor
 var _ending: bool = false
 var _ringing: bool = false
 var _ring_player: AudioStreamPlayer
+var _phone: Node3D
+var _phone_label: Label3D
+var _door_light: OmniLight3D
+var _door_light_base: float = 0.0
+var _knocked_near: bool = false
 
 
 func _ready() -> void:
@@ -45,6 +56,9 @@ func _ready() -> void:
 	sonoda = get_node(sonoda_path) as JHNpcActor
 	clerk = get_node(clerk_path) as JHNpcActor
 	EventBus.event.connect(_on_event)
+	_door_light = get_node_or_null(lost_door_light) as OmniLight3D
+	if _door_light != null:
+		_door_light_base = _door_light.light_energy
 	EventBus.state_loaded.connect(_sync_from_flags)
 	menus.restart_requested.connect(restart)
 	if SaveSystem.loading:
@@ -86,6 +100,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			var d := get_node_or_null(lost_door_marker) as Node3D
 			if d != null:
 				clerk.face(d.global_position)
+				_knock(d.global_position, 1.2)
 		&"sasaki_leave":
 			_clerk_leaves()
 		&"part2_end":
@@ -210,6 +225,7 @@ func _start_ringing() -> void:
 	if _ringing or Story.has(&"beat:kuroda_walk"):
 		return
 	_ringing = true
+	_show_phone(&"phone_incoming")
 	_ring_loop()
 	EventBus.prompt_changed.emit(tr(&"prompt_answer_phone"), -1.0)
 
@@ -233,6 +249,69 @@ func _process(_delta: float) -> void:
 			_ring_player.queue_free()
 		EventBus.prompt_changed.emit("", -1.0)
 		EventBus.event.emit(&"phone_answered", {})
+		if _phone_label != null:
+			_phone_label.text = tr(&"phone_in_call").replace(" / ", "\n")
+		_hide_phone_after(7.5)
+	if _ringing and _phone != null:
+		# the phone buzzes in her hand
+		_phone.rotation_degrees.z = sin(Time.get_ticks_msec() * 0.09) * 2.5 if fmod(Time.get_ticks_msec() * 0.001, 1.2) < 0.8 else 0.0
+	if _door_light != null:
+		_door_light.light_energy = _door_light_base * (0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.0021)) * randf_range(0.7, 1.0))
+		var d := get_node_or_null(lost_door_marker) as Node3D
+		if not _knocked_near and d != null and Story.has(&"sasaki_gone") == false and Story.has(&"clocked_in") \
+				and player.global_position.distance_to(d.global_position) < 1.9:
+			_knocked_near = true
+			_knock(d.global_position, 0.0)
+
+
+## Haru holds her phone up in view; the screen shows `key` (caller / call state).
+func _show_phone(key: StringName) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or phone_model == null:
+		return
+	if _phone == null:
+		_phone = Node3D.new()
+		_phone.name = "HeldPhone"
+		cam.add_child(_phone)
+		var m := phone_model.instantiate() as Node3D
+		# the model lies flat (length along x, screen up): stand it up facing the camera, 15 cm long
+		m.basis = Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0)).scaled(Vector3.ONE * (0.15 / 54.8))
+		_phone.add_child(m)
+		if phone_material != null:
+			for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+				(c as MeshInstance3D).material_override = phone_material
+		_phone_label = Label3D.new()
+		_phone_label.pixel_size = 0.00028
+		_phone_label.font_size = 48
+		_phone_label.modulate = Color(0.85, 0.95, 1.0)
+		_phone_label.outline_size = 0
+		_phone_label.position = Vector3(0, 0.01, 0.0085)
+		_phone_label.no_depth_test = false
+		_phone.add_child(_phone_label)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(0.7, 0.85, 1.0)
+		glow.light_energy = 0.35
+		glow.omni_range = 0.6
+		glow.position = Vector3(0, 0, 0.08)
+		_phone.add_child(glow)
+	_phone.position = Vector3(0.11, -0.09, -0.3)
+	_phone.rotation_degrees = Vector3(8, -12, 0)
+	_phone_label.text = tr(key).replace(" / ", "\n")
+	_phone.visible = true
+
+
+func _hide_phone_after(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+	if _phone != null and not _ringing:
+		_phone.visible = false
+
+
+func _knock(at: Vector3, delay: float) -> void:
+	if knock_sound == null:
+		return
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	_play(knock_sound, at, 2.0)
 
 
 func _play(stream: AudioStream, at: Vector3, db: float) -> void:

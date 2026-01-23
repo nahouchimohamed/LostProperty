@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "m_out_wall_grey"
+cull_mode = 2
 albedo_color = Color(0.55, 0.56, 0.56, 1)
 albedo_texture = ExtResource("1_qakwe")
 roughness_texture = ExtResource("3_ombi6")

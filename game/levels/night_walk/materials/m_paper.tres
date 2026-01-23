@@ -2,5 +2,6 @@
 
 [resource]
 resource_name = "m_paper"
+cull_mode = 2
 albedo_color = Color(0.9, 0.89, 0.84, 1)
 roughness = 0.9

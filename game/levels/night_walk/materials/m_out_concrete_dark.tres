@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "m_out_concrete_dark"
+cull_mode = 2
 albedo_color = Color(0.38, 0.38, 0.37, 1)
 albedo_texture = ExtResource("1_7buh6")
 roughness_texture = ExtResource("3_30fcc")

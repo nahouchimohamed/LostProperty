@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "m_store_wall"
+cull_mode = 2
 albedo_color = Color(0.93, 0.94, 0.92, 1)
 albedo_texture = ExtResource("1_ev3va")
 roughness_texture = ExtResource("3_iqgh5")

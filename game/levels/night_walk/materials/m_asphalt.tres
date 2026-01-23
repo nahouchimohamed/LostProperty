@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "m_asphalt"
+cull_mode = 2
 albedo_color = Color(0.55, 0.55, 0.58, 1)
 albedo_texture = ExtResource("1_2fvgo")
 roughness = 0.75

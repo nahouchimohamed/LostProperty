@@ -6,6 +6,7 @@
 
 [resource]
 resource_name = "m_out_pavement"
+cull_mode = 2
 albedo_color = Color(0.6, 0.6, 0.58, 1)
 albedo_texture = ExtResource("1_hcpff")
 roughness_texture = ExtResource("3_j84tp")

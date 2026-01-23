@@ -5,6 +5,7 @@
 
 [resource]
 resource_name = "m_m017_head"
+cull_mode = 2
 albedo_texture = ExtResource("1_l48o6")
 roughness = 0.6
 normal_enabled = true
