@@ -281,7 +281,7 @@ func _show_phone(key: StringName) -> void:
 			for c: Node in m.find_children("*", "MeshInstance3D", true, false):
 				(c as MeshInstance3D).material_override = phone_material
 		_phone_label = Label3D.new()
-		_phone_label.pixel_size = 0.00028
+		_phone_label.pixel_size = 0.0002  # text stays inside the phone screen
 		_phone_label.font_size = 48
 		_phone_label.modulate = Color(0.85, 0.95, 1.0)
 		_phone_label.outline_size = 0
@@ -294,7 +294,7 @@ func _show_phone(key: StringName) -> void:
 		glow.omni_range = 0.6
 		glow.position = Vector3(0, 0, 0.08)
 		_phone.add_child(glow)
-	_phone.position = Vector3(0.11, -0.09, -0.3)
+	_phone.position = Vector3(0.1, -0.08, -0.25)
 	_phone.rotation_degrees = Vector3(8, -12, 0)
 	_phone_label.text = tr(key).replace(" / ", "\n")
 	_phone.visible = true

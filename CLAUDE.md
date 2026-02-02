@@ -78,6 +78,6 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
 - Part 2 (night walk, Yoake Mart, clerk handover) built with the Japanese street, houses, konbini drinks and
   shop door fix; 14/14 headless tests pass. Waiting for the user's Part 2 checkpoint approval. Earlier note: `tools/build_night_walk.gd` ->
   `game/levels/night_walk/night_walk.tscn`; tested headless (`tests/test_part2_flow.gd`). Not yet seen by the user.
-- Never open game windows (screenshots/FPS) unless the user asks: headless only.
+- Game windows allowed (user, 21 Dec 2026) to check visuals: batch screenshots in one run and always quit.
 - Other tools: `tools/build_apartment.gd`, `tools/build_minimal_room.gd`, `tools/build_gallery.gd`,
   `tools/contact_sheet.gd` (window), `tools/measure_fps.gd` (window), `tools/new_game.py`.

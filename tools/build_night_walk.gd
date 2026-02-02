@@ -27,6 +27,8 @@ const ST_Z := -27.25
 const ST_X0 := 2.11
 const ST_X1 := 14.6  # the shop is widened east past the store model's own end
 const MODEL_X1 := 9.19
+## The lot across the junction from the shop (south-east corner), where the corner shop stands.
+const CORNER_LOT := AABB(Vector3(4.2, -1.0, -12.4), Vector3(13.0, 40.0, 12.0))
 const ST_Z0 := -31.73  # back wall of the shop floor
 const ST_Z1 := -22.77  # glass front
 const BACK_Z := -34.0  # end of the back corridor
@@ -465,7 +467,10 @@ func _street() -> void:
 		var b := mi.global_transform * mi.get_aabb()
 		# every tall block of the old town goes: the Japanese buildings below replace them
 		var tall := b.size.y > 2.5 and b.size.x * b.size.z > 4.0
-		if (sb.encloses(AABB(b.get_center(), Vector3.ZERO)) and b.size.y > 0.3) or String(mi.name) == "Object_390" or tall:
+		# what was left of the old building on the corner opposite the shop (floating roofs, frames):
+		# the corner shop from "Japanese house 2.0" stands there now
+		var corner_bit := CORNER_LOT.has_point(b.get_center()) and (b.size.y > 0.35 or b.position.y > 0.25)
+		if (sb.encloses(AABB(b.get_center(), Vector3.ZERO)) and b.size.y > 0.3) or String(mi.name) == "Object_390" or tall or corner_bit:
 			mi.visible = false
 			hidden += 1
 	print("street meshes hidden: ", hidden)
@@ -500,7 +505,7 @@ func _street() -> void:
 		box_body(col, "LampPole%d" % i, Vector3(p.x, 2.5, p.z), Vector3(0.25, 5.0, 0.25), L_WALL)
 		i += 1
 	# the vending machine at the corner of the side street
-	var vpos := Vector3(-3.0, 0, -11.2)
+	var vpos := Vector3(-3.0, 0, -8.8)  # on the pavement, clear of the zebra crossing
 	# a pair of Japanese drink machines taken from the afx night street (red and blue, lit fronts), facing the street
 	var vm := model_parts(s, "res://game/assets/sketchfab/japanese_street_at_night/scene.gltf", "VendingMachines",
 		["Object_4", "Object_6", "Object_8", "Object_10"], vpos, 180.0)
@@ -630,6 +635,51 @@ func _japanese_town(s: Node3D) -> void:
 		var b := aabb_of(model)
 		box_body(town, nm + "Collision", b.get_center(), Vector3(b.size.x, b.size.y, b.size.z), L_WALL)
 		print("placed ", nm, " ", b.size.snappedf(0.1))
+	_corner_shop(town)
+
+
+## The corner across the junction from Yoake Mart: a small shop building with an izakaya and a
+## real-estate sign ("Japanese house 2.0", annzep, CC BY). Its own ground plate is hidden; its
+## shop fronts face the side street (west) and the main road (north).
+func _corner_shop(town: Node3D) -> void:
+	var sc := 0.47
+	var h := instance(town, "res://game/assets/sketchfab/japanese_house_2/scene.gltf", "CornerShop", Vector3.ZERO, 180.0, sc)
+	lvl.set_editable_instance(h, true)
+	for c: Node in h.find_children("*", "MeshInstance3D", true, false):
+		if String(c.name).begins_with("polySurface1456_"):
+			(c as Node3D).visible = false  # the round ground plate under the model
+	# line the walls up with the corner: west face on the side street, north face on the main road
+	var walls := AABB()
+	var first := true
+	for c: Node in h.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var b := mi.global_transform * mi.mesh.get_aabb()
+		if mi.visible and b.size.y > 6.0 * sc and b.size.x > 2.0 * sc and b.size.z > 2.0 * sc:
+			walls = b if first else walls.merge(b)
+			first = false
+	h.global_position += Vector3(CORNER_LOT.position.x + 0.3 - walls.position.x, -walls.position.y, CORNER_LOT.position.z + 0.6 - walls.position.z)
+	var hb := aabb_of(h)
+	print("placed CornerShop ", hb.position.snappedf(0.1), " size ", hb.size.snappedf(0.1))
+	# poles and signs that stand out over the pavement get a collision box
+	var col := node3d(town, "CornerShopCollision")
+	var n := 0
+	var walk := [AABB(Vector3(-3.6, -1, -20.5), Vector3(7.5, 10, 33.0)), AABB(Vector3(-26, -1, -20.5), Vector3(52, 10, 8.0))]
+	for c: Node in h.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if not mi.visible:
+			continue
+		var b := mi.global_transform * mi.mesh.get_aabb()
+		if b.position.y > 2.0 or b.size.y < 0.5:
+			continue
+		for r: AABB in walk:
+			if r.intersects(b):
+				box_body(col, "Bit%d" % n, b.get_center(), b.size, L_WALL)
+				n += 1
+				break
+	print("corner shop collision boxes: ", n)
+	# its neon and shop windows glow a little at night
+	omni2(town, "CornerShopNeon", Vector3(CORNER_LOT.position.x - 0.6, 6.5, CORNER_LOT.position.z + 3.0), Color(0.45, 0.95, 1.0), 1.2, 7.0)
+	omni2(town, "CornerShopWindow", Vector3(CORNER_LOT.position.x - 0.8, 2.0, CORNER_LOT.position.z + 1.5), Color(1.0, 0.75, 0.45), 1.0, 6.0)
 
 
 # ---------------------------------------------------------------------------- Yoake Mart
