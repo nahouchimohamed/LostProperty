@@ -571,6 +571,8 @@ func _traffic() -> void:
 		eng.max_distance = 60.0
 		eng.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
 		eng.position = Vector3(0, 0.6, 0)
+		eng.stream = fs("748027_sedan_engine_loop")
+		eng.volume_db = -4.0 if i != 2 else -1.0  # the little truck is the loudest
 		add(body, eng, "Engine")
 		var x0 := -48.0 * float(c[4])
 		body.position = Vector3(x0, 0.0, c[3])
@@ -1035,6 +1037,14 @@ func _sounds2() -> void:
 	train.unit_size = 40.0
 	train.position = Vector3(-30, 4, -30)
 	add(s, train, "DistantTrain")
+	# now and then a car passes somewhere out of sight
+	var far_car := scripted(AudioStreamPlayer3D.new(), "res://addons/jhorror_core/audio/random_sound_emitter.gd",
+		{"streams": [fs("268865_car_passing_distance")], "interval_min": 40.0, "interval_max": 90.0, "first_delay": 20.0}) as AudioStreamPlayer3D
+	far_car.bus = &"Ambience"
+	far_car.volume_db = -8.0
+	far_car.unit_size = 30.0
+	far_car.position = Vector3(40, 2, -45)
+	add(s, far_car, "DistantCar")
 
 
 # ---------------------------------------------------------------------------- people
