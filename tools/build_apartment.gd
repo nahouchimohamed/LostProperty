@@ -1420,6 +1420,9 @@ func _cat() -> Node3D:
 	var sp_bowl := node3d(spots, "AtBowl", Vector3(-7.62, 0.0, -4.55), 90.0)
 	var sp_door := node3d(spots, "AtDoor", Vector3(-7.75, 0.0, -6.95), 180.0)
 	var sp_end := node3d(spots, "Watching", Vector3(-7.7, 0.0, -4.75), 180.0)
+	# floor route off the sofa and through the gap at the end of the low wall
+	var exit_pts: Array[Vector3] = [Vector3(-8.3, 0.0, -3.2), Vector3(-7.9, 0.0, -3.22), Vector3(-7.88, 0.0, -4.0)]
+	var exits: Array[NodePath] = []
 	var cat := Node3D.new()
 	add(c, scripted(cat, "res://game/scripts/cat.gd"), "Mochi")
 	var model_cat := instance(cat, SF + "black_cat_psx/scene.gltf", "Model", Vector3.ZERO)
@@ -1427,6 +1430,10 @@ func _cat() -> Node3D:
 	setp(cat, "spot_bowl", cat.get_path_to(sp_bowl))
 	setp(cat, "spot_door", cat.get_path_to(sp_door))
 	setp(cat, "spot_end", cat.get_path_to(sp_end))
+	for k in exit_pts.size():
+		var ep := node3d(spots, "SofaExit%d" % (k + 1), exit_pts[k], 0.0)
+		exits.append(cat.get_path_to(ep))
+	setp(cat, "sofa_exit", exits)
 	setp(cat, "eat_sound", fs("496279_cat_eating"))
 	setp(cat, "purr_sound", fs("508688_cat_purring_loop"))
 	setp(cat, "meow_sounds", [fs("110011_cat_meow"), fs("508686_cat_high_meows")])

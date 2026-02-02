@@ -1,7 +1,8 @@
 class_name LPCat
 extends Node3D
-## Mochi. The cat has no walk animation, so she only changes place while the player is not
-## looking (which also makes her feel a little uncanny). Places are Marker3D nodes.
+## Mochi. She walks between her places (Marker3D nodes). The model has no walk clip, so the
+## legs are moved by LPCatGait on top of the standing idle. Leaving the sofa she hops down and
+## follows `sofa_exit` (floor points around the low wall) before heading to the new place.
 ## Reacts to story events: "cat_go_bowl", "cat_go_door", "cat_watch_end".
 
 @export var anim_player_path: NodePath
@@ -12,6 +13,9 @@ extends Node3D
 @export var eat_sound: AudioStream
 @export var purr_sound: AudioStream
 @export var meow_sounds: Array[AudioStream] = []
+## Floor points from the sofa to the open floor, in order.
+@export var sofa_exit: Array[NodePath] = []
+@export var walk_speed: float = 0.5
 
 enum Place { IDLE, BOWL, DOOR, END }
 
@@ -23,6 +27,12 @@ var _loop: AudioStreamPlayer3D
 var _t: float = 0.0
 var _meow_timer: float = 25.0
 var persist_id: StringName = &"cat"
+var _gait: LPCatGait
+var _route: Array[Vector3] = []
+var _seg_from: Vector3
+var _seg_t: float = 0.0
+var _walking: bool = false
+var _turning_to: float = NAN
 
 
 func _ready() -> void:
@@ -43,6 +53,12 @@ func _ready() -> void:
 		if _loop.stream != null and (place == Place.BOWL and not Story.has(&"cat_done_eating") or _loop.stream == purr_sound and Story.has(&"cat_purring")):
 			_loop.play())
 	add_child(_loop)
+	var sk := find_children("*", "Skeleton3D", true, false)
+	if sk.size() > 0:
+		_gait = LPCatGait.new()
+		_gait.name = "Gait"
+		sk[0].add_child(_gait)
+		_gait.body_path = _gait.get_path_to(self)
 	EventBus.event.connect(_on_event)
 	EventBus.flag_changed.connect(_on_flag)
 	_go_now(Place.IDLE)
@@ -55,7 +71,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		&"cat_go_door":
 			_wanted = Place.DOOR
 		&"cat_watch_end":
-			_go_now(Place.END)
+			_wanted = Place.END
 
 
 func _on_flag(flag: StringName, _v: Variant) -> void:
@@ -75,8 +91,9 @@ func _process(delta: float) -> void:
 	var body := get_child(0) as Node3D
 	if body != null:
 		body.scale = Vector3.ONE * (1.0 + sin(_t * 2.2) * 0.008)
-	if _wanted != place and not _is_seen():
-		_go_now(_wanted)
+	if _wanted != place and not _walking:
+		_start_walk(_wanted)
+	_walk(delta)
 	_meow_timer -= delta
 	if _meow_timer <= 0.0:
 		_meow_timer = randf_range(40.0, 90.0)
@@ -86,24 +103,67 @@ func _process(delta: float) -> void:
 			_sfx.play()
 
 
-func _is_seen() -> bool:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return false
-	var p := global_position + Vector3.UP * 0.2
-	if cam.is_position_behind(p):
-		return false
-	var screen := cam.unproject_position(p)
-	var size := get_viewport().get_visible_rect().size
-	var margin := 80.0
-	if screen.x < -margin or screen.y < -margin or screen.x > size.x + margin or screen.y > size.y + margin:
-		return false
-	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p)
-	var player := get_tree().get_first_node_in_group(&"player") as CollisionObject3D
-	if player != null:
-		q.exclude = [player.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 0.4
+func _start_walk(p: Place) -> void:
+	var s := _spot(p)
+	if s == null:
+		return
+	_route.clear()
+	var exits: Array[Vector3] = []
+	for np: NodePath in sofa_exit:
+		var n := get_node_or_null(np) as Node3D
+		if n != null:
+			exits.append(n.global_position)
+	if place == Place.IDLE:
+		_route.append_array(exits)
+	if p == Place.IDLE:
+		exits.reverse()
+		_route.append_array(exits)
+	_route.append(s.global_position)
+	_walking = true
+	_turning_to = NAN
+	_seg_from = global_position
+	_seg_t = 0.0
+	_loop.stop()
+	_play(&"IdleAnim")
+
+
+func _walk(delta: float) -> void:
+	if _gait != null:
+		_gait.speed = walk_speed if _walking and is_nan(_turning_to) else 0.0
+		var want := 1.0 if _walking and is_nan(_turning_to) else 0.0
+		_gait.amount = move_toward(_gait.amount, want, delta * 3.0)
+	if not _walking:
+		return
+	if not is_nan(_turning_to):
+		# arrived: turn to the place's facing, then settle into the pose
+		rotation.y = rotate_toward(rotation.y, _turning_to, delta * 3.0)
+		if absf(angle_difference(rotation.y, _turning_to)) < 0.02:
+			_walking = false
+			_settle(_wanted)
+		return
+	var to: Vector3 = _route[0]
+	var flat := Vector3(to.x - _seg_from.x, 0.0, to.z - _seg_from.z)
+	var length := maxf(flat.length(), 0.01)
+	var heading := atan2(flat.x, flat.z)
+	var diff := absf(angle_difference(rotation.y, heading))
+	rotation.y = rotate_toward(rotation.y, heading, delta * 4.0)
+	# turn mostly on the spot before walking off at a sharp angle
+	var pace := walk_speed * clampf(1.4 - diff, 0.0, 1.0)
+	var hop := absf(to.y - _seg_from.y) > 0.1
+	if hop:
+		pace = walk_speed * 1.6 if diff < 0.6 else 0.0
+	_seg_t = minf(1.0, _seg_t + pace * delta / length)
+	var pos := _seg_from.lerp(to, _seg_t)
+	if hop:
+		pos.y += sin(_seg_t * PI) * 0.14
+	global_position = pos
+	if _seg_t >= 1.0:
+		_seg_from = to
+		_seg_t = 0.0
+		_route.pop_front()
+		if _route.is_empty():
+			var s := _spot(_wanted)
+			_turning_to = s.global_rotation.y if s != null else rotation.y
 
 
 func _spot(p: Place) -> Node3D:
@@ -115,9 +175,18 @@ func _go_now(p: Place) -> void:
 	var s := _spot(p)
 	if s == null:
 		return
-	place = p
 	_wanted = p
+	_walking = false
+	_route.clear()
 	global_transform = s.global_transform
+	_settle(p)
+
+
+func _settle(p: Place) -> void:
+	var s := _spot(p)
+	if s != null:
+		global_transform = s.global_transform
+	place = p
 	_loop.stop()
 	match p:
 		Place.BOWL:
@@ -134,7 +203,7 @@ func _go_now(p: Place) -> void:
 
 func _play(anim_name: StringName) -> void:
 	if _anim != null and _anim.has_animation(anim_name):
-		_anim.play(anim_name)
+		_anim.play(anim_name, 0.45)
 		var a := _anim.get_animation(anim_name)
 		a.loop_mode = Animation.LOOP_LINEAR if anim_name == &"IdleAnim" else Animation.LOOP_NONE
 

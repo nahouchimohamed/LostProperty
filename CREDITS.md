@@ -40,6 +40,10 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Japanese Residential Home 01" by Morrissey Alexander (reckzilla), https://sketchfab.com/3d-models/d690f83d8e8d48e6a532bebe84901595, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - "Japanese Residential Home 02" by Morrissey Alexander (reckzilla), https://sketchfab.com/3d-models/c31697f09152453cb3ed215482e7a810, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - "Japanese Residential Home 03" by Morrissey Alexander (reckzilla), https://sketchfab.com/3d-models/1c53f4f37fc44c32a8874464025aea48, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- "Japanese house 2.0" by annzep, https://sketchfab.com/3d-models/5ae0121e33b54b7789c6b9113da444bf, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Two sign textures replaced
+- "Generic Kei car" by ahadika, https://sketchfab.com/3d-models/6689ab2bf0f244808efcbe6baf31b7de, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Grille emblem removed
+- "Simple Kei Truck" by spookyghostboo, https://sketchfab.com/3d-models/fb477a6082c5442ca060dfcdf8eae928, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Badge removed
+- "Generic passenger car pack" by comrade1280, https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
 ### Free 3D models (other licences)
 

@@ -192,6 +192,7 @@ func _build() -> void:
 	_ground_and_bounds()
 	_apartment_block()
 	_street()
+	_traffic()
 	_store()
 	_back_corridor()
 	_lights_and_env()
@@ -511,6 +512,88 @@ func _street() -> void:
 	_marker(markers, "Shot_Street", Vector3(0.5, 0, 12.0), 0.0)
 	_marker(markers, "Shot_Junction", Vector3(1.0, 0, -11.0), -20.0)
 	_marker(markers, "Shot_Vending", Vector3(-1.0, 0, -9.5), 120.0)
+
+
+# ---------------------------------------------------------------------------- traffic
+
+## A few cars come down the main road now and then (left-hand traffic). They stop for the player.
+## Each: model, which pack car to show (or ""), yaw that turns the model's front to +Z, lane, direction, first delay.
+func _traffic() -> void:
+	var t := node3d(lvl, "Traffic")
+	var SFC := "res://game/assets/sketchfab/"
+	var cars: Array = [
+		[SFC + "generic_kei_car/scene.gltf", "", 0.0, -18.2, 1, 3.0],
+		[SFC + "generic_car_pack/scene.gltf", "Sedan Body", 180.0, -14.8, -1, 12.0],
+		[SFC + "simple_kei_truck/scene.gltf", "", 0.0, -18.2, 1, 24.0],
+	]
+	var i := 0
+	for c: Array in cars:
+		var body := AnimatableBody3D.new()
+		add(t, scripted(body, "res://game/scripts/traffic_car.gd"), "Car%d" % i)
+		body.collision_layer = L_WALL
+		body.collision_mask = 0
+		var model := instance(body, c[0], "Model", Vector3.ZERO, c[2], 1.0)
+		if c[1] != "":
+			_only_pack_car(model, c[1])
+		# stand the car's bottom centre on the body's origin
+		var b := aabb_of(model)
+		model.position -= Vector3(b.get_center().x, b.position.y, b.get_center().z)
+		b = aabb_of(model)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = b.size
+		cs.shape = bs
+		cs.position = b.get_center()
+		add(body, cs, "Shape")
+		var half := b.size.z * 0.5
+		var lights: Array[NodePath] = []
+		for side: float in [-1.0, 1.0]:
+			var sp := SpotLight3D.new()
+			sp.position = Vector3(side * b.size.x * 0.32, b.size.y * 0.38, half + 0.05)
+			sp.rotation_degrees = Vector3(-6.0, 180.0, 0.0)
+			sp.light_color = Color(1.0, 0.95, 0.85)
+			sp.light_energy = 6.0
+			sp.spot_range = 24.0
+			sp.spot_angle = 28.0
+			sp.shadow_enabled = false
+			add(body, sp, "Headlight%d" % int(side > 0))
+			lights.append(body.get_path_to(sp))
+		var tail := omni2(body, "TailLights", Vector3(0, b.size.y * 0.42, -half - 0.15), Color(1.0, 0.08, 0.05), 0.8, 2.2)
+		lights.append(body.get_path_to(tail))
+		var eng := AudioStreamPlayer3D.new()
+		eng.bus = &"SFX"
+		eng.unit_size = 6.0
+		eng.max_distance = 60.0
+		eng.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
+		eng.position = Vector3(0, 0.6, 0)
+		add(body, eng, "Engine")
+		var x0 := -48.0 * float(c[4])
+		body.position = Vector3(x0, 0.0, c[3])
+		body.rotation_degrees.y = 90.0 * float(c[4])
+		setp(body, "lane_z", c[3])
+		setp(body, "x_start", x0)
+		setp(body, "x_end", -x0)
+		setp(body, "first_delay", c[5])
+		setp(body, "engine_path", body.get_path_to(eng))
+		setp(body, "light_nodes", lights)
+		i += 1
+	print("traffic cars: ", i)
+
+
+## In the car pack scene, show only one car: its body and the wheels that sit under it.
+func _only_pack_car(model: Node3D, body_name: String) -> void:
+	lvl.set_editable_instance(model, true)
+	var body := model.find_child(body_name, true, false) as Node3D
+	var keep := aabb_of(body).grow(0.35)
+	for c: Node in body.get_parent().get_children():
+		var n3 := c as Node3D
+		if n3 == null:
+			continue
+		var b := aabb_of(n3)
+		n3.visible = keep.has_point(b.get_center())
+	# re-centre: the car sits away from the pack's origin
+	var nb := aabb_of(body)
+	model.position -= Vector3(nb.get_center().x, 0.0, nb.get_center().z)
 
 
 ## Instance a model showing only the meshes named exactly in `names`, standing with their bottom centre on `at`.

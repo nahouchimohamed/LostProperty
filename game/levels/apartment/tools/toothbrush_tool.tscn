@@ -70,7 +70,7 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_v4h8a")
 
-[node name="toothbrush_tool" type="Node3D" unique_id=1213773653]
+[node name="toothbrush_tool" type="Node3D" unique_id=458151327]
 
 [node name="Model" parent="." unique_id=748890607 instance=ExtResource("1_im2be")]
 transform = Transform3D(0.020939047, 0, 0, 0, 0.020939047, 0, 0, 0, 0.020939047, 0, -0.006647676, 0.0704242)
