@@ -463,7 +463,8 @@ func _street() -> void:
 	# air-con unit that sat on them, so nothing is left floating. Everything else stays intact.
 	lvl.set_editable_instance(model, true)
 	var lots: Array[AABB] = _japanese_town(s)
-	lots.append(AABB(Vector3(ST_X0 - 0.4, -1, BACK_Z - 0.6), Vector3(ST_X1 - ST_X0 + 0.8, 40, ST_Z1 - BACK_Z + 0.9)))
+	var shop_lot := AABB(Vector3(ST_X0 - 0.4, -1, BACK_Z - 0.6), Vector3(ST_X1 - ST_X0 + 0.8, 40, ST_Z1 - BACK_Z + 0.9))
+	lots.append(shop_lot)
 	lots.append(CORNER_LOT)
 	var meshes: Array[MeshInstance3D] = []
 	var boxes: Array[AABB] = []
@@ -480,7 +481,10 @@ func _street() -> void:
 		var tall := b.size.y > 2.5 and b.size.x * b.size.z > 4.0
 		for lot: AABB in lots:
 			var flat_lot := AABB(Vector3(lot.position.x, -5, lot.position.z), Vector3(lot.size.x, 80, lot.size.z))
-			if flat_lot.has_point(b.get_center()) or (tall and flat_lot.intersection(b).get_volume() > 0.3 * b.get_volume()):
+			var inside := flat_lot.intersection(b)
+			# a building may not reach into the shop at all (one stood in the back corridor and hid the time clock)
+			var pokes_in := lot == shop_lot and inside.size.x > 0.3 and inside.size.z > 0.3
+			if flat_lot.has_point(b.get_center()) or (tall and (inside.get_volume() > 0.3 * b.get_volume() or pokes_in)):
 				meshes[i].visible = false
 				hidden += 1
 				if tall:
@@ -1136,15 +1140,40 @@ func _back_corridor() -> void:
 	# the Lost Property door at the dark end of the corridor
 	var door := fit(b, SF + "house_entrance_door/scene.gltf", "LostPropertyDoor", Vector3(ST_X0 + 0.04, 0, (ST_Z0 + BACK_Z) * 0.5), 2.05, 0.0, 1)
 	var db := aabb_of(door)
-	slab(b, "LostSignPaper", Vector3(ST_X0 + 0.06, 1.48, db.get_center().z - 0.17), Vector3(ST_X0 + 0.07, 1.72, db.get_center().z + 0.17), m2["paper"], false)
-	label3d(b, "LostSign", &"lost_property_sign", Vector3(ST_X0 + 0.075, 1.6, db.get_center().z), 90.0, 64, Color(0.08, 0.08, 0.1), sign_font, false)
+	_rusty_door(door)
+	var old_paper := (m2["paper"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+	old_paper.albedo_color = Color(0.62, 0.55, 0.38)  # yellowed with age
+	var face := db.end.x + 0.004  # on the door's surface
+	slab(b, "LostSignPaper", Vector3(face, 1.48, db.get_center().z - 0.17), Vector3(face + 0.005, 1.72, db.get_center().z + 0.17), mat2("m_lost_sign_old", old_paper), false)
+	label3d(b, "LostSign", &"lost_property_sign", Vector3(face + 0.008, 1.6, db.get_center().z), 90.0, 64, Color(0.08, 0.08, 0.1), sign_font, false)
 	var du := use_body(it_root, "LostPropertyUse", db.get_center() + Vector3(0.05, 0, 0), Vector3(0.12, db.size.y, maxf(db.size.z, 0.8)))
 	interact(du, "Try", {"prompt_key": &"prompt_lost_property", "thought_key": &"thought_locked_room", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	_marker(markers, "LostDoorLook", db.get_center(), 0.0)
 	# a thin warm light leaking from under the locked door, low on the floor (it flickers in play)
 	var leak := omni2(b, "LostDoorLeak", Vector3(ST_X0 + 0.16, 0.04, db.get_center().z), Color(1.0, 0.42, 0.22), 0.9, 1.3)
 	leak.shadow_enabled = false
+	# one weak, dirty-yellow light above it, just enough to show the rust
+	omni2(b, "LostDoorBulb", Vector3(ST_X0 + 0.7, 2.4, db.get_center().z), Color(1.0, 0.8, 0.5), 0.7, 3.2, true)
 	_marker(markers, "Shot_Back", Vector3(8.6, 0, BACK_Z + 1.2), 90.0)
+
+
+## The Lost Property door: an old steel door gone to rust, its window filmed with grime (Poly Haven textures).
+func _rusty_door(door: Node3D) -> void:
+	var leaf := pbr2("m_lost_door_leaf", PH + "rusty_metal_02/", "rusty_metal_02", 0.9, Color(0.78, 0.7, 0.62))
+	var frame := pbr2("m_lost_door_frame", PH + "green_metal_rust/", "green_metal_rust", 1.4, Color(0.6, 0.62, 0.55))
+	var grime := StandardMaterial3D.new()
+	grime.albedo_texture = tex(PH + "rusty_metal_02/rusty_metal_02_diffuse_1k.jpg")
+	grime.albedo_color = Color(0.16, 0.12, 0.09, 0.88)
+	grime.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	grime.roughness = 0.9
+	var glass := mat2("m_lost_door_grime", grime)
+	lvl.set_editable_instance(door, true)  # or the material changes inside the model are not saved
+	for c: Node in door.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			var on := m.resource_name if m != null else ""
+			mi.set_surface_override_material(i, glass if on.contains("glass") else (leaf if on == "metal-DarkGrey" else frame))
 
 
 # ---------------------------------------------------------------------------- light, sound
