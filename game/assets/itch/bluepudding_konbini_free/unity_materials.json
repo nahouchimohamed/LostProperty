@@ -1,0 +1,1196 @@
+{
+ "JCS_Acrylic": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.9,
+   0.95,
+   0.97,
+   0.2
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_Basket(0.8, 0.12, 0.12)": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.8,
+   0.12,
+   0.12,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.59999996,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_CartGrey": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.35,
+   0.37,
+   0.4,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_BagNoodle": {
+  "main": [
+   "Textures/labels_BagNoodle.png",
+   0.25,
+   0.375,
+   0.0,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.1,
+  "mode": 0.0
+ },
+ "JCS_Label_BowlNoodle": {
+  "main": [
+   "Textures/labels_BowlNoodle.png",
+   0.25,
+   0.5,
+   0.0,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.0,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_PET2L": {
+  "main": [
+   "Textures/labels_PET2L.png",
+   0.25,
+   0.375,
+   0.0,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.65,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Liquid": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.85,
+   0.93,
+   0.97,
+   0.25
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_PET": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.92,
+   0.96,
+   0.98,
+   0.12
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_PopCard": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.98,
+   0.98,
+   0.97,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.5,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_PrintAtlas": {
+  "main": [
+   "Textures/print_atlas.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_PrintAtlas2": {
+  "main": [
+   "Textures/print_atlas2.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.12,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_brand_teal": {
+  "main": [
+   "Textures/brand_teal_albedo.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "normal": [
+   "Textures/brand_teal_normal.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "ms": [
+   "Textures/brand_teal_ms.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.5,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_brand_yellow": {
+  "main": [
+   "Textures/brand_yellow_albedo.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "normal": [
+   "Textures/brand_yellow_normal.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "ms": [
+   "Textures/brand_yellow_ms.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.5,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_paint_grey": {
+  "main": [
+   "Textures/paint_grey_albedo.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "normal": [
+   "Textures/paint_grey_normal.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "ms": [
+   "Textures/paint_grey_ms.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.5,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_panel_white": {
+  "main": [
+   "Textures/panel_white_albedo.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "normal": [
+   "Textures/panel_white_normal.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "ms": [
+   "Textures/panel_white_ms.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.5,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_plastic": {
+  "main": [
+   "Textures/plastic_albedo.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "normal": [
+   "Textures/plastic_normal.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "ms": [
+   "Textures/plastic_ms.png",
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.5,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Liquid_Barley": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.62,
+   0.38,
+   0.14,
+   0.6
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_Liquid_Cola": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.18,
+   0.08,
+   0.04,
+   0.9
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_Liquid_GreenTea": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.62,
+   0.72,
+   0.25,
+   0.55
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_Liquid_Sports": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.85,
+   0.92,
+   0.98,
+   0.35
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_Liquid_Water": {
+  "main": null,
+  "normal": null,
+  "ms": null,
+  "color": [
+   0.85,
+   0.93,
+   0.97,
+   0.25
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.92,
+  "metal": 0.0,
+  "mode": 3.0
+ },
+ "JCS_Label_BagNoodle_00": {
+  "main": [
+   "Textures/labels_BagNoodle.png",
+   0.25,
+   0.375,
+   0.0,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.1,
+  "mode": 0.0
+ },
+ "JCS_Label_BagNoodle_01": {
+  "main": [
+   "Textures/labels_BagNoodle.png",
+   0.25,
+   0.375,
+   0.25,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.1,
+  "mode": 0.0
+ },
+ "JCS_Label_BagNoodle_02": {
+  "main": [
+   "Textures/labels_BagNoodle.png",
+   0.25,
+   0.375,
+   0.5,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.1,
+  "mode": 0.0
+ },
+ "JCS_Label_BagNoodle_03": {
+  "main": [
+   "Textures/labels_BagNoodle.png",
+   0.25,
+   0.375,
+   0.75,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.1,
+  "mode": 0.0
+ },
+ "JCS_Label_BagNoodle_04": {
+  "main": [
+   "Textures/labels_BagNoodle.png",
+   0.25,
+   0.375,
+   0.0,
+   0.25
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.1,
+  "mode": 0.0
+ },
+ "JCS_Label_BagNoodle_05": {
+  "main": [
+   "Textures/labels_BagNoodle.png",
+   0.25,
+   0.375,
+   0.25,
+   0.25
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.55,
+  "metal": 0.1,
+  "mode": 0.0
+ },
+ "JCS_Label_BowlNoodle_00": {
+  "main": [
+   "Textures/labels_BowlNoodle.png",
+   0.25,
+   0.5,
+   0.0,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_BowlNoodle_01": {
+  "main": [
+   "Textures/labels_BowlNoodle.png",
+   0.25,
+   0.5,
+   0.25,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_BowlNoodle_02": {
+  "main": [
+   "Textures/labels_BowlNoodle.png",
+   0.25,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_BowlNoodle_03": {
+  "main": [
+   "Textures/labels_BowlNoodle.png",
+   0.25,
+   0.5,
+   0.75,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_BowlNoodle_04": {
+  "main": [
+   "Textures/labels_BowlNoodle.png",
+   0.25,
+   0.5,
+   0.0,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_BowlNoodle_05": {
+  "main": [
+   "Textures/labels_BowlNoodle.png",
+   0.25,
+   0.5,
+   0.25,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_00": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.0,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_01": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.25,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_02": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_03": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.75,
+   0.5
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_04": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.0,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_05": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.25,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_06": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.5,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_CupNoodle_07": {
+  "main": [
+   "Textures/labels_CupNoodle.png",
+   0.25,
+   0.5,
+   0.75,
+   0.0
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.3,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_PET2L_00": {
+  "main": [
+   "Textures/labels_PET2L.png",
+   0.25,
+   0.375,
+   0.0,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.65,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_PET2L_01": {
+  "main": [
+   "Textures/labels_PET2L.png",
+   0.25,
+   0.375,
+   0.25,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.65,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_PET2L_02": {
+  "main": [
+   "Textures/labels_PET2L.png",
+   0.25,
+   0.375,
+   0.5,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.65,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_PET2L_03": {
+  "main": [
+   "Textures/labels_PET2L.png",
+   0.25,
+   0.375,
+   0.75,
+   0.625
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.65,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_PET2L_04": {
+  "main": [
+   "Textures/labels_PET2L.png",
+   0.25,
+   0.375,
+   0.0,
+   0.25
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.65,
+  "metal": 0.0,
+  "mode": 0.0
+ },
+ "JCS_Label_PET2L_05": {
+  "main": [
+   "Textures/labels_PET2L.png",
+   0.25,
+   0.375,
+   0.25,
+   0.25
+  ],
+  "normal": null,
+  "ms": null,
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emission": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "gloss": 0.65,
+  "metal": 0.0,
+  "mode": 0.0
+ }
+}

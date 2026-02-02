@@ -1,0 +1,22 @@
+YORU MART Free Sampler - License
+
+Copyright (c) 2026 Moira. All rights reserved except as granted below.
+
+You may:
+  - use these assets in any number of commercial or non-commercial projects
+    (games, apps, films, videos, streams, renders, game jams);
+  - modify, recolour and combine them with other assets;
+  - ship them inside compiled or packaged projects.
+
+You may not:
+  - resell, sublicense or redistribute the assets (original or modified) as
+    stand-alone files, in another asset pack, template, or on any asset store;
+  - claim the assets as your own original work;
+  - use them to train or fine-tune AI models.
+
+Credit is not required but appreciated: "YORU MART asset pack by Moira".
+
+The fictional store, brands, product names, prices and slogans in the textures
+are invented for this pack and do not refer to real companies or people.
+
+THE ASSETS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

@@ -1,0 +1,24 @@
+Japanese Convenience Store - 600+ Props - FREE VERSION
+by BluePudding - Simulator-ready 3D environments for Unity
+
+Open JCS_FreeSampler_Demo.unity in this folder to see everything in the free version.
+
+This free version uses the same folders, file names and GUIDs as the full pack.
+If you buy the full pack later, just import it into the same project: the free
+files are updated in place and nothing is duplicated.
+
+LICENSE
+Free for personal and commercial projects (games, apps, videos, renders).
+Do not resell or redistribute the assets themselves, on their own or in an asset pack.
+Credit is appreciated but not required.
+
+AI DISCLOSURE
+The models were built in Blender by Python scripts written with the help of an AI
+assistant, then reviewed and adjusted by hand.
+
+--- Source and notes (added by the project) ---
+Page: https://josephpodado.itch.io/japanese-convenience-store-600-props-free (BluePudding)
+Downloaded by the project owner on 2026-12-21 (name-your-own-price, $0).
+Taken from the .unitypackage: Models/*.fbx and Textures/*.png only. The C# scripts, prefabs and
+Unity scene were not used. unity_materials.json records each Unity material's texture, tiling
+and offset, read from the .mat files, so the Godot materials can match.

@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/itch/bluepudding_konbini_free/textures/labels_BowlNoodle.png" id="1_ana5c"]
+
+[resource]
+resource_name = "m_jcs_label_bowlnoodle_04"
+cull_mode = 2
+albedo_texture = ExtResource("1_ana5c")
+roughness = 0.6
+uv1_scale = Vector3(0.25, 0.5, 1)
+uv1_offset = Vector3(0, 0.5, 0)

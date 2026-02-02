@@ -7,6 +7,7 @@
 # Hand downloads stay out of Git until unpacked and registered
 /_inbox/*
 !/_inbox/README.md
+!/_inbox/.gdignore
 
 # Dev screenshots
 /screenshots/tmp/

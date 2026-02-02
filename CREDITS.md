@@ -48,6 +48,8 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 ### Free 3D models (other licences)
 
 - "Japanese Konbini Fridge & Drinks" by YumeForge, https://yumeforge.itch.io/japanese-convenience-store-drinks, free pack licence (personal and commercial use, no resale or raw redistribution)
+- "Japanese Convenience Store props (free version)" by BluePudding, https://josephpodado.itch.io/japanese-convenience-store-600-props-free (AI-assisted, per its author)
+- "YORU MART asset pack" by Moira, https://moirazenovis.itch.io (may be AI-assisted)
 
 ### Sounds
 

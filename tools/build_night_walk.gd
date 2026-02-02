@@ -839,15 +839,13 @@ func _store() -> void:
 ## Shelves of goods in the two aisles, drinks fridges along the back wall, the till on the counter.
 func _stock(s: Node3D, col: Node3D) -> void:
 	var st := node3d(s, "Stock")
-	var shelf := SF + "convenience_store_shelves/scene.gltf"
-	var i := 0
+	# Japanese gondolas stocked with noodles and 2 L bottles (BluePudding free konbini kit);
+	# the one nearest the till has onigiri on the end facing the door
+	var g := 0
 	for gx: float in [_st(-58.36, 0, 0).x, _st(144.35, 0, 0).x]:
-		for side: int in [-1, 1]:
-			for k in 2:
-				var z := -27.75 + (k - 0.5) * 1.62
-				var sh := fit(st, shelf, "Shelf%d" % i, Vector3(gx + side * 0.24, 0, z), 1.6, 90.0 * side, 2)
-				i += 1
-		box_body(col, "Gondola%d" % int(gx * 10), Vector3(gx, 0.8, -27.75), Vector3(0.95, 1.6, 3.3), L_FURN)
+		_jp_gondola(st, col, "Gondola%d" % g, Vector3(gx, 0, -27.75), 3, g * 7, g == 0)
+		g += 1
+	_konbini_extras(st, col)
 	var fridge := SF + "commercial_fridge/scene.gltf"
 	for k in 6:
 		var x := 3.15 + 0.85 * k + 0.425
@@ -858,6 +856,195 @@ func _stock(s: Node3D, col: Node3D) -> void:
 	fit(st, PP + "pos_machine/pos_machine.glb", "Till", _st(-160, 76.5, 360), 0.45, 90.0, 0)
 	_marker(markers, "Shot_Aisle", Vector3(6.1, 0, -25.4), 180.0)
 	_marker(markers, "Shot_Fridges", Vector3(5.9, 0, -28.9), 0.0)
+
+
+# ---------------------------------------------------------------------------- Japanese konbini shelves
+
+const JCS := "res://game/assets/itch/bluepudding_konbini_free/"
+const YORU := "res://game/assets/itch/yoru_mart_sampler/"
+## Shelf tops of the BluePudding gondola, bottom to top (measured from the model).
+const JCS_SHELVES: Array[float] = [0.13, 0.51, 0.83, 1.13]
+## Drink inside each 2 L bottle label (labels 00..05: green tea, barley tea, water, cola, cider, sports drink).
+const PET_LIQUID: Array[String] = ["GreenTea", "Barley", "Water", "Cola", "Water", "Sports"]
+
+var _jcs_mats: Dictionary = {}
+var _jcs_meshes: Dictionary = {}  # "CupNoodle_03" -> [mesh, transform of the mesh inside its model]
+var _jcs_unity: Dictionary = {}
+
+
+## A material from the kit, made to match its Unity material (texture, tile of the label sheet, colour).
+func _jcs_mat(nm: String) -> Material:
+	if _jcs_mats.has(nm):
+		return _jcs_mats[nm]
+	if _jcs_unity.is_empty():
+		_jcs_unity = JSON.parse_string(FileAccess.get_file_as_string(JCS + "unity_materials.json"))
+	var u: Dictionary = _jcs_unity.get("JCS_" + nm, {})
+	var m := StandardMaterial3D.new()
+	var c: Array = u.get("color", [1, 1, 1, 1]) if u.get("color") != null else [1, 1, 1, 1]
+	m.albedo_color = Color(c[0], c[1], c[2], c[3])
+	var main: Variant = u.get("main")
+	if main != null:
+		m.albedo_texture = tex(JCS + "textures/" + String(main[0]).get_file())
+		# Unity tiles from the bottom-left, Godot from the top-left
+		m.uv1_scale = Vector3(main[1], main[2], 1.0)
+		m.uv1_offset = Vector3(main[3], 1.0 - float(main[2]) - float(main[4]), 0.0)
+	if float(u.get("mode", 0.0)) >= 2.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.roughness = 0.08
+		m.metallic_specular = 0.8
+	else:
+		m.roughness = 0.6
+	var out := mat2("m_jcs_" + nm.to_lower(), m)
+	_jcs_mats[nm] = out
+	return out
+
+
+## One product with its label, as a mesh ready for a MultiMesh: [mesh, local transform].
+func _jcs_mesh(kind: String, label: int) -> Array:
+	var key := "%s_%02d" % [kind, label]
+	if _jcs_meshes.has(key):
+		return _jcs_meshes[key]
+	var n := (load(JCS + "Models/Product_%s.fbx" % kind) as PackedScene).instantiate() as Node3D
+	get_root().add_child(n)
+	var mi := n.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var xf := n.global_transform.affine_inverse() * mi.global_transform
+	var mesh := mi.mesh.duplicate() as Mesh
+	for i in mesh.get_surface_count():
+		var orig := mi.mesh.surface_get_material(i)
+		var on := orig.resource_name if orig != null else ""
+		var mat: Material
+		if on.begins_with("Label"):
+			mat = _jcs_mat("Label_%s_%02d" % [kind, label])
+		elif on == "Liquid":
+			mat = _jcs_mat("Liquid_" + PET_LIQUID[label % PET_LIQUID.size()])
+		else:
+			mat = _jcs_mat(on)
+		mesh.surface_set_material(i, mat)
+	n.free()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR2 + "konbini"))
+	var saved := save_res(mesh, DIR2 + "konbini/" + key.to_lower() + ".res") as Mesh
+	_jcs_meshes[key] = [saved, xf]
+	return _jcs_meshes[key]
+
+
+## Give the kit's untextured print surfaces (sign strips, shelf talkers) their print sheets.
+func _jcs_dress(n: Node) -> void:
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			var on := m.resource_name if m != null else ""
+			if on in ["PrintAtlas", "PrintAtlas2", "Acrylic", "PopCard", "CartGrey"] or on.begins_with("Basket"):
+				mi.set_surface_override_material(i, _jcs_mat("Basket" if on.begins_with("Basket") else on))
+
+
+## A run of `islands` one-metre gondolas with an end cap at each end, along world Z, fully stocked.
+## Each shelf holds one kind of product in facings of the same flavour, like a real konbini.
+func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islands: int, seed: int, onigiri_front: bool) -> void:
+	var g := node3d(parent, nm, centre, 90.0)  # the kit runs along local X: turn it to run along Z
+	var half := islands * 0.5
+	for i in islands:
+		_jcs_dress(instance(g, JCS + "Models/Gondola_Island_1m.fbx", "Island%d" % i, Vector3(i + 0.5 - half, 0, 0), 0.0))
+	# local -X is the end nearest the shop door (world +Z)
+	_jcs_dress(instance(g, JCS + "Models/Gondola_EndCap.fbx", "EndCapDoor", Vector3(-half, 0, 0), -90.0))
+	_jcs_dress(instance(g, JCS + "Models/Gondola_EndCap.fbx", "EndCapBack", Vector3(half, 0, 0), 90.0))
+	box_body(col, nm + "Body", centre + Vector3(0, 0.7, 0), Vector3(0.95, 1.4, islands + 0.8), L_FURN)
+	var items: Dictionary = {}  # mesh key -> Array[Transform3D] (gondola-local)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1000 + seed
+	# [kind, width step, depth step, rows deep, stacked, labels]
+	var plan: Array = [["PET2L", 0.104, 0.112, 3, 1, 6], ["BowlNoodle", 0.178, 0.18, 2, 3, 6], ["CupNoodle", 0.103, 0.112, 3, 2, 8], ["BagNoodle", 0.116, 0.058, 6, 1, 6]]
+	var heights := {"PET2L": 0.318, "BowlNoodle": 0.068, "CupNoodle": 0.105, "BagNoodle": 0.15}
+	for i in islands:
+		for side: float in [-1.0, 1.0]:
+			for level in 4:
+				var p: Array = plan[level]
+				var across := int(0.9 / float(p[1]))
+				var facing := 3 if p[0] != "BowlNoodle" else 2
+				var first := rng.randi() % int(p[5])
+				for a in across:
+					var label := (first + a / facing) % int(p[5])
+					var x := i + 0.5 - half - 0.45 + float(p[1]) * (a + 0.5) + (0.9 - across * float(p[1])) * 0.5
+					for d in int(p[3]):
+						var z := side * (0.44 - float(p[2]) * (d + 0.5))
+						for h in int(p[4]):
+							var y: float = JCS_SHELVES[level] + h * float(heights[p[0]])
+							var t := Transform3D(Basis(Vector3.UP, 0.0 if side > 0 else PI), Vector3(x, y, z))
+							var key := "%s_%02d" % [p[0], label]
+							if not items.has(key):
+								items[key] = []
+							(items[key] as Array).append(t)
+	# end caps: front one with onigiri at the top if asked, else cup noodles; bowls; bottles at the bottom
+	for e in 2:
+		var ex := -half - 0.2 if e == 0 else half + 0.2
+		var face := -1.0 if e == 0 else 1.0  # end caps face along local X
+		for level in 4:
+			var kind := ["PET2L", "BowlNoodle", "CupNoodle", "CupNoodle"][level] as String
+			if onigiri_front and e == 0 and level >= 2:
+				continue  # onigiri go here (below)
+			var step := {"PET2L": 0.104, "BowlNoodle": 0.178, "CupNoodle": 0.103}[kind] as float
+			var across := int(0.8 / step)
+			var label := rng.randi() % (8 if kind == "CupNoodle" else 6)
+			for a in across:
+				var zz := -0.4 + step * (a + 0.5) + (0.8 - across * step) * 0.5
+				for d in 2:
+					var xx := ex + face * (0.1 - d * 0.12)
+					var t := Transform3D(Basis(Vector3.UP, face * PI * 0.5), Vector3(xx, JCS_SHELVES[level], zz))
+					var key := "%s_%02d" % [kind, label]
+					if not items.has(key):
+						items[key] = []
+					(items[key] as Array).append(t)
+	var k := 0
+	for key: String in items:
+		var parts := key.rsplit("_", true, 1)
+		var src := _jcs_mesh(parts[0], int(parts[1]))
+		var list: Array = items[key]
+		var xfs: Array[Transform3D] = []
+		for j in list.size():
+			xfs.append((list[j] as Transform3D) * (src[1] as Transform3D))
+		var mmi := MultiMeshInstance3D.new()
+		add(g, scripted(mmi, "res://addons/jhorror_core/visuals/instanced_props.gd", {"mesh": src[0], "transforms": xfs}), "Stock_" + key)
+		k += list.size()
+	if onigiri_front:
+		var on := node3d(g, "Onigiri")
+		var n := 0
+		for level in [2, 3]:
+			for a in 7:
+				for d in 3:
+					var p := Vector3(-half - 0.3 + d * 0.09, JCS_SHELVES[level], -0.36 + a * 0.12)
+					var o := instance(on, YORU + "Models/onigiri.glb", "Onigiri%d" % n, p, -90.0)
+					o.rotation_degrees.x = -12.0  # leaning back a little, label up front
+					n += 1
+		k += n
+	print(nm, ": ", k, " products")
+
+
+## Small Japanese konbini things around the shop (YORU MART free sampler, BluePudding baskets).
+func _konbini_extras(st: Node3D, col: Node3D) -> void:
+	var ex := node3d(st, "Extras")
+	# shopping baskets just inside the door
+	_jcs_dress(instance(ex, JCS + "Models/Basket_Stack.fbx", "Baskets", Vector3(SDOOR_X1 + 0.45, 0, ST_Z1 - 0.45), 0.0))
+	# outside: umbrella stand by the door, recycling bins against the window
+	instance(ex, YORU + "Models/umbrella_stand.glb", "UmbrellaStand", Vector3(SDOOR_X0 - 0.35, 0, ST_Z1 + 0.3), 0.0)
+	var bins := instance(ex, YORU + "Models/trash_station.glb", "RecyclingBins", Vector3(ST_X0 + 1.4, 0, ST_Z1 + 0.32), 0.0)
+	box_body(col, "RecyclingBinsBody", bins.global_position + Vector3(0, 0.5, 0), Vector3(1.34, 1.04, 0.5), L_FURN)
+	# a clock on the wall behind the till, and a drinks poster on the east wall
+	instance(ex, YORU + "Models/wall_clock.glb", "WallClock", Vector3(ST_X0 + 0.05, 1.95, -24.0), 90.0)
+	var poster := instance(ex, YORU + "Models/poster_drink.glb", "DrinksPoster", Vector3(ST_X1 - 0.04, 1.05, -26.2), -90.0)
+	var pm := StandardMaterial3D.new()
+	pm.albedo_texture = tex(YORU + "Textures/poster_drink.png")  # shop name painted out (see docs/ASSETS.md)
+	pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	pm.roughness = 0.7
+	var pmat := mat2("m_yoru_poster_drink", pm)
+	for c: Node in poster.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			if m != null and m.resource_name.begins_with("M_poster_drink"):
+				mi.set_surface_override_material(i, pmat)
+	# "SALE" price cards on the till-side gondola end
+	for k in 2:
+		instance(ex, YORU + "Models/price_pop.glb", "PricePop%d" % k, Vector3(_st(-58.36, 0, 0).x - 0.25 + k * 0.5, 1.4, -25.86), 0.0)
 
 
 ## Drinks on four shelves inside each fridge (YumeForge konbini pack, 1 unit = 1 m).
@@ -887,15 +1074,7 @@ func _shop_extension(s: Node3D, col: Node3D) -> void:
 		var b := mi.global_transform * mi.get_aabb()
 		mi.visible = String(mi.name).begins_with("ceiling_L") and b.position.x > MODEL_X1 - 0.1 and b.end.x < ST_X1 - 0.2
 	# gondolas down the middle of the new section
-	var shelf := SF + "convenience_store_shelves/scene.gltf"
-	var gx := 11.9
-	var i := 0
-	for side: int in [-1, 1]:
-		for k in 2:
-			var z := -27.75 + (k - 0.5) * 1.62
-			fit(ex, shelf, "Shelf%d" % i, Vector3(gx + side * 0.24, 0, z), 1.6, 90.0 * side, 2)
-			i += 1
-	box_body(col, "GondolaExt", Vector3(gx, 0.8, -27.75), Vector3(0.95, 1.6, 3.3), L_FURN)
+	_jp_gondola(ex, col, "GondolaExt", Vector3(11.9, 0, -27.75), 3, 19, false)
 	# konbini drinks fridges along the back wall (YumeForge, Japanese labels)
 	var yf := "res://game/assets/itch/yumeforge_konbini_drinks/glTF/Fridge.gltf"
 	for k in 5:
@@ -907,8 +1086,8 @@ func _shop_extension(s: Node3D, col: Node3D) -> void:
 		_fridge_drinks(ex, fb, 10 + k)
 	# hanging aisle signs, in Japanese
 	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
-	var hangs: Array = [[&"shop_sign_drinks", Vector3(11.9, 2.25, ST_Z0 + 1.6)], [&"shop_sign_snacks", Vector3(_st(-58.36, 0, 0).x, 2.25, -27.75)],
-		[&"shop_sign_daily", Vector3(_st(144.35, 0, 0).x, 2.25, -27.75)], [&"shop_sign_bento", Vector3(gx, 2.25, -27.75)],
+	var hangs: Array = [[&"shop_sign_drinks", Vector3(11.9, 2.25, ST_Z0 + 1.6)], [&"shop_sign_bento", Vector3(_st(-58.36, 0, 0).x, 2.25, -27.75)],
+		[&"shop_sign_noodles", Vector3(_st(144.35, 0, 0).x, 2.25, -27.75)], [&"shop_sign_noodles", Vector3(11.9, 2.25, -27.75)],
 		[&"shop_sign_drinks", Vector3(5.7, 2.25, ST_Z0 + 1.6)]]
 	var n := 0
 	for h: Array in hangs:
