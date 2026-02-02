@@ -458,23 +458,46 @@ func _street() -> void:
 	var s := node3d(lvl, "Street")
 	var model := instance(s, STREET, "Model", Vector3.ZERO, 0.0)
 	retexture(model)
-	# hide the street's own building where Yoake Mart stands (our shop replaces it)
-	var hidden := 0
-	var sb := AABB(Vector3(ST_X0 - 0.4, -1, BACK_Z - 0.6), Vector3(ST_X1 - ST_X0 + 0.8, 30, ST_Z1 - BACK_Z + 0.9))
+	# Old street buildings are removed only where one of ours stands (Yoake Mart, the Japanese houses,
+	# the corner shop). A removed building goes whole: its walls, and then every window, balcony and
+	# air-con unit that sat on them, so nothing is left floating. Everything else stays intact.
 	lvl.set_editable_instance(model, true)
+	var lots: Array[AABB] = _japanese_town(s)
+	lots.append(AABB(Vector3(ST_X0 - 0.4, -1, BACK_Z - 0.6), Vector3(ST_X1 - ST_X0 + 0.8, 40, ST_Z1 - BACK_Z + 0.9)))
+	lots.append(CORNER_LOT)
+	var meshes: Array[MeshInstance3D] = []
+	var boxes: Array[AABB] = []
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		var b := mi.global_transform * mi.get_aabb()
-		# every tall block of the old town goes: the Japanese buildings below replace them
+		meshes.append(c as MeshInstance3D)
+		boxes.append((c as MeshInstance3D).global_transform * (c as MeshInstance3D).get_aabb())
+	var gone: Array[AABB] = []  # the blocks (building bodies) that were removed
+	var hidden := 0
+	for i in meshes.size():
+		var b := boxes[i]
+		var flat_ground := b.size.y < 0.35 and b.position.y < 0.25
+		if flat_ground:
+			continue
 		var tall := b.size.y > 2.5 and b.size.x * b.size.z > 4.0
-		# what was left of the old building on the corner opposite the shop (floating roofs, frames):
-		# the corner shop from "Japanese house 2.0" stands there now
-		var corner_bit := CORNER_LOT.has_point(b.get_center()) and (b.size.y > 0.35 or b.position.y > 0.25)
-		if (sb.encloses(AABB(b.get_center(), Vector3.ZERO)) and b.size.y > 0.3) or String(mi.name) == "Object_390" or tall or corner_bit:
-			mi.visible = false
-			hidden += 1
-	print("street meshes hidden: ", hidden)
-	_japanese_town(s)
+		for lot: AABB in lots:
+			var flat_lot := AABB(Vector3(lot.position.x, -5, lot.position.z), Vector3(lot.size.x, 80, lot.size.z))
+			if flat_lot.has_point(b.get_center()) or (tall and flat_lot.intersection(b).get_volume() > 0.3 * b.get_volume()):
+				meshes[i].visible = false
+				hidden += 1
+				if tall:
+					gone.append(b.grow(0.7))
+				break
+	# the windows, balconies and units of the removed blocks
+	for i in meshes.size():
+		if not meshes[i].visible or (boxes[i].size.y < 0.35 and boxes[i].position.y < 0.25):
+			continue
+		for g: AABB in gone:
+			if g.has_point(boxes[i].get_center()):
+				meshes[i].visible = false
+				hidden += 1
+				break
+		if String(meshes[i].name) == "Object_390":
+			meshes[i].visible = false
+	print("street meshes hidden: ", hidden, " (", gone.size(), " old blocks removed)")
 	# poles and other thin tall things on the route get small boxes
 	var col := node3d(s, "PoleCollision")
 	var route: Array[AABB] = [AABB(Vector3(-3.6, 0, -12.5), Vector3(7.5, 3, 33.0)), AABB(Vector3(-26, 0, -20.5), Vector3(52, 3, 8.0))]
@@ -616,7 +639,8 @@ func model_parts(parent: Node3D, path: String, nm: String, names: Array, at: Vec
 
 ## Japanese buildings for the street (CC BY, see docs/ASSETS.md). Each entry: model, the point its centre
 ## should stand on (x, z), its scale, and the offset (metres) of the model's own centre from its origin.
-func _japanese_town(s: Node3D) -> void:
+func _japanese_town(s: Node3D) -> Array[AABB]:
+	var lots: Array[AABB] = []
 	var town := node3d(s, "JapaneseTown")
 	var sf := "res://game/assets/sketchfab/"
 	var homes: Array = [
@@ -637,7 +661,9 @@ func _japanese_town(s: Node3D) -> void:
 		var b := aabb_of(model)
 		box_body(town, nm + "Collision", b.get_center(), Vector3(b.size.x, b.size.y, b.size.z), L_WALL)
 		print("placed ", nm, " ", b.size.snappedf(0.1))
+		lots.append(b.grow(0.3))
 	_corner_shop(town)
+	return lots
 
 
 ## The corner across the junction from Yoake Mart: a small shop building with an izakaya and a
