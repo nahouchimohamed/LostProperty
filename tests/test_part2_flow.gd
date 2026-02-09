@@ -43,15 +43,15 @@ func test_part2_plays_through() -> void:
 	var cam := tree.root.get_viewport().get_camera_3d()
 	var held := cam.get_node_or_null("HeldPhone") as Node3D if cam != null else null
 	check(held != null and held.visible, "Haru holds the phone up in view while it rings")
-	var screen := held.find_children("*", "Label3D", false, false) if held != null else []
-	check(screen.size() == 1 and (screen[0] as Label3D).text.length() > 3, "the phone screen shows the caller")
+	var screen := held.get_node_or_null("Screen") as LPPhoneCallScreen if held != null else null
+	check(screen != null and screen.status_text() == tr(&"phone_ui_incoming"), "the phone screen shows the incoming call")
 	Input.action_press(&"interact")
 	await frames(2)
 	Input.action_release(&"interact")
 	await _wait(func() -> bool: return Story.has(&"beat:kuroda_walk"), 4.0)
 	check(Story.has(&"beat:kuroda_walk"), "pressing E answers the phone and Kuroda speaks")
-	if held != null and screen.size() == 1:
-		check((screen[0] as Label3D).text == tr(&"phone_in_call").replace(" / ", "\n"), "the screen switches to the call")
+	if screen != null:
+		check(screen.status_text().begins_with(tr(&"phone_ui_in_call")), "the screen switches to the call timer")
 	_put(Vector3(7.8, 0.05, -18.0))
 	await physics_frames(5)
 	_put(Vector3(7.8, 0.05, -24.0))

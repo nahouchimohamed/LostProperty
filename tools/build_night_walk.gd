@@ -320,16 +320,19 @@ func _ground_and_bounds() -> void:
 	wall(b, "YardS", Vector2(-12, 34), Vector2(10, 34))
 	wall(b, "YardNW", Vector2(-12, 20.5), Vector2(-3.6, 20.5))
 	wall(b, "YardNE", Vector2(3.9, 20.5), Vector2(10, 20.5))
-	wall(b, "SideW", Vector2(-3.6, 20.5), Vector2(-3.6, -12.5))
-	wall(b, "SideE", Vector2(3.9, 20.5), Vector2(3.9, -12.5))
-	wall(b, "RoadSW", Vector2(-26, -12.5), Vector2(-3.6, -12.5))
-	wall(b, "RoadSE", Vector2(3.9, -12.5), Vector2(26, -12.5))
-	wall(b, "RoadW", Vector2(-26, -12.5), Vector2(-26, -20.5))
-	wall(b, "RoadE", Vector2(26, -12.5), Vector2(26, -20.5))
-	wall(b, "RoadNW", Vector2(-26, -20.5), Vector2(ST_X0 - 0.3, -20.5))
-	wall(b, "RoadNE", Vector2(ST_X1 + 0.3, -20.5), Vector2(26, -20.5))
-	wall(b, "FrontW", Vector2(ST_X0 - 0.3, -20.5), Vector2(ST_X0 - 0.3, ST_Z1))
-	wall(b, "FrontE", Vector2(ST_X1 + 0.3, -20.5), Vector2(ST_X1 + 0.3, ST_Z1))
+	# the pavements are walkable: the edges sit at the fences and buildings, not at the kerb
+	# (measured from the visible geometry: side street fences at about x -6.2 and +6.9,
+	# the shop front at z -22.7, the houses across the main road at about z -11.5)
+	wall(b, "SideW", Vector2(-5.9, 20.5), Vector2(-5.9, -12.0))
+	wall(b, "SideE", Vector2(6.6, 20.5), Vector2(6.6, -12.0))
+	wall(b, "RoadSW", Vector2(-26, -12.0), Vector2(-5.9, -12.0))
+	wall(b, "RoadSE", Vector2(6.6, -12.0), Vector2(26, -12.0))
+	wall(b, "RoadW", Vector2(-26, -12.0), Vector2(-26, -22.4))
+	wall(b, "RoadE", Vector2(26, -12.0), Vector2(26, -22.4))
+	wall(b, "RoadNW", Vector2(-26, -22.4), Vector2(ST_X0 - 0.3, -22.4))
+	wall(b, "RoadNE", Vector2(ST_X1 + 0.3, -22.4), Vector2(26, -22.4))
+	wall(b, "FrontW", Vector2(ST_X0 - 0.3, -22.4), Vector2(ST_X0 - 0.3, ST_Z1))
+	wall(b, "FrontE", Vector2(ST_X1 + 0.3, -22.4), Vector2(ST_X1 + 0.3, ST_Z1))
 
 
 # ---------------------------------------------------------------------------- apartment block
@@ -1124,7 +1127,7 @@ func _konbini_extras(st: Node3D, col: Node3D) -> void:
 	box_body(col, "RecyclingBinsBody", bins.global_position + Vector3(0, 0.5, 0), Vector3(1.34, 1.04, 0.5), L_FURN)
 	# a clock on the wall behind the till, and a drinks poster on the east wall
 	instance(ex, YORU + "Models/wall_clock.glb", "WallClock", Vector3(ST_X0 + 0.05, 1.95, -24.0), 90.0)
-	var poster := instance(ex, YORU + "Models/poster_drink.glb", "DrinksPoster", Vector3(ST_X1 - 0.04, 1.05, -26.2), -90.0)
+	var poster := instance(ex, YORU + "Models/poster_drink.glb", "DrinksPoster", Vector3(ST_X1 - 0.04, 1.62, -26.2), -90.0)
 	var pm := StandardMaterial3D.new()
 	pm.albedo_texture = tex(YORU + "Textures/poster_drink.png")  # shop name painted out (see docs/ASSETS.md)
 	pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
@@ -1168,7 +1171,11 @@ func _shop_extension(s: Node3D, col: Node3D) -> void:
 		var b := mi.global_transform * mi.get_aabb()
 		mi.visible = String(mi.name).begins_with("ceiling_L") and b.position.x > MODEL_X1 - 0.1 and b.end.x < ST_X1 - 0.2
 	# gondolas down the middle of the new section
-	_jp_gondola(ex, col, "GondolaExt", Vector3(11.9, 0, -27.75), 3, 19, false, [[2, 1, 0]])
+	_jp_gondola(ex, col, "GondolaExt", Vector3(11.75, 0, -27.75), 3, 19, false, [[2, 1, 0]])
+	_jp_gondola(ex, col, "GondolaExt2", Vector3(9.45, 0, -27.75), 3, 23, false)
+	# shelves all along the east wall, facing into the shop (like the west wall)
+	for k in 7:
+		_wall_shelf(ex, col, "EastWallShelf%d" % k, Vector3(ST_X1 - 0.03, 0, -24.0 - k * 0.92), -90.0, 10 + k)
 	# konbini drinks fridges along the back wall (YumeForge, Japanese labels)
 	var yf := "res://game/assets/itch/yumeforge_konbini_drinks/glTF/Fridge.gltf"
 	for k in 5:
@@ -1180,8 +1187,8 @@ func _shop_extension(s: Node3D, col: Node3D) -> void:
 		_fridge_drinks(ex, fb, 10 + k)
 	# hanging aisle signs, in Japanese
 	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
-	var hangs: Array = [[&"shop_sign_drinks", Vector3(11.9, 2.25, ST_Z0 + 1.6)], [&"shop_sign_bento", Vector3(_st(-58.36, 0, 0).x, 2.25, -27.75)],
-		[&"shop_sign_noodles", Vector3(_st(144.35, 0, 0).x, 2.25, -27.75)], [&"shop_sign_noodles", Vector3(11.9, 2.25, -27.75)],
+	var hangs: Array = [[&"shop_sign_bento", Vector3(_st(-58.36, 0, 0).x, 2.25, -27.75)],
+		[&"shop_sign_noodles", Vector3(_st(144.35, 0, 0).x, 2.25, -27.75)], [&"shop_sign_noodles", Vector3(11.75, 2.25, -27.75)], [&"shop_sign_drinks", Vector3(9.45, 2.25, -27.75)],
 		[&"shop_sign_drinks", Vector3(5.7, 2.25, ST_Z0 + 1.6)]]
 	var n := 0
 	for h: Array in hangs:
@@ -1723,6 +1730,7 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["ring_sound"] = fs("384487_phone_vibrating")
 	level_cfg["phone_model"] = load(PP + "cell_phone/cell_phone.glb")
 	level_cfg["phone_material"] = load("res://game/levels/apartment/materials/m_phone.tres")
+	level_cfg["phone_font"] = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
 	level_cfg["knock_sound"] = load(PSX + "Creepy Events Sounds/knock door.wav")
 	level_cfg["lost_door_light"] = NodePath("BackCorridor/LostDoorLeak")
 	level_cfg["door_sound"] = load(PSX + "Creepy Events Sounds/closing wood door.wav")

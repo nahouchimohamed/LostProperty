@@ -152,3 +152,10 @@ shop_poster_oden,Oden now on sale,おでん始めました,needs_native_review
 shop_poster_atm,ATM inside,ATMあります,needs_native_review
 phone_incoming,Incoming call / Mr. Kuroda,着信 / 黒田さん,needs_native_review
 phone_in_call,On call / Mr. Kuroda,通話中 / 黒田さん,needs_native_review
+phone_ui_incoming,Incoming call,着信,needs_native_review
+phone_ui_in_call,In call,通話中,needs_native_review
+phone_ui_answer,Answer,応答,needs_native_review
+phone_ui_decline,Decline,拒否,needs_native_review
+phone_ui_end,End,終了,needs_native_review
+phone_caller_kuroda,Kuroda,黒田,needs_native_review
+phone_caller_sub,Yoake Mart · Manager,夜明けマート 店長,needs_native_review

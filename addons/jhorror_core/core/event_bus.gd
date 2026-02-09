@@ -14,6 +14,8 @@ signal task_completed(task_id: StringName)
 signal objectives_changed
 ## Show a line of text: speaker key may be empty (inner thought), text is a translation key.
 signal line_requested(line: Resource)
+## A queued line has just appeared on screen and stays for `duration` seconds (voices, mouth movement).
+signal line_started(line: Resource, duration: float)
 ## Ask the UI to show a short inner thought by translation key.
 signal thought_requested(text_key: StringName, duration: float)
 ## Ask the UI to show a small English translation for a Japanese text key.

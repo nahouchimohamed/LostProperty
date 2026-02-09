@@ -561,6 +561,7 @@ func _play_lines() -> void:
 			_voice.stream = load(line.voice_file)
 			_voice.play()
 			dur = maxf(dur, _voice.stream.get_length())
+		EventBus.line_started.emit(line, dur)
 		match line.style:
 			JHDialogueLine.Style.THOUGHT:
 				show_thought(line.text_key, dur)

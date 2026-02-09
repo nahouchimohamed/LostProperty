@@ -28,6 +28,8 @@ extends Node3D
 ## Haru's phone, held up in view while it rings and during the call (same model and look as in Part 1).
 @export var phone_model: PackedScene
 @export var phone_material: Material
+## Font for the phone's call screen.
+@export var phone_font: Font
 ## Knocks from behind the Lost Property door, and the light that leaks out under it.
 @export var knock_sound: AudioStream
 @export var lost_door_light: NodePath
@@ -43,7 +45,7 @@ var _ending: bool = false
 var _ringing: bool = false
 var _ring_player: AudioStreamPlayer
 var _phone: Node3D
-var _phone_label: Label3D
+var _phone_screen: LPPhoneCallScreen
 var _door_light: OmniLight3D
 var _door_light_base: float = 0.0
 var _knocked_near: bool = false
@@ -249,8 +251,8 @@ func _process(_delta: float) -> void:
 			_ring_player.queue_free()
 		EventBus.prompt_changed.emit("", -1.0)
 		EventBus.event.emit(&"phone_answered", {})
-		if _phone_label != null:
-			_phone_label.text = tr(&"phone_in_call").replace(" / ", "\n")
+		if _phone_screen != null:
+			_phone_screen.set_ringing(false)
 		_hide_phone_after(7.5)
 	if _ringing and _phone != null:
 		# the phone buzzes in her hand
@@ -280,23 +282,33 @@ func _show_phone(key: StringName) -> void:
 		if phone_material != null:
 			for c: Node in m.find_children("*", "MeshInstance3D", true, false):
 				(c as MeshInstance3D).material_override = phone_material
-		_phone_label = Label3D.new()
-		_phone_label.pixel_size = 0.0002  # text stays inside the phone screen
-		_phone_label.font_size = 48
-		_phone_label.modulate = Color(0.85, 0.95, 1.0)
-		_phone_label.outline_size = 0
-		_phone_label.position = Vector3(0, 0.01, 0.0085)
-		_phone_label.no_depth_test = false
-		_phone.add_child(_phone_label)
+		# the call screen: UI drawn into a texture that lies on the phone's glass
+		_phone_screen = LPPhoneCallScreen.new()
+		_phone_screen.name = "Screen"
+		_phone_screen.font = phone_font
+		_phone.add_child(_phone_screen)
+		var glass := MeshInstance3D.new()
+		glass.name = "Glass"
+		var q := QuadMesh.new()
+		q.size = Vector2(0.0705, 0.141)  # the phone is 7.8 x 15 cm; leave a thin black bezel
+		glass.mesh = q
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.albedo_texture = _phone_screen.get_texture()
+		sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		glass.material_override = sm
+		glass.position = Vector3(0, 0, 0.0079)
+		_phone.add_child(glass)
 		var glow := OmniLight3D.new()
 		glow.light_color = Color(0.7, 0.85, 1.0)
 		glow.light_energy = 0.35
 		glow.omni_range = 0.6
 		glow.position = Vector3(0, 0, 0.08)
 		_phone.add_child(glow)
-	_phone.position = Vector3(0.1, -0.08, -0.25)
-	_phone.rotation_degrees = Vector3(8, -12, 0)
-	_phone_label.text = tr(key).replace(" / ", "\n")
+	# held in the right hand, low, turned toward the eyes so the whole screen is seen
+	_phone.position = Vector3(0.075, -0.075, -0.24)
+	_phone.rotation_degrees = Vector3(14, 4, -4)
+	_phone_screen.set_ringing(key == &"phone_incoming")
 	_phone.visible = true
 
 
