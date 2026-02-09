@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_d2xw8"]
+
+[resource]
+script = ExtResource("1_d2xw8")
+id = &"n_restock"
+title_key = &"task_n_restock"
+order = 5
+visible_after_flags = PackedStringArray("clocked_in")
+done_flags = PackedStringArray()
+done_counts = {
+"shelves_restocked": 3
+}
+hint_targets = PackedStringArray("GapUse0|carry:stock_box|hide:gap0_filled", "GapUse1|carry:stock_box|hide:gap1_filled", "GapUse2|carry:stock_box|hide:gap2_filled", "StockBox0|nocarry", "StockBox1|nocarry", "StockBox2|nocarry")

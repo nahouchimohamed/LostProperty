@@ -1,7 +1,8 @@
 extends JHTestCase
 ## Part 2 plays from the front door to the end card with the real "interact" input:
 ## lock the door, Mrs. Sonoda appears and leaves, the clerk walks Haru to the time clock,
-## Haru clocks in, the clerk hands over and leaves, the end card shows.
+## Haru clocks in, the clerk hands over and leaves, the night list is played (customers, restocking,
+## expired food, sweeping), the end card shows.
 ## Walking between places is done by moving the player (the walk itself is tested in test_stairs).
 
 const SCENE := "res://game/levels/night_walk/night_walk.tscn"
@@ -71,10 +72,108 @@ func test_part2_plays_through() -> void:
 	await _wait(func() -> bool: return Story.has(&"sasaki_gone"), 90.0)
 	check(Story.has(&"sasaki_gone"), "the clerk hands over and leaves")
 	check(not (lvl.get_node("People/Clerk") as Node3D).visible, "the clerk is gone from view")
-	await _wait(func() -> bool: return Story.has(&"part2_done"), 12.0)
-	check(Story.has(&"part2_done"), "Part 2 reaches its end card")
+	await _wait(func() -> bool: return Story.has(&"shift_started"), 12.0)
+	check(Story.has(&"shift_started"), "the night shift starts once he has gone")
+	check(not Story.has(&"part2_done"), "Part 2 does not end before the night list is done")
+
+	await _night_shift()
+	await _wait(func() -> bool: return Story.has(&"part2_done"), 15.0)
+	check(Story.has(&"part2_done"), "Part 2 reaches its end card after the night list")
 	tree.current_scene.queue_free()
 	await frames(2)
+
+
+## The four night jobs, played with the real "interact" key from where a player would stand.
+func _night_shift() -> void:
+	var it := player.get(&"interactor") as JHInteractor
+	var root := lvl.get_node("Interactables")
+	# restock: carry a box from the back to each empty shelf section and hold E on it
+	var aisle_side: Array[Vector3] = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(1, 0, 0)]
+	for i in 3:
+		await _use(it, root.get_node("StockBox%d" % i), Vector3(3.4 + i * 0.6, 0.05, -33.0))
+		check(it.carried_tag() == &"stock_box", "picked up stock box %d" % i)
+		var gap := root.get_node("GapUse%d" % i) as Node3D
+		await _use(it, gap, gap.global_position + aisle_side[i] * 0.95, 2.0)
+		check(Story.has(StringName("gap%d_filled" % i)), "shelf gap %d restocked" % i)
+		check((lvl.find_child("Gap%d" % i, true, false) as Node3D).visible, "gap %d now shows stock" % i)
+	check(Story.has(&"task:n_restock"), "restock task ticked")
+	# expired onigiri: a good one only shows its date; the three old ones go in the bin
+	var good := root.get_node("OnigiriCheck0") as Node3D
+	await _use(it, good, good.global_position + Vector3(0, 0, 0.8))
+	check(it.carried_tag() == &"", "a good onigiri is only checked, not taken")
+	for i in 3:
+		var on := root.get_node("ExpiredOnigiri%d" % i) as Node3D
+		await _use(it, on, on.global_position + Vector3(0, 0, 0.8))
+		check(it.carried_tag() == &"expired_food", "took expired onigiri %d" % i)
+		await _use(it, root.get_node("WasteBinUse"), Vector3(7.35, 0.05, -33.1))
+		check(Story.count(&"expired_binned") == i + 1, "binned expired onigiri %d" % i)
+	check(Story.has(&"task:n_expired"), "expired food task ticked")
+	# sweep: take the broom, scrub each dirty patch
+	await _use(it, root.get_node("Broom"), Vector3(6.75, 0.05, -33.1))
+	check(it.carried_tag() == &"broom", "took the broom")
+	for i in 3:
+		var d := root.get_node("Dirt%d" % i) as Node3D
+		await _use(it, d, d.global_position + Vector3(0.0, 0.0, -0.9), 2.2, true)
+		check(Story.has(StringName("dirt%d_clean" % i)), "swept dirt patch %d" % i)
+	check(Story.has(&"task:n_sweep"), "sweeping task ticked")
+	# put the broom back where it was (right click)
+	var cancel := InputEventAction.new()
+	cancel.action = &"cancel"
+	cancel.pressed = true
+	Input.parse_input_event(cancel)
+	await frames(3)
+	cancel.pressed = false
+	Input.parse_input_event(cancel)
+	await frames(2)
+	check(it.carried_tag() == &"", "the broom is put back")
+	# customers: each walks in and waits at the till; scan their things, then take payment
+	for c in 2:
+		var k := c + 1
+		await _wait(func() -> bool: return Story.has(StringName("cust%d_waiting" % k)), 90.0)
+		check(Story.has(StringName("cust%d_waiting" % k)), "customer %d comes to the till" % k)
+		var n := 3 if k == 1 else 2
+		for i in n:
+			var sc := root.get_node("Scan%d_%d" % [k, i]) as Node3D
+			await _use(it, sc, Vector3(3.0, 0.05, sc.global_position.z))
+			check(Story.has(StringName("cust%d_item%d" % [k, i])), "scanned item %d for customer %d" % [i, k])
+		await _use(it, root.get_node("TillUse"), Vector3(3.0, 0.05, -23.7), 1.2)
+		check(Story.has(StringName("cust%d_paid" % k)), "customer %d paid" % k)
+		await _wait(func() -> bool: return Story.has(StringName("cust%d_gone" % k)), 30.0)
+		check(Story.has(StringName("cust%d_gone" % k)), "customer %d leaves" % k)
+	check(Story.has(&"task:n_customers"), "customers task ticked")
+
+
+## Stand at `stand`, look at `body`, check the dot is on something, then press E (or hold, or hold and scrub).
+func _use(it: JHInteractor, body: Node, stand: Vector3, hold: float = 0.0, scrub: bool = false) -> void:
+	var b := body as Node3D
+	_put(Vector3(stand.x, 0.05, stand.z))
+	await physics_frames(3)
+	var head := player.get(&"head") as Node3D
+	var aim := b.global_position
+	if b is JHCarryable:
+		aim += Vector3(0, 0.05, 0)
+	var to := aim - head.global_position
+	player.rotation.y = atan2(-to.x, -to.z)
+	head.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
+	await _wait(func() -> bool: return it.target != null, 1.0)
+	check(it.target != null, "something to use when looking at " + String(b.name))
+	var down := InputEventAction.new()
+	down.action = &"interact"
+	down.pressed = true
+	Input.parse_input_event(down)
+	await tree.process_frame
+	var end := Time.get_ticks_msec() + int((hold * (2.2 if scrub else 1.0) + 0.4) * 1000.0)
+	while hold > 0.0 and Time.get_ticks_msec() < end:
+		if scrub:
+			var mm := InputEventMouseMotion.new()
+			mm.relative = Vector2(60, 25) if (Time.get_ticks_msec() / 150) % 2 == 0 else Vector2(-60, -25)
+			Input.parse_input_event(mm)
+		await tree.process_frame
+	var up := InputEventAction.new()
+	up.action = &"interact"
+	up.pressed = false
+	Input.parse_input_event(up)
+	await frames(3)
 
 
 func test_shop_door_opens_from_the_glass_edges() -> void:

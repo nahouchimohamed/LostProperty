@@ -42,7 +42,13 @@ const HINTS2 := {
 	"lock": ["HaruDoor"],
 	"walk": ["StoreDoorHint"],
 	"clock": ["PunchClockUse"],
+	"n_restock": ["GapUse0|carry:stock_box|hide:gap0_filled", "GapUse1|carry:stock_box|hide:gap1_filled", "GapUse2|carry:stock_box|hide:gap2_filled",
+		"StockBox0|nocarry", "StockBox1|nocarry", "StockBox2|nocarry"],
+	"n_expired": ["WasteBinUse|carry:expired_food", "OnigiriHint|nocarry"],
+	"n_sweep": ["Dirt0|carry:broom|hide:dirt0_clean", "Dirt1|carry:broom|hide:dirt1_clean", "Dirt2|carry:broom|hide:dirt2_clean", "Broom|nocarry"],
+	"n_customers": ["TillUse"],
 }
+const CARRY := "res://addons/jhorror_core/interaction/carryable.gd"
 
 var m2: Dictionary = {}  # materials
 var markers: Node3D
@@ -107,12 +113,13 @@ func beat2(id: String, cfg: Dictionary) -> Resource:
 	return save_res(b, DATA2 + "beat_%s.tres" % id)
 
 
-func task2(id: String, order: int, title: String, done: Array, after: Array = []) -> Resource:
+func task2(id: String, order: int, title: String, done: Array, after: Array = [], counts: Dictionary = {}) -> Resource:
 	var t := res_new("res://addons/jhorror_core/tasks/task.gd")
 	t.set("id", StringName(id))
 	t.set("order", order)
 	t.set("title_key", StringName(title))
 	t.set("done_flags", PackedStringArray(done))
+	t.set("done_counts", counts)
 	t.set("visible_after_flags", PackedStringArray(after))
 	t.set("hint_targets", PackedStringArray(HINTS2.get(id, [])))
 	return save_res(t, DATA2 + "task_%s.tres" % id)
@@ -201,6 +208,7 @@ func _build() -> void:
 	_sounds2()
 	var people := _people()
 	_zones2()
+	_night_shift(people)
 	_systems2(people)
 
 	get_root().remove_child(lvl)
@@ -852,7 +860,7 @@ func _stock(s: Node3D, col: Node3D) -> void:
 	# the one nearest the till has onigiri on the end facing the door
 	var g := 0
 	for gx: float in [_st(-58.36, 0, 0).x, _st(144.35, 0, 0).x]:
-		_jp_gondola(st, col, "Gondola%d" % g, Vector3(gx, 0, -27.75), 3, g * 7, g == 0)
+		_jp_gondola(st, col, "Gondola%d" % g, Vector3(gx, 0, -27.75), 3, g * 7, g == 0, [[1, 1, 2]] if g == 0 else [[0, -1, 1]])
 		g += 1
 	_konbini_extras(st, col)
 	var fridge := SF + "commercial_fridge/scene.gltf"
@@ -952,7 +960,12 @@ func _jcs_dress(n: Node) -> void:
 
 ## A run of `islands` one-metre gondolas with an end cap at each end, along world Z, fully stocked.
 ## Each shelf holds one kind of product in facings of the same flavour, like a real konbini.
-func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islands: int, seed: int, onigiri_front: bool) -> void:
+var _gap_n: int = 0  # empty shelf sections to restock, numbered across all gondolas
+
+
+## `gaps`: [island, side, level] shelf sections left empty for the restocking job (their stock is
+## built hidden and appears when Haru fills the gap from a box).
+func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islands: int, seed: int, onigiri_front: bool, gaps: Array = []) -> void:
 	var g := node3d(parent, nm, centre, 90.0)  # the kit runs along local X: turn it to run along Z
 	var half := islands * 0.5
 	for i in islands:
@@ -962,6 +975,9 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 	_jcs_dress(instance(g, JCS + "Models/Gondola_EndCap.fbx", "EndCapBack", Vector3(half, 0, 0), 90.0))
 	box_body(col, nm + "Body", centre + Vector3(0, 0.7, 0), Vector3(0.95, 1.4, islands + 0.8), L_FURN)
 	var items: Dictionary = {}  # mesh key -> Array[Transform3D] (gondola-local)
+	var gap_items: Array[Dictionary] = []
+	for gp: Variant in gaps:
+		gap_items.append({})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1000 + seed
 	# [kind, width step, depth step, rows deep, stacked, labels]
@@ -970,6 +986,10 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 	for i in islands:
 		for side: float in [-1.0, 1.0]:
 			for level in 4:
+				var dest := items
+				for gi in gaps.size():
+					if gaps[gi] == [i, int(side), level]:
+						dest = gap_items[gi]
 				var p: Array = plan[level]
 				var across := int(0.9 / float(p[1]))
 				var facing := 3 if p[0] != "BowlNoodle" else 2
@@ -983,9 +1003,9 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 							var y: float = JCS_SHELVES[level] + h * float(heights[p[0]])
 							var t := Transform3D(Basis(Vector3.UP, 0.0 if side > 0 else PI), Vector3(x, y, z))
 							var key := "%s_%02d" % [p[0], label]
-							if not items.has(key):
-								items[key] = []
-							(items[key] as Array).append(t)
+							if not dest.has(key):
+								dest[key] = []
+							(dest[key] as Array).append(t)
 	# end caps: front one with onigiri at the top if asked, else cup noodles; bowls; bottles at the bottom
 	for e in 2:
 		var ex := -half - 0.2 if e == 0 else half + 0.2
@@ -1007,16 +1027,46 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 						items[key] = []
 					(items[key] as Array).append(t)
 	var k := _emit_stock(g, items)
+	for gi in gaps.size():
+		var cell: Array = gaps[gi]
+		var gn := node3d(g, "Gap%d" % _gap_n)
+		_emit_stock(gn, gap_items[gi])
+		gn.visible = false
+		reactor(gn, "WhenFilled", {"when_flags": PackedStringArray(["gap%d_filled" % _gap_n]), "show_nodes": [NodePath("..")]})
+		var local := Vector3(int(cell[0]) + 0.5 - half, JCS_SHELVES[int(cell[2])] + 0.13, int(cell[1]) * 0.25)
+		var gu := use_body(it_root, "GapUse%d" % _gap_n, g.global_transform * local, Vector3(0.9, 0.26, 0.42), 90.0)
+		interact(gu, "Restock", {"prompt_key": &"prompt_restock", "mode": 1, "hold_time": 2.0, "require_item": &"stock_box", "consume_item": true,
+			"require_flags": PackedStringArray(["shift_started"]), "forbid_flags": PackedStringArray(["gap%d_filled" % _gap_n]),
+			"set_flags": PackedStringArray(["gap%d_filled" % _gap_n]), "add_counter": &"shelves_restocked",
+			"hold_loop_sound": fs("339961_plastic_bag_rustle"), "volume_db": -8.0})
+		_gap_n += 1
 	if onigiri_front:
+		# the front row can be checked for its date; three of them are yesterday's and must be binned
 		var on := node3d(g, "Onigiri")
+		var expired := [[2, 1], [2, 5], [3, 3]]
 		var n := 0
-		for level in [2, 3]:
+		var x_n := 0
+		for level: int in [2, 3]:
 			for a in 7:
 				for d in 3:
 					var p := Vector3(-half - 0.3 + d * 0.09, JCS_SHELVES[level], -0.36 + a * 0.12)
-					var o := instance(on, YORU + "Models/onigiri.glb", "Onigiri%d" % n, p, -90.0)
-					o.rotation_degrees.x = -12.0  # leaning back a little, label up front
+					var w := g.global_transform * p
+					if d == 0 and [level, a] in expired:
+						var it := carry(it_root, CARRY, "ExpiredOnigiri%d" % x_n, w, Vector3(0.1, 0.09, 0.05), {"item_tag": &"expired_food",
+							"prompt_key": &"prompt_check_date", "require_flags": PackedStringArray(["shift_started"]),
+							"first_pickup_thought_key": &"thought_expired", "hold_position": Vector3(0.06, -0.12, -0.32)})
+						var v := carry_visual(it, YORU + "Models/onigiri.glb")
+						v.rotation_degrees.x = -12.0
+						x_n += 1
+					else:
+						var o := instance(on, YORU + "Models/onigiri.glb", "Onigiri%d" % n, p, -90.0)
+						o.rotation_degrees.x = -12.0  # leaning back a little, label up front
+						if d == 0:
+							var cu := use_body(it_root, "OnigiriCheck%d" % n, w + Vector3(0, 0.045, 0), Vector3(0.1, 0.09, 0.05))
+							interact(cu, "Check", {"prompt_key": &"prompt_check_date", "require_flags": PackedStringArray(["shift_started"]),
+								"thought_key": &"thought_date_ok", "thought_seconds": 2.0})
 					n += 1
+		_marker(it_root, "OnigiriHint", g.global_transform * Vector3(-half - 0.3, 1.0, 0.0), 0.0)
 		k += n
 	print(nm, ": ", k, " products")
 
@@ -1118,7 +1168,7 @@ func _shop_extension(s: Node3D, col: Node3D) -> void:
 		var b := mi.global_transform * mi.get_aabb()
 		mi.visible = String(mi.name).begins_with("ceiling_L") and b.position.x > MODEL_X1 - 0.1 and b.end.x < ST_X1 - 0.2
 	# gondolas down the middle of the new section
-	_jp_gondola(ex, col, "GondolaExt", Vector3(11.9, 0, -27.75), 3, 19, false)
+	_jp_gondola(ex, col, "GondolaExt", Vector3(11.9, 0, -27.75), 3, 19, false, [[2, 1, 0]])
 	# konbini drinks fridges along the back wall (YumeForge, Japanese labels)
 	var yf := "res://game/assets/itch/yumeforge_konbini_drinks/glTF/Fridge.gltf"
 	for k in 5:
@@ -1427,7 +1477,17 @@ func _people() -> Dictionary:
 	add(p, sonoda, "Sonoda")
 	var sm := rb_person(sonoda, "business_female_03", "Business_Female_03.fbx", "f016", 1.55, Color(0.62, 0.6, 0.6))
 	sm.rotation = Vector3(deg_to_rad(5.0), 0.0, 0.0)  # a slight stoop
-	return {"clerk": clerk, "sonoda": sonoda}
+	# night-shift customers: a man on his way home from work, then a woman from an office
+	var custs: Array[Node3D] = []
+	for c: Array in [["Customer1", male, "male_adult_08", "Male_Adult_08.fbx", "m014", 1.74, 1.05],
+			["Customer2", female, "female_adult_02", "Female_Adult_02.fbx", "f002", 1.6, 0.85]]:
+		var cu := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
+			{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": c[6], "step_sounds": steps, "step_interval": 0.62, "animation_library": c[1]}) as Node3D
+		cu.position = Vector3(7.8, 0, -18.5)
+		add(p, cu, c[0])
+		rb_person(cu, c[2], c[3], c[4], c[5])
+		custs.append(cu)
+	return {"clerk": clerk, "sonoda": sonoda, "customers": custs}
 
 
 func _zones2() -> void:
@@ -1436,6 +1496,119 @@ func _zones2() -> void:
 	zone2(z, "vending", Vector3(-3.6, 0, -12.5), Vector3(1.0, 3, -8.5))
 	zone2(z, "store", Vector3(ST_X0, 0, ST_Z0), Vector3(ST_X1, 3, ST_Z1 - 0.4))
 	zone2(z, "back", Vector3(ST_X0, 0, BACK_Z), Vector3(ST_X1, 3, ST_Z0 - 0.15))
+
+
+# ---------------------------------------------------------------------------- the night shift
+
+## The four jobs on the night list once Sasaki has gone: serve two customers, restock three empty
+## shelf sections from boxes in the back, bin yesterday's onigiri, and sweep the dirt by the door.
+## Everything here is ordinary carryables, interactables and flag reactors; only the customers' walking
+## is a script (game/scripts/konbini_customers.gd).
+func _night_shift(people: Dictionary) -> void:
+	var ns := node3d(lvl, "NightShift")
+	var shift := PackedStringArray(["shift_started"])
+	# boxes of stock in the back corridor
+	for i in 3:
+		var bx := carry(it_root, CARRY, "StockBox%d" % i, Vector3(3.4 + i * 0.6, 0, BACK_Z + 0.32), Vector3(0.42, 0.3, 0.32),
+			{"item_tag": &"stock_box", "prompt_key": &"prompt_pick_box", "require_flags": shift,
+			"hold_position": Vector3(0.0, -0.3, -0.55), "pickup_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")}, 8.0 - i * 11.0)
+		carry_visual(bx, PH + "cardboard_box_01/cardboard_box_01.gltf", 0.8)
+	# a broom by the lockers, and the waste bin next to the time clock
+	var br := carry(it_root, CARRY, "Broom", Vector3(6.75, 0, BACK_Z + 0.22), Vector3(0.3, 1.3, 0.24),
+		{"item_tag": &"broom", "prompt_key": &"prompt_pick_broom", "require_flags": shift,
+		"hold_position": Vector3(0.22, -0.95, -0.55), "hold_rotation_deg": Vector3(-25.0, 0.0, 0.0)})
+	carry_visual(br, PH + "plastic_broom/plastic_broom.gltf")
+	var bin := fit(ns, PP + "trash_can/trash_can.glb", "WasteBin", Vector3(7.35, 0, BACK_Z + 0.25), 0.5, 0.0, 1)
+	var bb := aabb_of(bin)
+	box_body(ns, "WasteBinBody", bb.get_center(), bb.size, L_FURN)
+	var bu := use_body(it_root, "WasteBinUse", bb.get_center() + Vector3(0, 0.05, 0), bb.size + Vector3(0.06, 0.1, 0.06))
+	for i in 3:
+		var spot := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
+		spot.position = Vector3(bb.get_center().x - 0.06 + i * 0.06, bb.position.y + bb.size.y * 0.55, bb.get_center().z)
+		setp(spot, "accept_tags", PackedStringArray(["expired_food"]))
+		setp(spot, "prompt_key", &"prompt_bin")
+		setp(spot, "add_counter", &"expired_binned")
+		setp(spot, "lock_items", true)
+		setp(spot, "place_sound", sfx(KN + "impact_sounds/Audio/impactSoft_medium_000.ogg"))
+		add(ns, spot, "BinSlot%d" % i)
+		setp(spot, "target_body", spot.get_path_to(bu))
+	# dirt walked in from the street, by the door and the till
+	var dirt_tex := NoiseTexture2D.new()
+	dirt_tex.width = 256
+	dirt_tex.height = 256
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.02
+	noise.fractal_octaves = 4
+	dirt_tex.noise = noise
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.16, 0.12, 0.08, 0.0))
+	ramp.set_color(1, Color(0.16, 0.12, 0.08, 0.0))
+	ramp.add_point(0.55, Color(0.2, 0.15, 0.1, 0.0))
+	ramp.add_point(0.72, Color(0.14, 0.1, 0.06, 0.85))
+	dirt_tex.color_ramp = ramp
+	dirt_tex.seamless = true
+	var dirt_at := [Vector3(7.7, 0, -23.7), Vector3(6.1, 0, -25.2), Vector3(5.0, 0, -23.4)]
+	for i in 3:
+		var dc := Decal.new()
+		dc.texture_albedo = dirt_tex
+		dc.size = Vector3(1.1, 0.3, 1.1)
+		dc.position = dirt_at[i] + Vector3(0, 0.05, 0)
+		dc.rotation_degrees.y = i * 67.0
+		dc.cull_mask = 1
+		add(ns, dc, "DirtDecal%d" % i)
+		reactor(dc, "WhenSwept", {"when_flags": PackedStringArray(["dirt%d_clean" % i]), "hide_nodes": [NodePath("..")]})
+		var du := use_body(it_root, "Dirt%d" % i, dirt_at[i] + Vector3(0, 0.03, 0), Vector3(1.0, 0.06, 1.0))
+		interact(du, "Sweep", {"prompt_key": &"prompt_sweep", "mode": 2, "hold_time": 2.2, "require_item": &"broom",
+			"require_flags": shift, "forbid_flags": PackedStringArray(["dirt%d_clean" % i]), "set_flags": PackedStringArray(["dirt%d_clean" % i]),
+			"add_counter": &"floor_swept", "pulse_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg"), "volume_db": -6.0})
+	# what the customers buy, on the counter; each is scanned, then payment is taken at the till
+	var till := lvl.get_node("YoakeMart/Stock/Till") as Node3D
+	var tb := aabb_of(till)
+	var tu := use_body(it_root, "TillUse", tb.get_center(), tb.size + Vector3(0.1, 0.1, 0.1))
+	var buys: Array = [["drink_bottle", "onigiri", "onigiri"], ["noodle_cup", "drink_bottle"]]
+	for c in buys.size():
+		var k := c + 1
+		var paid_needs := PackedStringArray(["cust%d_waiting" % k])
+		for i in (buys[c] as Array).size():
+			var at := Vector3(4.05, tb.position.y + 0.005, (-24.9 if k == 1 else -24.28) + i * 0.2)  # each customer's own spot
+			var item := node3d(ns, "Cust%dItem%d" % [k, i], at)
+			item.visible = false
+			instance(item, YORU + "Models/%s.glb" % buys[c][i], "Visual", Vector3.ZERO, 90.0)
+			var flag := "cust%d_item%d" % [k, i]
+			reactor(item, "OnCounter", {"when_flags": PackedStringArray(["cust%d_waiting" % k]), "unless_flags": PackedStringArray([flag]),
+				"show_nodes": [NodePath("..")]})
+			var su := use_body(it_root, "Scan%d_%d" % [k, i], at + Vector3(0, 0.07, 0), Vector3(0.16, 0.16, 0.16))
+			interact(su, "Scan", {"prompt_key": &"prompt_scan", "require_flags": PackedStringArray(["cust%d_waiting" % k]),
+				"forbid_flags": PackedStringArray([flag]), "set_flags": PackedStringArray([flag]),
+				"use_sound": sfx(KN + "interface_sounds/Audio/confirmation_001.ogg"), "volume_db": -4.0})
+			paid_needs.append(flag)
+		interact(tu, "Pay%d" % k, {"prompt_key": &"prompt_take_payment", "mode": 1, "hold_time": 1.2, "require_flags": paid_needs,
+			"forbid_flags": PackedStringArray(["cust%d_paid" % k]), "set_flags": PackedStringArray(["cust%d_paid" % k]),
+			"add_counter": &"customers_served", "use_sound": sfx(KN + "rpg_audio/Audio/handleCoins.ogg")})
+	# the customers' walks: in through the door, a look at the shelves, then the till; out the same way
+	var routes: Array[NodePath] = []
+	var in_pts: Array = [
+		[["Start", Vector3(7.6, 0, -18.6), 0.0], ["Door", Vector3(7.8, 0, -22.3), 0.0], ["In", Vector3(7.6, 0, -23.9), 0.0],
+			["Aisle", Vector3(6.1, 0, -24.7), 0.0], ["Browse", Vector3(6.1, 0, -28.6), 90.0], ["Back", Vector3(6.1, 0, -24.7), 0.0],
+			["Counter", Vector3(4.85, 0, -24.35), 0.0]],
+		[["Start", Vector3(8.4, 0, -18.2), 0.0], ["Door", Vector3(7.8, 0, -22.3), 0.0], ["In", Vector3(7.6, 0, -23.9), 0.0],
+			["Aisle", Vector3(6.1, 0, -24.7), 0.0], ["Browse", Vector3(6.1, 0, -26.9), -90.0], ["Back", Vector3(6.1, 0, -24.7), 0.0],
+			["Counter", Vector3(4.85, 0, -24.35), 0.0]]]
+	for c in in_pts.size():
+		var r := node3d(markers, "CustIn%d" % (c + 1))
+		for pt: Array in in_pts[c]:
+			_marker(r, pt[0], pt[1], pt[2])
+		routes.append(NodePath("../Markers/" + String(r.name)))
+	var out := node3d(markers, "CustOut")
+	for pt: Array in [["Turn", Vector3(5.9, 0, -24.1), 0.0], ["In", Vector3(7.6, 0, -23.8), 0.0], ["Door", Vector3(7.8, 0, -21.8), 0.0],
+			["Street", Vector3(7.2, 0, -17.2), 0.0], ["Away", Vector3(-1.0, 0, -16.6), 0.0]]:
+		_marker(out, pt[0], pt[1], pt[2])
+	# (paths are relative to the Customers node, a child of the level)
+	var cust_paths: Array[NodePath] = []
+	for cu: Node3D in people["customers"]:
+		cust_paths.append(NodePath("../" + String(lvl.get_path_to(cu))))
+	add(lvl, scripted(Node.new(), "res://game/scripts/konbini_customers.gd", {"customers": cust_paths, "routes_in": routes,
+		"route_out": NodePath("../" + String(lvl.get_path_to(out))), "face_point": NodePath("../" + String(lvl.get_path_to(till)))}), "Customers")
 
 
 # ---------------------------------------------------------------------------- systems
@@ -1467,11 +1640,10 @@ func _systems2(people: Dictionary) -> void:
 		task2("lock", 1, "task_lock", ["door_locked"]),
 		task2("walk", 2, "task_walk", ["arrived"], ["sonoda_gone"]),
 		task2("clock", 3, "task_clock", ["clocked_in"], ["arrived"]),
-		task2("n_register", 4, "task_n_register", ["night1_register"], n_after),
-		task2("n_drinks", 5, "task_n_drinks", ["night1_drinks"], n_after),
-		task2("n_hotfood", 6, "task_n_hotfood", ["night1_hotfood"], n_after),
-		task2("n_toilet", 7, "task_n_toilet", ["night1_toilet"], n_after),
-		task2("n_rubbish", 8, "task_n_rubbish", ["night1_rubbish"], n_after),
+		task2("n_customers", 4, "task_n_customers", [], n_after, {"customers_served": 2}),
+		task2("n_restock", 5, "task_n_restock", [], n_after, {"shelves_restocked": 3}),
+		task2("n_expired", 6, "task_n_expired", [], n_after, {"expired_binned": 3}),
+		task2("n_sweep", 7, "task_n_sweep", [], n_after, {"floor_swept": 3}),
 	])
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/tasks/task_tracker.gd", {"task_list": save_res(tl, DATA2 + "tasks_part2.tres")}), "TaskTracker")
 
@@ -1501,8 +1673,18 @@ func _systems2(people: Dictionary) -> void:
 			"lines": [_line(1, "sasaki_door", "speaker_sasaki", true, 1.0, null, 4.0)]}),
 		beat2("handover3", {"require_flags": PackedStringArray(["beat:handover2"]), "delay_seconds": 6.5, "emit_events": PackedStringArray(["sasaki_leave"]),
 			"lines": [_line(1, "sasaki_bye", "speaker_sasaki", true, 0.0, null, 3.0)]}),
-		beat2("alone", {"require_flags": PackedStringArray(["sasaki_gone"]), "delay_seconds": 2.5, "emit_events": PackedStringArray(["part2_end"]),
-			"lines": [_line(0, "thought_alone", "", false, 0.0, null, 4.0)]}),
+		beat2("alone", {"require_flags": PackedStringArray(["sasaki_gone"]), "delay_seconds": 2.5, "set_flags": PackedStringArray(["shift_started"]),
+			"lines": [_line(0, "thought_alone", "", false, 0.0, null, 4.0), _line(0, "thought_shift_start", "", false, 0.5, null, 3.5)]}),
+		beat2("cust1_hello", {"require_flags": PackedStringArray(["cust1_waiting"]), "delay_seconds": 0.3,
+			"lines": [_line(1, "cust1_hello", "speaker_customer", true, 0.0, null, 3.0)]}),
+		beat2("cust1_bye", {"require_flags": PackedStringArray(["cust1_paid"]), "delay_seconds": 0.4,
+			"lines": [_line(1, "cust1_bye", "speaker_customer", true, 0.0, null, 2.4)]}),
+		beat2("cust2_hello", {"require_flags": PackedStringArray(["cust2_waiting"]), "delay_seconds": 0.3,
+			"lines": [_line(1, "cust2_hello", "speaker_customer", true, 0.0, null, 3.6)]}),
+		beat2("cust2_bye", {"require_flags": PackedStringArray(["cust2_paid"]), "delay_seconds": 0.8,
+			"lines": [_line(1, "cust2_bye", "speaker_customer", true, 0.0, null, 2.6)]}),
+		beat2("shift_done", {"require_flags": PackedStringArray(["part2_tasks_done", "cust2_gone"]), "delay_seconds": 2.0, "emit_events": PackedStringArray(["part2_end"]),
+			"lines": [_line(0, "thought_shift_done", "", false, 0.0, null, 4.5)]}),
 	]
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/story/story_director.gd", {"beats": beats}), "StoryDirector")
 

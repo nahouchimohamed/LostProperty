@@ -8,6 +8,11 @@ script = ExtResource("1_4f8cd")
 text_key = &"thought_alone"
 duration = 4.0
 
+[sub_resource type="Resource" id="Resource_r8kqj"]
+script = ExtResource("1_4f8cd")
+text_key = &"thought_shift_start"
+delay_before = 0.5
+
 [resource]
 script = ExtResource("2_gajeg")
 id = &"alone"
@@ -15,6 +20,6 @@ require_flags = PackedStringArray("sasaki_gone")
 forbid_flags = PackedStringArray()
 delay_seconds = 2.5
 gap_after = PackedStringArray()
-lines = Array[Resource]([SubResource("Resource_0nu3v")])
-set_flags = PackedStringArray()
-emit_events = PackedStringArray("part2_end")
+lines = Array[Resource]([SubResource("Resource_0nu3v"), SubResource("Resource_r8kqj")])
+set_flags = PackedStringArray("shift_started")
+emit_events = PackedStringArray()

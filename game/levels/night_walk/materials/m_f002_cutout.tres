@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/rocketbox/female_adult_02/textures/f002_opacity_color.png" id="1_mrs0e"]
+
+[resource]
+resource_name = "m_f002_cutout"
+transparency = 2
+alpha_scissor_threshold = 0.4
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_texture = ExtResource("1_mrs0e")
+roughness = 0.7

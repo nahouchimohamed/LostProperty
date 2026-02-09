@@ -1,18 +1,17 @@
 [gd_resource type="Resource" script_class="JHTaskList" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task_list.gd" id="1_gud8u"]
-[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="2_up26d"]
-[ext_resource type="Resource" path="res://game/data/part2/task_lock.tres" id="3_rvick"]
-[ext_resource type="Resource" path="res://game/data/part2/task_walk.tres" id="4_1hvmn"]
-[ext_resource type="Resource" path="res://game/data/part2/task_clock.tres" id="5_5h845"]
-[ext_resource type="Resource" path="res://game/data/part2/task_n_register.tres" id="6_w574f"]
-[ext_resource type="Resource" path="res://game/data/part2/task_n_drinks.tres" id="7_xf5kq"]
-[ext_resource type="Resource" path="res://game/data/part2/task_n_hotfood.tres" id="8_dl1g4"]
-[ext_resource type="Resource" path="res://game/data/part2/task_n_toilet.tres" id="9_8mjq4"]
-[ext_resource type="Resource" path="res://game/data/part2/task_n_rubbish.tres" id="10_st7ro"]
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task_list.gd" id="1_4sk6a"]
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="2_gud8u"]
+[ext_resource type="Resource" path="res://game/data/part2/task_lock.tres" id="3_up26d"]
+[ext_resource type="Resource" path="res://game/data/part2/task_walk.tres" id="4_rvick"]
+[ext_resource type="Resource" path="res://game/data/part2/task_clock.tres" id="5_1hvmn"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_customers.tres" id="6_5h845"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_restock.tres" id="7_w574f"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_expired.tres" id="8_xf5kq"]
+[ext_resource type="Resource" path="res://game/data/part2/task_n_sweep.tres" id="9_dl1g4"]
 
 [resource]
-script = ExtResource("1_gud8u")
+script = ExtResource("1_4sk6a")
 title_key = &"note_title_p2"
-tasks = Array[ExtResource("2_up26d")]([ExtResource("3_rvick"), ExtResource("4_1hvmn"), ExtResource("5_5h845"), ExtResource("6_w574f"), ExtResource("7_xf5kq"), ExtResource("8_dl1g4"), ExtResource("9_8mjq4"), ExtResource("10_st7ro")])
+tasks = Array[ExtResource("2_gud8u")]([ExtResource("3_up26d"), ExtResource("4_rvick"), ExtResource("5_1hvmn"), ExtResource("6_5h845"), ExtResource("7_w574f"), ExtResource("8_xf5kq"), ExtResource("9_dl1g4")])
 all_done_flag = &"part2_tasks_done"

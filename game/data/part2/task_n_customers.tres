@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_w1icn"]
+
+[resource]
+script = ExtResource("1_w1icn")
+id = &"n_customers"
+title_key = &"task_n_customers"
+order = 4
+visible_after_flags = PackedStringArray("clocked_in")
+done_flags = PackedStringArray()
+done_counts = {
+"customers_served": 2
+}
+hint_targets = PackedStringArray("TillUse")
