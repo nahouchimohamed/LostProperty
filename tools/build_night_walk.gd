@@ -735,6 +735,11 @@ func _store() -> void:
 		for h: String in hide:
 			if nm.begins_with(h):
 				off = true
+		# along the west wall from the till back: bare grey boards and untextured dispenser cabinets (replaced by stocked shelves)
+		var wb := mi.global_transform * mi.get_aabb()
+		if wb.get_center().x < 3.2 and wb.get_center().z > -31.7 and wb.get_center().z < -23.5 and wb.position.y > -0.1 \
+				and (nm.begins_with("pCube") or nm.begins_with("pCylinder") or nm.begins_with("polySurface3_")):
+			off = true
 		mi.visible = not off
 		if nm.begins_with("floor"):
 			mi.set_surface_override_material(0, m2["shop_floor"])
@@ -858,6 +863,9 @@ func _stock(s: Node3D, col: Node3D) -> void:
 		box_body(col, "FridgeBody%d" % k, fb.get_center(), fb.size, L_FURN)
 		_fridge_drinks(st, fb, k)
 	fit(st, PP + "pos_machine/pos_machine.glb", "Till", _st(-160, 76.5, 360), 0.45, 90.0, 0)
+	# stocked shelves on the wall behind the till (in place of the model's bare grey boards)
+	for k in 7:
+		_wall_shelf(st, col, "WallShelf%d" % k, Vector3(ST_X0 + 0.03, 0, -24.55 - k * 0.92), 90.0, k)
 	_marker(markers, "Shot_Aisle", Vector3(6.1, 0, -25.4), 180.0)
 	_marker(markers, "Shot_Fridges", Vector3(5.9, 0, -28.9), 0.0)
 
@@ -998,17 +1006,7 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 					if not items.has(key):
 						items[key] = []
 					(items[key] as Array).append(t)
-	var k := 0
-	for key: String in items:
-		var parts := key.rsplit("_", true, 1)
-		var src := _jcs_mesh(parts[0], int(parts[1]))
-		var list: Array = items[key]
-		var xfs: Array[Transform3D] = []
-		for j in list.size():
-			xfs.append((list[j] as Transform3D) * (src[1] as Transform3D))
-		var mmi := MultiMeshInstance3D.new()
-		add(g, scripted(mmi, "res://addons/jhorror_core/visuals/instanced_props.gd", {"mesh": src[0], "transforms": xfs}), "Stock_" + key)
-		k += list.size()
+	var k := _emit_stock(g, items)
 	if onigiri_front:
 		var on := node3d(g, "Onigiri")
 		var n := 0
@@ -1021,6 +1019,48 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 					n += 1
 		k += n
 	print(nm, ": ", k, " products")
+
+
+## One MultiMesh per product kind and label; returns how many products were placed.
+func _emit_stock(g: Node3D, items: Dictionary) -> int:
+	var k := 0
+	for key: String in items:
+		var parts := key.rsplit("_", true, 1)
+		var src := _jcs_mesh(parts[0], int(parts[1]))
+		var list: Array = items[key]
+		var xfs: Array[Transform3D] = []
+		for j in list.size():
+			xfs.append((list[j] as Transform3D) * (src[1] as Transform3D))
+		var mmi := MultiMeshInstance3D.new()
+		add(g, scripted(mmi, "res://addons/jhorror_core/visuals/instanced_props.gd", {"mesh": src[0], "transforms": xfs}), "Stock_" + key)
+		k += list.size()
+	return k
+
+
+## A single-sided shelf against a wall (the kit's end cap), stocked. Its shelves face local +Z.
+func _wall_shelf(parent: Node3D, col: Node3D, nm: String, at: Vector3, yaw: float, seed: int) -> void:
+	var g := node3d(parent, nm, at, yaw)
+	_jcs_dress(instance(g, JCS + "Models/Gondola_EndCap.fbx", "EndCap", Vector3.ZERO, 0.0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2000 + seed
+	var items: Dictionary = {}
+	var kinds := ["PET2L", "BowlNoodle", "CupNoodle", "CupNoodle"]
+	for level in 4:
+		var kind: String = kinds[level]
+		var step: float = {"PET2L": 0.104, "BowlNoodle": 0.178, "CupNoodle": 0.103}[kind]
+		var across := int(0.8 / step)
+		var first := rng.randi() % (8 if kind == "CupNoodle" else 6)
+		for a in across:
+			var label := (first + a / 2) % (8 if kind == "CupNoodle" else 6)
+			var x := -0.4 + step * (a + 0.5) + (0.8 - across * step) * 0.5
+			for d in 2:
+				var key := "%s_%02d" % [kind, label]
+				if not items.has(key):
+					items[key] = []
+				(items[key] as Array).append(Transform3D(Basis(), Vector3(x, JCS_SHELVES[level], 0.27 - d * 0.12)))
+	_emit_stock(g, items)
+	var b := aabb_of(g)
+	box_body(col, nm + "Body", b.get_center(), b.size, L_FURN)
 
 
 ## Small Japanese konbini things around the shop (YORU MART free sampler, BluePudding baskets).
