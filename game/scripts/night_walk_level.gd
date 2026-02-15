@@ -306,8 +306,9 @@ func _show_phone(key: StringName) -> void:
 		glow.position = Vector3(0, 0, 0.08)
 		_phone.add_child(glow)
 	# held in the right hand, low, turned toward the eyes so the whole screen is seen
-	_phone.position = Vector3(0.075, -0.075, -0.24)
-	_phone.rotation_degrees = Vector3(14, 4, -4)
+	_phone.position = Vector3(0.068, -0.055, -0.225)
+	# screen square on to the eye (its +Z points straight back at the camera), with a slight hand roll
+	_phone.basis = Basis.looking_at(_phone.position.normalized(), Vector3.UP) * Basis(Vector3(0, 0, 1), deg_to_rad(-3.0))
 	_phone_screen.set_ringing(key == &"phone_incoming")
 	_phone.visible = true
 

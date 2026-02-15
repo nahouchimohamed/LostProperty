@@ -46,19 +46,19 @@ func _ready() -> void:
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	root.add_child(bg)
 	# status bar
-	_text(root, clock_text, Vector2(22, 14), Vector2(120, 30), 20, Color(0.92, 0.94, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
-	_text(root, "4G   63%", Vector2(180, 14), Vector2(160, 30), 18, Color(0.92, 0.94, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(root, clock_text, Vector2(22, 12), Vector2(140, 36), 26, Color(0.92, 0.94, 1.0), HORIZONTAL_ALIGNMENT_LEFT)
+	_text(root, "4G   63%", Vector2(160, 12), Vector2(180, 36), 24, Color(0.92, 0.94, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
 	# caller
-	_state = _text(root, "", Vector2(0, 110), Vector2(360, 36), 27, Color(0.7, 0.76, 0.88))
+	_state = _text(root, "", Vector2(0, 96), Vector2(360, 46), 34, Color(0.7, 0.76, 0.88))
 	var avatar := _circle(root, Vector2(105, 170), 150, Color(0.32, 0.38, 0.52))
 	_text(avatar, caller_initial, Vector2.ZERO, Vector2(150, 150), 70, Color(0.95, 0.96, 1.0))
-	_text(root, tr(caller_key), Vector2(0, 345), Vector2(360, 52), 40, Color(1, 1, 1))
-	_text(root, tr(caller_sub_key), Vector2(0, 398), Vector2(360, 30), 23, Color(0.62, 0.67, 0.78))
+	_text(root, tr(caller_key), Vector2(0, 334), Vector2(360, 72), 60, Color(1, 1, 1))
+	_text(root, tr(caller_sub_key), Vector2(0, 408), Vector2(360, 42), 30, Color(0.62, 0.67, 0.78))
 	# buttons
 	_decline = _circle(root, Vector2(48, 548), 104, Color(0.86, 0.22, 0.2))
-	_decline_label = _text(root, tr(&"phone_ui_decline"), Vector2(20, 660), Vector2(160, 30), 24, Color(0.85, 0.87, 0.92))
+	_decline_label = _text(root, tr(&"phone_ui_decline"), Vector2(10, 656), Vector2(180, 42), 31, Color(0.85, 0.87, 0.92))
 	_answer = _circle(root, Vector2(208, 548), 104, Color(0.2, 0.74, 0.36))
-	_answer_label = _text(root, tr(&"phone_ui_answer"), Vector2(180, 660), Vector2(160, 30), 24, Color(0.85, 0.87, 0.92))
+	_answer_label = _text(root, tr(&"phone_ui_answer"), Vector2(170, 656), Vector2(180, 42), 31, Color(0.85, 0.87, 0.92))
 	set_ringing(_ringing)
 
 

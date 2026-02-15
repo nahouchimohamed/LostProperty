@@ -315,24 +315,89 @@ func _ground_and_bounds() -> void:
 	box_body(g, "GroundBody", Vector3(0, -0.5, 0), Vector3(160, 1.0, 160), L_WALL)
 	# keep the player on the route: yard, side street, main road, shop front
 	var b := node3d(lvl, "Bounds")
-	wall(b, "YardW", Vector2(-12, 20), Vector2(-12, 34))
-	wall(b, "YardE", Vector2(10, 20), Vector2(10, 34))
-	wall(b, "YardS", Vector2(-12, 34), Vector2(10, 34))
-	wall(b, "YardNW", Vector2(-12, 20.5), Vector2(-3.6, 20.5))
-	wall(b, "YardNE", Vector2(3.9, 20.5), Vector2(10, 20.5))
-	# the pavements are walkable: the edges sit at the fences and buildings, not at the kerb
-	# (measured from the visible geometry: side street fences at about x -6.2 and +6.9,
-	# the shop front at z -22.7, the houses across the main road at about z -11.5)
-	wall(b, "SideW", Vector2(-5.9, 20.5), Vector2(-5.9, -12.0))
-	wall(b, "SideE", Vector2(6.6, 20.5), Vector2(6.6, -12.0))
-	wall(b, "RoadSW", Vector2(-26, -12.0), Vector2(-5.9, -12.0))
-	wall(b, "RoadSE", Vector2(6.6, -12.0), Vector2(26, -12.0))
-	wall(b, "RoadW", Vector2(-26, -12.0), Vector2(-26, -22.4))
-	wall(b, "RoadE", Vector2(26, -12.0), Vector2(26, -22.4))
-	wall(b, "RoadNW", Vector2(-26, -22.4), Vector2(ST_X0 - 0.3, -22.4))
-	wall(b, "RoadNE", Vector2(ST_X1 + 0.3, -22.4), Vector2(26, -22.4))
-	wall(b, "FrontW", Vector2(ST_X0 - 0.3, -22.4), Vector2(ST_X0 - 0.3, ST_Z1))
-	wall(b, "FrontE", Vector2(ST_X1 + 0.3, -22.4), Vector2(ST_X1 + 0.3, ST_Z1))
+	# Inside, buildings, walls and poles are solid with their own shape (walk_collision). Around the
+	# town and the yard runs a chain-link fence: the level's edge is that fence and nothing else.
+	# Only the two ends of the main road stay open for the cars; there the edge is far out in the
+	# fog and Haru says it's the wrong way.
+	for i in FENCE_LOOP.size():
+		var f: Array = FENCE_LOOP[i]
+		wall(b, "Fence%d" % i, f[0], f[1])
+	for side: float in [-1.0, 1.0]:
+		var x := 33.0 * side
+		wall(b, "RoadEnd%s" % ("W" if side < 0 else "E"), Vector2(x, ROAD_GAP.x), Vector2(x, ROAD_GAP.y))
+		var a := scripted(Area3D.new(), "res://addons/jhorror_core/story/edge_thought.gd", {"thought_key": &"thought_wrong_way"}) as Area3D
+		a.collision_layer = 0
+		a.collision_mask = 1
+		a.position = Vector3(30.8 * side, 1.5, (ROAD_GAP.x + ROAD_GAP.y) * 0.5)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(4.4, 3.0, ROAD_GAP.y - ROAD_GAP.x)
+		cs.shape = bs
+		cs.name = "Shape"
+		a.add_child(cs)
+		add(b, a, "WrongWay%s" % ("W" if side < 0 else "E"))
+	_fence(lvl.get_node("Ground"))
+
+
+## The fence line round the town and the apartment yard (x, z), measured so that no building stands
+## on it; the main road crosses it between ROAD_GAP (z) at both ends, where the cars come and go.
+const ROAD_GAP := Vector2(-21.0, -13.0)
+const FENCE_LOOP: Array = [
+	[Vector2(-28.6, -43.0), Vector2(28.6, -43.0)],
+	[Vector2(28.6, -43.0), Vector2(28.6, -21.0)], [Vector2(28.6, -21.0), Vector2(33.0, -21.0)],
+	[Vector2(28.6, -13.0), Vector2(33.0, -13.0)], [Vector2(28.6, -13.0), Vector2(28.6, 21.0)],
+	[Vector2(28.6, 21.0), Vector2(10.5, 21.0)], [Vector2(10.5, 21.0), Vector2(10.5, 34.0)],
+	[Vector2(10.5, 34.0), Vector2(-10.5, 34.0)], [Vector2(-10.5, 34.0), Vector2(-10.5, 21.0)],
+	[Vector2(-10.5, 21.0), Vector2(-28.6, 21.0)], [Vector2(-28.6, 21.0), Vector2(-28.6, -13.0)],
+	[Vector2(-28.6, -13.0), Vector2(-33.0, -13.0)], [Vector2(-28.6, -21.0), Vector2(-33.0, -21.0)],
+	[Vector2(-28.6, -21.0), Vector2(-28.6, -43.0)],
+]
+const CHAIN := "res://game/assets/polyhaven/modular_chainlink_fence/modular_chainlink_fence.gltf"
+
+
+## Pull one piece out of the modular fence model as a saved mesh: [mesh, its transform in the model].
+func _fence_piece(piece: String) -> Array:
+	var n := (load(CHAIN) as PackedScene).instantiate() as Node3D
+	get_root().add_child(n)
+	var mi := n.find_child(piece, true, false) as MeshInstance3D
+	var xf := n.global_transform.affine_inverse() * mi.global_transform
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR2 + "fence"))
+	var saved := save_res(mi.mesh.duplicate(), DIR2 + "fence/" + piece + ".res") as Mesh
+	n.free()
+	return [saved, xf]
+
+
+## The chain-link fence along FENCE_LOOP: posts and two-bay panels, panels stretched a little so
+## each run fits a whole number of bays. Drawn as two instanced meshes.
+func _fence(parent: Node3D) -> void:
+	var panel := _fence_piece("modular_chainlink_fence_double")
+	var post := _fence_piece("modular_chainlink_post_middle")
+	var pb: AABB = (panel[1] as Transform3D) * (panel[0] as Mesh).get_aabb()
+	var qb: AABB = (post[1] as Transform3D) * (post[0] as Mesh).get_aabb()
+	var bay := pb.size.x + qb.size.x * 0.5
+	var panels: Array[Transform3D] = []
+	var posts: Array[Transform3D] = []
+	var bays := 0
+	for f: Array in FENCE_LOOP:
+		var a := Vector3(f[0].x, 0.0, f[0].y)
+		var b := Vector3(f[1].x, 0.0, f[1].y)
+		var d := (b - a).normalized()
+		var n := maxi(1, roundi(a.distance_to(b) / bay))
+		var step := a.distance_to(b) / n
+		var basis := Basis(Vector3.UP, atan2(-d.z, d.x))
+		for k in n + 1:
+			var at := a + d * step * k
+			posts.append(Transform3D(basis, at) * Transform3D(Basis(), -Vector3(qb.get_center().x, qb.position.y, qb.get_center().z)) * (post[1] as Transform3D))
+			if k == n:
+				break
+			var sx := (step - qb.size.x * 0.5) / pb.size.x
+			var local := Transform3D(Basis().scaled(Vector3(sx, 1, 1)), Vector3(qb.size.x * 0.25, 0, -pb.get_center().z)) * Transform3D(Basis(), Vector3(-pb.position.x, 0, 0))
+			panels.append(Transform3D(basis, at) * local * (panel[1] as Transform3D))
+			bays += 1
+	var g := node3d(parent, "Fence")
+	add(g, scripted(MultiMeshInstance3D.new(), "res://addons/jhorror_core/visuals/instanced_props.gd", {"mesh": panel[0], "transforms": panels}), "Panels")
+	add(g, scripted(MultiMeshInstance3D.new(), "res://addons/jhorror_core/visuals/instanced_props.gd", {"mesh": post[0], "transforms": posts}), "Posts")
+	print("fence bays: ", bays)
 
 
 # ---------------------------------------------------------------------------- apartment block
@@ -513,23 +578,17 @@ func _street() -> void:
 		if String(meshes[i].name) == "Object_390":
 			meshes[i].visible = false
 	print("street meshes hidden: ", hidden, " (", gone.size(), " old blocks removed)")
-	# poles and other thin tall things on the route get small boxes
-	var col := node3d(s, "PoleCollision")
-	var route: Array[AABB] = [AABB(Vector3(-3.6, 0, -12.5), Vector3(7.5, 3, 33.0)), AABB(Vector3(-26, 0, -20.5), Vector3(52, 3, 8.0))]
-	var n := 0
+	# the old street had a knee-high guard rail on the kerb right across Yoake Mart's door: open it up
+	var door_gap := AABB(Vector3(ST_X0 + 2.0, -0.2, -20.4), Vector3(5.4, 1.4, 1.3))
+	var rail := 0
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		if not mi.visible:
-			continue
-		var b := mi.global_transform * mi.get_aabb()
-		if b.size.y < 1.5 or b.size.x * b.size.z > 1.0 or b.position.y > 0.5:
-			continue
-		for r: AABB in route:
-			if r.intersects(b):
-				box_body(col, "Pole%d" % n, b.get_center(), b.size, L_WALL)
-				n += 1
-				break
-	print("pole boxes: ", n)
+		var rb := (c as MeshInstance3D).global_transform * (c as MeshInstance3D).get_aabb()
+		if (c as Node3D).visible and rb.end.y < 1.1 and rb.size.y > 0.05 and door_gap.encloses(rb):
+			(c as Node3D).visible = false
+			rail += 1
+	print("rail pieces cleared at the shop door: ", rail)
+	print("street collision triangles ", walk_collision(s, "StreetCollision", model))
+	var col := node3d(s, "PoleCollision")
 	# a few street lights along the way (the model's own lamps are too few)
 	var lamp_spots: Array = [[Vector3(3.6, 0, 14.0), -90.0], [Vector3(-3.3, 0, 2.0), 90.0], [Vector3(3.6, 0, -9.0), -90.0],
 		[Vector3(-9.0, 0, -12.8), 180.0], [Vector3(14.0, 0, -12.8), 180.0], [Vector3(-2.0, 0, 21.0), 0.0]]
@@ -540,14 +599,21 @@ func _street() -> void:
 		var b := aabb_of(lamp)
 		var head := Vector3(p.x, b.end.y - 0.3, p.z) + (lamp.global_basis * Vector3(0, 0, 1.2) if false else Vector3.ZERO)
 		omni2(s, "LampLight%d" % i, head + (Vector3(-1.0, 0, 0) if p.x > 0 else Vector3(1.0, 0, 0)), Color(1.0, 0.72, 0.42), 2.2, 11.0, i < 2)
-		box_body(col, "LampPole%d" % i, Vector3(p.x, 2.5, p.z), Vector3(0.25, 5.0, 0.25), L_WALL)
+		walk_collision(col, "LampPole%d" % i, lamp)
 		i += 1
 	# the vending machine at the corner of the side street
 	var vpos := Vector3(-3.0, 0, -8.8)  # on the pavement, clear of the zebra crossing
 	# a pair of Japanese drink machines taken from the afx night street (red and blue, lit fronts), facing the street
 	var vm := model_parts(s, "res://game/assets/sketchfab/japanese_street_at_night/scene.gltf", "VendingMachines",
 		["Object_4", "Object_6", "Object_8", "Object_10"], vpos, 180.0)
-	var vb := aabb_of(vm)
+	var vb := AABB()
+	var vfirst := true
+	for c: Node in vm.find_children("*", "MeshInstance3D", true, false):
+		var vmi := c as MeshInstance3D
+		var one := vmi.global_transform * vmi.get_aabb() if vmi.mesh != null else AABB()
+		if vmi.is_visible_in_tree() and one.size.y > 0.3:  # the machines, not their base plates
+			vb = one if vfirst else vb.merge(one)
+			vfirst = false
 	box_body(col, "VendingBody", vb.get_center(), vb.size, L_WALL)
 	var vu := use_body(it_root, "VendingUse", vb.get_center() + Vector3(0.1, 0, 0), vb.size + Vector3(0.1, 0, 0))
 	interact(vu, "Look", {"prompt_key": &"prompt_vending", "thought_key": &"thought_no_money"})
@@ -652,6 +718,47 @@ func model_parts(parent: Node3D, path: String, nm: String, names: Array, at: Vec
 	return n
 
 
+## Collision that matches what you see: every visible triangle of the model between knee and head height
+## (kerbs, road paint, wires and roofs are left out), saved next to the level. Used for the street, the
+## houses, the corner shop and the lamp posts, so open-looking places are walkable and solid things are solid.
+func walk_collision(parent: Node, nm: String, model: Node3D, lo: float = 0.3, hi: float = 1.9) -> int:
+	var faces := PackedVector3Array()
+	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var bb := mi.global_transform * mi.get_aabb()
+		if bb.end.y < lo or bb.position.y > hi:
+			continue
+		var xf := mi.global_transform
+		var f := mi.mesh.get_faces()
+		for i in range(0, f.size(), 3):
+			var v0 := xf * f[i]
+			var v1 := xf * f[i + 1]
+			var v2 := xf * f[i + 2]
+			if maxf(v0.y, maxf(v1.y, v2.y)) < lo or minf(v0.y, minf(v1.y, v2.y)) > hi:
+				continue
+			faces.append(v0)
+			faces.append(v1)
+			faces.append(v2)
+	if faces.is_empty():
+		return 0
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	var path := DIR2 + "collision/" + nm + ".res"
+	ResourceSaver.save(shape, path)
+	var b := StaticBody3D.new()
+	b.collision_layer = L_WALL
+	b.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	cs.shape = load(path)
+	cs.name = "Shape"
+	b.add_child(cs)
+	add(parent, b, nm)
+	return faces.size() / 3
+
+
 ## Japanese buildings for the street (CC BY, see docs/ASSETS.md). Each entry: model, the point its centre
 ## should stand on (x, z), its scale, and the offset (metres) of the model's own centre from its origin.
 func _japanese_town(s: Node3D) -> Array[AABB]:
@@ -674,8 +781,7 @@ func _japanese_town(s: Node3D) -> Array[AABB]:
 		var origin := centre - off  # the offset is already in metres
 		var model := instance(town, h[1], nm, origin, 0.0, sc)
 		var b := aabb_of(model)
-		box_body(town, nm + "Collision", b.get_center(), Vector3(b.size.x, b.size.y, b.size.z), L_WALL)
-		print("placed ", nm, " ", b.size.snappedf(0.1))
+		print("placed ", nm, " ", b.size.snappedf(0.1), " collision triangles ", walk_collision(town, nm + "Collision", model))
 		lots.append(b.grow(0.3))
 	_corner_shop(town)
 	return lots
@@ -703,23 +809,7 @@ func _corner_shop(town: Node3D) -> void:
 	h.global_position += Vector3(CORNER_LOT.position.x + 0.3 - walls.position.x, -walls.position.y, CORNER_LOT.position.z + 0.6 - walls.position.z)
 	var hb := aabb_of(h)
 	print("placed CornerShop ", hb.position.snappedf(0.1), " size ", hb.size.snappedf(0.1))
-	# poles and signs that stand out over the pavement get a collision box
-	var col := node3d(town, "CornerShopCollision")
-	var n := 0
-	var walk := [AABB(Vector3(-3.6, -1, -20.5), Vector3(7.5, 10, 33.0)), AABB(Vector3(-26, -1, -20.5), Vector3(52, 10, 8.0))]
-	for c: Node in h.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		if not mi.visible:
-			continue
-		var b := mi.global_transform * mi.mesh.get_aabb()
-		if b.position.y > 2.0 or b.size.y < 0.5:
-			continue
-		for r: AABB in walk:
-			if r.intersects(b):
-				box_body(col, "Bit%d" % n, b.get_center(), b.size, L_WALL)
-				n += 1
-				break
-	print("corner shop collision boxes: ", n)
+	print("corner shop collision triangles ", walk_collision(town, "CornerShopCollision", h))
 	# its neon and shop windows glow a little at night
 	omni2(town, "CornerShopNeon", Vector3(CORNER_LOT.position.x - 0.6, 6.5, CORNER_LOT.position.z + 3.0), Color(0.45, 0.95, 1.0), 1.2, 7.0)
 	omni2(town, "CornerShopWindow", Vector3(CORNER_LOT.position.x - 0.8, 2.0, CORNER_LOT.position.z + 1.5), Color(1.0, 0.75, 0.45), 1.0, 6.0)
