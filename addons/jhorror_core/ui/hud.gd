@@ -76,6 +76,7 @@ void fragment() {
 
 func _ready() -> void:
 	layer = 10
+	add_to_group(&"jh_hud")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	EventBus.prompt_changed.connect(_on_prompt)
@@ -86,6 +87,7 @@ func _ready() -> void:
 		if id == &"hud_splash":
 			splash())
 	EventBus.fade_requested.connect(fade_to)
+	EventBus.choice_requested.connect(func(c: Resource) -> void: _choices.append(c as JHChoice))
 	EventBus.objectives_changed.connect(_refresh_note)
 	Settings.changed.connect(func(k: StringName) -> void:
 		if k == &"subtitle_size":
@@ -195,6 +197,18 @@ func _build() -> void:
 	sv.add_child(_sub_en)
 	_sub_panel.add_child(sv)
 	root.add_child(_sub_panel)
+
+	_choice_panel = _panel(Color(0, 0, 0, 0.62))
+	_choice_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_choice_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_choice_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_choice_panel.offset_bottom = -70
+	_choice_panel.offset_left = -420
+	_choice_panel.offset_right = 420
+	_choice_panel.visible = false
+	_choice_box = VBoxContainer.new()
+	_choice_panel.add_child(_choice_box)
+	root.add_child(_choice_panel)
 
 	_phone = _panel(Color(0.05, 0.07, 0.1, 0.92))
 	_phone.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -411,8 +425,10 @@ func _draw_minigame() -> void:
 	_mg.draw_rect(r, Color(1, 1, 1, 0.7), false, 1.5)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_minigame()
+	if not get_tree().paused:
+		_process_choice(delta)
 	if _hint == null:
 		return
 	var show := bool(Settings.get_value(&"objective_hints")) and _fade.modulate.a < 0.3 and not get_tree().paused
@@ -475,7 +491,8 @@ func _on_prompt(text: String, progress: float) -> void:
 	if text == "":
 		_prompt.text = ""
 	else:
-		_prompt.text = "%s   %s" % [tr(&"hud_key_interact"), text]
+		# a prompt that names its own key (e.g. "[Right click]   Put it back") is shown as it is
+		_prompt.text = text if text.begins_with("[") else "%s   %s" % [tr(&"hud_key_interact"), text]
 	_dot.queue_redraw()
 
 
@@ -545,6 +562,67 @@ func queue_line(line: JHDialogueLine) -> void:
 
 func is_busy() -> bool:
 	return _line_busy
+
+
+# --- choices -----------------------------------------------------------------
+
+var _choices: Array[JHChoice] = []
+var _choice: JHChoice = null
+var _choice_left: float = 0.0
+var _choice_panel: PanelContainer
+var _choice_box: VBoxContainer
+
+
+func is_choosing() -> bool:
+	return _choice != null
+
+
+func _process_choice(delta: float) -> void:
+	if _choice == null:
+		if not _choices.is_empty() and not _line_busy:
+			_open_choice(_choices.pop_front())
+		return
+	if _choice.timeout_seconds > 0.0:
+		_choice_left -= delta
+		if _choice_left <= 0.0:
+			choose(_choice.default_option)
+
+
+func _open_choice(c: JHChoice) -> void:
+	_choice = c
+	_choice_left = c.timeout_seconds
+	for ch: Node in _choice_box.get_children():
+		ch.queue_free()
+	for i in c.options.size():
+		var l := _label(26)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		l.text = "[%d]   %s" % [i + 1, tr(c.options[i].text_key)]
+		_choice_box.add_child(l)
+	_choice_panel.visible = true
+
+
+## Pick option `index` of the open choice (keys 1-4 do this; tests call it directly).
+func choose(index: int) -> void:
+	if _choice == null or index < 0 or index >= _choice.options.size():
+		return
+	var c := _choice
+	var o := c.options[index]
+	_choice = null
+	_choice_panel.visible = false
+	for f: String in o.set_flags:
+		Story.set_flag(StringName(f), true)
+	for l: Resource in o.lines:
+		queue_line(l as JHDialogueLine)
+	EventBus.choice_made.emit(c, index)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if _choice == null:
+		return
+	var k := event as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode >= KEY_1 and k.keycode <= KEY_4:
+		choose(k.keycode - KEY_1)
+		get_viewport().set_input_as_handled()
 
 
 func _play_lines() -> void:

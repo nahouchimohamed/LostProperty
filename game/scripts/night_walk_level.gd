@@ -111,6 +111,16 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 
 # --- the front door ----------------------------------------------------------
 
+## Where Mrs. Sonoda's face is right now (she is hunched, so not at a fixed height).
+func _sonoda_face() -> Vector3:
+	for sk: Node in sonoda.find_children("*", "Skeleton3D", true, false):
+		var s := sk as Skeleton3D
+		var b := s.find_bone("Bip01 Head")
+		if b >= 0:
+			return s.global_transform * s.get_bone_global_pose(b).origin + Vector3.UP * 0.05
+	return sonoda.global_position + Vector3.UP * 1.1
+
+
 func _sonoda_scare() -> void:
 	player.controls_enabled = false
 	await get_tree().create_timer(0.9).timeout
@@ -122,11 +132,11 @@ func _sonoda_scare() -> void:
 	sonoda.visible = true
 	# a breath, close, behind Haru's shoulder; then nothing
 	if breath_sound != null:
-		_play(breath_sound, sonoda.global_position + Vector3.UP * 1.4, -2.0)
+		_play(breath_sound, _sonoda_face(), -2.0)
 	await get_tree().create_timer(1.8).timeout
 	# Haru spins round: the turn is fast and the hit lands as her face fills the view
-	var face := sonoda.global_position + Vector3.UP * 1.42
-	var turn := player.look_toward(face, 0.32)
+	# she is small and bent over: Haru has to look down into her face
+	var turn := player.look_toward(_sonoda_face(), 0.32)
 	await get_tree().create_timer(0.22).timeout
 	if scare_sound != null:
 		_play_flat(scare_sound, 4.0)

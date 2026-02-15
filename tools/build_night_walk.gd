@@ -10,6 +10,8 @@ extends "res://tools/build_apartment.gd"
 ##   Yoake Mart        x 2.11..9.19, z -22.77..-31.73, back corridor to z -34.0
 
 const OUT2 := "res://game/levels/night_walk/night_walk.tscn"
+const INC := "res://game/assets/incompetech/radio_music/"
+const PSX_AMB := "res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/"
 const DIR2 := "res://game/levels/night_walk/"
 const DATA2 := "res://game/data/part2/"
 const APT := "res://game/assets/sketchfab/apartment_exterior/scene.gltf"
@@ -32,6 +34,12 @@ const CORNER_LOT := AABB(Vector3(4.2, -1.0, -12.4), Vector3(13.0, 40.0, 12.0))
 const ST_Z0 := -31.73  # back wall of the shop floor
 const ST_Z1 := -22.77  # glass front
 const BACK_Z := -34.0  # end of the back corridor
+# the staff room (事務所) behind the back corridor, entered by a door in the corridor's back wall
+const SR_X0 := 8.6
+const SR_X1 := 13.0
+const SR_Z0 := -37.7  # its back wall
+const SRD_X0 := 9.3  # door opening
+const SRD_X1 := 10.26
 const SHOP_H := 2.85
 const SDOOR_X0 := 6.97
 const SDOOR_X1 := 8.63
@@ -45,6 +53,9 @@ const HINTS2 := {
 	"n_restock": ["GapUse0|carry:stock_box|hide:gap0_filled", "GapUse1|carry:stock_box|hide:gap1_filled", "GapUse2|carry:stock_box|hide:gap2_filled",
 		"StockBox0|nocarry", "StockBox1|nocarry", "StockBox2|nocarry"],
 	"n_expired": ["WasteBinUse|carry:expired_food", "OnigiriHint|nocarry"],
+	"n_glass": ["SmudgeUse0|carry:cleaner|hide:smudge0_clean", "SmudgeUse1|carry:cleaner|hide:smudge1_clean", "SmudgeUse2|carry:cleaner|hide:smudge2_clean", "GlassCleaner|nocarry"],
+	"n_spill": ["SpillSignUse|carry:wet_sign", "SpillUse|hide:spill_clean", "WetFloorSign|nocarry"],
+	"n_baskets": ["BasketStackUse|carry:basket", "StrayBasket0|nocarry", "StrayBasket1|nocarry", "StrayBasket2|nocarry"],
 	"n_sweep": ["Dirt0|carry:broom|hide:dirt0_clean", "Dirt1|carry:broom|hide:dirt1_clean", "Dirt2|carry:broom|hide:dirt2_clean", "Broom|nocarry"],
 	"n_customers": ["TillUse"],
 }
@@ -111,6 +122,23 @@ func beat2(id: String, cfg: Dictionary) -> Resource:
 	for k: String in cfg:
 		typed_assign(b, k, cfg[k])
 	return save_res(b, DATA2 + "beat_%s.tres" % id)
+
+
+## A reply choice: each entry is [option text key, flag it sets, Haru's spoken line key or ""].
+func _choice2(id: String, opts: Array) -> Resource:
+	var c := res_new("res://addons/jhorror_core/dialogue/choice.gd")
+	c.set("id", StringName(id))
+	var list: Array[Resource] = []
+	for o: Array in opts:
+		var op := res_new("res://addons/jhorror_core/dialogue/choice_option.gd")
+		op.set("text_key", StringName(o[0]))
+		op.set("set_flags", PackedStringArray([o[1]]))
+		if String(o[2]) != "":
+			var ls: Array[Resource] = [_line(1, o[2], "speaker_haru", true, 0.0, null, 2.4)]
+			op.set("lines", ls)
+		list.append(op)
+	typed_assign(c, "options", list)
+	return save_res(c, DATA2 + "choice_%s.tres" % id)
 
 
 func task2(id: String, order: int, title: String, done: Array, after: Array = [], counts: Dictionary = {}) -> Resource:
@@ -291,10 +319,11 @@ func _mats2() -> void:
 	_window_curtain = mat2("m_window_tv", cur) as StandardMaterial3D
 	# the shop
 	m2["shop_floor"] = pbr2("m_shop_floor", PH + "long_white_tiles/", "long_white_tiles", 0.6, Color(0.8, 0.82, 0.8))
-	m2["shop_ceiling"] = flat2("m_shop_ceiling", Color(0.93, 0.94, 0.93), 0.85)
+	m2["shop_ceiling"] = mat2("m_shop_ceiling", pbr2("m_shop_ceiling_t", PH + "ceiling_interior/", "ceiling_interior", 1.0, Color(0.95, 0.96, 0.95)))
 	m2["stripe"] = flat2("m_shop_stripe", Color(0.96, 0.47, 0.12), 0.6)
 	m2["stripe2"] = flat2("m_shop_stripe2", Color(0.12, 0.42, 0.78), 0.6)
-	m2["shop_fitting"] = flat2("m_shop_fitting", Color(0.72, 0.74, 0.72), 0.55, 0.2)
+	# counter and fittings: light wood-grain laminate instead of flat grey
+	m2["shop_fitting"] = mat2("m_shop_fitting", pbr2("m_shop_fitting_t", PH + "laminate_floor_02/", "laminate_floor_02", 1.0, Color(0.95, 0.92, 0.86)))
 	m2["grey_hair"] = flat2("m_grey_hair", Color(0.62, 0.62, 0.6), 0.9)
 	m2["cardigan"] = flat2("m_cardigan", Color(0.22, 0.2, 0.24), 0.95)
 	m2["skirt"] = flat2("m_dark_skirt", Color(0.14, 0.14, 0.16), 0.95)
@@ -539,7 +568,7 @@ func _street() -> void:
 	# air-con unit that sat on them, so nothing is left floating. Everything else stays intact.
 	lvl.set_editable_instance(model, true)
 	var lots: Array[AABB] = _japanese_town(s)
-	var shop_lot := AABB(Vector3(ST_X0 - 0.4, -1, BACK_Z - 0.6), Vector3(ST_X1 - ST_X0 + 0.8, 40, ST_Z1 - BACK_Z + 0.9))
+	var shop_lot := AABB(Vector3(ST_X0 - 0.4, -1, SR_Z0 - 0.6), Vector3(ST_X1 - ST_X0 + 0.8, 40, ST_Z1 - SR_Z0 + 0.9))
 	lots.append(shop_lot)
 	lots.append(CORNER_LOT)
 	var meshes: Array[MeshInstance3D] = []
@@ -827,7 +856,9 @@ func _store() -> void:
 		# real shelf and fridge models replace them below
 		"polySurface20", "polySurface23", "polySurface22", "polySurface19", "polySurface5", "polySurface6", "polySurface7",
 		"bottles", "group14", "pCube10", "pCube16", "pCube17", "body_ref5", "frame_ref", "glass_glass", "ref_light",
-		"pCube6", "pCube7", "pCube8", "pCube9"]
+		"pCube6", "pCube7", "pCube8", "pCube9",
+		# the model's own untextured till and boxes on the counter (our till and POS stand there instead)
+		"inven_cashier", "screen_cashier", "stash1_mini", "stash2_mini"]
 	var colliders: Array[MeshInstance3D] = []
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
@@ -866,9 +897,15 @@ func _store() -> void:
 	# the shell: plain walls, glass front with the automatic door, ceiling above the back corridor
 	var sh := node3d(s, "Shell")
 	var t := 0.12
-	slab(sh, "WallW", Vector3(ST_X0 - t, 0, BACK_Z), Vector3(ST_X0, SHOP_H, ST_Z1), m2["plaster"])
+	var ld := (ST_Z0 + BACK_Z) * 0.5  # the Lost Property door is set into this wall
+	slab(sh, "WallW", Vector3(ST_X0 - t, 0, ld + 0.47), Vector3(ST_X0, SHOP_H, ST_Z1), m2["plaster"])
+	slab(sh, "WallWBack", Vector3(ST_X0 - t, 0, BACK_Z), Vector3(ST_X0, SHOP_H, ld - 0.47), m2["plaster"])
+	slab(sh, "WallWTop", Vector3(ST_X0 - t, 2.05, ld - 0.47), Vector3(ST_X0, SHOP_H, ld + 0.47), m2["plaster"])
+	slab(sh, "WallWBehindDoor", Vector3(ST_X0 - t - 0.25, 0, ld - 0.6), Vector3(ST_X0 - t - 0.2, 2.2, ld + 0.6), m2["frame"])
 	slab(sh, "WallE", Vector3(ST_X1, 0, BACK_Z), Vector3(ST_X1 + t, SHOP_H, ST_Z1), m2["plaster"])
-	slab(sh, "WallBack", Vector3(ST_X0, 0, BACK_Z - t), Vector3(ST_X1, SHOP_H, BACK_Z), m2["corridor_wall"])
+	slab(sh, "WallBack", Vector3(ST_X0, 0, BACK_Z - t), Vector3(SRD_X0, SHOP_H, BACK_Z), m2["corridor_wall"])
+	slab(sh, "WallBackE", Vector3(SRD_X1, 0, BACK_Z - t), Vector3(ST_X1, SHOP_H, BACK_Z), m2["corridor_wall"])
+	slab(sh, "WallBackTop", Vector3(SRD_X0, 2.12, BACK_Z - t), Vector3(SRD_X1, SHOP_H, BACK_Z), m2["corridor_wall"])
 	# partition between the shop floor and the back corridor, with the staff doorway
 	slab(sh, "PartitionA", Vector3(ST_X0, 0, ST_Z0 - t), Vector3(STAFF_X0, SHOP_H, ST_Z0), m2["plaster"])
 	slab(sh, "PartitionB", Vector3(STAFF_X1, 0, ST_Z0 - t), Vector3(ST_X1, SHOP_H, ST_Z0), m2["plaster"])
@@ -900,12 +937,14 @@ func _store() -> void:
 	bm.size = Vector3(half, 2.2, 0.03)
 	pl.mesh = bm
 	pl.material_override = m2["glass"]
-	pl.position = Vector3(-half * 0.5, 0.1, 0.03)
+	pl.position = Vector3(-half * 0.5, 1.1, 0.03)  # standing on the floor, 0 to 2.2 m
 	add(door, pl, "PanelL")
 	var pr := pl.duplicate() as MeshInstance3D
-	pr.position = Vector3(half * 0.5, 0.1, 0.03)
+	pr.position = Vector3(half * 0.5, 1.1, 0.03)
 	add(door, pr, "PanelR")
-	var block := box_body(door, "Block", Vector3(0, 0.1, 0), Vector3(SDOOR_X1 - SDOOR_X0, 2.2, 0.1), L_WALL)
+	_door_frame(pl, half)
+	_door_frame(pr, half)
+	var block := box_body(door, "Block", Vector3(0, 1.1, 0), Vector3(SDOOR_X1 - SDOOR_X0, 2.2, 0.1), L_WALL)
 	setp(door, "panels", [NodePath("PanelL"), NodePath("PanelR")])
 	setp(door, "open_offsets", [Vector3(-half * 0.95, 0, 0), Vector3(half * 0.95, 0, 0)])
 	setp(door, "block_shape", NodePath("Block/Shape"))
@@ -935,7 +974,9 @@ func _store() -> void:
 	_marker(markers, "ClerkP2", Vector3(8.7, 0, _st(0, 0, 175).z), 0.0)
 	_marker(markers, "ClerkP3", Vector3(8.7, 0, ST_Z0 + 0.5), 0.0)
 	_marker(markers, "ClerkP4", Vector3(8.7, 0, ST_Z0 - 0.7), 0.0)
-	_marker(markers, "ClerkClock", Vector3(8.0, 0, BACK_Z + 0.75), 0.0)
+	_marker(markers, "ClerkDoorOut", Vector3((SRD_X0 + SRD_X1) * 0.5, 0, BACK_Z + 0.55), 0.0)
+	_marker(markers, "ClerkDoorIn", Vector3((SRD_X0 + SRD_X1) * 0.5, 0, BACK_Z - 0.75), 0.0)
+	_marker(markers, "ClerkClock", Vector3(10.95, 0, BACK_Z - 0.85), 0.0)
 	_marker(markers, "ClerkOut1", Vector3(8.7, 0, ST_Z0 + 0.5), 0.0)
 	_marker(markers, "ClerkOut2", Vector3(8.7, 0, _st(0, 0, 175).z), 0.0)
 	_marker(markers, "ClerkOut3", Vector3(7.8, 0, ST_Z1 + 0.8), 0.0)
@@ -963,7 +1004,8 @@ func _stock(s: Node3D, col: Node3D) -> void:
 		var fb := aabb_of(fr)
 		box_body(col, "FridgeBody%d" % k, fb.get_center(), fb.size, L_FURN)
 		_fridge_drinks(st, fb, k)
-	fit(st, PP + "pos_machine/pos_machine.glb", "Till", _st(-160, 76.5, 360), 0.45, 90.0, 0)
+	# an old cash register (keys, display and the cash drawer face the clerk); the drawer opens on payment
+	fit(st, PH + "CashRegister_01/CashRegister_01.gltf", "Till", _st(-160, 76.5, 360) + Vector3(-0.05, 0, -0.06), 0.5, -90.0, 2)
 	# stocked shelves on the wall behind the till (in place of the model's bare grey boards)
 	for k in 7:
 		_wall_shelf(st, col, "WallShelf%d" % k, Vector3(ST_X0 + 0.03, 0, -24.55 - k * 0.92), 90.0, k)
@@ -1007,7 +1049,8 @@ func _jcs_mat(nm: String) -> Material:
 		m.metallic_specular = 0.8
 	else:
 		m.roughness = 0.6
-	var out := mat2("m_jcs_" + nm.to_lower(), m)
+	var file := nm.get_slice("(", 0).to_lower()  # "Basket(0.8, 0.12, 0.12)" -> "basket"
+	var out := mat2("m_jcs_" + file, m)
 	_jcs_mats[nm] = out
 	return out
 
@@ -1048,7 +1091,7 @@ func _jcs_dress(n: Node) -> void:
 			var m := mi.mesh.surface_get_material(i)
 			var on := m.resource_name if m != null else ""
 			if on in ["PrintAtlas", "PrintAtlas2", "Acrylic", "PopCard", "CartGrey"] or on.begins_with("Basket"):
-				mi.set_surface_override_material(i, _jcs_mat("Basket" if on.begins_with("Basket") else on))
+				mi.set_surface_override_material(i, _jcs_mat(on))  # baskets: "Basket(0.8, 0.12, 0.12)", the kit's red
 
 
 ## A run of `islands` one-metre gondolas with an end cap at each end, along world Z, fully stocked.
@@ -1129,7 +1172,7 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 		var local := Vector3(int(cell[0]) + 0.5 - half, JCS_SHELVES[int(cell[2])] + 0.13, int(cell[1]) * 0.25)
 		var gu := use_body(it_root, "GapUse%d" % _gap_n, g.global_transform * local, Vector3(0.9, 0.26, 0.42), 90.0)
 		interact(gu, "Restock", {"prompt_key": &"prompt_restock", "mode": 1, "hold_time": 2.0, "require_item": &"stock_box", "consume_item": true,
-			"require_flags": PackedStringArray(["shift_started"]), "forbid_flags": PackedStringArray(["gap%d_filled" % _gap_n]),
+			"require_flags": PackedStringArray(["shift_started", "job:n_restock"]), "forbid_flags": PackedStringArray(["gap%d_filled" % _gap_n]),
 			"set_flags": PackedStringArray(["gap%d_filled" % _gap_n]), "add_counter": &"shelves_restocked",
 			"hold_loop_sound": fs("339961_plastic_bag_rustle"), "volume_db": -8.0})
 		_gap_n += 1
@@ -1146,7 +1189,7 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 					var w := g.global_transform * p
 					if d == 0 and [level, a] in expired:
 						var it := carry(it_root, CARRY, "ExpiredOnigiri%d" % x_n, w, Vector3(0.1, 0.09, 0.05), {"item_tag": &"expired_food",
-							"prompt_key": &"prompt_check_date", "require_flags": PackedStringArray(["shift_started"]),
+							"prompt_key": &"prompt_check_date", "require_flags": PackedStringArray(["shift_started", "job:n_expired"]),
 							"first_pickup_thought_key": &"thought_expired", "hold_position": Vector3(0.06, -0.12, -0.32)})
 						var v := carry_visual(it, YORU + "Models/onigiri.glb")
 						v.rotation_degrees.x = -12.0
@@ -1156,7 +1199,7 @@ func _jp_gondola(parent: Node3D, col: Node3D, nm: String, centre: Vector3, islan
 						o.rotation_degrees.x = -12.0  # leaning back a little, label up front
 						if d == 0:
 							var cu := use_body(it_root, "OnigiriCheck%d" % n, w + Vector3(0, 0.045, 0), Vector3(0.1, 0.09, 0.05))
-							interact(cu, "Check", {"prompt_key": &"prompt_check_date", "require_flags": PackedStringArray(["shift_started"]),
+							interact(cu, "Check", {"prompt_key": &"prompt_check_date", "require_flags": PackedStringArray(["shift_started", "job:n_expired"]),
 								"thought_key": &"thought_date_ok", "thought_seconds": 2.0})
 					n += 1
 		_marker(it_root, "OnigiriHint", g.global_transform * Vector3(-half - 0.3, 1.0, 0.0), 0.0)
@@ -1313,19 +1356,10 @@ func _back_corridor() -> void:
 	var b := node3d(lvl, "BackCorridor")
 	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
 	label3d(b, "StaffOnly", &"staff_only_sign", Vector3((STAFF_X0 + STAFF_X1) * 0.5, 2.3, ST_Z0 + 0.005), 0.0, 36, Color(0.15, 0.15, 0.15), sign_font, false)
-	# punch clock on the back wall, lockers beside it
-	var clock := fit(b, SF + "punch_clock/scene.gltf", "PunchClock", Vector3(8.0, 1.05, BACK_Z + 0.21), 0.42, 180.0, 1)
-	var cb := aabb_of(clock)
-	var cu := use_body(it_root, "PunchClockUse", cb.get_center(), cb.size + Vector3(0.08, 0.08, 0.08))
-	interact(cu, "ClockIn", {"prompt_key": &"prompt_clock_in", "mode": 1, "hold_time": 1.0,
-		"require_flags": PackedStringArray(["can_clock"]), "forbid_flags": PackedStringArray(["clocked_in"]),
-		"set_flags": PackedStringArray(["clocked_in"]), "use_sound": sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg"), "volume_db": -6.0})
-	for i in 3:
-		var lk := fit(b, SF + "metal_locker/scene.gltf", "Locker%d" % i, Vector3(5.2 + i * 0.52, 0, BACK_Z + 0.3), 1.8, 180.0, 1)
-		var lb := aabb_of(lk)
-		box_body(b, "LockerBody%d" % i, lb.get_center(), lb.size, L_FURN)
+	_staff_room(b)
 	# the Lost Property door at the dark end of the corridor
-	var door := fit(b, SF + "house_entrance_door/scene.gltf", "LostPropertyDoor", Vector3(ST_X0 + 0.04, 0, (ST_Z0 + BACK_Z) * 0.5), 2.05, 0.0, 1)
+	# set into the wall: only the frame's lip stands proud of the plaster
+	var door := fit(b, SF + "house_entrance_door/scene.gltf", "LostPropertyDoor", Vector3(ST_X0 - 0.07, 0, (ST_Z0 + BACK_Z) * 0.5), 2.05, 0.0, 1)
 	var db := aabb_of(door)
 	_rusty_door(door)
 	var old_paper := (m2["paper"] as StandardMaterial3D).duplicate() as StandardMaterial3D
@@ -1336,12 +1370,314 @@ func _back_corridor() -> void:
 	var du := use_body(it_root, "LostPropertyUse", db.get_center() + Vector3(0.05, 0, 0), Vector3(0.12, db.size.y, maxf(db.size.z, 0.8)))
 	interact(du, "Try", {"prompt_key": &"prompt_lost_property", "thought_key": &"thought_locked_room", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	_marker(markers, "LostDoorLook", db.get_center(), 0.0)
-	# a thin warm light leaking from under the locked door, low on the floor (it flickers in play)
-	var leak := omni2(b, "LostDoorLeak", Vector3(ST_X0 + 0.16, 0.04, db.get_center().z), Color(1.0, 0.42, 0.22), 0.9, 1.3)
-	leak.shadow_enabled = false
 	# one weak, dirty-yellow light above it, just enough to show the rust
 	omni2(b, "LostDoorBulb", Vector3(ST_X0 + 0.7, 2.4, db.get_center().z), Color(1.0, 0.8, 0.5), 0.7, 3.2, true)
 	_marker(markers, "Shot_Back", Vector3(8.6, 0, BACK_Z + 1.2), 90.0)
+
+
+## The staff room behind the corridor: a door you open and close, the time clock and lockers by it, a desk
+## with the security monitor, a chair and a stool, a steel shelf of spare stock, notices on the wall.
+func _staff_room(b: Node3D) -> void:
+	var r := node3d(b, "StaffRoom")
+	var wall: Material = m2["corridor_wall"]
+	var wz := BACK_Z - 0.12  # inner face of the corridor's back wall
+	slab(r, "WallW", Vector3(SR_X0 - 0.12, 0, SR_Z0), Vector3(SR_X0, SHOP_H, wz), wall)
+	slab(r, "WallE", Vector3(SR_X1, 0, SR_Z0), Vector3(SR_X1 + 0.12, SHOP_H, wz), wall)
+	slab(r, "WallS", Vector3(SR_X0 - 0.12, 0, SR_Z0 - 0.12), Vector3(SR_X1 + 0.12, SHOP_H, SR_Z0), wall)
+	slab(r, "Ceiling", Vector3(SR_X0, 2.5, SR_Z0), Vector3(SR_X1, 2.55, wz), mat2("m_staff_ceiling", pbr2("m_staff_ceiling_t", PH + "ceiling_interior/", "ceiling_interior", 1.2, Color(0.8, 0.82, 0.78))), false)
+	slab(r, "Floor", Vector3(SR_X0, -0.01, SR_Z0), Vector3(SR_X1, 0.012, wz), mat2("m_staff_floor", pbr2("m_staff_floor_t", PH + "old_linoleum_flooring_01/", "old_linoleum_flooring_01", 1.6, Color(0.82, 0.8, 0.74))), false)
+	slab(r, "Roof", Vector3(SR_X0 - 0.12, SHOP_H, SR_Z0 - 0.12), Vector3(SR_X1 + 0.12, SHOP_H + 0.25, wz), m2["frame"])
+	_staff_door(r)
+	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
+	label3d(r, "OfficeSign", &"staff_room_sign", Vector3((SRD_X0 + SRD_X1) * 0.5, 2.3, BACK_Z + 0.005), 0.0, 34, Color(0.15, 0.15, 0.15), sign_font, false)
+	# time clock on the wall just inside the door, lockers along the east wall
+	var clock := fit(r, SF + "punch_clock/scene.gltf", "PunchClock", Vector3(10.95, 1.05, wz - 0.21), 0.42, 0.0, 1)
+	var cb := aabb_of(clock)
+	var cu := use_body(it_root, "PunchClockUse", cb.get_center(), cb.size + Vector3(0.08, 0.08, 0.08))
+	interact(cu, "ClockIn", {"prompt_key": &"prompt_clock_in", "mode": 1, "hold_time": 1.0,
+		"require_flags": PackedStringArray(["can_clock"]), "forbid_flags": PackedStringArray(["clocked_in"]),
+		"set_flags": PackedStringArray(["clocked_in"]), "use_sound": sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg"), "volume_db": -6.0})
+	for i in 4:
+		var lk := fit(r, SF + "metal_locker/scene.gltf", "Locker%d" % i, Vector3(SR_X1 - 0.3, 0, wz - 0.45 - i * 0.52), 1.8, 90.0, 1)
+		walk_collision(r, "LockerBody%d" % i, lk, 0.05, 2.0)
+	# desk with the security monitor against the back wall
+	var desk := fit(r, PH + "metal_office_desk/metal_office_desk.gltf", "Desk", Vector3(10.7, 0, SR_Z0 + 0.5), 1.8, 180.0, 0)
+	walk_collision(r, "DeskBody", desk, 0.05, 2.0)
+	var top := aabb_of(desk).end.y
+	var tv := fit(r, PH + "television_02/television_02.gltf", "SecurityMonitor", Vector3(10.2, top, SR_Z0 + 0.35), 0.38, 180.0, 1)
+	_cctv(r, tv)
+	fit(r, PH + "clipboard/clipboard.gltf", "Clipboard", Vector3(10.95, top, SR_Z0 + 0.62), 0.32, 170.0, 2)
+	fit(r, PH + "binder_notebook/binder_notebook.gltf", "Binder", Vector3(9.95, top, SR_Z0 + 0.82), 0.3, 160.0, 0)
+	fit(r, PH + "vintage_stapler/vintage_stapler.gltf", "Stapler", Vector3(11.35, top, SR_Z0 + 0.78), 0.2, 120.0, -1)
+	fit(r, PH + "plastic_thermos/plastic_thermos.gltf", "Thermos", Vector3(9.75, top, SR_Z0 + 0.5), 0.3, 30.0, 1)
+	fit(r, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(10.62, top, SR_Z0 + 0.3), 0.15, 200.0, 1)
+	_radio(r, Vector3(11.25, top, SR_Z0 + 0.4))
+	var ch := fit(r, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(10.6, 0, SR_Z0 + 1.35), 0.82, 10.0, 1)
+	walk_collision(r, "ChairBody", ch, 0.05, 1.2)
+	var st := fit(r, PH + "metal_stool_02/metal_stool_02.gltf", "Stool", Vector3(12.2, 0, SR_Z0 + 1.0), 0.46, 0.0, 1)
+	walk_collision(r, "StoolBody", st, 0.05, 1.0)
+	# spare stock on a steel shelf by the west wall
+	var sh := fit(r, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "StockShelf", Vector3(SR_X0 + 0.3, 0, SR_Z0 + 0.8), 2.0, 90.0, 1)
+	walk_collision(r, "StockShelfBody", sh, 0.05, 2.2)
+	var sb := aabb_of(sh)
+	for k in 3:
+		fit(r, PH + "cardboard_box_01/cardboard_box_01.gltf", "SpareBox%d" % k, Vector3(sb.get_center().x, [0.02, 0.62, 1.22][k] + sb.position.y, sb.get_center().z + (k - 1) * 0.08), 0.28, k * 23.0, 1)
+	var cr := fit(r, PH + "plastic_crate_02/plastic_crate_02.gltf", "Crate", Vector3(SR_X0 + 0.35, 0, SR_Z0 + 1.6), 0.25, 90.0, 1)
+	walk_collision(r, "CrateBody", cr, 0.05, 1.0)
+	fit(r, PH + "fire_alarm/fire_alarm.gltf", "FireAlarm", Vector3(SR_X0 + 0.02, 1.35, wz - 0.5), 0.14, 90.0, 1)
+	fit(r, PH + "wall_clock/wall_clock.gltf", "OfficeClock", Vector3(10.7, 1.85, SR_Z0 + 0.03), 0.3, 0.0, 1)
+	# notices pinned on the wall above the desk: the shift rota and a reminder
+	var paper: Material = m2["paper"]
+	var notes: Array = [[&"staff_note_rota", 11.75, 1.55], [&"staff_note_rules", 12.4, 1.45]]
+	for n: Array in notes:
+		slab(r, "Paper_%s" % n[0], Vector3(n[1] - 0.25, n[2] - 0.17, SR_Z0 + 0.003), Vector3(n[1] + 0.25, n[2] + 0.17, SR_Z0 + 0.008), paper, false)
+		label3d(r, "Note_%s" % n[0], n[0], Vector3(n[1], n[2], SR_Z0 + 0.012), 0.0, 26, Color(0.12, 0.12, 0.14), sign_font, false)
+	omni2(r, "OfficeLight", Vector3(10.8, 2.35, (SR_Z0 + wz) * 0.5), Color(0.9, 1.0, 0.92), 0.75, 5.0, true)
+	zone2(r, "staffroom", Vector3(SR_X0, 0, SR_Z0), Vector3(SR_X1, 3, wz))
+
+
+## The staff-room door: the frame stays in the wall, the leaf (with its window and handles) turns on
+## a JHSwingDoor hinge, opening into the room. It starts open so Sasaki can walk through.
+func _staff_door(r: Node3D) -> void:
+	const DOOR := SF + "house_entrance_door/scene.gltf"
+	var leaf_parts := ["Object_12", "Object_7", "Object_14", "Object_16"]
+	var whole := instance(r, DOOR, "DoorMeasure", Vector3.ZERO, 90.0, 1.0)
+	var ab := aabb_of(whole)
+	var offset := Vector3((SRD_X0 + SRD_X1) * 0.5 - ab.get_center().x, -ab.position.y, BACK_Z - 0.06 - ab.get_center().z)
+	whole.free()
+	var frame := instance(r, DOOR, "StaffDoorFrame", offset, 90.0, 1.0)
+	lvl.set_editable_instance(frame, true)
+	for c: Node in frame.find_children("*", "MeshInstance3D", true, false):
+		(c as Node3D).visible = not (String(c.name) in leaf_parts)
+	# the leaf's own extent decides where the hinge goes (its west edge)
+	var probe := instance(r, DOOR, "LeafMeasure", offset, 90.0, 1.0)
+	for c: Node in probe.find_children("*", "MeshInstance3D", true, false):
+		(c as Node3D).visible = String(c.name) in leaf_parts
+	var lb := aabb_of(probe)
+	probe.free()
+	var hinge_pos := Vector3(lb.position.x, 0.0, lb.get_center().z)
+	var hinge := scripted(Node3D.new(), "res://addons/jhorror_core/world/swing_door.gd", {
+		"open_angle_deg": 95.0, "start_open": true, "open_flag": &"staff_door_open",
+		"open_sound": load(PSX + "Creepy Events Sounds/open door.wav"),
+		"close_sound": load(PSX + "Creepy Events Sounds/closing wood door.wav")}) as Node3D
+	hinge.position = hinge_pos
+	add(r, hinge, "StaffDoor")
+	var leaf := instance(hinge, DOOR, "Leaf", offset - hinge_pos, 90.0, 1.0)
+	lvl.set_editable_instance(leaf, true)
+	for c: Node in leaf.find_children("*", "MeshInstance3D", true, false):
+		(c as Node3D).visible = String(c.name) in leaf_parts
+	var w := lb.size.x
+	var body := AnimatableBody3D.new()
+	body.collision_layer = L_WALL
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(w, 2.08, 0.06)
+	cs.shape = bs
+	cs.name = "Shape"
+	cs.position = Vector3(w * 0.5, 1.04, 0.0)
+	body.add_child(cs)
+	add(hinge, body, "LeafBody")
+	var u := use_body(hinge, "DoorUse", Vector3(w * 0.5, 1.05, 0.0), Vector3(w, 2.0, 0.16))
+	interact(u, "Door", {"prompt_key": &"prompt_close_door"})
+
+
+## The security monitor on the desk shows the shop floor, live, from the camera in the corner by the door.
+func _cctv(r: Node3D, tv: Node3D) -> void:
+	var cam_at := Vector3(ST_X1 - 0.3, 2.45, ST_Z1 - 0.3)
+	var cam_model := fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", "SecurityCamera", cam_at + Vector3(0, -0.2, 0), 0.28, 225.0, -1)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(320, 240)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add(r, vp, "CctvFeed")
+	var cam := Camera3D.new()
+	cam.fov = 82.0
+	cam.position = cam_at
+	add(vp, cam, "CctvCamera")
+	cam.look_at_from_position(cam_at, Vector3(6.5, 0.6, -27.0), Vector3.UP)
+	var tb := aabb_of(tv)
+	var scr := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(tb.size.x * 0.62, tb.size.y * 0.55)
+	scr.mesh = qm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.75, 0.9, 0.8)
+	var vt := ViewportTexture.new()
+	vt.viewport_path = lvl.get_path_to(vp)
+	m.albedo_texture = vt
+	m.resource_local_to_scene = true
+	scr.material_override = m
+	scr.position = Vector3(tb.get_center().x - 0.03, tb.position.y + tb.size.y * 0.55, tb.end.z + 0.004)
+	add(r, scr, "CctvScreen")
+	omni2(r, "CctvGlow", scr.position + Vector3(0, 0, 0.3), Color(0.6, 0.85, 0.75), 0.25, 1.6)
+
+
+## The old radio on the office desk: E switches it on or off; it plays calm late-night music, and a
+## story beat can cut in with the news later (JHRadio.interrupt / EventBus "radio_interrupt").
+func _radio(r: Node3D, at: Vector3) -> void:
+	var tracks: Array[AudioStream] = []
+	for f: String in DirAccess.get_files_at(INC):
+		if f.ends_with(".mp3"):
+			tracks.append(load(INC + f))
+	var radio := scripted(Node3D.new(), "res://addons/jhorror_core/audio/radio.gd", {"tracks": tracks, "volume_db": -6.0, "unit_size": 5.0,
+		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "switch_sound": sfx(KN + "interface_sounds/Audio/switch_002.ogg")}) as Node3D
+	radio.position = at
+	add(r, radio, "Radio")
+	var box := fit(radio, PH + "boombox/boombox.gltf", "Boombox", at, 0.42, 180.0, 0)
+	var bb := aabb_of(box)
+	var u := use_body(radio, "RadioUse", bb.get_center() - at, bb.size + Vector3(0.04, 0.04, 0.04))
+	interact(u, "Switch", {"prompt_key": &"prompt_radio_on"})
+
+
+## A soft-edged blotch texture for smudges and spills: noise faded out towards the edges.
+func _blotch(nm: String, col: Color, freq: float, cut: float, sharp: float = 4.0) -> Texture2D:
+	var path := DIR2 + "materials/%s.res" % nm
+	if ResourceLoader.exists(path):
+		return load(path)
+	var img := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var nz := FastNoiseLite.new()
+	nz.frequency = freq
+	nz.fractal_octaves = 4
+	nz.seed = nm.hash()
+	for y in 256:
+		for x in 256:
+			var d := Vector2(x - 128, y - 128).length() / 128.0
+			var v := (nz.get_noise_2d(x, y) + 1.0) * 0.5
+			var a := clampf((v - cut) * sharp, 0.0, 1.0) * clampf((1.0 - d) * 1.6, 0.0, 1.0)
+			img.set_pixel(x, y, Color(col, col.a * a))
+	img.generate_mipmaps()
+	return save_res(ImageTexture.create_from_image(img), path)
+
+
+## Tonight's job pool beyond restocking, expired food and sweeping: smudges on the windows, a spilled
+## drink in an aisle (wet-floor sign first), baskets left lying around. Each night draws a few
+## (JHJobDraw); the mess of a job left out is never there.
+func _pool_jobs(ns: Node3D) -> void:
+	var drink := PackedStringArray(["shift_started"])
+	# --- window smudges: spray and wipe with the glass cleaner from the back
+	var cleaner := carry(it_root, CARRY, "GlassCleaner", Vector3(6.2, 0, BACK_Z + 0.2), Vector3(0.12, 0.3, 0.1),
+		{"item_tag": &"cleaner", "prompt_key": &"prompt_pick_cleaner", "require_flags": PackedStringArray(["shift_started", "job:n_glass"]),
+		"hold_position": Vector3(0.16, -0.2, -0.42), "hold_rotation_deg": Vector3(0, -30, 0)})
+	carry_visual(cleaner, PH + "multi_cleaner_bottle/multi_cleaner_bottle.gltf", 1.0)
+	var smudge_tex := _blotch("t_smudge3", Color(0.88, 0.88, 0.82, 0.6), 0.012, 0.28, 2.2)  # greasy, soft-edged
+	var spots := [Vector3(5.3, 0.98, ST_Z1 - 0.02), Vector3(10.4, 1.08, ST_Z1 - 0.02), Vector3(13.2, 0.92, ST_Z1 - 0.02)]
+	for i in 3:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.55, 0.45)
+		q.mesh = qm
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = smudge_tex
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.roughness = 0.9
+		q.material_override = m
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.position = spots[i]
+		q.rotation_degrees = Vector3(0, 180, i * 40.0)
+		add(ns, q, "Smudge%d" % i)
+		reactor(q, "WhenClean", {"when_flags": PackedStringArray(["smudge%d_clean" % i]), "hide_nodes": [NodePath("..")]})
+		var su := use_body(it_root, "SmudgeUse%d" % i, spots[i] + Vector3(0, 0, -0.04), Vector3(0.6, 0.5, 0.08))
+		interact(su, "Wipe", {"prompt_key": &"prompt_wipe_glass", "mode": 2, "hold_time": 2.6, "require_item": &"cleaner", "keep_progress": true,
+			"require_flags": PackedStringArray(["shift_started", "job:n_glass"]), "forbid_flags": PackedStringArray(["smudge%d_clean" % i]),
+			"set_flags": PackedStringArray(["smudge%d_clean" % i]), "add_counter": &"glass_wiped",
+			"pulse_sound": sfx(KN + "rpg_audio/Audio/cloth3.ogg"), "volume_db": -6.0})
+		var fd := scripted(Node.new(), "res://addons/jhorror_core/interaction/scrub_fade.gd", {"shrink_to": 0.8, "dust_color": Color(0.9, 0.95, 1.0, 0.35)})
+		add(su.get_node("Wipe"), fd, "Fade")
+		setp(fd, "interactable", fd.get_path_to(su.get_node("Wipe")))
+		var ft: Array[NodePath] = [fd.get_path_to(q)]
+		setp(fd, "targets", ft)
+	# --- a spilled drink in the middle aisle: put the wet-floor sign out, then mop it up
+	var spill_at := Vector3(10.6, 0, -27.1)
+	var sign := carry(it_root, CARRY, "WetFloorSign", Vector3(5.5, 0, BACK_Z + 0.3), Vector3(0.3, 0.62, 0.35),
+		{"item_tag": &"wet_sign", "prompt_key": &"prompt_pick_sign", "require_flags": PackedStringArray(["shift_started", "job:n_spill"]),
+		"hold_position": Vector3(0.18, -0.55, -0.6), "hold_rotation_deg": Vector3(0, 90, 0)})
+	carry_visual(sign, PH + "WetFloorSign_01/WetFloorSign_01.gltf", 1.0)
+	var spill := Decal.new()
+	spill.texture_albedo = _blotch("t_spill2", Color(0.36, 0.2, 0.04, 0.95), 0.015, 0.3, 3.0)
+	spill.size = Vector3(1.3, 0.3, 1.05)
+	spill.position = spill_at + Vector3(0, 0.05, 0)
+	spill.cull_mask = 1
+	add(ns, spill, "Spill")
+	reactor(spill, "WhenClean", {"when_flags": PackedStringArray(["spill_clean"]), "hide_nodes": [NodePath("..")]})
+	var bottle := node3d(ns, "SpilledBottle", spill_at + Vector3(0.38, 0.05, 0.2))
+	_jcs_dress(instance(bottle, JCS + "Models/Product_PET2L.fbx", "Visual", Vector3.ZERO, 0.0))
+	bottle.rotation_degrees = Vector3(0, 35, 90)
+	reactor(bottle, "WhenClean", {"when_flags": PackedStringArray(["spill_clean"]), "hide_nodes": [NodePath("..")]})
+	var sign_use := use_body(it_root, "SpillSignUse", spill_at + Vector3(0, 0.1, 0.75), Vector3(0.7, 0.2, 0.5))
+	var sp := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
+	sp.position = spill_at + Vector3(0, 0, 0.75)
+	sp.rotation_degrees.y = 0.0
+	setp(sp, "accept_tags", PackedStringArray(["wet_sign"]))
+	setp(sp, "prompt_key", &"prompt_place_sign")
+	setp(sp, "set_flags", PackedStringArray(["spill_sign_out"]))
+	setp(sp, "place_sound", sfx(KN + "impact_sounds/Audio/impactPlank_medium_000.ogg"))
+	add(ns, sp, "SpillSignSpot")
+	setp(sp, "target_body", sp.get_path_to(sign_use))
+	var mu := use_body(it_root, "SpillUse", spill_at + Vector3(0, 0.03, 0), Vector3(1.0, 0.06, 0.8))
+	interact(mu, "Mop", {"prompt_key": &"prompt_mop", "mode": 2, "hold_time": 3.2, "keep_progress": true,
+		"require_flags": PackedStringArray(["shift_started", "job:n_spill", "spill_sign_out"]), "forbid_flags": PackedStringArray(["spill_clean"]),
+		"unavailable_thought_key": &"thought_sign_first", "hide_when_unavailable": false,
+		"set_flags": PackedStringArray(["spill_clean"]), "pulse_sound": fs("339961_plastic_bag_rustle"), "volume_db": -12.0})
+	var mf := scripted(Node.new(), "res://addons/jhorror_core/interaction/scrub_fade.gd", {"shrink_to": 0.6, "dust_color": Color(0.5, 0.35, 0.15, 0.0)})
+	add(mu.get_node("Mop"), mf, "Fade")
+	setp(mf, "interactable", mf.get_path_to(mu.get_node("Mop")))
+	var mt: Array[NodePath] = [mf.get_path_to(spill)]
+	setp(mf, "targets", mt)
+	# --- baskets left lying in the aisles: carry each back to the stack by the door
+	var stack := lvl.find_child("Baskets", true, false) as Node3D
+	var sb := aabb_of(stack)
+	var stack_use := use_body(it_root, "BasketStackUse", sb.get_center(), sb.size + Vector3(0.06, 0.06, 0.06))
+	var strays := [[Vector3(6.05, 0, -26.3), 20.0], [Vector3(13.7, 0, -25.4), -55.0], [Vector3(8.2, 0, -30.2), 80.0]]
+	for i in 3:
+		var bk := carry(it_root, CARRY, "StrayBasket%d" % i, strays[i][0], Vector3(0.5, 0.22, 0.34),
+			{"item_tag": &"basket", "prompt_key": &"prompt_pick_basket", "require_flags": PackedStringArray(["shift_started", "job:n_baskets"]),
+			"hold_position": Vector3(0.05, -0.35, -0.55), "pickup_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")}, strays[i][1])
+		_jcs_dress(carry_visual(bk, JCS + "Models/Basket.fbx", 1.0))
+		reactor(bk, "WhenTidy", {"when_flags": PackedStringArray(["baskets_tidy"]), "hide_nodes": [NodePath("..")]})
+		var bs := scripted(Node3D.new(), "res://addons/jhorror_core/interaction/place_spot.gd", {}) as Node3D
+		bs.position = Vector3(sb.get_center().x, sb.end.y + i * 0.07, sb.get_center().z)
+		setp(bs, "accept_tags", PackedStringArray(["basket"]))
+		setp(bs, "prompt_key", &"prompt_stack_basket")
+		setp(bs, "add_counter", &"baskets_returned")
+		setp(bs, "lock_items", true)
+		setp(bs, "place_sound", sfx(KN + "impact_sounds/Audio/impactPlate_light_000.ogg"))
+		add(ns, bs, "BasketSlot%d" % i)
+		setp(bs, "target_body", bs.get_path_to(stack_use))
+
+
+## The barcode scanner's beep: a short pure tone (that is all a real one is), made once and saved.
+func _scan_beep() -> AudioStream:
+	var path := DIR2 + "sfx/scan_beep.tres"
+	if ResourceLoader.exists(path):
+		return load(path)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR2 + "sfx"))
+	var rate := 44100
+	var n := int(rate * 0.11)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var t := float(i) / rate
+		var env := minf(1.0, minf(t / 0.004, (0.11 - t) / 0.01))
+		var v := sin(TAU * 2730.0 * t) * 0.55 * env
+		data.encode_s16(i * 2, int(v * 32767.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = rate
+	w.stereo = false
+	w.data = data
+	return save_res(w, path)
+
+
+## Thin aluminium edges round a sliding glass panel (room-shell trim), so the closed door reads as a door.
+func _door_frame(panel: MeshInstance3D, w: float) -> void:
+	var t := 0.045
+	var bars: Array = [[Vector3(-w * 0.5, -1.1, -0.02), Vector3(-w * 0.5 + t, 1.1, 0.02)], [Vector3(w * 0.5 - t, -1.1, -0.02), Vector3(w * 0.5, 1.1, 0.02)],
+		[Vector3(-w * 0.5, 1.1 - t, -0.02), Vector3(w * 0.5, 1.1, 0.02)], [Vector3(-w * 0.5, -1.1, -0.02), Vector3(w * 0.5, -1.1 + 0.12, 0.02)],
+		[Vector3(-w * 0.5, -0.1, -0.02), Vector3(w * 0.5, -0.07, 0.02)]]
+	for i in bars.size():
+		slab(panel, "Edge%d" % i, bars[i][0], bars[i][1], m2["frame"], false)
 
 
 ## The Lost Property door: an old steel door gone to rust, its window filmed with grime (Poly Haven textures).
@@ -1572,8 +1908,15 @@ func _people() -> Dictionary:
 		"step_volume_db": -18.0, "animation_library": female}) as Node3D
 	sonoda.position = _apt(12.95, FLOOR2, 1.4)
 	add(p, sonoda, "Sonoda")
-	var sm := rb_person(sonoda, "business_female_03", "Business_Female_03.fbx", "f016", 1.55, Color(0.62, 0.6, 0.6))
-	sm.rotation = Vector3(deg_to_rad(5.0), 0.0, 0.0)  # a slight stoop
+	# small, grey and bent nearly double, her head lifted to stare up at Haru
+	var sm := rb_person(sonoda, "business_female_03", "Business_Female_03.fbx", "f016", 1.36, Color(0.55, 0.54, 0.54))
+	var ssk := sm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var hunch := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/hunch_pose.gd", {"bends": {
+		"Bip01 Spine": 4.0, "Bip01 Spine1": 14.0, "Bip01 Spine2": 32.0, "Bip01 Neck": 12.0, "Bip01 Head": -48.0,
+		# her arms follow the bent back, so swing them forward again to hang in front of her
+		"Bip01 L UpperArm": -62.0, "Bip01 R UpperArm": -62.0, "Bip01 L Forearm": -12.0, "Bip01 R Forearm": -12.0}})
+	add(ssk, hunch, "Hunch")
+	setp(hunch, "facing_node", hunch.get_path_to(sonoda))
 	# night-shift customers: a man on his way home from work, then a woman from an office
 	var custs: Array[Node3D] = []
 	for c: Array in [["Customer1", male, "male_adult_08", "Male_Adult_08.fbx", "m014", 1.74, 1.05],
@@ -1607,12 +1950,12 @@ func _night_shift(people: Dictionary) -> void:
 	# boxes of stock in the back corridor
 	for i in 3:
 		var bx := carry(it_root, CARRY, "StockBox%d" % i, Vector3(3.4 + i * 0.6, 0, BACK_Z + 0.32), Vector3(0.42, 0.3, 0.32),
-			{"item_tag": &"stock_box", "prompt_key": &"prompt_pick_box", "require_flags": shift,
+			{"item_tag": &"stock_box", "prompt_key": &"prompt_pick_box", "require_flags": PackedStringArray(["shift_started", "job:n_restock"]),
 			"hold_position": Vector3(0.0, -0.3, -0.55), "pickup_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")}, 8.0 - i * 11.0)
 		carry_visual(bx, PH + "cardboard_box_01/cardboard_box_01.gltf", 0.8)
 	# a broom by the lockers, and the waste bin next to the time clock
 	var br := carry(it_root, CARRY, "Broom", Vector3(6.75, 0, BACK_Z + 0.22), Vector3(0.3, 1.3, 0.24),
-		{"item_tag": &"broom", "prompt_key": &"prompt_pick_broom", "require_flags": shift,
+		{"item_tag": &"broom", "prompt_key": &"prompt_pick_broom", "require_flags": PackedStringArray(["shift_started", "job:n_sweep"]),
 		"hold_position": Vector3(0.22, -0.95, -0.55), "hold_rotation_deg": Vector3(-25.0, 0.0, 0.0)})
 	carry_visual(br, PH + "plastic_broom/plastic_broom.gltf")
 	var bin := fit(ns, PP + "trash_can/trash_can.glb", "WasteBin", Vector3(7.35, 0, BACK_Z + 0.25), 0.5, 0.0, 1)
@@ -1655,9 +1998,17 @@ func _night_shift(people: Dictionary) -> void:
 		add(ns, dc, "DirtDecal%d" % i)
 		reactor(dc, "WhenSwept", {"when_flags": PackedStringArray(["dirt%d_clean" % i]), "hide_nodes": [NodePath("..")]})
 		var du := use_body(it_root, "Dirt%d" % i, dirt_at[i] + Vector3(0, 0.03, 0), Vector3(1.0, 0.06, 1.0))
-		interact(du, "Sweep", {"prompt_key": &"prompt_sweep", "mode": 2, "hold_time": 2.2, "require_item": &"broom",
-			"require_flags": shift, "forbid_flags": PackedStringArray(["dirt%d_clean" % i]), "set_flags": PackedStringArray(["dirt%d_clean" % i]),
+		# a proper sweep: brush with the mouse, the dirt thins and gathers with each stroke, dust puffs up,
+		# and stopping halfway keeps what's done
+		interact(du, "Sweep", {"prompt_key": &"prompt_sweep", "mode": 2, "hold_time": 3.4, "require_item": &"broom", "keep_progress": true,
+			"require_flags": PackedStringArray(["shift_started", "job:n_sweep"]), "forbid_flags": PackedStringArray(["dirt%d_clean" % i]), "set_flags": PackedStringArray(["dirt%d_clean" % i]),
 			"add_counter": &"floor_swept", "pulse_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg"), "volume_db": -6.0})
+		var fade := scripted(Node.new(), "res://addons/jhorror_core/interaction/scrub_fade.gd", {"shrink_to": 0.5})
+		add(du.get_node("Sweep"), fade, "Fade")
+		setp(fade, "interactable", fade.get_path_to(du.get_node("Sweep")))
+		var fade_targets: Array[NodePath] = [fade.get_path_to(dc)]
+		setp(fade, "targets", fade_targets)
+	_pool_jobs(ns)
 	# what the customers buy, on the counter; each is scanned, then payment is taken at the till
 	var till := lvl.get_node("YoakeMart/Stock/Till") as Node3D
 	var tb := aabb_of(till)
@@ -1677,7 +2028,7 @@ func _night_shift(people: Dictionary) -> void:
 			var su := use_body(it_root, "Scan%d_%d" % [k, i], at + Vector3(0, 0.07, 0), Vector3(0.16, 0.16, 0.16))
 			interact(su, "Scan", {"prompt_key": &"prompt_scan", "require_flags": PackedStringArray(["cust%d_waiting" % k]),
 				"forbid_flags": PackedStringArray([flag]), "set_flags": PackedStringArray([flag]),
-				"use_sound": sfx(KN + "interface_sounds/Audio/confirmation_001.ogg"), "volume_db": -4.0})
+				"use_sound": _scan_beep(), "volume_db": -10.0})
 			paid_needs.append(flag)
 		interact(tu, "Pay%d" % k, {"prompt_key": &"prompt_take_payment", "mode": 1, "hold_time": 1.2, "require_flags": paid_needs,
 			"forbid_flags": PackedStringArray(["cust%d_paid" % k]), "set_flags": PackedStringArray(["cust%d_paid" % k]),
@@ -1741,8 +2092,24 @@ func _systems2(people: Dictionary) -> void:
 		task2("n_restock", 5, "task_n_restock", [], n_after, {"shelves_restocked": 3}),
 		task2("n_expired", 6, "task_n_expired", [], n_after, {"expired_binned": 3}),
 		task2("n_sweep", 7, "task_n_sweep", [], n_after, {"floor_swept": 3}),
+		task2("n_glass", 8, "task_n_glass", [], n_after, {"glass_wiped": 3}),
+		task2("n_spill", 9, "task_n_spill", ["spill_clean"], n_after),
+		task2("n_baskets", 10, "task_n_baskets", [], n_after, {"baskets_returned": 3}),
 	])
-	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/tasks/task_tracker.gd", {"task_list": save_res(tl, DATA2 + "tasks_part2.tres")}), "TaskTracker")
+	for t: Resource in tl.get("tasks"):
+		if String(t.get("id")) in ["n_restock", "n_expired", "n_sweep", "n_glass", "n_spill", "n_baskets"]:
+			t.set("pooled", true)
+			save_res(t, t.resource_path)
+	var tl_saved := save_res(tl, DATA2 + "tasks_part2.tres")
+	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/tasks/task_tracker.gd", {"task_list": tl_saved}), "TaskTracker")
+	# each night draws three jobs from the pool when Haru leaves home; a job left out leaves no mess behind
+	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/tasks/job_draw.gd", {"task_list": tl_saved, "start_flag": &"door_locked", "draw_count": 3,
+		"skip_flags": {
+			"n_restock": PackedStringArray(["gap0_filled", "gap1_filled", "gap2_filled"]),
+			"n_sweep": PackedStringArray(["dirt0_clean", "dirt1_clean", "dirt2_clean"]),
+			"n_glass": PackedStringArray(["smudge0_clean", "smudge1_clean", "smudge2_clean"]),
+			"n_spill": PackedStringArray(["spill_clean"]),
+			"n_baskets": PackedStringArray(["baskets_tidy"])}}), "JobDraw")
 
 	# story beats
 	var vib := fs("384487_phone_vibrating")
@@ -1773,11 +2140,27 @@ func _systems2(people: Dictionary) -> void:
 		beat2("alone", {"require_flags": PackedStringArray(["sasaki_gone"]), "delay_seconds": 2.5, "set_flags": PackedStringArray(["shift_started"]),
 			"lines": [_line(0, "thought_alone", "", false, 0.0, null, 4.0), _line(0, "thought_shift_start", "", false, 0.5, null, 3.5)]}),
 		beat2("cust1_hello", {"require_flags": PackedStringArray(["cust1_waiting"]), "delay_seconds": 0.3,
-			"lines": [_line(1, "cust1_hello", "speaker_customer", true, 0.0, null, 3.0)]}),
+			"lines": [_line(1, "cust1_hello", "speaker_customer", true, 0.0, null, 3.0)],
+			"choice": _choice2("cust1", [["c1_opt_bag", "cust1_said_bag", "c1_say_bag"], ["c1_opt_warm", "cust1_said_warm", "c1_say_warm"],
+				["c1_opt_quiet", "cust1_said_quiet", ""]])}),
+		beat2("cust1_re_bag", {"require_flags": PackedStringArray(["cust1_said_bag"]), "delay_seconds": 1.6,
+			"lines": [_line(1, "c1_re_bag", "speaker_customer", true, 0.0, null, 2.6)]}),
+		beat2("cust1_re_warm", {"require_flags": PackedStringArray(["cust1_said_warm"]), "delay_seconds": 1.6,
+			"lines": [_line(1, "c1_re_warm", "speaker_customer", true, 0.0, null, 3.2)]}),
+		beat2("cust1_re_quiet", {"require_flags": PackedStringArray(["cust1_said_quiet"]), "delay_seconds": 0.8,
+			"lines": [_line(0, "c1_re_quiet", "", false, 0.0, null, 3.0)]}),
 		beat2("cust1_bye", {"require_flags": PackedStringArray(["cust1_paid"]), "delay_seconds": 0.4,
 			"lines": [_line(1, "cust1_bye", "speaker_customer", true, 0.0, null, 2.4)]}),
 		beat2("cust2_hello", {"require_flags": PackedStringArray(["cust2_waiting"]), "delay_seconds": 0.3,
-			"lines": [_line(1, "cust2_hello", "speaker_customer", true, 0.0, null, 3.6)]}),
+			"lines": [_line(1, "cust2_hello", "speaker_customer", true, 0.0, null, 3.6)],
+			"choice": _choice2("cust2", [["c2_opt_yes", "cust2_said_alone", "c2_say_yes"], ["c2_opt_lie", "cust2_said_lie", "c2_say_lie"],
+				["c2_opt_why", "cust2_said_why", "c2_say_why"]])}),
+		beat2("cust2_re_alone", {"require_flags": PackedStringArray(["cust2_said_alone"]), "delay_seconds": 1.8,
+			"lines": [_line(1, "c2_re_alone", "speaker_customer", true, 0.0, null, 4.2)]}),
+		beat2("cust2_re_lie", {"require_flags": PackedStringArray(["cust2_said_lie"]), "delay_seconds": 1.8,
+			"lines": [_line(1, "c2_re_lie", "speaker_customer", true, 0.0, null, 3.6)]}),
+		beat2("cust2_re_why", {"require_flags": PackedStringArray(["cust2_said_why"]), "delay_seconds": 1.8,
+			"lines": [_line(1, "c2_re_why", "speaker_customer", true, 0.0, null, 4.4)]}),
 		beat2("cust2_bye", {"require_flags": PackedStringArray(["cust2_paid"]), "delay_seconds": 0.8,
 			"lines": [_line(1, "cust2_bye", "speaker_customer", true, 0.0, null, 2.6)]}),
 		beat2("shift_done", {"require_flags": PackedStringArray(["part2_tasks_done", "cust2_gone"]), "delay_seconds": 2.0, "emit_events": PackedStringArray(["part2_end"]),
@@ -1806,11 +2189,11 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["sonoda_scare_marker"] = lvl.get_path_to(markers.get_node("SonodaScareSpot"))
 	level_cfg["clerk_path"] = lvl.get_path_to(people["clerk"])
 	var to_clock: Array[NodePath] = []
-	for m: String in ["ClerkP1", "ClerkP2", "ClerkP3", "ClerkP4", "ClerkClock"]:
+	for m: String in ["ClerkP1", "ClerkP2", "ClerkP3", "ClerkP4", "ClerkDoorOut", "ClerkDoorIn", "ClerkClock"]:
 		to_clock.append(lvl.get_path_to(markers.get_node(m)))
 	level_cfg["clerk_to_clock"] = to_clock
 	var leave: Array[NodePath] = []
-	for m: String in ["ClerkP4", "ClerkOut1", "ClerkOut2", "ClerkOut3", "ClerkOut4", "ClerkOut5"]:
+	for m: String in ["ClerkDoorIn", "ClerkDoorOut", "ClerkP4", "ClerkOut1", "ClerkOut2", "ClerkOut3", "ClerkOut4", "ClerkOut5"]:
 		leave.append(lvl.get_path_to(markers.get_node(m)))
 	level_cfg["clerk_leave"] = leave
 	level_cfg["lost_door_marker"] = lvl.get_path_to(markers.get_node("LostDoorLook"))
@@ -1822,6 +2205,5 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["phone_material"] = load("res://game/levels/apartment/materials/m_phone.tres")
 	level_cfg["phone_font"] = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
 	level_cfg["knock_sound"] = load(PSX + "Creepy Events Sounds/knock door.wav")
-	level_cfg["lost_door_light"] = NodePath("BackCorridor/LostDoorLeak")
 	level_cfg["door_sound"] = load(PSX + "Creepy Events Sounds/closing wood door.wav")
 	level_cfg["clock_sound"] = sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg")

@@ -7,7 +7,10 @@ explain in plain language. Full brief: `PROMPT.md`. Story: `docs/STORY.md`. Road
 
 1. **We never generate assets with AI ourselves.** Changed by the user on 19 Dec 2026: third-party assets that
    were made or assisted by AI **may** be used, but every one must be marked `AI: yes` in `docs/ASSETS.md` and
-   listed to the user. Unknown = treat as possibly AI and say so. Still no TTS / AI voices for dialogue.
+   listed to the user. Unknown = treat as possibly AI and say so.
+   Voices (user, 22 Dec 2026): VOICEVOX text-to-speech is allowed for character dialogue and radio news, a
+   different VOICEVOX voice per character; each voice's own terms must allow commercial use (and horror), credit
+   "VOICEVOX: <name>", mark `AI: yes`. The user installs/runs VOICEVOX; we only call its local API.
    **Everything must be free** (user decision, 19 Dec 2026).
 2. **Never model props in code.** No props built from primitives, CSG or Blender scripts. Missing asset means leave it
    out, or use a grey `PLACEHOLDER_*` node and report it. Exception: the plain room shell (walls, floor, ceiling,
@@ -81,5 +84,10 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
 - Part 2 night shift (user, 21 Dec 2026): after Sasaki leaves, four konbini jobs (2 customers, restock 3 gaps, bin 3 expired
   onigiri, sweep 3 dirt patches); the end card comes when the list is done. Customers walk via `game/scripts/konbini_customers.gd`.
 - Game windows allowed (user, 21 Dec 2026) to check visuals: batch screenshots in one run and always quit.
+- Part 2 polish (user, 22 Dec 2026): staff room with a door, radio, customer choices, scarier Sonoda, right-click
+  put-back needs looking at the ghost spot, a pool of konbini mini-games where each night draws a few.
+  Built 22 Dec: office (事務所) with JHSwingDoor + CCTV, office radio (JHRadio, Kevin MacLeod CC BY), reply choices
+  (JHChoice, keys 1-4), hunched Sonoda (JHHunchPose), put-back ghost, JHJobDraw pool of 6 jobs drawn 3 per night at
+  door lock (test sets all six). VOICEVOX voices still waiting for the user to install VOICEVOX.
 - Other tools: `tools/build_apartment.gd`, `tools/build_minimal_room.gd`, `tools/build_gallery.gd`,
   `tools/contact_sheet.gd` (window), `tools/measure_fps.gd` (window), `tools/new_game.py`.

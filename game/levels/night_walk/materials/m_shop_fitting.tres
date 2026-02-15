@@ -1,8 +1,17 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/laminate_floor_02/laminate_floor_02_diffuse_1k.jpg" id="1_djmp2"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/laminate_floor_02/laminate_floor_02_nor_gl_1k.jpg" id="2_ekau4"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/laminate_floor_02/laminate_floor_02_rough_1k.jpg" id="3_sqat3"]
+
 [resource]
 resource_name = "m_shop_fitting"
 cull_mode = 2
-albedo_color = Color(0.72, 0.74, 0.72, 1)
-metallic = 0.2
-roughness = 0.55
+albedo_color = Color(0.95, 0.92, 0.86, 1)
+albedo_texture = ExtResource("1_djmp2")
+roughness_texture = ExtResource("3_sqat3")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_ekau4")
+uv1_triplanar = true
+uv1_world_triplanar = true

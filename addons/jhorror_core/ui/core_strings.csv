@@ -48,3 +48,5 @@ set_hints,Objective marker,目標マーカー,needs_native_review
 mg_timing,Hold – let go in the green zone,長押しして、緑の所で離す,needs_native_review
 mg_mash,Press repeatedly,連打する,needs_native_review
 mg_scrub,Hold and move the mouse,押したままマウスを動かす,needs_native_review
+prompt_put_back,[Right click]   Put it back,[右クリック]   元に戻す,needs_native_review
+thought_put_back_where,Where did this go? (look at the glowing spot),これ、どこにあったっけ。（光っている場所を見る）,needs_native_review

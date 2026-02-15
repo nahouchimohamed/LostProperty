@@ -1,0 +1,55 @@
+{
+ "type": 2,
+ "name": "Clipboard",
+ "categories": [
+  "collection: project_lighthouse",
+  "office",
+  "props"
+ ],
+ "tags": [
+  "writing",
+  "desk",
+  "stationery",
+  "metal",
+  "scratched"
+ ],
+ "description": "Free 8K model of a worn masonite clipboard with a shiny chrome clip, engraved logo, rounded corners, scuffs and edge wear, showing a lived-in look.",
+ "authors": {
+  "ProgrammerOnCoffee": "All"
+ },
+ "donated": true,
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "polycount": 6176,
+ "texel_density": 18635.64086577796,
+ "dimensions": [
+  228.6001443862915,
+  336.55010163784027,
+  41.990341851487756
+ ],
+ "date_published": 1782777600,
+ "staging": null,
+ "category_id": "4196ad0b-7767-5281-9c1a-54fb3b4514a3",
+ "category": "Office & Stationery/Stationery & Supplies/Clipboards & Boards",
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "wood",
+   "metal"
+  ]
+ },
+ "img_version": "f6771d2a",
+ "files_hash": "c188892fc5d2e287b65d0db5b67c2e7eb2e50118",
+ "sponsors": [
+  "20953239"
+ ],
+ "download_count": 2096,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/clipboard.png?width=256&height=256&format=webp&v=f6771d2a"
+}

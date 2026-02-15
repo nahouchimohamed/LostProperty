@@ -69,3 +69,44 @@ func test_beat_fires_once_and_respects_gap() -> void:
 	check(not fired.has(&"b"), "beat b blocked by gap after a")
 	dir.queue_free()
 	Story.reset()
+
+
+func test_job_draw_picks_some_jobs_each_night() -> void:
+	Story.reset()
+	var list := JHTaskList.new()
+	list.all_done_flag = &"night_done"
+	var tasks: Array[JHTask] = []
+	for i in 5:
+		var t := JHTask.new()
+		t.id = StringName("job%d" % i)
+		t.pooled = true
+		t.done_flags = PackedStringArray(["did%d" % i])
+		tasks.append(t)
+	list.tasks = tasks
+	var tracker := JHTaskTracker.new()
+	tracker.task_list = list
+	tree.root.add_child(tracker)
+	var jd := JHJobDraw.new()
+	jd.task_list = list
+	jd.start_flag = &"shift"
+	jd.draw_count = 2
+	jd.skip_flags = {"job0": PackedStringArray(["mess0_gone"])}
+	tree.root.add_child(jd)
+	await frames(1)
+	check(jd.drawn().is_empty(), "nothing drawn before the shift")
+	Story.set_flag(&"shift")
+	var got := jd.drawn()
+	check_eq(got.size(), 2, "two jobs drawn")
+	check(Story.has(&"mess0_gone") == not (&"job0" in got), "a job left out has its mess cleared")
+	var visible := 0
+	for t: JHTask in tasks:
+		if t.is_visible_now():
+			visible += 1
+	check_eq(visible, 2, "only the drawn jobs are on the list")
+	for id: StringName in got:
+		Story.set_flag(StringName("did" + String(id).substr(3)))
+	tracker.refresh()
+	check(Story.has(&"night_done"), "the night is done once the drawn jobs are")
+	jd.queue_free()
+	tracker.queue_free()
+	Story.reset()

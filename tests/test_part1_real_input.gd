@@ -118,6 +118,31 @@ func aim(n: Node, accept_any_spot: bool = false) -> bool:
 	return ok
 
 
+## Stand where the carried item's glowing home spot can be seen and look at it (for right click).
+func aim_home() -> void:
+	var gb: AABB = (it.carried as JHCarryable).ghost_bounds()
+	var target := gb.get_center()
+	var cells: Array = []
+	for c: Vector2i in walk:
+		var eye := Vector3(c.x * STEP, float(walk[c]) + 1.5, c.y * STEP)
+		var d := eye.distance_to(target)
+		if d < 1.8:
+			cells.append([absf(d - 1.0), c])
+	cells.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+	for e: Array in cells.slice(0, 25):
+		var c: Vector2i = e[1]
+		player.global_position = Vector3(c.x * STEP, float(walk[c]) + 0.02, c.y * STEP)
+		player.velocity = Vector3.ZERO
+		await physics_frames(2)
+		var to := target - player.head.global_position
+		player.rotation.y = atan2(-to.x, -to.z)
+		player.head.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
+		await physics_frames(3)
+		if it.target == null and it.aiming_home():
+			return
+	errors.append("could not look at the glowing home spot of " + String(it.carried.name))
+
+
 var saw_tool: bool = false
 
 
@@ -266,6 +291,7 @@ func test_full_part1_with_real_input() -> void:
 	await use("Dishes/Faucet/Tap")
 	check(not Story.has(&"tap_on") and not (node("Dishes/KitchenWater") as JHWaterStream).is_running(), "tap off, water stops")
 	await use("CatFood/WaterBowlUse/Fill")
+	await aim_home()
 	var cancel := InputEventAction.new()
 	cancel.action = &"cancel"
 	cancel.pressed = true

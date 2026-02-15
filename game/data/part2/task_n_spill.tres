@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_gaynb"]
+
+[resource]
+script = ExtResource("1_gaynb")
+id = &"n_spill"
+title_key = &"task_n_spill"
+order = 9
+visible_after_flags = PackedStringArray("clocked_in")
+done_flags = PackedStringArray("spill_clean")
+pooled = true
+hint_targets = PackedStringArray("SpillSignUse|carry:wet_sign", "SpillUse|hide:spill_clean", "WetFloorSign|nocarry")

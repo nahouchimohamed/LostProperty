@@ -160,3 +160,39 @@ phone_ui_end,End,終了,needs_native_review
 phone_caller_kuroda,Kuroda,黒田,needs_native_review
 phone_caller_sub,Yoake Mart · Manager,夜明けマート 店長,needs_native_review
 thought_wrong_way,Wrong way. The shop's back the other way.,こっちじゃない。店は反対方向だ。,needs_native_review
+prompt_open_door,Open the door,ドアを開ける,needs_native_review
+prompt_close_door,Close the door,ドアを閉める,needs_native_review
+staff_room_sign,OFFICE,事務所,needs_native_review
+staff_note_rota,Night shift: 22:00-6:00. Alone.,夜勤：22時〜6時　一人,needs_native_review
+staff_note_rules,Do not open the Lost Property room.,忘れ物室を開けないこと,needs_native_review
+prompt_pick_cleaner,Take the glass cleaner,ガラスクリーナーを取る,needs_native_review
+prompt_wipe_glass,Spray and wipe (move the mouse),吹きかけて拭く（マウスを動かす）,needs_native_review
+prompt_pick_sign,Take the wet-floor sign,「床が濡れています」の看板を取る,needs_native_review
+prompt_place_sign,Put the sign out,看板を置く,needs_native_review
+prompt_mop,Wipe up the spill (move the mouse),こぼれた飲み物を拭く（マウスを動かす）,needs_native_review
+thought_sign_first,Sign out first, or someone slips.,先に看板を出さないと、誰か滑る。,needs_native_review
+prompt_pick_basket,Pick up the basket,かごを拾う,needs_native_review
+prompt_stack_basket,Stack the basket,かごを重ねる,needs_native_review
+task_n_glass,Wipe the smudges off the windows,窓の汚れを拭く,needs_native_review
+task_n_spill,Clean up the spilled drink,こぼれた飲み物を片付ける,needs_native_review
+task_n_baskets,Put the stray baskets back,置きっぱなしのかごを戻す,needs_native_review
+prompt_radio_on,Turn the radio on,ラジオをつける,needs_native_review
+prompt_radio_off,Turn the radio off,ラジオを消す,needs_native_review
+speaker_haru,Haru,ハル,needs_native_review
+c1_opt_bag,"""Would you like a bag?""",「袋はご利用ですか？」,needs_native_review
+c1_say_bag,Would you like a bag?,袋はご利用ですか？,needs_native_review
+c1_re_bag,...No. It's fine.,……いや、いいです。,needs_native_review
+c1_opt_warm,"""Shall I warm the onigiri?""",「おにぎり、温めますか？」,needs_native_review
+c1_say_warm,Shall I warm these up?,温めますか？,needs_native_review
+c1_re_warm,...Yeah. Thanks. Haven't eaten since this morning.,……あ、お願いします。朝から何も食べてなくて。,needs_native_review
+c1_opt_quiet,(Say nothing. Just scan.),（何も言わずにスキャンする）,needs_native_review
+c1_re_quiet,He doesn't look up. Neither do I.,彼は顔を上げない。私も。,needs_native_review
+c2_opt_yes,"""Yes, just me.""",「はい、ひとりです。」,needs_native_review
+c2_say_yes,"Yes, it's just me.",はい、ひとりです。,needs_native_review
+c2_re_alone,"Hm. ...Someone was standing across the road, looking in. Probably nothing.",ふうん。……向かいに誰か立って、こっち見てたよ。気のせいかな。,needs_native_review
+c2_opt_lie,"""The manager's in the back.""",「店長が奥にいます。」,needs_native_review
+c2_say_lie,The manager's in the back.,店長が奥にいます。,needs_native_review
+c2_re_lie,...Oh? I didn't see anyone come in.,……そう？誰も入ってくるの、見なかったけど。,needs_native_review
+c2_opt_why,"""Why do you ask?""",「どうしてですか？」,needs_native_review
+c2_say_why,Why do you ask?,どうしてですか？,needs_native_review
+c2_re_why,No reason. ...The one before you said the same thing.,別に。……前の人も、同じこと言ってたなって。,needs_native_review

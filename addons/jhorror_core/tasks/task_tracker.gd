@@ -37,7 +37,7 @@ func refresh() -> void:
 		elif not done and _done.get(t.id, false):
 			_done[t.id] = false
 			changed = true
-		if not done and not t.optional:
+		if not done and not t.optional and t.is_active():
 			all_done = false
 	if all_done and not Story.has(task_list.all_done_flag):
 		Story.set_flag(task_list.all_done_flag, true)

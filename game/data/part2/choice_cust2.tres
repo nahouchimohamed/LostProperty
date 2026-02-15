@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="JHChoice" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice_option.gd" id="1_4jpyo"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_bcwvp"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice.gd" id="3_kkgsj"]
+
+[sub_resource type="Resource" id="Resource_oiste"]
+script = ExtResource("2_bcwvp")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c2_say_yes"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_qsfn6"]
+script = ExtResource("1_4jpyo")
+text_key = &"c2_opt_yes"
+set_flags = PackedStringArray("cust2_said_alone")
+lines = Array[Resource]([SubResource("Resource_oiste")])
+
+[sub_resource type="Resource" id="Resource_xg3oi"]
+script = ExtResource("2_bcwvp")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c2_say_lie"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_wjtbt"]
+script = ExtResource("1_4jpyo")
+text_key = &"c2_opt_lie"
+set_flags = PackedStringArray("cust2_said_lie")
+lines = Array[Resource]([SubResource("Resource_xg3oi")])
+
+[sub_resource type="Resource" id="Resource_haf46"]
+script = ExtResource("2_bcwvp")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c2_say_why"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_j211i"]
+script = ExtResource("1_4jpyo")
+text_key = &"c2_opt_why"
+set_flags = PackedStringArray("cust2_said_why")
+lines = Array[Resource]([SubResource("Resource_haf46")])
+
+[resource]
+script = ExtResource("3_kkgsj")
+id = &"cust2"
+options = Array[ExtResource("1_4jpyo")]([SubResource("Resource_qsfn6"), SubResource("Resource_wjtbt"), SubResource("Resource_j211i")])

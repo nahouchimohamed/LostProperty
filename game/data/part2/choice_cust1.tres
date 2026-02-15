@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="JHChoice" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice_option.gd" id="1_n7qng"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_66oph"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice.gd" id="3_v113h"]
+
+[sub_resource type="Resource" id="Resource_72ct3"]
+script = ExtResource("2_66oph")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c1_say_bag"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_stejf"]
+script = ExtResource("1_n7qng")
+text_key = &"c1_opt_bag"
+set_flags = PackedStringArray("cust1_said_bag")
+lines = Array[Resource]([SubResource("Resource_72ct3")])
+
+[sub_resource type="Resource" id="Resource_wflj7"]
+script = ExtResource("2_66oph")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c1_say_warm"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_oopnt"]
+script = ExtResource("1_n7qng")
+text_key = &"c1_opt_warm"
+set_flags = PackedStringArray("cust1_said_warm")
+lines = Array[Resource]([SubResource("Resource_wflj7")])
+
+[sub_resource type="Resource" id="Resource_ttwai"]
+script = ExtResource("1_n7qng")
+text_key = &"c1_opt_quiet"
+set_flags = PackedStringArray("cust1_said_quiet")
+
+[resource]
+script = ExtResource("3_v113h")
+id = &"cust1"
+options = Array[ExtResource("1_n7qng")]([SubResource("Resource_stejf"), SubResource("Resource_oopnt"), SubResource("Resource_ttwai")])

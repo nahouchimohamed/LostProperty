@@ -3,7 +3,8 @@ extends Node3D
 ## An item the player can pick up, carry in front of the camera and put down on a JHPlaceSpot.
 ## Put this script on the item's root Node3D. The item needs a CollisionObject3D child
 ## (usually a StaticBody3D with a CollisionShape3D) so it can be looked at.
-## Right click (cancel) puts it back where it came from.
+## While carried, a faint copy of it glows where it came from; looking at that and pressing right
+## click (cancel) puts it back there.
 
 signal picked_up
 signal placed(spot: Node)
@@ -31,6 +32,10 @@ var _home_transform: Transform3D
 var _bodies: Array[CollisionObject3D] = []
 var _layers: Array[int] = []
 var _sfx: AudioStreamPlayer3D
+var _ghost: Node3D
+var _ghost_mat: StandardMaterial3D
+var _ghost_aimed: bool = false
+var _ghost_t: float = 0.0
 
 
 func _ready() -> void:
@@ -78,6 +83,7 @@ func pick_up(hold_parent: Node3D) -> void:
 	current_spot = null
 	carried = true
 	_set_collision(false)
+	_make_ghost()
 	reparent(hold_parent, false)
 	position = hold_position
 	rotation_degrees = hold_rotation_deg
@@ -96,6 +102,7 @@ func pick_up(hold_parent: Node3D) -> void:
 
 
 func place_on(spot: Node3D) -> void:
+	_clear_ghost()
 	carried = false
 	current_spot = spot
 	reparent(spot, false)
@@ -113,6 +120,7 @@ func set_pouring(on: bool) -> void:
 
 
 func return_home() -> void:
+	_clear_ghost()
 	carried = false
 	current_spot = null
 	if get_parent() != _home_parent:
@@ -125,6 +133,7 @@ func return_home() -> void:
 
 ## Hide the item for good (used up, e.g. poured into a bowl).
 func consume() -> void:
+	_clear_ghost()
 	carried = false
 	if get_parent() != _home_parent:
 		reparent(_home_parent, false)
@@ -132,6 +141,73 @@ func consume() -> void:
 	visible = false
 	_set_collision(false)
 	Story.set_flag(StringName("consumed:%s" % persist_id), true)
+
+
+## The put-back ghost: a see-through copy of the item at its home spot, shown while it is carried.
+func _make_ghost() -> void:
+	_clear_ghost()
+	if not (_home_parent is Node3D):
+		return
+	_ghost_mat = StandardMaterial3D.new()
+	_ghost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ghost_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_ghost_mat.no_depth_test = false
+	_ghost_mat.albedo_color = Color(0.75, 0.95, 1.0, 0.2)
+	_ghost = Node3D.new()
+	_ghost.name = "PutBackGhost"
+	_home_parent.add_child(_ghost)
+	_ghost.transform = _home_transform
+	var inv := global_transform.affine_inverse()
+	for c: Node in find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var g := MeshInstance3D.new()
+		g.mesh = mi.mesh
+		g.transform = inv * mi.global_transform
+		g.material_override = _ghost_mat
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ghost.add_child(g)
+	set_process(true)
+
+
+func _clear_ghost() -> void:
+	if _ghost != null and is_instance_valid(_ghost):
+		_ghost.queue_free()
+	_ghost = null
+	_ghost_aimed = false
+
+
+func has_ghost() -> bool:
+	return _ghost != null and is_instance_valid(_ghost)
+
+
+## Where the ghost is and how big, so the player can aim at it.
+func ghost_bounds() -> AABB:
+	var out := AABB()
+	var first := true
+	if not has_ghost():
+		return out
+	for c: Node in _ghost.get_children():
+		var mi := c as MeshInstance3D
+		var b := mi.global_transform * mi.mesh.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
+func set_ghost_aimed(on: bool) -> void:
+	_ghost_aimed = on
+
+
+func _process(delta: float) -> void:
+	if not has_ghost():
+		set_process(false)
+		return
+	_ghost_t += delta
+	var a := 0.42 if _ghost_aimed else 0.16 + 0.07 * sin(_ghost_t * 3.0)
+	_ghost_mat.albedo_color.a = lerpf(_ghost_mat.albedo_color.a, a, minf(delta * 10.0, 1.0))
 
 
 func _set_collision(on: bool) -> void:

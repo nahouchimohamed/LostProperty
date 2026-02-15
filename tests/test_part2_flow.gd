@@ -20,6 +20,9 @@ func test_part2_plays_through() -> void:
 	if lvl == null:
 		return
 	player = tree.get_first_node_in_group(&"player") as CharacterBody3D
+	# play every job in the pool (a real night draws three of them when Haru locks the door)
+	for j: String in ["n_restock", "n_expired", "n_sweep", "n_glass", "n_spill", "n_baskets"]:
+		Story.set_flag(StringName("job:" + j), true)
 	await _wait(func() -> bool: return bool(player.get(&"controls_enabled")), 8.0)
 	check(bool(player.get(&"controls_enabled")), "controls on after the fade-in")
 
@@ -64,6 +67,9 @@ func test_part2_plays_through() -> void:
 	_put(Vector3(8.6, 0.05, -32.6))
 	await _wait(func() -> bool: return Story.has(&"can_clock"), 8.0)
 	check(Story.has(&"can_clock"), "the clerk explains the time clock")
+	# the time clock is inside the staff room, through its door
+	_put(Vector3(10.2, 0.05, -35.4))
+	await physics_frames(4)
 	await _aim_and_hold(lvl.get_node("Interactables/PunchClockUse"), func() -> bool: return Story.has(&"clocked_in"), 4.0)
 	check(Story.has(&"clocked_in"), "holding E on the time clock clocked Haru in")
 	check(Story.has(&"task:clock"), "the clock-in task is ticked")
@@ -87,6 +93,27 @@ func test_part2_plays_through() -> void:
 func _night_shift() -> void:
 	var it := player.get(&"interactor") as JHInteractor
 	var root := lvl.get_node("Interactables")
+	# the staff-room door: E closes it (it swings shut and blocks the way), E opens it again
+	var door := lvl.find_child("StaffDoor", true, false) as JHSwingDoor
+	var du := lvl.find_child("DoorUse", true, false) as Node3D
+	check(door.is_open, "the staff-room door starts open")
+	await _use(it, du, du.global_position + Vector3(0.8, 0.0, 0.0))
+	await _wait(func() -> bool: return not door.is_open, 2.0)
+	check(not door.is_open and not Story.has(&"staff_door_open"), "the staff-room door closes")
+	await tree.create_timer(1.0).timeout
+	await _use(it, du, du.global_position + Vector3(0.0, 0.0, 0.8))
+	await _wait(func() -> bool: return door.is_open, 2.0)
+	check(door.is_open, "and opens again")
+	await tree.create_timer(1.0).timeout
+	# the office radio: E turns it on (music plays), E again turns it off
+	var radio := lvl.find_child("Radio", true, false) as JHRadio
+	var ru := lvl.find_child("RadioUse", true, false) as Node3D
+	await _use(it, ru, Vector3(ru.global_position.x, 0.05, ru.global_position.z + 0.85))
+	check(Story.has(&"radio_on") and radio.is_on, "the office radio switches on")
+	await _wait(func() -> bool: return radio.now_playing() != null, 3.0)
+	check(radio.now_playing() != null, "the radio plays music")
+	await _use(it, ru, Vector3(ru.global_position.x, 0.05, ru.global_position.z + 0.85))
+	check(not Story.has(&"radio_on") and not radio.is_on, "and switches off again")
 	# restock: carry a box from the back to each empty shelf section and hold E on it
 	var aisle_side: Array[Vector3] = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(1, 0, 0)]
 	for i in 3:
@@ -116,7 +143,7 @@ func _night_shift() -> void:
 		await _use(it, d, d.global_position + Vector3(0.0, 0.0, -0.9), 2.2, true)
 		check(Story.has(StringName("dirt%d_clean" % i)), "swept dirt patch %d" % i)
 	check(Story.has(&"task:n_sweep"), "sweeping task ticked")
-	# put the broom back where it was (right click)
+	# put the broom back where it was: right click away from its spot does nothing...
 	var cancel := InputEventAction.new()
 	cancel.action = &"cancel"
 	cancel.pressed = true
@@ -125,12 +152,73 @@ func _night_shift() -> void:
 	cancel.pressed = false
 	Input.parse_input_event(cancel)
 	await frames(2)
+	check(it.carried_tag() == &"broom", "right click while not looking at the broom's spot keeps it in hand")
+	# ...but looking at its glowing spot and right clicking puts it back
+	_put(Vector3(6.75, 0.05, -32.6))
+	await physics_frames(3)
+	var gb: AABB = (it.carried as JHCarryable).ghost_bounds()
+	var head2 := player.get(&"head") as Node3D
+	var to2 := gb.get_center() - head2.global_position
+	player.rotation.y = atan2(-to2.x, -to2.z)
+	head2.rotation.x = atan2(to2.y, Vector2(to2.x, to2.z).length())
+	await physics_frames(3)
+	check(it.aiming_home(), "looking at the broom's glowing spot")
+	cancel = InputEventAction.new()
+	cancel.action = &"cancel"
+	cancel.pressed = true
+	Input.parse_input_event(cancel)
+	await frames(3)
+	cancel.pressed = false
+	Input.parse_input_event(cancel)
+	await frames(2)
 	check(it.carried_tag() == &"", "the broom is put back")
+	# window smudges: take the glass cleaner, spray and wipe each one (bit by bit)
+	await _use(it, root.get_node("GlassCleaner"), Vector3(6.2, 0.05, -33.1))
+	check(it.carried_tag() == &"cleaner", "took the glass cleaner")
+	for i in 3:
+		var sm := root.get_node("SmudgeUse%d" % i) as Node3D
+		await _use(it, sm, Vector3(sm.global_position.x, 0.05, sm.global_position.z - 0.9), 2.6, true)
+		check(Story.has(StringName("smudge%d_clean" % i)), "wiped window smudge %d" % i)
+	check(Story.has(&"task:n_glass"), "window task ticked")
+	await _put_back_held(it)
+	check(it.carried_tag() == &"", "the glass cleaner is put back")
+	# the spill: wet-floor sign out first, then wipe it up
+	await _use(it, root.get_node("WetFloorSign"), Vector3(5.5, 0.05, -33.0))
+	check(it.carried_tag() == &"wet_sign", "took the wet-floor sign")
+	await _use(it, root.get_node("SpillSignUse"), Vector3(10.6, 0.05, -25.4))
+	check(Story.has(&"spill_sign_out") and it.carried_tag() == &"", "the sign is out by the spill")
+	await _use(it, root.get_node("SpillUse"), Vector3(10.6, 0.05, -26.2), 3.2, true)
+	check(Story.has(&"spill_clean"), "the spill is wiped up")
+	check(Story.has(&"task:n_spill"), "spill task ticked")
+	# baskets left in the aisles go back on the stack by the door
+	for i in 3:
+		var bk := root.get_node("StrayBasket%d" % i) as Node3D
+		await _use(it, bk, bk.global_position + Vector3(0, 0, 0.8))
+		check(it.carried_tag() == &"basket", "picked up stray basket %d" % i)
+		await _use(it, root.get_node("BasketStackUse"), Vector3(9.08, 0.05, -24.2))
+		check(Story.count(&"baskets_returned") == i + 1, "stacked basket %d" % i)
+	check(Story.has(&"task:n_baskets"), "basket task ticked")
 	# customers: each walks in and waits at the till; scan their things, then take payment
 	for c in 2:
 		var k := c + 1
 		await _wait(func() -> bool: return Story.has(StringName("cust%d_waiting" % k)), 90.0)
 		check(Story.has(StringName("cust%d_waiting" % k)), "customer %d comes to the till" % k)
+		# they say something; Haru picks a reply (the second option). If the test got there late the
+		# choice has already picked its default by itself, which is fine too.
+		var hud := tree.get_first_node_in_group(&"jh_hud") as JHHud
+		var opts := ["bag", "warm", "quiet"] if k == 1 else ["alone", "lie", "why"]
+		var said_any := func() -> String:
+			for o: String in opts:
+				if Story.has(StringName("cust%d_said_%s" % [k, o])):
+					return o
+			return ""
+		await _wait(func() -> bool: return hud != null and (hud.is_choosing() or said_any.call() != ""), 10.0)
+		if hud != null and hud.is_choosing():
+			hud.choose(1)
+		var said: String = said_any.call()
+		check(said != "", "customer %d got a reply (%s)" % [k, said])
+		await _wait(func() -> bool: return Story.has(StringName("beat:cust%d_re_%s" % [k, said])), 6.0)
+		check(Story.has(StringName("beat:cust%d_re_%s" % [k, said])), "customer %d answers the reply" % k)
 		var n := 3 if k == 1 else 2
 		for i in n:
 			var sc := root.get_node("Scan%d_%d" % [k, i]) as Node3D
@@ -141,6 +229,29 @@ func _night_shift() -> void:
 		await _wait(func() -> bool: return Story.has(StringName("cust%d_gone" % k)), 30.0)
 		check(Story.has(StringName("cust%d_gone" % k)), "customer %d leaves" % k)
 	check(Story.has(&"task:n_customers"), "customers task ticked")
+
+
+## Look at the held item's glowing home spot and right click to put it back.
+func _put_back_held(it: JHInteractor) -> void:
+	var gb: AABB = (it.carried as JHCarryable).ghost_bounds()
+	var c := gb.get_center()
+	_put(Vector3(c.x, 0.05, c.z + 0.8))
+	await physics_frames(3)
+	var head := player.get(&"head") as Node3D
+	var to := c - head.global_position
+	player.rotation.y = atan2(-to.x, -to.z)
+	head.rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
+	await physics_frames(3)
+	var ev := InputEventAction.new()
+	ev.action = &"cancel"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await frames(3)
+	ev = InputEventAction.new()
+	ev.action = &"cancel"
+	ev.pressed = false
+	Input.parse_input_event(ev)
+	await frames(2)
 
 
 ## Stand at `stand`, look at `body`, check the dot is on something, then press E (or hold, or hold and scrub).

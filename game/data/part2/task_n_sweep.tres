@@ -12,4 +12,5 @@ done_flags = PackedStringArray()
 done_counts = {
 "floor_swept": 3
 }
+pooled = true
 hint_targets = PackedStringArray("Dirt0|carry:broom|hide:dirt0_clean", "Dirt1|carry:broom|hide:dirt1_clean", "Dirt2|carry:broom|hide:dirt2_clean", "Broom|nocarry")

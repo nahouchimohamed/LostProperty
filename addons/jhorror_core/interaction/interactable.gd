@@ -11,6 +11,8 @@ extends Node
 signal used(actor: Node)
 signal hold_progress(p: float)
 signal hold_cancelled
+## Every MASH press and SCRUB stroke.
+signal pulsed
 ## TIMING: held too long (overfilled) or let go too early.
 signal failed
 
@@ -34,6 +36,11 @@ enum Mode { TAP, HOLD, SCRUB, TIMING, MASH }
 @export var fail_sound: AudioStream
 ## Sent through EventBus.event on every MASH press / SCRUB stroke (e.g. "hud_splash").
 @export var pulse_event: StringName = &""
+## SCRUB/HOLD: stopping halfway keeps the work done so far (a half-swept patch stays half swept).
+@export var keep_progress: bool = false
+
+## Work kept from an earlier, unfinished try (see keep_progress).
+var kept_progress: float = 0.0
 
 @export_group("Action visuals")
 ## A small scene shown in the player's hand while the action runs (a sponge, a toothbrush).
@@ -160,6 +167,7 @@ func cancel_hold() -> void:
 
 
 func pulse() -> void:
+	pulsed.emit()
 	if pulse_event != &"":
 		EventBus.event.emit(pulse_event, {"source": self})
 	if pulse_sound != null and _pulse_player != null:

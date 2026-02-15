@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_kkrx1"]
+
+[resource]
+script = ExtResource("1_kkrx1")
+id = &"n_baskets"
+title_key = &"task_n_baskets"
+order = 10
+visible_after_flags = PackedStringArray("clocked_in")
+done_flags = PackedStringArray()
+done_counts = {
+"baskets_returned": 3
+}
+pooled = true
+hint_targets = PackedStringArray("BasketStackUse|carry:basket", "StrayBasket0|nocarry", "StrayBasket1|nocarry", "StrayBasket2|nocarry")

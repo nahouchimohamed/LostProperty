@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_rjfm7"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_06uxh"]
+
+[sub_resource type="Resource" id="Resource_fut27"]
+script = ExtResource("1_rjfm7")
+style = 1
+speaker_key = &"speaker_customer"
+text_key = &"c2_re_lie"
+show_japanese = true
+duration = 3.6
+
+[resource]
+script = ExtResource("2_06uxh")
+id = &"cust2_re_lie"
+require_flags = PackedStringArray("cust2_said_lie")
+forbid_flags = PackedStringArray()
+delay_seconds = 1.8
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_fut27")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

@@ -1,0 +1,55 @@
+{
+ "type": 2,
+ "name": "Metal Stool 02",
+ "categories": [
+  "collection: project_lighthouse",
+  "furniture",
+  "seating"
+ ],
+ "tags": [
+  "wooden",
+  "metal frame",
+  "industrial",
+  "small",
+  "workshop",
+  "round"
+ ],
+ "description": "Free 4k model. Small industrial stool with a worn round wooden seat, rusted tubular metal legs, circular foot ring and rubber caps.",
+ "authors": {
+  "Ulan Cabanilla": "All"
+ },
+ "donated": true,
+ "social_post_pending": false,
+ "polycount": 6532,
+ "dimensions": [
+  448.09985160827637,
+  473.0903208255768,
+  458.12273025512695
+ ],
+ "date_published": 1774343758,
+ "staging": null,
+ "category_id": "302a40f3-e544-5721-b63b-ca3574e9975a",
+ "category": "Furniture/Seating/Stools & Bar Seating",
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "condition": [
+   "rusted"
+  ],
+  "material": [
+   "wood",
+   "metal",
+   "rubber"
+  ]
+ },
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "img_version": "d8ea3a95",
+ "texel_density": 10329.91662445567,
+ "files_hash": "29a398d96185a14754014ab69c60629baecb5aed",
+ "download_count": 2109,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/metal_stool_02.png?width=256&height=256&format=webp&v=d8ea3a95"
+}

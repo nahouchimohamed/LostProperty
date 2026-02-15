@@ -72,6 +72,23 @@ func _still_near(t: Node) -> bool:
 	return (-cam.global_transform.basis.z).angle_to(to.normalized()) < deg_to_rad(35.0)
 
 
+## True when the view points at the glowing spot the carried item came from (within reach).
+func aiming_home() -> bool:
+	if carried == null or not carried.has_method(&"has_ghost") or not carried.has_ghost():
+		return false
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	var b: AABB = carried.ghost_bounds()
+	var to := b.get_center() - cam.global_position
+	var fwd := -cam.global_transform.basis.z
+	var along := to.dot(fwd)
+	if along <= 0.0 or to.length() > reach + 0.9:
+		return false
+	var r := maxf(b.size.length() * 0.5, 0.12) + 0.05
+	return (to - fwd * along).length() < r
+
+
 func _find_target() -> Node:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
@@ -133,6 +150,11 @@ func _process(delta: float) -> void:
 
 	var text := ""
 	var progress := -1.0
+	var home := carried != null and enabled and target == null and aiming_home()
+	if carried != null and carried.has_method(&"set_ghost_aimed"):
+		carried.set_ghost_aimed(home)
+	if home:
+		text = tr(&"prompt_put_back")
 	if target != null and enabled:
 		text = String(target.call(&"prompt_text"))
 		if target is JHInteractable:
@@ -168,10 +190,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"cancel"):
 		if _hold_active:
 			_cancel_hold()
-		elif carried != null:
+		elif carried != null and aiming_home():
 			var c := carried
 			carried = null
 			c.return_home()
+		elif carried != null:
+			EventBus.thought_requested.emit(&"thought_put_back_where", 2.5)
 		get_viewport().set_input_as_handled()
 
 
@@ -190,7 +214,7 @@ func _press() -> void:
 		else:
 			_hold_target = it
 			_hold_active = true
-			_hold_progress = 0.0
+			_hold_progress = it.kept_progress if it.keep_progress else 0.0
 			_scrub_motion = 0.0
 			it.start_hold_feedback()
 			_begin_action_visuals(it)
@@ -332,7 +356,10 @@ func _finish_hold() -> void:
 func _cancel_hold() -> void:
 	_end_action_visuals()
 	if _hold_target != null:
-		(_hold_target as JHInteractable).cancel_hold()
+		var ht := _hold_target as JHInteractable
+		if ht.keep_progress:
+			ht.kept_progress = clampf(_hold_progress, 0.0, 0.99)
+		ht.cancel_hold()
 	if carried != null and carried.has_method(&"on_scrub_cancel"):
 		carried.call(&"on_scrub_cancel")
 	_hold_active = false

@@ -81,4 +81,6 @@ func fire(b: JHStoryBeat) -> void:
 		EventBus.line_requested.emit(line)
 	for e: String in b.emit_events:
 		EventBus.event.emit(StringName(e), {"beat": b.id})
+	if b.choice != null:
+		EventBus.choice_requested.emit(b.choice)
 	beat_fired.emit(b.id)

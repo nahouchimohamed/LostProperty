@@ -16,6 +16,10 @@ signal objectives_changed
 signal line_requested(line: Resource)
 ## A queued line has just appeared on screen and stays for `duration` seconds (voices, mouth movement).
 signal line_started(line: Resource, duration: float)
+## A JHChoice to show once the current lines have played.
+signal choice_requested(choice: Resource)
+## The player picked option `index` of a JHChoice.
+signal choice_made(choice: Resource, index: int)
 ## Ask the UI to show a short inner thought by translation key.
 signal thought_requested(text_key: StringName, duration: float)
 ## Ask the UI to show a small English translation for a Japanese text key.

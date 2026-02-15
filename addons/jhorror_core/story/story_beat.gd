@@ -22,3 +22,5 @@ extends Resource
 @export var set_flags: PackedStringArray = []
 ## EventBus events emitted when the beat fires (scene nodes react to them).
 @export var emit_events: PackedStringArray = []
+## Offered to the player after the lines (JHChoice).
+@export var choice: Resource

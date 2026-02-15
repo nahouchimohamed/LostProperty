@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_tagci"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_441v2"]
+
+[sub_resource type="Resource" id="Resource_0uvkp"]
+script = ExtResource("1_tagci")
+text_key = &"c1_re_quiet"
+duration = 3.0
+
+[resource]
+script = ExtResource("2_441v2")
+id = &"cust1_re_quiet"
+require_flags = PackedStringArray("cust1_said_quiet")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.8
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_0uvkp")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

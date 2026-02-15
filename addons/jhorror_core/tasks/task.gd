@@ -13,6 +13,9 @@ extends Resource
 @export var done_counts: Dictionary = {}
 ## Optional tasks are listed but not needed to finish.
 @export var optional: bool = false
+## A job from the night's pool: it only counts (and shows) on nights a JHJobDraw picked it,
+## which sets the flag "job:<id>".
+@export var pooled: bool = false
 ## Where the on-screen objective marker points, step by step. Each entry is a node name, then
 ## optional rules separated by "|":  hide:flag1,flag2 (skip once any is set),
 ## carry:tag (only while carrying that item), nocarry (only with empty hands),
@@ -22,7 +25,12 @@ extends Resource
 
 
 func is_visible_now() -> bool:
-	return Story.has_all(visible_after_flags)
+	return is_active() and Story.has_all(visible_after_flags)
+
+
+## False for a pooled job that was not drawn tonight.
+func is_active() -> bool:
+	return not pooled or Story.has(StringName("job:%s" % id))
 
 
 func is_done() -> bool:

@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/ceiling_interior/ceiling_interior_diffuse_1k.jpg" id="1_g3kal"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/ceiling_interior/ceiling_interior_nor_gl_1k.jpg" id="2_gf5uj"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/ceiling_interior/ceiling_interior_rough_1k.jpg" id="3_fkr3y"]
+
+[resource]
+resource_name = "m_staff_ceiling_t"
+cull_mode = 2
+albedo_color = Color(0.8, 0.82, 0.78, 1)
+albedo_texture = ExtResource("1_g3kal")
+roughness_texture = ExtResource("3_fkr3y")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_gf5uj")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
