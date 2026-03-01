@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/assets/polypizza/sponge/sponge.glb" id="1_6l81d"]
 
-[node name="sponge_tool" type="Node3D" unique_id=2097289574]
+[node name="sponge_tool" type="Node3D" unique_id=568598500]
 
 [node name="Model" type="Node3D" parent="." unique_id=1568350853 instance=ExtResource("1_6l81d")]
 transform = Transform3D(2.8128835e-07, 0, 0, 0, 2.8128835e-07, 0, 0, 0, 2.8128835e-07, 0.14102706, -0.12115819, -0.108398914)

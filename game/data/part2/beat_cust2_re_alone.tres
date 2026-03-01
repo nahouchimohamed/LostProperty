@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_drwux"]
 script = ExtResource("1_m8lup")
 style = 1
-speaker_key = &"speaker_customer"
+speaker_key = &"speaker_customer_f"
 text_key = &"c2_re_alone"
 show_japanese = true
 duration = 4.2

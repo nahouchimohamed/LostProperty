@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="JHVoice" format=3]
+
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_hum_00.wav" id="1_5nbn2"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_hum_01.wav" id="2_unnwh"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_hum_02.wav" id="3_jg7lk"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_00.wav" id="4_174t1"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_01.wav" id="5_dshg0"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_02.wav" id="6_7ruh6"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_03.wav" id="7_852nb"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_04.wav" id="8_5uads"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_05.wav" id="9_5tdv6"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_06.wav" id="10_fac4h"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_07.wav" id="11_io01j"]
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/voice.gd" id="12_pyln7"]
+
+[resource]
+script = ExtResource("12_pyln7")
+speaker_key = &"speaker_sonoda"
+clips = Array[AudioStream]([ExtResource("1_5nbn2"), ExtResource("2_unnwh"), ExtResource("3_jg7lk"), ExtResource("4_174t1"), ExtResource("5_dshg0"), ExtResource("6_7ruh6"), ExtResource("7_852nb"), ExtResource("8_5uads"), ExtResource("9_5tdv6"), ExtResource("10_fac4h"), ExtResource("11_io01j")])
+pitch_min = 0.9
+pitch_max = 1.0
+volume_db = -5.0
+gap = 0.2
+talk_share = 0.9

@@ -131,7 +131,8 @@ thought_date_ok,Still in date.,まだ大丈夫。,needs_native_review
 thought_expired,Yesterday's date. This one goes in the bin.,昨日の日付。これは廃棄だ。,needs_native_review
 thought_shift_start,Right. The list.,さて、リストをやろう。,needs_native_review
 thought_shift_done,That's the list done. The night's barely started.,リストは終わり。夜はまだ始まったばかりだ。,needs_native_review
-speaker_customer,Customer,お客様,needs_native_review
+speaker_customer_m,Customer,お客様,needs_native_review
+speaker_customer_f,Customer,お客様,needs_native_review
 cust1_hello,"Just these, please.",これ、お願いします。,needs_native_review
 cust1_bye,Thanks.,どうも。,needs_native_review
 cust2_hello,...You're on your own tonight?,……今夜はひとりなんですか？,needs_native_review

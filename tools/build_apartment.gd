@@ -551,6 +551,10 @@ func _model() -> void:
 		mi.global_transform = bed_xf * mi.global_transform
 	for mi: MeshInstance3D in tv_parts:
 		mi.global_position += Vector3(0, 0, -0.2)
+	# the tall shelf beside the TV rack: back against the wall so the moved rack no longer cuts into it
+	for mi: MeshInstance3D in _mesh_nodes():
+		if String(mi.name) == "Object_13":
+			mi.global_position += Vector3(0, 0, -0.14)
 	# sofa against the west wall, so the middle of the room is free to walk through
 	for mi: MeshInstance3D in sofa_parts:
 		mi.global_position += Vector3(-0.77, 0, 0)
@@ -869,7 +873,7 @@ func _props() -> void:
 	fit(p, PP + "book_stack/book_stack.glb", "Books", Vector3(-9.33, 0.75, -0.12), 0.24, 80.0)
 	fit(p, PP + "tissue_box/tissue_box.glb", "Tissues", Vector3(-8.93, 0.75, -1.12), 0.22, 0.0)
 	fit(p, PP + "house_plant/house_plant.glb", "BalconyPlant", Vector3(-6.95, 0.02, 1.0), 0.5, 0.0, 1)
-	fit(p, PP + "trash_can/trash_can.glb", "Bin", Vector3(-6.92, 0.0, -3.8), 0.32, 0.0, 1)
+	fit(p, PP + "trash_can/trash_can.glb", "Bin", Vector3(-7.85, 0.0, -3.78), 0.32, 0.0, 1)  # beside the box, clear of the shelf
 	# genkan
 	fit(p, PP + "closed_umbrella/closed_umbrella.glb", "Umbrella", Vector3(-7.25, 0.0, -7.82), 0.8, 0.0, 1, null, "", Vector3(0, 0, 12))
 	fit(p, PP + "slippers/slippers.glb", "Slippers", Vector3(-8.0, 0.0, -6.9), 0.28, 90.0)
@@ -1055,11 +1059,11 @@ func _chores() -> Node3D:
 			dark.roughness = 0.4
 			for mi: Node in v.find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).material_override = dark
-	var rack := prop(dish, rack_path, "Rack", Vector3(-6.92, 0.92, -6.0), 90.0)
+	var rack := prop(dish, rack_path, "Rack", Vector3(-6.92, 0.85, -6.0), 90.0)  # its feet on the counter top (0.92)
 	lvl.set_editable_instance(rack, true)
 	for mi: Node in rack.find_children("*", "MeshInstance3D", true, false):
 		(mi as Node3D).visible = String(mi.name).begins_with("DishRack")
-	var rb := use_body(dish, "RackUse", Vector3(-6.92, 1.04, -6.0), Vector3(0.36, 0.24, 0.44))
+	var rb := use_body(dish, "RackUse", Vector3(-6.92, 0.98, -6.0), Vector3(0.36, 0.24, 0.44))
 	var slots := [Vector3(-6.92, 0.95, -6.14), Vector3(-6.92, 0.95, -6.06), Vector3(-6.92, 0.95, -5.98), Vector3(-6.84, 0.95, -5.86), Vector3(-7.0, 0.95, -5.86)]
 	var rots := [Vector3(0, 0, 75), Vector3(0, 0, 75), Vector3(0, 0, 75), Vector3.ZERO, Vector3.ZERO]
 	for i in slots.size():

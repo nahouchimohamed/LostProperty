@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="JHVoice" format=3]
+
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_hum_00.wav" id="1_u5n6r"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_hum_01.wav" id="2_v7yhr"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_hum_02.wav" id="3_2gr3y"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_00.wav" id="4_4oi1i"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_01.wav" id="5_g3oyi"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_02.wav" id="6_nn6u7"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_03.wav" id="7_fw5ln"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_04.wav" id="8_dr6qj"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_05.wav" id="9_70csa"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_06.wav" id="10_xlttc"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/sasaki/sasaki_mumble_07.wav" id="11_wtiry"]
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/voice.gd" id="12_ci2t7"]
+
+[resource]
+script = ExtResource("12_ci2t7")
+speaker_key = &"speaker_sasaki"
+clips = Array[AudioStream]([ExtResource("1_u5n6r"), ExtResource("2_v7yhr"), ExtResource("3_2gr3y"), ExtResource("4_4oi1i"), ExtResource("5_g3oyi"), ExtResource("6_nn6u7"), ExtResource("7_fw5ln"), ExtResource("8_dr6qj"), ExtResource("9_70csa"), ExtResource("10_xlttc"), ExtResource("11_wtiry")])
+pitch_min = 0.96
+volume_db = -10.0
+gap = 0.06

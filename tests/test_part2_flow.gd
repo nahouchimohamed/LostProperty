@@ -330,6 +330,41 @@ func test_stairs_and_route_walkable() -> void:
 	await physics_frames(5)
 	await _walk_to(Vector3(8.7, 0, -33.0), 5.0)
 	check(player.global_position.z < -32.2, "walked through the staff doorway (z %.2f)" % player.global_position.z)
+	# along the corridor, through the office door and up to the time clock, all on foot
+	await _walk_to(Vector3(9.78, 0, -33.4), 4.0)
+	await _walk_to(Vector3(9.78, 0, -35.2), 4.0)
+	check(player.global_position.z < -34.6, "walked through the office door into the office (z %.2f)" % player.global_position.z)
+	await _walk_to(Vector3(10.6, 0, -35.6), 4.0)
+	check(player.global_position.distance_to(Vector3(10.6, player.global_position.y, -35.6)) < 0.5, "walked up to the time clock (at %s)" % player.global_position)
+	await _walk_to(Vector3(9.78, 0, -35.2), 4.0)
+	await _walk_to(Vector3(9.78, 0, -33.2), 4.0)
+	check(player.global_position.z > -33.6, "walked back out of the office (z %.2f)" % player.global_position.z)
+	tree.current_scene.queue_free()
+	await frames(2)
+
+
+func test_people_murmur_when_they_talk() -> void:
+	Story.reset()
+	tree.change_scene_to_file(SCENE)
+	await frames(3)
+	lvl = tree.current_scene
+	var talk := lvl.get_node_or_null("TalkSounds") as JHTalkSounds
+	check(talk != null, "the level has the murmur voices")
+	if talk == null:
+		return
+	for sp: StringName in [&"speaker_sasaki", &"speaker_customer_m", &"speaker_customer_f", &"speaker_kuroda", &"speaker_sonoda"]:
+		var v := talk.voice_for(sp)
+		check(v != null and v.clips.size() >= 8, "%s has their own murmur voice" % sp)
+	check(talk.voice_for(&"speaker_customer_m") != talk.voice_for(&"speaker_customer_f"), "the two customers sound different")
+	var line := JHDialogueLine.new()
+	line.speaker_key = &"speaker_sasaki"
+	line.text_key = &"cust1_hello"
+	line.style = JHDialogueLine.Style.SPEECH
+	EventBus.line_started.emit(line, 2.0)
+	await frames(3)
+	check(talk.is_talking(), "Sasaki murmurs while his line is up")
+	await _wait(func() -> bool: return not talk.is_talking(), 4.0)
+	check(not talk.is_talking(), "and stops after it")
 	tree.current_scene.queue_free()
 	await frames(2)
 

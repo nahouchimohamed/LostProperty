@@ -234,6 +234,7 @@ func _build() -> void:
 	_back_corridor()
 	_lights_and_env()
 	_sounds2()
+	_talk_voices()
 	var people := _people()
 	_zones2()
 	_night_shift(people)
@@ -311,12 +312,14 @@ func _mats2() -> void:
 	lit.emission = Color(1.0, 0.78, 0.45)
 	lit.emission_energy_multiplier = 1.3
 	_window_lit = mat2("m_window_lit", lit) as StandardMaterial3D
+	# a drawn curtain with a lamp far behind it: barely lit, warm (it used to be a green TV glow,
+	# which read as flat green squares on the houses)
 	var cur := StandardMaterial3D.new()
-	cur.albedo_color = Color(0.2, 0.22, 0.2)
+	cur.albedo_color = Color(0.09, 0.075, 0.065)
 	cur.emission_enabled = true
-	cur.emission = Color(0.55, 0.75, 0.65)
-	cur.emission_energy_multiplier = 0.35
-	_window_curtain = mat2("m_window_tv", cur) as StandardMaterial3D
+	cur.emission = Color(0.55, 0.36, 0.22)
+	cur.emission_energy_multiplier = 0.12
+	_window_curtain = mat2("m_window_curtain", cur) as StandardMaterial3D
 	# the shop
 	m2["shop_floor"] = pbr2("m_shop_floor", PH + "long_white_tiles/", "long_white_tiles", 0.6, Color(0.8, 0.82, 0.8))
 	m2["shop_ceiling"] = mat2("m_shop_ceiling", pbr2("m_shop_ceiling_t", PH + "ceiling_interior/", "ceiling_interior", 1.0, Color(0.95, 0.96, 0.95)))
@@ -495,7 +498,7 @@ func retexture(model: Node3D) -> void:
 			var m: Material = null
 			if key in ["color-window", "C-Window"]:
 				var h := absi(hash(String(mi.name) + str(si))) % 100
-				m = _window_lit if h < 12 else (_window_curtain if h < 20 else _window_dark)
+				m = _window_lit if h < 8 else (_window_curtain if h < 16 else _window_dark)  # a late night: most rooms dark
 			elif key == "Emissive" or key == "color_yellow":
 				m = null
 			elif key in ["galvanize_gate", "metal-Grey", "M-darkGrey"]:
@@ -786,6 +789,40 @@ func walk_collision(parent: Node, nm: String, model: Node3D, lo: float = 0.3, hi
 	b.add_child(cs)
 	add(parent, b, nm)
 	return faces.size() / 3
+
+
+## Murmur voices: while a character's subtitle is up they mumble wordlessly (clips made by
+## tools/make_murmurs.py). Each voice: speaker, lowest and highest pitch, loudness, gap between clips,
+## share of the line spent talking, and whether it comes through a phone.
+func _talk_voices() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DATA2 + "voices"))
+	var setup := {
+		"sasaki": [&"speaker_sasaki", 0.96, 1.05, -10.0, 0.06, 0.75, false],
+		"customer_m": [&"speaker_customer_m", 0.95, 1.03, -11.0, 0.08, 0.7, false],
+		"customer_f": [&"speaker_customer_f", 0.97, 1.05, -12.0, 0.08, 0.7, false],
+		"kuroda": [&"speaker_kuroda", 0.97, 1.03, -6.0, 0.05, 0.8, true],
+		"sonoda": [&"speaker_sonoda", 0.9, 1.0, -5.0, 0.2, 0.9, false],
+	}
+	var voices: Array = []
+	for nm: String in setup:
+		var c: Array = setup[nm]
+		var v: Resource = load("res://addons/jhorror_core/audio/voice.gd").new()
+		v.set(&"speaker_key", c[0])
+		var clips: Array[AudioStream] = []
+		var folder := "res://game/assets/made_here/murmurs/%s/" % nm
+		for f: String in DirAccess.get_files_at(folder):
+			if f.ends_with(".wav"):
+				clips.append(load(folder + f) as AudioStream)
+		v.set(&"clips", clips)
+		v.set(&"pitch_min", c[1])
+		v.set(&"pitch_max", c[2])
+		v.set(&"volume_db", c[3])
+		v.set(&"gap", c[4])
+		v.set(&"talk_share", c[5])
+		v.set(&"phone", c[6])
+		voices.append(save_res(v, DATA2 + "voices/voice_%s.tres" % nm))
+		print("voice ", nm, ": ", clips.size(), " clips")
+	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/audio/talk_sounds.gd", {"voices": voices}), "TalkSounds")
 
 
 ## Japanese buildings for the street (CC BY, see docs/ASSETS.md). Each entry: model, the point its centre
@@ -1409,7 +1446,7 @@ func _staff_room(b: Node3D) -> void:
 	fit(r, PH + "clipboard/clipboard.gltf", "Clipboard", Vector3(10.95, top, SR_Z0 + 0.62), 0.32, 170.0, 2)
 	fit(r, PH + "binder_notebook/binder_notebook.gltf", "Binder", Vector3(9.95, top, SR_Z0 + 0.82), 0.3, 160.0, 0)
 	fit(r, PH + "vintage_stapler/vintage_stapler.gltf", "Stapler", Vector3(11.35, top, SR_Z0 + 0.78), 0.2, 120.0, -1)
-	fit(r, PH + "plastic_thermos/plastic_thermos.gltf", "Thermos", Vector3(9.75, top, SR_Z0 + 0.5), 0.3, 30.0, 1)
+	fit(r, PH + "plastic_thermos/plastic_thermos.gltf", "Thermos", Vector3(9.92, top, SR_Z0 + 0.33), 0.3, 30.0, 1)
 	fit(r, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(10.62, top, SR_Z0 + 0.3), 0.15, 200.0, 1)
 	_radio(r, Vector3(11.25, top, SR_Z0 + 0.4))
 	var ch := fit(r, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(10.6, 0, SR_Z0 + 1.35), 0.82, 10.0, 1)
@@ -1470,6 +1507,9 @@ func _staff_door(r: Node3D) -> void:
 	var body := AnimatableBody3D.new()
 	body.collision_layer = L_WALL
 	body.collision_mask = 0
+	# follow the hinge as it turns: with physics sync on, the body stayed where the closed door is
+	# and blocked the open doorway
+	body.sync_to_physics = false
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(w, 2.08, 0.06)
@@ -2140,29 +2180,29 @@ func _systems2(people: Dictionary) -> void:
 		beat2("alone", {"require_flags": PackedStringArray(["sasaki_gone"]), "delay_seconds": 2.5, "set_flags": PackedStringArray(["shift_started"]),
 			"lines": [_line(0, "thought_alone", "", false, 0.0, null, 4.0), _line(0, "thought_shift_start", "", false, 0.5, null, 3.5)]}),
 		beat2("cust1_hello", {"require_flags": PackedStringArray(["cust1_waiting"]), "delay_seconds": 0.3,
-			"lines": [_line(1, "cust1_hello", "speaker_customer", true, 0.0, null, 3.0)],
+			"lines": [_line(1, "cust1_hello", "speaker_customer_m", true, 0.0, null, 3.0)],
 			"choice": _choice2("cust1", [["c1_opt_bag", "cust1_said_bag", "c1_say_bag"], ["c1_opt_warm", "cust1_said_warm", "c1_say_warm"],
 				["c1_opt_quiet", "cust1_said_quiet", ""]])}),
 		beat2("cust1_re_bag", {"require_flags": PackedStringArray(["cust1_said_bag"]), "delay_seconds": 1.6,
-			"lines": [_line(1, "c1_re_bag", "speaker_customer", true, 0.0, null, 2.6)]}),
+			"lines": [_line(1, "c1_re_bag", "speaker_customer_m", true, 0.0, null, 2.6)]}),
 		beat2("cust1_re_warm", {"require_flags": PackedStringArray(["cust1_said_warm"]), "delay_seconds": 1.6,
-			"lines": [_line(1, "c1_re_warm", "speaker_customer", true, 0.0, null, 3.2)]}),
+			"lines": [_line(1, "c1_re_warm", "speaker_customer_m", true, 0.0, null, 3.2)]}),
 		beat2("cust1_re_quiet", {"require_flags": PackedStringArray(["cust1_said_quiet"]), "delay_seconds": 0.8,
 			"lines": [_line(0, "c1_re_quiet", "", false, 0.0, null, 3.0)]}),
 		beat2("cust1_bye", {"require_flags": PackedStringArray(["cust1_paid"]), "delay_seconds": 0.4,
-			"lines": [_line(1, "cust1_bye", "speaker_customer", true, 0.0, null, 2.4)]}),
+			"lines": [_line(1, "cust1_bye", "speaker_customer_m", true, 0.0, null, 2.4)]}),
 		beat2("cust2_hello", {"require_flags": PackedStringArray(["cust2_waiting"]), "delay_seconds": 0.3,
-			"lines": [_line(1, "cust2_hello", "speaker_customer", true, 0.0, null, 3.6)],
+			"lines": [_line(1, "cust2_hello", "speaker_customer_f", true, 0.0, null, 3.6)],
 			"choice": _choice2("cust2", [["c2_opt_yes", "cust2_said_alone", "c2_say_yes"], ["c2_opt_lie", "cust2_said_lie", "c2_say_lie"],
 				["c2_opt_why", "cust2_said_why", "c2_say_why"]])}),
 		beat2("cust2_re_alone", {"require_flags": PackedStringArray(["cust2_said_alone"]), "delay_seconds": 1.8,
-			"lines": [_line(1, "c2_re_alone", "speaker_customer", true, 0.0, null, 4.2)]}),
+			"lines": [_line(1, "c2_re_alone", "speaker_customer_f", true, 0.0, null, 4.2)]}),
 		beat2("cust2_re_lie", {"require_flags": PackedStringArray(["cust2_said_lie"]), "delay_seconds": 1.8,
-			"lines": [_line(1, "c2_re_lie", "speaker_customer", true, 0.0, null, 3.6)]}),
+			"lines": [_line(1, "c2_re_lie", "speaker_customer_f", true, 0.0, null, 3.6)]}),
 		beat2("cust2_re_why", {"require_flags": PackedStringArray(["cust2_said_why"]), "delay_seconds": 1.8,
-			"lines": [_line(1, "c2_re_why", "speaker_customer", true, 0.0, null, 4.4)]}),
+			"lines": [_line(1, "c2_re_why", "speaker_customer_f", true, 0.0, null, 4.4)]}),
 		beat2("cust2_bye", {"require_flags": PackedStringArray(["cust2_paid"]), "delay_seconds": 0.8,
-			"lines": [_line(1, "cust2_bye", "speaker_customer", true, 0.0, null, 2.6)]}),
+			"lines": [_line(1, "cust2_bye", "speaker_customer_f", true, 0.0, null, 2.6)]}),
 		beat2("shift_done", {"require_flags": PackedStringArray(["part2_tasks_done", "cust2_gone"]), "delay_seconds": 2.0, "emit_events": PackedStringArray(["part2_end"]),
 			"lines": [_line(0, "thought_shift_done", "", false, 0.0, null, 4.5)]}),
 	]
