@@ -833,7 +833,7 @@ func _japanese_town(s: Node3D) -> Array[AABB]:
 	var sf := "res://game/assets/sketchfab/"
 	var homes: Array = [
 		["Home1", sf + "japanese_residential_home_01/scene.gltf", Vector2(-19.0, -2.0), 0.01, Vector3.ZERO],
-		["Home2", sf + "japanese_residential_home_02/scene.gltf", Vector2(-19.0, 12.0), 0.01, Vector3.ZERO],
+		["Home2", sf + "japanese_residential_home_02/scene.gltf", Vector2(-19.6, 12.0), 0.01, Vector3.ZERO],
 		["Home3", sf + "japanese_residential_home_03/scene.gltf", Vector2(21.2, -30.0), 0.01, Vector3(-2.174, 0, -2.394)],
 		["Home4", sf + "japanese_residential_home_02/scene.gltf", Vector2(-10.0, -30.0), 0.01, Vector3.ZERO],
 		["Home5", sf + "japanese_residential_home_01/scene.gltf", Vector2(-21.0, -30.0), 0.01, Vector3.ZERO],
@@ -849,6 +849,15 @@ func _japanese_town(s: Node3D) -> Array[AABB]:
 		var b := aabb_of(model)
 		print("placed ", nm, " ", b.size.snappedf(0.1), " collision triangles ", walk_collision(town, nm + "Collision", model))
 		lots.append(b.grow(0.3))
+	# the two old tiled-roof houses you see first on leaving the yard ("PSX Japanese House", DeadFrame
+	# Studio, CC BY): one faces the yard, the other faces the side street. They replace two plain blocks.
+	for o: Array in [["OldHouseYard", Vector2(-9.95, 17.3), -90.0], ["OldHouseSide", Vector2(8.0, 15.0), 180.0]]:
+		var house := instance(town, sf + "psx_japanese_house/scene.gltf", o[0], Vector3.ZERO, o[2], 1.2)
+		var hb := aabb_of(house)
+		house.position += Vector3(o[1].x - hb.get_center().x, -hb.position.y, o[1].y - hb.get_center().z)
+		hb = aabb_of(house)
+		print("placed ", o[0], " ", hb.size.snappedf(0.1), " collision triangles ", walk_collision(town, o[0] + "Collision", house))
+		lots.append(hb.grow(0.3))
 	_corner_shop(town)
 	return lots
 
