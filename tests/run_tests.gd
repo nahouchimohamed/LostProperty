@@ -43,6 +43,10 @@ func _run() -> void:
 				continue
 			obj.set(&"tree", self)
 			obj.set(&"errors", PackedStringArray())
+			# every test starts a fresh playthrough (night 1), whatever the one before left behind
+			var story := root.get_node_or_null("Story")
+			if story != null:
+				story.call(&"new_game")
 			var r: Variant = await obj.call(mname)
 			var errs: PackedStringArray = obj.get(&"errors")
 			if errs.is_empty():

@@ -4,6 +4,9 @@ extends CanvasLayer
 
 signal restart_requested
 signal gallery_requested
+## Title screen buttons (show_title()).
+signal new_game_requested
+signal chapter_requested(index: int)
 
 @export var ui_font: Font
 @export var title_font: Font
@@ -23,6 +26,11 @@ var _status: Label
 var _end_title: Label
 var _end_buttons: VBoxContainer
 var _from_end: bool = false
+var _title_screen: Control
+var _title_box: VBoxContainer
+var _chapters: Control
+var _chapter_box: VBoxContainer
+var _from_title: bool = false
 
 
 func _ready() -> void:
@@ -36,7 +44,9 @@ func _ready() -> void:
 	_settings = _build_settings()
 	_credits = _build_credits()
 	_end = _build_end()
-	for c: Control in [_pause, _settings, _credits, _end]:
+	_title_screen = _build_title()
+	_chapters = _build_chapters()
+	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters]:
 		c.visible = false
 		_root.add_child(c)
 
@@ -125,29 +135,42 @@ func close_pause() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## True while the end screen is up.
+func is_end_screen_open() -> bool:
+	return _end.visible
+
+
 func _show(c: Control) -> void:
 	_hide_all()
 	c.visible = true
 
 
 func _hide_all() -> void:
-	for c: Control in [_pause, _settings, _credits, _end]:
+	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters]:
 		c.visible = false
 
 
 func is_open() -> bool:
-	return _pause.visible or _settings.visible or _credits.visible or _end.visible
+	return _pause.visible or _settings.visible or _credits.visible or _end.visible or _title_screen.visible \
+		or _chapters.visible
+
+
+## Where "Back" goes from settings and credits.
+func _back() -> Control:
+	if _from_title:
+		return _title_screen
+	return _end if _from_end else _pause
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause"):
 		return
 	get_viewport().set_input_as_handled()
-	if _settings.visible or _credits.visible:
-		_show(_end if _from_end else _pause)
+	if _settings.visible or _credits.visible or _chapters.visible:
+		_show(_back())
 	elif _pause.visible:
 		close_pause()
-	elif not _end.visible:
+	elif not _end.visible and not _title_screen.visible:
 		open_pause()
 
 
@@ -177,7 +200,7 @@ func _build_settings() -> Control:
 	_option(grid, &"set_subtitles", &"subtitle_size", [&"set_size_small", &"set_size_medium", &"set_size_large"])
 	_option(grid, &"set_window", &"window_mode", [&"set_window_windowed", &"set_window_fullscreen", &"set_window_borderless"])
 	_option(grid, &"set_hold", &"hold_toggle", [&"set_hold_hold", &"set_hold_toggle"])
-	_button(v, &"menu_back", func() -> void: _show(_end if _from_end else _pause))
+	_button(v, &"menu_back", func() -> void: _show(_back()))
 	return s
 
 
@@ -237,7 +260,7 @@ func _build_credits() -> Control:
 		text.add_theme_font_override(&"normal_font", ui_font)
 	text.add_theme_font_size_override(&"normal_font_size", 20)
 	v.add_child(text)
-	_button(v, &"menu_back", func() -> void: _show(_end if _from_end else _pause))
+	_button(v, &"menu_back", func() -> void: _show(_back()))
 	return s
 
 
@@ -267,8 +290,11 @@ func _build_end() -> Control:
 
 
 ## Show the title card, then the buttons after a pause.
-func show_end_screen(title_seconds: float = 3.0) -> void:
+func show_end_screen(title_seconds: float = 3.0, key: StringName = &"") -> void:
 	_from_end = true
+	_from_title = false
+	if key != &"":
+		_end_title.text = tr(key)
 	pause_allowed = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_show(_end)
@@ -278,3 +304,62 @@ func show_end_screen(title_seconds: float = 3.0) -> void:
 	t.tween_property(_end_title, "modulate:a", 1.0, 1.5)
 	t.tween_interval(title_seconds)
 	t.tween_property(_end_buttons, "modulate:a", 1.0, 1.0)
+
+
+# --- title screen ------------------------------------------------------------
+
+func _build_title() -> Control:
+	var s := _screen(0.0)
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := _vbox(s)
+	_title(v, title_key, 72)
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 60)
+	v.add_child(spacer)
+	_title_box = VBoxContainer.new()
+	_title_box.add_theme_constant_override(&"separation", 14)
+	v.add_child(_title_box)
+	return s
+
+
+func _build_chapters() -> Control:
+	var s := _screen(0.85)
+	var v := _vbox(s)
+	_title(v, &"menu_chapters", 40)
+	_chapter_box = VBoxContainer.new()
+	_chapter_box.add_theme_constant_override(&"separation", 10)
+	v.add_child(_chapter_box)
+	_button(v, &"menu_back", func() -> void: _show(_title_screen))
+	return s
+
+
+## The title screen. chapter_keys: one label key per chapter; unlocked: how many can be picked.
+func show_title(chapter_keys: Array[StringName] = [], unlocked: int = 0) -> void:
+	_from_title = true
+	pause_allowed = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	for c: Node in _title_box.get_children():
+		c.queue_free()
+	if SaveSystem.has_save():
+		_button(_title_box, &"menu_continue", func() -> void:
+			_hide_all()
+			SaveSystem.load_game())
+	_button(_title_box, &"menu_new_game", func() -> void:
+		_hide_all()
+		new_game_requested.emit())
+	if not chapter_keys.is_empty() and unlocked > 1:
+		_button(_title_box, &"menu_chapters", func() -> void: _show(_chapters))
+	_button(_title_box, &"menu_settings", func() -> void: _show(_settings))
+	_button(_title_box, &"menu_credits", func() -> void: _show(_credits))
+	_button(_title_box, &"menu_quit", func() -> void: get_tree().quit())
+	for c: Node in _chapter_box.get_children():
+		c.queue_free()
+	for i: int in chapter_keys.size():
+		var b := _button(_chapter_box, chapter_keys[i], func() -> void:
+			_hide_all()
+			chapter_requested.emit(i))
+		b.disabled = i >= unlocked
+	_show(_title_screen)
+	_title_screen.modulate.a = 0.0
+	create_tween().tween_property(_title_screen, "modulate:a", 1.0, 2.0)
+

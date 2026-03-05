@@ -50,3 +50,8 @@ mg_mash,Press repeatedly,連打する,needs_native_review
 mg_scrub,Hold and move the mouse,押したままマウスを動かす,needs_native_review
 prompt_put_back,[Right click]   Put it back,[右クリック]   元に戻す,needs_native_review
 thought_put_back_where,Where did this go? (look at the glowing spot),これ、どこにあったっけ。（光っている場所を見る）,needs_native_review
+menu_continue,Continue,続きから,needs_native_review
+menu_new_game,New Game,はじめから,needs_native_review
+menu_chapters,Nights,夜を選ぶ,needs_native_review
+cams_hint,A / D or arrows: switch camera    Esc or right click: close,A / D・矢印：カメラ切替　　Esc・右クリック：閉じる,needs_native_review
+tag_confirm,Write it,書く,needs_native_review

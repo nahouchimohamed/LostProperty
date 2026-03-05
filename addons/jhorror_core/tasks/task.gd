@@ -16,6 +16,8 @@ extends Resource
 ## A job from the night's pool: it only counts (and shows) on nights a JHJobDraw picked it,
 ## which sets the flag "job:<id>".
 @export var pooled: bool = false
+## The task only exists while all these flags are set (e.g. the night it belongs to). Empty = always.
+@export var active_if_flags: PackedStringArray = []
 ## Where the on-screen objective marker points, step by step. Each entry is a node name, then
 ## optional rules separated by "|":  hide:flag1,flag2 (skip once any is set),
 ## carry:tag (only while carrying that item), nocarry (only with empty hands),
@@ -30,6 +32,8 @@ func is_visible_now() -> bool:
 
 ## False for a pooled job that was not drawn tonight.
 func is_active() -> bool:
+	if not Story.has_all(active_if_flags):
+		return false
 	return not pooled or Story.has(StringName("job:%s" % id))
 
 

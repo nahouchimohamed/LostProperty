@@ -75,7 +75,21 @@ func now() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
+## Flags that start with this survive reset(): progress that belongs to the whole playthrough
+## (which night it is, names learned, calls answered), not to one level.
+const RUN_PREFIX := "run_"
+
+
+## Clears the level's flags (a level calls this when it starts or restarts). Run flags are kept.
 func reset() -> void:
+	for k: StringName in _flags.keys():
+		if not String(k).begins_with(RUN_PREFIX):
+			_flags.erase(k)
+			_set_time.erase(k)
+
+
+## Clears everything, run flags too: a brand new playthrough.
+func new_game() -> void:
 	_flags.clear()
 	_set_time.clear()
 
@@ -91,7 +105,7 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> void:
-	reset()
+	new_game()
 	var flags: Dictionary = d.get("flags", {})
 	var ages: Dictionary = d.get("ages", {})
 	for k: String in flags:

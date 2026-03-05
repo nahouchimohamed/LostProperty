@@ -27,6 +27,8 @@ var _values: Dictionary = {}
 
 
 func _ready() -> void:
+	# the default keys exist from the first frame, so menus work before any player is spawned
+	JHInputDefaults.ensure_actions()
 	_values = DEFAULTS.duplicate()
 	var cf := ConfigFile.new()
 	if cf.load(PATH) == OK:

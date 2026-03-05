@@ -14,6 +14,9 @@ extends Node
 @export var skip_flags: Dictionary = {}
 ## Jobs every night has, whatever is drawn.
 @export var always: PackedStringArray = []
+## If any of these flags is set when the draw happens, no job is drawn (a night with no chores);
+## every left-out job's skip_flags are still set.
+@export var skip_if_flags: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -51,6 +54,12 @@ func draw() -> void:
 	if not drawn().is_empty() or ids.is_empty():
 		return
 	var picks: Array[StringName] = []
+	if not Story.has_none(skip_if_flags):
+		for id: StringName in ids:
+			for f: String in skip_flags.get(String(id), skip_flags.get(id, PackedStringArray())):
+				Story.set_flag(StringName(f), true)
+		EventBus.objectives_changed.emit()
+		return
 	for a: String in always:
 		if StringName(a) in ids:
 			picks.append(StringName(a))

@@ -18,6 +18,7 @@ Thumbs.db
 *.tmp
 .claude/settings.local.json
 /override.cfg
+__pycache__/
 
 # art, audio, 3D models and big levels stay on the PC, not on GitHub
 *.bin

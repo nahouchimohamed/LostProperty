@@ -111,3 +111,27 @@ func _apply_player(d: Dictionary) -> void:
 		head.rotation = Vector3(float(d.get("pitch", 0.0)), 0.0, 0.0)
 	if p is CharacterBody3D:
 		(p as CharacterBody3D).velocity = Vector3.ZERO
+
+# --- progress that outlives a playthrough (nights reached, endings seen) --------
+
+const PROGRESS_PATH := "user://progress.cfg"
+## Headless runs (the tests) keep their own progress file, so they never change the player's.
+const TEST_PROGRESS_PATH := "user://progress_tests.cfg"
+
+
+func _progress_path() -> String:
+	return TEST_PROGRESS_PATH if DisplayServer.get_name() == "headless" else PROGRESS_PATH
+
+
+func set_progress(key: String, value: Variant) -> void:
+	var c := ConfigFile.new()
+	c.load(_progress_path())
+	c.set_value("progress", key, value)
+	c.save(_progress_path())
+
+
+func get_progress(key: String, default: Variant = null) -> Variant:
+	var c := ConfigFile.new()
+	if c.load(_progress_path()) != OK:
+		return default
+	return c.get_value("progress", key, default)
