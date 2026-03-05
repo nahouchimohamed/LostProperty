@@ -255,6 +255,36 @@ func label3d(parent: Node, nm: String, key: StringName, pos: Vector3, yaw: float
 	return add(parent, l, nm) as Label3D
 
 
+## A printed sign or poster: one flat face showing an image from made_here/signs (made by tools/make_signs.py),
+## seen only from the front. glow > 0 makes it a lit sign box.
+func sign_face(parent: Node, nm: String, image: String, center: Vector3, size: Vector2, yaw: float, glow: float = 0.0) -> MeshInstance3D:
+	var key := "m_sign_%s%s" % [image, "_lit" if glow > 0.0 else ""]
+	var m: StandardMaterial3D
+	if m2.has(key):
+		m = m2[key]
+	else:
+		m = StandardMaterial3D.new()
+		m.albedo_texture = load("res://game/assets/made_here/signs/%s.png" % image)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		m.roughness = 0.75
+		if glow > 0.0:
+			m.emission_enabled = true
+			m.emission_texture = m.albedo_texture
+			m.emission_energy_multiplier = glow
+		mat2(key, m)
+		m.cull_mode = BaseMaterial3D.CULL_BACK  # the back of a poster is plain paper, not mirrored print
+		m = save_res(m, DIR2 + "materials/" + key + ".tres") as StandardMaterial3D
+		m2[key] = m
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = size
+	mi.mesh = q
+	mi.material_override = m
+	mi.position = center
+	mi.rotation_degrees.y = yaw
+	return add(parent, mi, nm) as MeshInstance3D
+
+
 # ---------------------------------------------------------------------------- build
 
 func _build() -> void:
@@ -1040,21 +1070,20 @@ func _store() -> void:
 	setp(door, "radius", 2.4)
 	_marker(it_root, "StoreDoorHint", Vector3((SDOOR_X0 + SDOOR_X1) * 0.5, 1.2, ST_Z1 + 0.2), 0.0)
 	# the sign above the front
-	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
 	slab(sh, "SignBoard", Vector3(ST_X0 + 0.3, 2.3, ST_Z1 + 0.06), Vector3(ST_X1 - 0.3, 2.78, ST_Z1 + 0.16), m2["sign_green"], false)
 	var cx := (ST_X0 + ST_X1) * 0.5
-	label3d(sh, "SignText", &"store_sign", Vector3(cx, 2.54, ST_Z1 + 0.17), 0.0, 120, Color(1, 1, 1), sign_font)
+	sign_face(sh, "SignFace", "store_sign", Vector3(cx, 2.54, ST_Z1 + 0.162), Vector2(ST_X1 - ST_X0 - 0.6, 0.48), 0.0, 0.55)
 	# konbini colour bands under the sign
 	slab(sh, "StripeOrange", Vector3(ST_X0, 2.2, ST_Z1 + 0.06), Vector3(ST_X1, 2.25, ST_Z1 + 0.1), m2["stripe"], false)
 	slab(sh, "StripeBlue", Vector3(ST_X0, 2.25, ST_Z1 + 0.06), Vector3(ST_X1, 2.29, ST_Z1 + 0.1), m2["stripe2"], false)
 	# posters on the inside of the glass, readable from the street
-	var poster_font: Font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
-	var posters: Array = [[&"shop_poster_24h", ST_X0 + 0.8, Color(0.85, 0.1, 0.1)], [&"shop_poster_onigiri", ST_X0 + 2.4, Color(0.1, 0.35, 0.75)],
-		[&"shop_poster_oden", SDOOR_X1 + 0.75, Color(0.75, 0.35, 0.05)], [&"shop_poster_atm", SDOOR_X1 + 2.25, Color(0.1, 0.45, 0.2)]]
+	# printed posters taped to the inside of the glass, facing the street; from inside you see their white backs
+	var posters: Array = [["poster_24h", ST_X0 + 0.75], ["poster_onigiri", ST_X0 + 1.45],
+		["poster_oden", SDOOR_X1 + 0.6], ["poster_atm", SDOOR_X1 + 1.3]]
 	for ps: Array in posters:
-		var px: float = ps[1]
-		slab(sh, "Poster_%s" % ps[0], Vector3(px - 0.42, 1.25, ST_Z1 - 0.03), Vector3(px + 0.42, 1.9, ST_Z1 - 0.015), m2["paper"], false)
-		label3d(sh, "PosterText_%s" % ps[0], ps[0], Vector3(px, 1.58, ST_Z1 - 0.005), 0.0, 52, ps[2], poster_font)
+		var at := Vector3(ps[1], 1.32, ST_Z1 - 0.02)
+		sign_face(sh, "Poster_%s" % ps[0], ps[0], at, Vector2(0.48, 0.68), 0.0, 0.18)
+		sign_face(sh, "PosterBack_%s" % ps[0], "poster_back", at + Vector3(0, 0, -0.002), Vector2(0.48, 0.68), 180.0)
 	omni2(sh, "SignGlow", Vector3(ST_X, 2.5, ST_Z1 + 1.2), Color(0.6, 1.0, 0.9), 0.9, 4.5)
 	# the clerk's spot and the path to the back
 	_marker(markers, "ClerkCounter", _st(-290, 0, 330), 90.0)
@@ -1099,8 +1128,10 @@ func _stock(s: Node3D, col: Node3D) -> void:
 	for mi: Node in till.find_children("*", "MeshInstance3D", true, false):
 		if String(mi.name) == "Object_6":
 			(mi as Node3D).visible = false
-	# stocked shelves on the wall behind the till (in place of the model's bare grey boards)
-	for k in 7:
+	# stocked shelves on the wall behind the till (in place of the model's bare grey boards); the first bay,
+	# right behind the clerk, is the back counter instead
+	_back_counter(st, col)
+	for k in range(1, 7):
 		_wall_shelf(st, col, "WallShelf%d" % k, Vector3(ST_X0 + 0.03, 0, -24.55 - k * 0.92), 90.0, k)
 	_marker(markers, "Shot_Aisle", Vector3(6.1, 0, -25.4), 180.0)
 	_marker(markers, "Shot_Fridges", Vector3(5.9, 0, -28.9), 0.0)
@@ -1421,16 +1452,19 @@ func _shop_extension(s: Node3D, col: Node3D) -> void:
 		box_body(col, "KonbiniFridgeBody%d" % k, fb.get_center(), fb.size, L_FURN)
 		_fridge_drinks(ex, fb, 10 + k)
 	# hanging aisle signs, in Japanese
-	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
 	var hangs: Array = [[&"shop_sign_bento", Vector3(_st(-58.36, 0, 0).x, 2.25, -27.75)],
 		[&"shop_sign_noodles", Vector3(_st(144.35, 0, 0).x, 2.25, -27.75)], [&"shop_sign_noodles", Vector3(11.75, 2.25, -27.75)], [&"shop_sign_drinks", Vector3(9.45, 2.25, -27.75)],
 		[&"shop_sign_drinks", Vector3(5.7, 2.25, ST_Z0 + 1.6)]]
 	var n := 0
 	for h: Array in hangs:
 		var at: Vector3 = h[1]
-		slab(ex, "HangSign%d" % n, at + Vector3(-0.55, -0.16, -0.01), at + Vector3(0.55, 0.16, 0.01), m2["paper"], false)
-		label3d(ex, "HangText%dF" % n, h[0], at + Vector3(0, 0, 0.012), 0.0, 64, Color(0.08, 0.3, 0.55), sign_font)
-		label3d(ex, "HangText%dB" % n, h[0], at + Vector3(0, 0, -0.012), 180.0, 64, Color(0.08, 0.3, 0.55), sign_font)
+		var img := "hang_" + String(h[0]).trim_prefix("shop_sign_")
+		slab(ex, "HangSign%d" % n, at + Vector3(-0.55, -0.16, -0.008), at + Vector3(0.55, 0.16, 0.008), m2["frame"], false)
+		sign_face(ex, "HangFace%dF" % n, img, at + Vector3(0, 0, 0.0085), Vector2(1.08, 0.315), 0.0)
+		sign_face(ex, "HangFace%dB" % n, img, at + Vector3(0, 0, -0.0085), Vector2(1.08, 0.315), 180.0)
+		# two thin wires up to the ceiling
+		for wx: float in [-0.42, 0.42]:
+			slab(ex, "HangWire%d_%d" % [n, int(wx > 0)], at + Vector3(wx - 0.003, 0.16, -0.003), Vector3(at.x + wx + 0.003, 2.69, at.z + 0.003), m2["frame"], false)
 		n += 1
 
 
@@ -1457,7 +1491,7 @@ func _konbini_materials(model: Node3D) -> void:
 func _back_corridor() -> void:
 	var b := node3d(lvl, "BackCorridor")
 	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
-	label3d(b, "StaffOnly", &"staff_only_sign", Vector3((STAFF_X0 + STAFF_X1) * 0.5, 2.3, ST_Z0 + 0.005), 0.0, 36, Color(0.15, 0.15, 0.15), sign_font, false)
+	sign_face(b, "StaffOnly", "plate_staff_only", Vector3((STAFF_X0 + STAFF_X1) * 0.5, 2.3, ST_Z0 + 0.006), Vector2(0.64, 0.15), 0.0)
 	_staff_room(b)
 	# the Lost Property door at the dark end of the corridor
 	# set into the wall: only the frame's lip stands proud of the plaster
@@ -1490,8 +1524,7 @@ func _staff_room(b: Node3D) -> void:
 	slab(r, "Floor", Vector3(SR_X0, -0.01, SR_Z0), Vector3(SR_X1, 0.012, wz), mat2("m_staff_floor", pbr2("m_staff_floor_t", PH + "old_linoleum_flooring_01/", "old_linoleum_flooring_01", 1.6, Color(0.82, 0.8, 0.74))), false)
 	slab(r, "Roof", Vector3(SR_X0 - 0.12, SHOP_H, SR_Z0 - 0.12), Vector3(SR_X1 + 0.12, SHOP_H + 0.25, wz), m2["frame"])
 	_staff_door(r)
-	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
-	label3d(r, "OfficeSign", &"staff_room_sign", Vector3((SRD_X0 + SRD_X1) * 0.5, 2.3, BACK_Z + 0.005), 0.0, 34, Color(0.15, 0.15, 0.15), sign_font, false)
+	sign_face(r, "OfficeSign", "plate_office", Vector3((SRD_X0 + SRD_X1) * 0.5, 2.3, BACK_Z + 0.006), Vector2(0.4, 0.15), 0.0)
 	# time clock on the wall just inside the door, lockers along the east wall
 	var clock := fit(r, SF + "punch_clock/scene.gltf", "PunchClock", Vector3(10.95, 1.05, wz - 0.21), 0.42, 0.0, 1)
 	var cb := aabb_of(clock)
@@ -1508,12 +1541,12 @@ func _staff_room(b: Node3D) -> void:
 	var top := aabb_of(desk).end.y
 	var tv := fit(r, PH + "television_02/television_02.gltf", "SecurityMonitor", Vector3(10.2, top, SR_Z0 + 0.35), 0.38, 180.0, 1)
 	_cctv(r, tv)
+	_corner_monitor()
 	fit(r, PH + "clipboard/clipboard.gltf", "Clipboard", Vector3(10.95, top, SR_Z0 + 0.62), 0.32, 170.0, 2)
 	fit(r, PH + "binder_notebook/binder_notebook.gltf", "Binder", Vector3(9.95, top, SR_Z0 + 0.82), 0.3, 160.0, 0)
 	fit(r, PH + "vintage_stapler/vintage_stapler.gltf", "Stapler", Vector3(11.35, top, SR_Z0 + 0.78), 0.2, 120.0, -1)
 	fit(r, PH + "plastic_thermos/plastic_thermos.gltf", "Thermos", Vector3(9.92, top, SR_Z0 + 0.33), 0.3, 30.0, 1)
 	fit(r, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(10.62, top, SR_Z0 + 0.3), 0.15, 200.0, 1)
-	_radio(r, Vector3(11.25, top, SR_Z0 + 0.4))
 	var ch := fit(r, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(10.6, 0, SR_Z0 + 1.35), 0.82, 10.0, 1)
 	walk_collision(r, "ChairBody", ch, 0.05, 1.2)
 	var st := fit(r, PH + "metal_stool_02/metal_stool_02.gltf", "Stool", Vector3(12.2, 0, SR_Z0 + 1.0), 0.46, 0.0, 1)
@@ -1529,11 +1562,10 @@ func _staff_room(b: Node3D) -> void:
 	fit(r, PH + "fire_alarm/fire_alarm.gltf", "FireAlarm", Vector3(SR_X0 + 0.02, 1.35, wz - 0.5), 0.14, 90.0, 1)
 	fit(r, PH + "wall_clock/wall_clock.gltf", "OfficeClock", Vector3(10.7, 1.85, SR_Z0 + 0.03), 0.3, 0.0, 1)
 	# notices pinned on the wall above the desk: the shift rota and a reminder
-	var paper: Material = m2["paper"]
-	var notes: Array = [[&"staff_note_rota", 11.75, 1.55], [&"staff_note_rules", 12.4, 1.45]]
-	for n: Array in notes:
-		slab(r, "Paper_%s" % n[0], Vector3(n[1] - 0.25, n[2] - 0.17, SR_Z0 + 0.003), Vector3(n[1] + 0.25, n[2] + 0.17, SR_Z0 + 0.008), paper, false)
-		label3d(r, "Note_%s" % n[0], n[0], Vector3(n[1], n[2], SR_Z0 + 0.012), 0.0, 26, Color(0.12, 0.12, 0.14), sign_font, false)
+	if not mats.has("paper"):
+		mats["paper"] = m2["paper"]
+	note(r, "Note_staff_note_rota", Vector3(11.75, 1.55, SR_Z0 + 0.004), 0.0, Vector2(0.3, 0.22), &"staff_note_rota", 44, -2.0)
+	note(r, "Note_staff_note_rules", Vector3(12.35, 1.42, SR_Z0 + 0.004), 0.0, Vector2(0.3, 0.2), &"staff_note_rules", 44, 3.0)
 	omni2(r, "OfficeLight", Vector3(10.8, 2.35, (SR_Z0 + wz) * 0.5), Color(0.9, 1.0, 0.92), 0.75, 5.0, true)
 	zone2(r, "staffroom", Vector3(SR_X0, 0, SR_Z0), Vector3(SR_X1, 3, wz))
 
@@ -1618,9 +1650,28 @@ func _cctv(r: Node3D, tv: Node3D) -> void:
 	omni2(r, "CctvGlow", scr.position + Vector3(0, 0, 0.3), Color(0.6, 0.85, 0.75), 0.25, 1.6)
 
 
+## A second old monitor on the back counter, in the corner by the glass, facing the till: it shows the same
+## shop camera as the office one (one feed, two screens), so a later story beat can put something on it.
+func _corner_monitor() -> void:
+	var st := lvl.get_node("YoakeMart") as Node3D
+	var db := aabb_of(st.find_child("BackCounter", true, false) as Node3D)
+	var tv := fit(st, PH + "television_02/television_02.gltf", "CornerMonitor", Vector3(db.get_center().x, db.end.y, db.end.z - 0.3), 0.42, -90.0, 2)
+	var tb := aabb_of(tv)
+	var scr := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(tb.size.z * 0.62, tb.size.y * 0.55)
+	scr.mesh = qm
+	var feed := lvl.find_child("CctvScreen", true, false) as MeshInstance3D
+	scr.material_override = feed.material_override
+	scr.position = Vector3(tb.end.x + 0.004, tb.position.y + tb.size.y * 0.55, tb.get_center().z - 0.03)
+	scr.rotation_degrees.y = 90.0
+	add(st, scr, "CornerMonitorScreen")
+	omni2(st, "CornerMonitorGlow", scr.position + Vector3(0.3, 0, 0), Color(0.6, 0.85, 0.75), 0.5, 1.8)
+
+
 ## The old radio on the office desk: E switches it on or off; it plays calm late-night music, and a
 ## story beat can cut in with the news later (JHRadio.interrupt / EventBus "radio_interrupt").
-func _radio(r: Node3D, at: Vector3) -> void:
+func _radio(r: Node3D, at: Vector3, yaw: float = 180.0) -> void:
 	var tracks: Array[AudioStream] = []
 	for f: String in DirAccess.get_files_at(INC):
 		if f.ends_with(".mp3"):
@@ -1629,10 +1680,24 @@ func _radio(r: Node3D, at: Vector3) -> void:
 		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "switch_sound": sfx(KN + "interface_sounds/Audio/switch_002.ogg")}) as Node3D
 	radio.position = at
 	add(r, radio, "Radio")
-	var box := fit(radio, PH + "boombox/boombox.gltf", "Boombox", at, 0.42, 180.0, 0)
+	var box := fit(radio, PH + "boombox/boombox.gltf", "Boombox", at, 0.42, yaw, -1)
 	var bb := aabb_of(box)
 	var u := use_body(radio, "RadioUse", bb.get_center() - at, bb.size + Vector3(0.04, 0.04, 0.04))
 	interact(u, "Switch", {"prompt_key": &"prompt_radio_on"})
+
+
+## The clerk's back counter against the wall behind the till: a metal desk with the radio; the old CCTV
+## monitor goes on its far end later (_corner_monitor, once the camera feed exists). Kept slim so the clerk still has room to stand at the register.
+func _back_counter(st: Node3D, col: Node3D) -> void:
+	var desk := fit(st, PH + "metal_office_desk/metal_office_desk.gltf", "BackCounter", Vector3(2.5, 0, -24.3), 1.25, 90.0, 2)
+	var db := aabb_of(desk)
+	desk.global_position += Vector3(ST_X0 + 0.02 - db.position.x, 0, 0)  # back edge against the wall
+	db = aabb_of(desk)
+	walk_collision(col, "BackCounterBody", desk, 0.05, 2.0)
+	var top := db.end.y
+	var cx := db.get_center().x
+	_radio(st, Vector3(cx, top, db.position.z + 0.3), 90.0)
+	fit(st, PH + "office_notepads/office_notepads.gltf", "BackNotepads", Vector3(cx, top, db.get_center().z), 0.2, 80.0, -1)
 
 
 ## A soft-edged blotch texture for smudges and spills: noise faded out towards the edges.

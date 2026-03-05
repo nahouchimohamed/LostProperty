@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/made_here/signs/hang_bento.png" id="1_3j7bd"]
+
+[resource]
+resource_name = "m_sign_hang_bento"
+albedo_texture = ExtResource("1_3j7bd")
+roughness = 0.75
+texture_filter = 5

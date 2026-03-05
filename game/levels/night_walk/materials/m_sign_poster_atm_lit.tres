@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/made_here/signs/poster_atm.png" id="1_f1rkt"]
+
+[resource]
+resource_name = "m_sign_poster_atm_lit"
+albedo_texture = ExtResource("1_f1rkt")
+roughness = 0.75
+emission_enabled = true
+emission_energy_multiplier = 0.18
+emission_texture = ExtResource("1_f1rkt")
+texture_filter = 5

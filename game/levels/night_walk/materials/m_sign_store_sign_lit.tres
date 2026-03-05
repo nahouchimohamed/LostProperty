@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/made_here/signs/store_sign.png" id="1_gu3vp"]
+
+[resource]
+resource_name = "m_sign_store_sign_lit"
+albedo_texture = ExtResource("1_gu3vp")
+roughness = 0.75
+emission_enabled = true
+emission_energy_multiplier = 0.55
+emission_texture = ExtResource("1_gu3vp")
+texture_filter = 5

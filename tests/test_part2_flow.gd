@@ -105,14 +105,14 @@ func _night_shift() -> void:
 	await _wait(func() -> bool: return door.is_open, 2.0)
 	check(door.is_open, "and opens again")
 	await tree.create_timer(1.0).timeout
-	# the office radio: E turns it on (music plays), E again turns it off
+	# the radio on the back counter: E turns it on (music plays), E again turns it off
 	var radio := lvl.find_child("Radio", true, false) as JHRadio
 	var ru := lvl.find_child("RadioUse", true, false) as Node3D
-	await _use(it, ru, Vector3(ru.global_position.x, 0.05, ru.global_position.z + 0.85))
-	check(Story.has(&"radio_on") and radio.is_on, "the office radio switches on")
+	await _use(it, ru, Vector3(ru.global_position.x + 0.85, 0.05, ru.global_position.z))
+	check(Story.has(&"radio_on") and radio.is_on, "the radio switches on")
 	await _wait(func() -> bool: return radio.now_playing() != null, 3.0)
 	check(radio.now_playing() != null, "the radio plays music")
-	await _use(it, ru, Vector3(ru.global_position.x, 0.05, ru.global_position.z + 0.85))
+	await _use(it, ru, Vector3(ru.global_position.x + 0.85, 0.05, ru.global_position.z))
 	check(not Story.has(&"radio_on") and not radio.is_on, "and switches off again")
 	# restock: carry a box from the back to each empty shelf section and hold E on it
 	var aisle_side: Array[Vector3] = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(1, 0, 0)]
