@@ -125,20 +125,55 @@ func beat2(id: String, cfg: Dictionary) -> Resource:
 
 
 ## A reply choice: each entry is [option text key, flag it sets, Haru's spoken line key or ""].
-func _choice2(id: String, opts: Array) -> Resource:
+## One question in a conversation. Each option is [text_key, flag, lines, next choice or null].
+func _talk(id: String, opts: Array, end_flags: Array = []) -> Resource:
 	var c := res_new("res://addons/jhorror_core/dialogue/choice.gd")
 	c.set("id", StringName(id))
+	c.set("focus_group", &"customer_at_till")
+	c.set("end_flags", PackedStringArray(end_flags))
 	var list: Array[Resource] = []
 	for o: Array in opts:
 		var op := res_new("res://addons/jhorror_core/dialogue/choice_option.gd")
 		op.set("text_key", StringName(o[0]))
 		op.set("set_flags", PackedStringArray([o[1]]))
-		if String(o[2]) != "":
-			var ls: Array[Resource] = [_line(1, o[2], "speaker_haru", true, 0.0, null, 2.4)]
-			op.set("lines", ls)
+		var ls: Array[Resource] = []
+		ls.assign(o[2])
+		op.set("lines", ls)
+		op.set("next", o[3])
 		list.append(op)
 	typed_assign(c, "options", list)
 	return save_res(c, DATA2 + "choice_%s.tres" % id)
+
+
+## Haru's words, then the other person's.
+func _say(key: String, dur: float = 2.4) -> Resource:
+	return _line(1, key, "speaker_haru", true, 0.0, null, dur)
+
+
+func _cust1_talk() -> Resource:
+	var m := "speaker_customer_m"
+	var second := _talk("cust1b", [
+		["c1b_opt_who", "cust1_asked_who", [_say("c1b_say_who"), _line(1, "c1b_re_who", m, true, 0.8, null, 4.2), _line(1, "c1b_re_who2", m, true, 0.6, null, 2.4)], null],
+		["c1b_opt_why", "cust1_asked_why", [_say("c1b_say_why"), _line(1, "c1b_re_why", m, true, 0.8, null, 4.0)], null],
+		["c1b_opt_warm", "cust1_warm", [_say("c1b_say_warm"), _line(1, "c1b_re_warm", m, true, 0.8, null, 2.8)], null]])
+	return _talk("cust1", [
+		["c1a_opt_new", "cust1_said_new", [_say("c1a_say_new"), _line(1, "c1a_re_new", m, true, 0.6, null, 5.0)], second],
+		["c1a_opt_often", "cust1_said_often", [_say("c1a_say_often", 2.8), _line(1, "c1a_re_often", m, true, 0.6, null, 5.0)], second],
+		["c1a_opt_quiet", "cust1_said_quiet", [_line(0, "c1a_re_quiet", "", false, 0.3, null, 3.0), _line(1, "c1a_re_quiet2", m, true, 0.4, null, 2.8)], second]],
+		["cust1_talked"])
+
+
+func _cust2_talk() -> Resource:
+	var f := "speaker_customer_f"
+	var second := _talk("cust2b", [
+		["c2b_opt_her", "cust2_asked_her", [_say("c2b_say_her"), _line(1, "c2b_re_her", f, true, 0.8, null, 4.6)], null],
+		["c2b_opt_kuroda", "cust2_asked_kuroda", [_say("c2b_say_kuroda"), _line(1, "c2b_re_kuroda", f, true, 0.8, null, 5.0), _line(1, "c2b_re_kuroda2", f, true, 0.6, null, 2.4)], null],
+		["c2b_opt_work", "cust2_back_to_work", [_say("c2b_say_work"), _line(1, "c2b_re_work", f, true, 0.8, null, 3.4)], null]])
+	return _talk("cust2", [
+		["c2a_opt_yes", "cust2_said_alone", [_say("c2a_say_yes"), _line(1, "c2a_re_yes", f, true, 0.8, null, 4.6)], second],
+		["c2a_opt_lie", "cust2_said_lie", [_say("c2a_say_lie"), _line(1, "c2a_re_lie", f, true, 0.8, null, 4.2)], second],
+		["c2a_opt_why", "cust2_said_why", [_say("c2a_say_why"), _line(1, "c2a_re_why", f, true, 0.8, null, 4.4)], second]],
+		["cust2_talked"])
 
 
 func task2(id: String, order: int, title: String, done: Array, after: Array = [], counts: Dictionary = {}) -> Resource:
@@ -1062,6 +1097,13 @@ func _stock(s: Node3D, col: Node3D) -> void:
 # ---------------------------------------------------------------------------- Japanese konbini shelves
 
 const JCS := "res://game/assets/itch/bluepudding_konbini_free/"
+## The barcode scanner's spot on the counter, and where scanned items are put down (clerk's side).
+const SCAN_X := 3.75
+const SCAN_Z := -24.35
+const BAG_X := 3.55
+## Where the broom's head is and which way its handle runs, in the carried broom's own space (for sweeping).
+var broom_tip: Vector3 = Vector3.ZERO
+var broom_axis: Vector3 = Vector3.UP
 const YORU := "res://game/assets/itch/yoru_mart_sampler/"
 ## Shelf tops of the BluePudding gondola, bottom to top (measured from the model).
 const JCS_SHELVES: Array[float] = [0.13, 0.51, 0.83, 1.13]
@@ -1611,6 +1653,15 @@ func _pool_jobs(ns: Node3D) -> void:
 	carry_visual(cleaner, PH + "multi_cleaner_bottle/multi_cleaner_bottle.gltf", 1.0)
 	var smudge_tex := _blotch("t_smudge3", Color(0.88, 0.88, 0.82, 0.6), 0.012, 0.28, 2.2)  # greasy, soft-edged
 	var spots := [Vector3(5.3, 0.98, ST_Z1 - 0.02), Vector3(10.4, 1.08, ST_Z1 - 0.02), Vector3(13.2, 0.92, ST_Z1 - 0.02)]
+	var wipe_tool := tool_scene(PP + "sponge/sponge.glb", "sponge_wipe", 0.15)
+	var wt := wipe_tool.instantiate() as Node3D
+	lvl.add_child(wt)
+	var wtb := aabb_of(wt)
+	wt.free()
+	var thin := 0 if wtb.size.x <= minf(wtb.size.y, wtb.size.z) else (1 if wtb.size.y <= wtb.size.z else 2)
+	var wipe_axis := Vector3.ZERO
+	wipe_axis[thin] = 1.0  # out of the back of the sponge; its other face goes on the glass
+	var wipe_tip := -wipe_axis * wtb.size[thin] * 0.5
 	for i in 3:
 		var q := MeshInstance3D.new()
 		var qm := QuadMesh.new()
@@ -1628,7 +1679,8 @@ func _pool_jobs(ns: Node3D) -> void:
 		add(ns, q, "Smudge%d" % i)
 		reactor(q, "WhenClean", {"when_flags": PackedStringArray(["smudge%d_clean" % i]), "hide_nodes": [NodePath("..")]})
 		var su := use_body(it_root, "SmudgeUse%d" % i, spots[i] + Vector3(0, 0, -0.04), Vector3(0.6, 0.5, 0.08))
-		interact(su, "Wipe", {"prompt_key": &"prompt_wipe_glass", "mode": 2, "hold_time": 2.6, "require_item": &"cleaner", "keep_progress": true,
+		interact(su, "Wipe", {"prompt_key": &"prompt_wipe_glass", "mode": 2, "hold_time": 5.0, "require_item": &"cleaner", "keep_progress": true,
+			"hand_tool": wipe_tool, "work_motion": 1, "work_area": Vector2(0.2, 0.15), "work_tool_axis": wipe_axis, "work_tool_tip": wipe_tip,
 			"require_flags": PackedStringArray(["shift_started", "job:n_glass"]), "forbid_flags": PackedStringArray(["smudge%d_clean" % i]),
 			"set_flags": PackedStringArray(["smudge%d_clean" % i]), "add_counter": &"glass_wiped",
 			"pulse_sound": sfx(KN + "rpg_audio/Audio/cloth3.ogg"), "volume_db": -6.0})
@@ -1665,7 +1717,7 @@ func _pool_jobs(ns: Node3D) -> void:
 	add(ns, sp, "SpillSignSpot")
 	setp(sp, "target_body", sp.get_path_to(sign_use))
 	var mu := use_body(it_root, "SpillUse", spill_at + Vector3(0, 0.03, 0), Vector3(1.0, 0.06, 0.8))
-	interact(mu, "Mop", {"prompt_key": &"prompt_mop", "mode": 2, "hold_time": 3.2, "keep_progress": true,
+	interact(mu, "Mop", {"prompt_key": &"prompt_mop", "mode": 2, "hold_time": 6.0, "keep_progress": true,
 		"require_flags": PackedStringArray(["shift_started", "job:n_spill", "spill_sign_out"]), "forbid_flags": PackedStringArray(["spill_clean"]),
 		"unavailable_thought_key": &"thought_sign_first", "hide_when_unavailable": false,
 		"set_flags": PackedStringArray(["spill_clean"]), "pulse_sound": fs("339961_plastic_bag_rustle"), "volume_db": -12.0})
@@ -2006,7 +2058,9 @@ func _night_shift(people: Dictionary) -> void:
 	var br := carry(it_root, CARRY, "Broom", Vector3(6.75, 0, BACK_Z + 0.22), Vector3(0.3, 1.3, 0.24),
 		{"item_tag": &"broom", "prompt_key": &"prompt_pick_broom", "require_flags": PackedStringArray(["shift_started", "job:n_sweep"]),
 		"hold_position": Vector3(0.22, -0.95, -0.55), "hold_rotation_deg": Vector3(-25.0, 0.0, 0.0)})
-	carry_visual(br, PH + "plastic_broom/plastic_broom.gltf")
+	var brv := carry_visual(br, PH + "plastic_broom/plastic_broom.gltf")
+	broom_tip = brv.transform * Vector3.ZERO  # the model's origin is the middle of the brush head
+	broom_axis = brv.transform.basis * Vector3(0.0, 1.2, -0.52)  # along the handle
 	var bin := fit(ns, PP + "trash_can/trash_can.glb", "WasteBin", Vector3(7.35, 0, BACK_Z + 0.25), 0.5, 0.0, 1)
 	var bb := aabb_of(bin)
 	box_body(ns, "WasteBinBody", bb.get_center(), bb.size, L_FURN)
@@ -2049,7 +2103,8 @@ func _night_shift(people: Dictionary) -> void:
 		var du := use_body(it_root, "Dirt%d" % i, dirt_at[i] + Vector3(0, 0.03, 0), Vector3(1.0, 0.06, 1.0))
 		# a proper sweep: brush with the mouse, the dirt thins and gathers with each stroke, dust puffs up,
 		# and stopping halfway keeps what's done
-		interact(du, "Sweep", {"prompt_key": &"prompt_sweep", "mode": 2, "hold_time": 3.4, "require_item": &"broom", "keep_progress": true,
+		interact(du, "Sweep", {"prompt_key": &"prompt_sweep", "mode": 2, "hold_time": 6.0, "require_item": &"broom", "keep_progress": true,
+			"work_motion": 2, "work_area": Vector2(0.32, 0.25), "work_tool_axis": broom_axis, "work_tool_tip": broom_tip,
 			"require_flags": PackedStringArray(["shift_started", "job:n_sweep"]), "forbid_flags": PackedStringArray(["dirt%d_clean" % i]), "set_flags": PackedStringArray(["dirt%d_clean" % i]),
 			"add_counter": &"floor_swept", "pulse_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg"), "volume_db": -6.0})
 		var fade := scripted(Node.new(), "res://addons/jhorror_core/interaction/scrub_fade.gd", {"shrink_to": 0.5})
@@ -2063,21 +2118,54 @@ func _night_shift(people: Dictionary) -> void:
 	var tb := aabb_of(till)
 	var tu := use_body(it_root, "TillUse", tb.get_center(), tb.size + Vector3(0.1, 0.1, 0.1))
 	var buys: Array = [["drink_bottle", "onigiri", "onigiri"], ["noodle_cup", "drink_bottle"]]
+	# scanning: each item passes over the scanner (a red line flashes, it beeps) and is put down on the
+	# clerk's side, where it stays until the customer has paid
+	var top := tb.position.y
+	var scan_pt := Vector3(SCAN_X, top + 0.13, SCAN_Z)
+	print("till ", tb, " scan point ", scan_pt)
+	var laser := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(0.004, 0.003, 0.2)
+	laser.mesh = lm
+	var lmat := StandardMaterial3D.new()
+	lmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lmat.albedo_color = Color(1.0, 0.08, 0.05)
+	laser.material_override = lmat
+	laser.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	laser.position = scan_pt + Vector3(0, -0.06, 0)
+	add(ns, laser, "ScanLine")
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.1, 0.06)
+	glow.light_energy = 1.6
+	glow.omni_range = 0.45
+	glow.shadow_enabled = false
+	glow.position = scan_pt
+	add(ns, glow, "ScanGlow")
 	for c in buys.size():
 		var k := c + 1
-		var paid_needs := PackedStringArray(["cust%d_waiting" % k])
+		var paid_needs := PackedStringArray(["cust%d_waiting" % k, "cust%d_talked" % k])
+		# serving starts the conversation; the customer waits at the till for as long as it takes
+		interact(tu, "Serve%d" % k, {"prompt_key": &"prompt_serve", "require_flags": PackedStringArray(["cust%d_waiting" % k]),
+			"forbid_flags": PackedStringArray(["cust%d_talk" % k]), "set_flags": PackedStringArray(["cust%d_talk" % k])})
 		for i in (buys[c] as Array).size():
 			var at := Vector3(4.05, tb.position.y + 0.005, (-24.9 if k == 1 else -24.28) + i * 0.2)  # each customer's own spot
 			var item := node3d(ns, "Cust%dItem%d" % [k, i], at)
 			item.visible = false
 			instance(item, YORU + "Models/%s.glb" % buys[c][i], "Visual", Vector3.ZERO, 90.0)
 			var flag := "cust%d_item%d" % [k, i]
-			reactor(item, "OnCounter", {"when_flags": PackedStringArray(["cust%d_waiting" % k]), "unless_flags": PackedStringArray([flag]),
+			reactor(item, "OnCounter", {"when_flags": PackedStringArray(["cust%d_waiting" % k]), "unless_flags": PackedStringArray(["cust%d_paid" % k]),
 				"show_nodes": [NodePath("..")]})
 			var su := use_body(it_root, "Scan%d_%d" % [k, i], at + Vector3(0, 0.07, 0), Vector3(0.16, 0.16, 0.16))
-			interact(su, "Scan", {"prompt_key": &"prompt_scan", "require_flags": PackedStringArray(["cust%d_waiting" % k]),
-				"forbid_flags": PackedStringArray([flag]), "set_flags": PackedStringArray([flag]),
-				"use_sound": _scan_beep(), "volume_db": -10.0})
+			interact(su, "Scan", {"prompt_key": &"prompt_scan", "require_flags": PackedStringArray(["cust%d_talked" % k]),
+				"forbid_flags": PackedStringArray([flag]), "set_flags": PackedStringArray([flag])})
+			var done_at := Vector3(BAG_X, top + 0.005, SCAN_Z - 0.26 - i * 0.17)
+			var mv := scripted(Node.new(), "res://addons/jhorror_core/interaction/use_motion.gd", {"flash_at": 1, "flash_sound": _scan_beep(),
+				"flash_volume_db": -8.0, "done_flag": StringName(flag), "points": PackedVector3Array([at + Vector3(-0.12, 0.13, 0), scan_pt, done_at])})
+			add(su.get_node("Scan"), mv, "Motion")
+			setp(mv, "interactable", NodePath(".."))
+			setp(mv, "target", mv.get_path_to(item))
+			var fl: Array[NodePath] = [mv.get_path_to(laser), mv.get_path_to(glow)]
+			setp(mv, "flash_nodes", fl)
 			paid_needs.append(flag)
 		interact(tu, "Pay%d" % k, {"prompt_key": &"prompt_take_payment", "mode": 1, "hold_time": 1.2, "require_flags": paid_needs,
 			"forbid_flags": PackedStringArray(["cust%d_paid" % k]), "set_flags": PackedStringArray(["cust%d_paid" % k]),
@@ -2188,28 +2276,16 @@ func _systems2(people: Dictionary) -> void:
 			"lines": [_line(1, "sasaki_bye", "speaker_sasaki", true, 0.0, null, 3.0)]}),
 		beat2("alone", {"require_flags": PackedStringArray(["sasaki_gone"]), "delay_seconds": 2.5, "set_flags": PackedStringArray(["shift_started"]),
 			"lines": [_line(0, "thought_alone", "", false, 0.0, null, 4.0), _line(0, "thought_shift_start", "", false, 0.5, null, 3.5)]}),
-		beat2("cust1_hello", {"require_flags": PackedStringArray(["cust1_waiting"]), "delay_seconds": 0.3,
-			"lines": [_line(1, "cust1_hello", "speaker_customer_m", true, 0.0, null, 3.0)],
-			"choice": _choice2("cust1", [["c1_opt_bag", "cust1_said_bag", "c1_say_bag"], ["c1_opt_warm", "cust1_said_warm", "c1_say_warm"],
-				["c1_opt_quiet", "cust1_said_quiet", ""]])}),
-		beat2("cust1_re_bag", {"require_flags": PackedStringArray(["cust1_said_bag"]), "delay_seconds": 1.6,
-			"lines": [_line(1, "c1_re_bag", "speaker_customer_m", true, 0.0, null, 2.6)]}),
-		beat2("cust1_re_warm", {"require_flags": PackedStringArray(["cust1_said_warm"]), "delay_seconds": 1.6,
-			"lines": [_line(1, "c1_re_warm", "speaker_customer_m", true, 0.0, null, 3.2)]}),
-		beat2("cust1_re_quiet", {"require_flags": PackedStringArray(["cust1_said_quiet"]), "delay_seconds": 0.8,
-			"lines": [_line(0, "c1_re_quiet", "", false, 0.0, null, 3.0)]}),
+		# customers: they wait at the till until Haru serves them; then a short conversation (a mini cutscene),
+		# then the scanning. What they say hints at the girl who worked here before.
+		beat2("cust1_hello", {"require_flags": PackedStringArray(["cust1_talk"]), "delay_seconds": 0.2,
+			"lines": [_line(1, "cust1_hello", "speaker_customer_m", true, 0.6, null, 3.0)], "choice": _cust1_talk()}),
+		beat2("cust1_after", {"require_flags": PackedStringArray(["cust1_talked"]), "delay_seconds": 0.6,
+			"lines": [_line(0, "thought_cust1_after", "", false, 0.0, null, 3.0)]}),
 		beat2("cust1_bye", {"require_flags": PackedStringArray(["cust1_paid"]), "delay_seconds": 0.4,
-			"lines": [_line(1, "cust1_bye", "speaker_customer_m", true, 0.0, null, 2.4)]}),
-		beat2("cust2_hello", {"require_flags": PackedStringArray(["cust2_waiting"]), "delay_seconds": 0.3,
-			"lines": [_line(1, "cust2_hello", "speaker_customer_f", true, 0.0, null, 3.6)],
-			"choice": _choice2("cust2", [["c2_opt_yes", "cust2_said_alone", "c2_say_yes"], ["c2_opt_lie", "cust2_said_lie", "c2_say_lie"],
-				["c2_opt_why", "cust2_said_why", "c2_say_why"]])}),
-		beat2("cust2_re_alone", {"require_flags": PackedStringArray(["cust2_said_alone"]), "delay_seconds": 1.8,
-			"lines": [_line(1, "c2_re_alone", "speaker_customer_f", true, 0.0, null, 4.2)]}),
-		beat2("cust2_re_lie", {"require_flags": PackedStringArray(["cust2_said_lie"]), "delay_seconds": 1.8,
-			"lines": [_line(1, "c2_re_lie", "speaker_customer_f", true, 0.0, null, 3.6)]}),
-		beat2("cust2_re_why", {"require_flags": PackedStringArray(["cust2_said_why"]), "delay_seconds": 1.8,
-			"lines": [_line(1, "c2_re_why", "speaker_customer_f", true, 0.0, null, 4.4)]}),
+			"lines": [_line(1, "cust1_bye", "speaker_customer_m", true, 0.0, null, 2.6)]}),
+		beat2("cust2_hello", {"require_flags": PackedStringArray(["cust2_talk"]), "delay_seconds": 0.2,
+			"lines": [_line(1, "cust2_hello", "speaker_customer_f", true, 0.6, null, 3.2)], "choice": _cust2_talk()}),
 		beat2("cust2_bye", {"require_flags": PackedStringArray(["cust2_paid"]), "delay_seconds": 0.8,
 			"lines": [_line(1, "cust2_bye", "speaker_customer_f", true, 0.0, null, 2.6)]}),
 		beat2("shift_done", {"require_flags": PackedStringArray(["part2_tasks_done", "cust2_gone"]), "delay_seconds": 2.0, "emit_events": PackedStringArray(["part2_end"]),

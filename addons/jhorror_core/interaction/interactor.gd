@@ -29,6 +29,11 @@ var _act_time: float = 0.0
 var _wiggle: float = 0.0
 var _carry_rest: Transform3D
 var _carry_moved: bool = false
+## Where the working tool is on the spot (WIPE / SWEEP), moved by the mouse.
+var _brush: Vector2 = Vector2.ZERO
+var _work_node: Node3D
+var _work_scale: Vector3 = Vector3.ONE
+var _work_snap: bool = false
 
 
 func _ready() -> void:
@@ -147,6 +152,8 @@ func _process(delta: float) -> void:
 	# Pad look also counts as scrubbing.
 	var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
 	_scrub_motion += look.length() * 900.0 * delta
+	if _work_node != null and _hold_active:
+		_move_brush(look * delta * 0.9)
 
 	var text := ""
 	var progress := -1.0
@@ -175,7 +182,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
 		return
 	if event is InputEventMouseMotion and _hold_active:
-		_scrub_motion += (event as InputEventMouseMotion).relative.length()
+		var rel := (event as InputEventMouseMotion).relative
+		_scrub_motion += rel.length()
+		if _work_node != null:
+			_move_brush(rel * 0.0011)
 	if event.is_action_pressed(&"interact"):
 		if _hold_active and _hold_mode() == JHInteractable.Mode.MASH:
 			_mash()
@@ -294,11 +304,26 @@ func _begin_action_visuals(it: JHInteractable) -> void:
 	if carried != null and (it.focus_carried or not is_zero_approx(it.pour_tilt_deg)):
 		_carry_rest = carried.transform
 		_carry_moved = true
+	_work_node = null
+	_brush = Vector2.ZERO
+	if it.work_motion != JHInteractable.WorkMotion.NONE and it.get_parent() is Node3D:
+		if _tool != null:
+			_work_node = _tool
+		elif carried != null:
+			_carry_rest = carried.transform
+			_carry_moved = true
+			_work_node = carried
+		if _work_node != null:
+			_work_scale = _work_node.global_basis.get_scale()
+			_work_snap = false
 
 
 func _update_action_visuals(it: JHInteractable, delta: float) -> void:
 	_act_time += delta
 	_wiggle = maxf(_wiggle - delta * 2.5, 0.0)
+	if _work_node != null:
+		_work_pose(it, delta)
+		return
 	if _tool != null:
 		var w := 0.25 + _wiggle
 		_tool.position = _tool_base + Vector3(sin(_act_time * 17.0) * 0.035, cos(_act_time * 9.0) * 0.012, 0.0) * w
@@ -333,7 +358,72 @@ func _pour_pose(it: JHInteractable, k: float) -> void:
 	carried.set_pouring(k > 0.75)
 
 
+func _move_brush(d: Vector2) -> void:
+	var it := _hold_target as JHInteractable
+	if it == null:
+		return
+	_brush = (_brush + d).clamp(-it.work_area, it.work_area)
+
+
+## Put the working tool on the spot: the cloth flat on the glass, rubbing round where the mouse
+## takes it; the broom's head on the floor with its handle up to the player's hand.
+func _work_pose(it: JHInteractable, delta: float) -> void:
+	var body := it.get_parent() as Node3D
+	var eye := global_position
+	var p := body.global_position
+	var act := 0.3 + _wiggle
+	var tip: Vector3
+	var away: Vector3
+	var across: Vector3
+	if it.work_motion == JHInteractable.WorkMotion.WIPE:
+		var n := eye - p
+		n.y = 0.0
+		n = n.normalized() if n.length() > 0.01 else Vector3.BACK
+		across = Vector3.UP.cross(n).normalized()
+		# the real surface (the glass) just behind the spot
+		var surf := p
+		var q := PhysicsRayQueryParameters3D.create(eye, p - n * 0.6, 1)
+		if body is CollisionObject3D:
+			q.exclude = [(body as CollisionObject3D).get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and (hit["position"] as Vector3).distance_to(p) < 0.6:
+			surf = hit["position"]
+		var swirl := Vector2(cos(_act_time * 9.0), sin(_act_time * 9.0)) * 0.04 * act
+		var off := _brush + swirl
+		tip = Vector3(surf.x, p.y, surf.z) + n * 0.012 + across * off.x - Vector3.UP * off.y
+		away = n
+	else:
+		var fwd := p - eye
+		fwd.y = 0.0
+		fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+		across = fwd.cross(Vector3.UP).normalized()
+		var floor_y := p.y
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.3, p + Vector3.DOWN * 1.0, 1)
+		if body is CollisionObject3D:
+			q.exclude = [(body as CollisionObject3D).get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			floor_y = (hit["position"] as Vector3).y
+		var stroke := sin(_act_time * 7.0) * 0.07 * act
+		tip = Vector3(p.x, floor_y + 0.005, p.z) + across * (_brush.x + stroke) - fwd * _brush.y
+		var hand := eye + global_basis * Vector3(0.14, -0.55, -0.2)
+		away = (hand - tip).normalized()
+	var wx := (across - away * across.dot(away)).normalized()
+	var md := it.work_tool_axis.normalized()
+	var mx := Vector3.RIGHT if absf(md.x) < 0.9 else Vector3.FORWARD
+	mx = (mx - md * mx.dot(md)).normalized()
+	var b := Basis(wx, away, wx.cross(away)) * Basis(mx, md, mx.cross(md)).inverse()
+	b = b * Basis.from_scale(_work_scale)
+	var goal := Transform3D(b, tip - b * it.work_tool_tip)
+	if not _work_snap:
+		_work_snap = true
+		_work_node.global_transform = _work_node.global_transform.interpolate_with(goal, 0.35)
+	else:
+		_work_node.global_transform = _work_node.global_transform.interpolate_with(goal, minf(1.0, delta * 16.0))
+
+
 func _end_action_visuals() -> void:
+	_work_node = null
 	if _tool != null:
 		_tool.queue_free()
 		_tool = null

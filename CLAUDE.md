@@ -88,7 +88,9 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   put-back needs looking at the ghost spot, a pool of konbini mini-games where each night draws a few.
   Built 22 Dec: office (事務所) with JHSwingDoor + CCTV, office radio (JHRadio, Kevin MacLeod CC BY), reply choices
   (JHChoice, keys 1-4), hunched Sonoda (JHHunchPose), put-back ghost, JHJobDraw pool of 6 jobs drawn 3 per night at
-  door lock (test sets all six). Murmur voices in (no VOICEVOX). Waiting on the user to download new street houses
-  and a new Sonoda model.
+  door lock (test sets all six). Murmur voices in (no VOICEVOX). New yard houses in (PSX Japanese House).
+  Customer talks are mini cutscenes (JHChoice conversation: centred clickable replies, no timer, lore lines);
+  cleaning shows the tool working (JHInteractable work_motion); scanned items pass a red scan line (JHUseMotion).
+  Waiting on the user to download a mop, a cloth, a modern POS set with scanner, and a decision on Sonoda.
 - Other tools: `tools/build_apartment.gd`, `tools/build_minimal_room.gd`, `tools/build_gallery.gd`,
   `tools/contact_sheet.gd` (window), `tools/measure_fps.gd` (window), `tools/new_game.py`.

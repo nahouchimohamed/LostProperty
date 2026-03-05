@@ -119,3 +119,13 @@ func _process(delta: float) -> void:
 		_steps.stream = step_sounds.pick_random()
 		_steps.pitch_scale = randf_range(0.93, 1.07)
 		_steps.play()
+
+
+## Where the face is, for looking someone in the eye: the head bone if the model has one.
+func face_point() -> Vector3:
+	for sk: Node in find_children("*", "Skeleton3D", true, false):
+		var s := sk as Skeleton3D
+		for i in s.get_bone_count():
+			if s.get_bone_name(i).to_lower().ends_with("head"):
+				return s.global_transform * s.get_bone_global_pose(i).origin + Vector3.UP * 0.06
+	return global_position + Vector3.UP * 1.55

@@ -140,7 +140,7 @@ func _night_shift() -> void:
 	check(it.carried_tag() == &"broom", "took the broom")
 	for i in 3:
 		var d := root.get_node("Dirt%d" % i) as Node3D
-		await _use(it, d, d.global_position + Vector3(0.0, 0.0, -0.9), 2.2, true)
+		await _use(it, d, d.global_position + Vector3(0.0, 0.0, -0.9), 4.0, true)
 		check(Story.has(StringName("dirt%d_clean" % i)), "swept dirt patch %d" % i)
 	check(Story.has(&"task:n_sweep"), "sweeping task ticked")
 	# put the broom back where it was: right click away from its spot does nothing...
@@ -177,7 +177,7 @@ func _night_shift() -> void:
 	check(it.carried_tag() == &"cleaner", "took the glass cleaner")
 	for i in 3:
 		var sm := root.get_node("SmudgeUse%d" % i) as Node3D
-		await _use(it, sm, Vector3(sm.global_position.x, 0.05, sm.global_position.z - 0.9), 2.6, true)
+		await _use(it, sm, Vector3(sm.global_position.x, 0.05, sm.global_position.z - 0.9), 5.0, true)
 		check(Story.has(StringName("smudge%d_clean" % i)), "wiped window smudge %d" % i)
 	check(Story.has(&"task:n_glass"), "window task ticked")
 	await _put_back_held(it)
@@ -187,7 +187,7 @@ func _night_shift() -> void:
 	check(it.carried_tag() == &"wet_sign", "took the wet-floor sign")
 	await _use(it, root.get_node("SpillSignUse"), Vector3(10.6, 0.05, -25.4))
 	check(Story.has(&"spill_sign_out") and it.carried_tag() == &"", "the sign is out by the spill")
-	await _use(it, root.get_node("SpillUse"), Vector3(10.6, 0.05, -26.2), 3.2, true)
+	await _use(it, root.get_node("SpillUse"), Vector3(10.6, 0.05, -26.2), 6.0, true)
 	check(Story.has(&"spill_clean"), "the spill is wiped up")
 	check(Story.has(&"task:n_spill"), "spill task ticked")
 	# baskets left in the aisles go back on the stack by the door
@@ -203,22 +203,25 @@ func _night_shift() -> void:
 		var k := c + 1
 		await _wait(func() -> bool: return Story.has(StringName("cust%d_waiting" % k)), 90.0)
 		check(Story.has(StringName("cust%d_waiting" % k)), "customer %d comes to the till" % k)
-		# they say something; Haru picks a reply (the second option). If the test got there late the
-		# choice has already picked its default by itself, which is fine too.
+		# Haru serves them at the till: a short conversation plays like a cutscene. The customer waits
+		# for each answer (no timer); the player is held still until it is over.
 		var hud := tree.get_first_node_in_group(&"jh_hud") as JHHud
-		var opts := ["bag", "warm", "quiet"] if k == 1 else ["alone", "lie", "why"]
-		var said_any := func() -> String:
-			for o: String in opts:
-				if Story.has(StringName("cust%d_said_%s" % [k, o])):
-					return o
-			return ""
-		await _wait(func() -> bool: return hud != null and (hud.is_choosing() or said_any.call() != ""), 10.0)
-		if hud != null and hud.is_choosing():
-			hud.choose(1)
-		var said: String = said_any.call()
-		check(said != "", "customer %d got a reply (%s)" % [k, said])
-		await _wait(func() -> bool: return Story.has(StringName("beat:cust%d_re_%s" % [k, said])), 6.0)
-		check(Story.has(StringName("beat:cust%d_re_%s" % [k, said])), "customer %d answers the reply" % k)
+		check(not Story.has(StringName("cust%d_talk" % k)), "customer %d waits to be served" % k)
+		await _use(it, root.get_node("TillUse"), Vector3(3.0, 0.05, -23.7))
+		check(Story.has(StringName("cust%d_talk" % k)), "served customer %d" % k)
+		await _wait(func() -> bool: return hud.is_choosing(), 12.0)
+		check(hud.is_choosing() and hud.in_conversation(), "customer %d asks something and waits for the answer" % k)
+		check(not bool(player.get(&"controls_enabled")), "the player stands still during the conversation")
+		await frames(90)
+		check(hud.is_choosing(), "the question stays up until it is answered")
+		hud.choose(1)
+		await _wait(func() -> bool: return hud.is_choosing(), 15.0)
+		check(hud.is_choosing(), "a follow-up question for customer %d" % k)
+		hud.choose(k - 1)
+		await _wait(func() -> bool: return Story.has(StringName("cust%d_talked" % k)), 20.0)
+		check(Story.has(StringName("cust%d_talked" % k)) and not hud.in_conversation(), "the conversation with customer %d ends" % k)
+		await frames(2)
+		check(bool(player.get(&"controls_enabled")), "the player can move again")
 		var n := 3 if k == 1 else 2
 		for i in n:
 			var sc := root.get_node("Scan%d_%d" % [k, i]) as Node3D

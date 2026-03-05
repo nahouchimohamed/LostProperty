@@ -10,14 +10,15 @@ style = 1
 speaker_key = &"speaker_customer_f"
 text_key = &"cust2_hello"
 show_japanese = true
-duration = 3.6
+duration = 3.2
+delay_before = 0.6
 
 [resource]
 script = ExtResource("3_qfjbf")
 id = &"cust2_hello"
-require_flags = PackedStringArray("cust2_waiting")
+require_flags = PackedStringArray("cust2_talk")
 forbid_flags = PackedStringArray()
-delay_seconds = 0.3
+delay_seconds = 0.2
 gap_after = PackedStringArray()
 lines = Array[Resource]([SubResource("Resource_eqqkn")])
 set_flags = PackedStringArray()

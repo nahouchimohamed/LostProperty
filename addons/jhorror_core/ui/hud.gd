@@ -87,7 +87,7 @@ func _ready() -> void:
 		if id == &"hud_splash":
 			splash())
 	EventBus.fade_requested.connect(fade_to)
-	EventBus.choice_requested.connect(func(c: Resource) -> void: _choices.append(c as JHChoice))
+	EventBus.choice_requested.connect(func(c: Resource) -> void: _on_choice_requested(c as JHChoice))
 	EventBus.objectives_changed.connect(_refresh_note)
 	Settings.changed.connect(func(k: StringName) -> void:
 		if k == &"subtitle_size":
@@ -198,15 +198,27 @@ func _build() -> void:
 	_sub_panel.add_child(sv)
 	root.add_child(_sub_panel)
 
-	_choice_panel = _panel(Color(0, 0, 0, 0.62))
-	_choice_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	# conversations: black bars close in like a film, the replies sit in the middle of the screen
+	for top: bool in [true, false]:
+		var bar := ColorRect.new()
+		bar.color = Color.BLACK
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+		bar.offset_top = 0.0
+		bar.offset_bottom = 0.0
+		root.add_child(bar)
+		root.move_child(bar, 0)  # under the subtitles
+		_bars.append(bar)
+	_choice_panel = _panel(Color(0.02, 0.02, 0.03, 0.78))
+	_choice_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_choice_panel.anchor_top = 0.64  # just under the face of the person being talked to
+	_choice_panel.anchor_bottom = 0.64
 	_choice_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_choice_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_choice_panel.offset_bottom = -70
-	_choice_panel.offset_left = -420
-	_choice_panel.offset_right = 420
+	_choice_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_choice_panel.custom_minimum_size = Vector2(760, 0)
 	_choice_panel.visible = false
 	_choice_box = VBoxContainer.new()
+	_choice_box.add_theme_constant_override(&"separation", 8)
 	_choice_panel.add_child(_choice_box)
 	root.add_child(_choice_panel)
 
@@ -564,28 +576,85 @@ func is_busy() -> bool:
 	return _line_busy
 
 
-# --- choices -----------------------------------------------------------------
+# --- choices and conversations ----------------------------------------------
 
 var _choices: Array[JHChoice] = []
 var _choice: JHChoice = null
 var _choice_left: float = 0.0
 var _choice_panel: PanelContainer
 var _choice_box: VBoxContainer
+var _bars: Array[ColorRect] = []
+var _bars_tween: Tween
+## The conversation going on (its first choice), or null.
+var _convo: JHChoice = null
+var _convo_ending: bool = false
 
 
 func is_choosing() -> bool:
 	return _choice != null
 
 
+## True from the first line of a conversation until its last reply has played.
+func in_conversation() -> bool:
+	return _convo != null
+
+
+func _on_choice_requested(c: JHChoice) -> void:
+	if c == null:
+		return
+	if c.conversation and _convo == null:
+		_begin_conversation(c)
+	_choices.append(c)
+
+
 func _process_choice(delta: float) -> void:
 	if _choice == null:
-		if not _choices.is_empty() and not _line_busy:
+		if not _choices.is_empty() and not _line_busy and _lines.is_empty():
 			_open_choice(_choices.pop_front())
+		elif _convo_ending and _choices.is_empty() and not _line_busy and _lines.is_empty():
+			_end_conversation()
 		return
+	# a pause menu may have taken the pointer away; give it back while choosing
+	if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if _choice.timeout_seconds > 0.0:
 		_choice_left -= delta
 		if _choice_left <= 0.0:
 			choose(_choice.default_option)
+
+
+func _begin_conversation(c: JHChoice) -> void:
+	_convo = c
+	_convo_ending = false
+	EventBus.player_controls_changed.emit(false)
+	_set_bars(true)
+	if c.focus_group != &"":
+		var who := get_tree().get_first_node_in_group(c.focus_group) as Node3D
+		var player := get_tree().get_first_node_in_group(&"player")
+		if who != null and player != null and player.has_method(&"look_toward"):
+			var at: Vector3 = who.call(&"face_point") if who.has_method(&"face_point") else who.global_position + Vector3.UP * 1.55
+			player.call(&"look_toward", at, 0.7)
+	EventBus.event.emit(&"conversation_started", {"id": c.id})
+
+
+func _end_conversation() -> void:
+	var c := _convo
+	_convo = null
+	_convo_ending = false
+	_set_bars(false)
+	for f: String in c.end_flags:
+		Story.set_flag(StringName(f), true)
+	EventBus.player_controls_changed.emit(true)
+	EventBus.event.emit(&"conversation_ended", {"id": c.id})
+
+
+func _set_bars(on: bool) -> void:
+	if _bars_tween != null:
+		_bars_tween.kill()
+	var h := get_viewport().get_visible_rect().size.y * 0.1 if on else 0.0
+	_bars_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+	_bars_tween.tween_property(_bars[0], "offset_bottom", h, 0.6)
+	_bars_tween.tween_property(_bars[1], "offset_top", -h, 0.6)
 
 
 func _open_choice(c: JHChoice) -> void:
@@ -594,14 +663,31 @@ func _open_choice(c: JHChoice) -> void:
 	for ch: Node in _choice_box.get_children():
 		ch.queue_free()
 	for i in c.options.size():
-		var l := _label(26)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		l.text = "[%d]   %s" % [i + 1, tr(c.options[i].text_key)]
-		_choice_box.add_child(l)
+		var b := Button.new()
+		b.text = "%d.   %s" % [i + 1, tr(c.options[i].text_key)]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override(&"font_size", 26)
+		if ui_font != null:
+			b.add_theme_font_override(&"font", ui_font)
+		for st: StringName in [&"normal", &"hover", &"pressed"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(1, 1, 1, 0.0 if st == &"normal" else (0.12 if st == &"hover" else 0.2))
+			sb.border_color = Color(0.95, 0.82, 0.55, 0.0 if st == &"normal" else 0.8)
+			sb.border_width_left = 3
+			sb.set_content_margin_all(10)
+			b.add_theme_stylebox_override(st, sb)
+		b.add_theme_color_override(&"font_color", Color(0.88, 0.88, 0.88))
+		b.add_theme_color_override(&"font_hover_color", Color(1.0, 0.93, 0.75))
+		b.pressed.connect(choose.bind(i))
+		_choice_box.add_child(b)
 	_choice_panel.visible = true
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-## Pick option `index` of the open choice (keys 1-4 do this; tests call it directly).
+## Pick option `index` of the open choice (a click or keys 1-4 do this; tests call it directly).
 func choose(index: int) -> void:
 	if _choice == null or index < 0 or index >= _choice.options.size():
 		return
@@ -609,10 +695,16 @@ func choose(index: int) -> void:
 	var o := c.options[index]
 	_choice = null
 	_choice_panel.visible = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	for f: String in o.set_flags:
 		Story.set_flag(StringName(f), true)
 	for l: Resource in o.lines:
 		queue_line(l as JHDialogueLine)
+	if o.next is JHChoice:
+		_choices.append(o.next as JHChoice)
+	elif _convo != null and _choices.is_empty():
+		_convo_ending = true
 	EventBus.choice_made.emit(c, index)
 
 

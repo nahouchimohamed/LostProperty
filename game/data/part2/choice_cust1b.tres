@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="JHChoice" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice_option.gd" id="1_5a2qn"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_0ajkg"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice.gd" id="3_nh4bw"]
+
+[sub_resource type="Resource" id="Resource_dp8te"]
+script = ExtResource("2_0ajkg")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c1b_say_who"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_yrvmr"]
+script = ExtResource("2_0ajkg")
+style = 1
+speaker_key = &"speaker_customer_m"
+text_key = &"c1b_re_who"
+show_japanese = true
+duration = 4.2
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_lr7ss"]
+script = ExtResource("2_0ajkg")
+style = 1
+speaker_key = &"speaker_customer_m"
+text_key = &"c1b_re_who2"
+show_japanese = true
+duration = 2.4
+delay_before = 0.6
+
+[sub_resource type="Resource" id="Resource_rj7lj"]
+script = ExtResource("1_5a2qn")
+text_key = &"c1b_opt_who"
+set_flags = PackedStringArray("cust1_asked_who")
+lines = Array[Resource]([SubResource("Resource_dp8te"), SubResource("Resource_yrvmr"), SubResource("Resource_lr7ss")])
+
+[sub_resource type="Resource" id="Resource_v2xtc"]
+script = ExtResource("2_0ajkg")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c1b_say_why"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_4bg1j"]
+script = ExtResource("2_0ajkg")
+style = 1
+speaker_key = &"speaker_customer_m"
+text_key = &"c1b_re_why"
+show_japanese = true
+duration = 4.0
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_ec0oa"]
+script = ExtResource("1_5a2qn")
+text_key = &"c1b_opt_why"
+set_flags = PackedStringArray("cust1_asked_why")
+lines = Array[Resource]([SubResource("Resource_v2xtc"), SubResource("Resource_4bg1j")])
+
+[sub_resource type="Resource" id="Resource_krg55"]
+script = ExtResource("2_0ajkg")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c1b_say_warm"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_jaj1t"]
+script = ExtResource("2_0ajkg")
+style = 1
+speaker_key = &"speaker_customer_m"
+text_key = &"c1b_re_warm"
+show_japanese = true
+duration = 2.8
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_ofi4k"]
+script = ExtResource("1_5a2qn")
+text_key = &"c1b_opt_warm"
+set_flags = PackedStringArray("cust1_warm")
+lines = Array[Resource]([SubResource("Resource_krg55"), SubResource("Resource_jaj1t")])
+
+[resource]
+script = ExtResource("3_nh4bw")
+id = &"cust1b"
+options = Array[ExtResource("1_5a2qn")]([SubResource("Resource_rj7lj"), SubResource("Resource_ec0oa"), SubResource("Resource_ofi4k")])
+focus_group = &"customer_at_till"
+end_flags = PackedStringArray()

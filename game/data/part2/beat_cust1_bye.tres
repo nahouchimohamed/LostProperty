@@ -9,7 +9,7 @@ style = 1
 speaker_key = &"speaker_customer_m"
 text_key = &"cust1_bye"
 show_japanese = true
-duration = 2.4
+duration = 2.6
 
 [resource]
 script = ExtResource("2_5c1q2")

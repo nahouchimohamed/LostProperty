@@ -17,6 +17,8 @@ signal pulsed
 signal failed
 
 enum Mode { TAP, HOLD, SCRUB, TIMING, MASH }
+## How the tool works the spot while the action runs (see work_motion).
+enum WorkMotion { NONE, WIPE, SWEEP }
 
 @export var prompt_key: StringName = &""
 @export var mode: Mode = Mode.TAP
@@ -48,6 +50,18 @@ var kept_progress: float = 0.0
 @export var hand_tool: PackedScene
 @export var hand_tool_offset: Vector3 = Vector3(-0.1, -0.16, -0.36)
 @export var hand_tool_rotation_deg: Vector3 = Vector3.ZERO
+## The tool goes onto the spot and works it, following the mouse, so the player does the job with
+## their own hand: WIPE rubs round on a wall or window, SWEEP strokes along the floor with the handle
+## up to the hand. The tool is hand_tool if set, otherwise the carried item (a broom). NONE: the
+## tool only shakes in the hand.
+@export var work_motion: WorkMotion = WorkMotion.NONE
+## How far the tool can move from the middle of the spot (metres): across, and up/down (WIPE) or
+## forward/back (SWEEP).
+@export var work_area: Vector2 = Vector2(0.22, 0.18)
+## In the tool's own space: the direction pointing away from the surface (along a broom's handle,
+## out of the back of a sponge) and the point that touches the surface.
+@export var work_tool_axis: Vector3 = Vector3.UP
+@export var work_tool_tip: Vector3 = Vector3.ZERO
 ## Bring the carried item to the middle of the view while the action runs (scrubbing a plate).
 @export var focus_carried: bool = false
 ## Where (in front of the eyes) and how turned the carried item is held while focused.

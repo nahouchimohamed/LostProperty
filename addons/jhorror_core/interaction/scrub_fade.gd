@@ -46,12 +46,24 @@ func _ready() -> void:
 		_dust.scale_amount_min = 0.5
 		_dust.scale_amount_max = 1.2
 		var q := QuadMesh.new()
-		q.size = Vector2(0.06, 0.06)
+		q.size = Vector2(0.09, 0.09)
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		m.vertex_color_use_as_albedo = true
+		# soft round puffs, not squares
+		var soft := GradientTexture2D.new()
+		soft.fill = GradientTexture2D.FILL_RADIAL
+		soft.fill_from = Vector2(0.5, 0.5)
+		soft.fill_to = Vector2(1.0, 0.5)
+		soft.width = 64
+		soft.height = 64
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		soft.gradient = g
+		m.albedo_texture = soft
 		q.material = m
 		_dust.mesh = q
 		var fade := Gradient.new()

@@ -66,8 +66,8 @@ thought_teeth_done,The mirror's all steamed up.,鏡が曇っている。,needs_n
 thought_shoes,Shoes on.,靴を履いた。,needs_native_review
 speaker_kuroda,Mr. Kuroda,黒田さん,needs_native_review
 phone_kuroda_thanks,Thank you for feeding her.,餌をやってくれて、ありがとう。,needs_native_review
-memo_komugi,"Komugi: food morning and night. Water every day.",こむぎ　ごはん　朝と夜。お水は毎日。,needs_native_review
-calendar_ja,"November. Burnable rubbish: Tuesday and Friday.",11月　燃えるゴミ：火・金,needs_native_review
+memo_komugi,Komugi: food morning and night. Water every day.,こむぎ　ごはん　朝と夜。お水は毎日。,needs_native_review
+calendar_ja,November. Burnable rubbish: Tuesday and Friday.,11月　燃えるゴミ：火・金,needs_native_review
 prompt_balcony,Slide the balcony door,ベランダの戸を開け閉めする,needs_native_review
 prompt_tv,Turn the TV on / off,テレビをつける／消す,needs_native_review
 tv_channel,TV7 NEWS  21:00,TV7 ニュース　21:00,needs_native_review
@@ -82,7 +82,7 @@ thought_jug_overflow,It's overflowing. Again.,あふれた。やり直し。,nee
 thought_overfilled,Too much water. I'll have to try again.,お湯を入れすぎた。やり直し。,needs_native_review
 prompt_pc,Turn the computer on / off,パソコンをつける／消す,needs_native_review
 pc_title,Minase's PC,ミナセのPC,needs_native_review
-pc_line_1,"Shift tonight: 22:00 – 06:00. Kagehara Station branch.",今夜のシフト　22:00〜06:00　影原駅前店,needs_native_review
+pc_line_1,Shift tonight: 22:00 – 06:00. Kagehara Station branch.,今夜のシフト　22:00〜06:00　影原駅前店,needs_native_review
 pc_line_2,"New message from Kuroda: ""Don't be late. And lock up properly tonight.""",黒田さんから新着メッセージ「遅れないように。今夜はちゃんと鍵を閉めてね。」,needs_native_review
 pc_line_3,"Open tab: ""Kagehara woman still missing – police search the station area""",開いているタブ「影原町の女性、依然行方不明　警察が駅周辺を捜索」,needs_native_review
 note_title_p2,Tonight,今夜,needs_native_review
@@ -105,7 +105,7 @@ sonoda_careful,...Be careful.,……気をつけてね。,needs_native_review
 sonoda_nights,The nights here are long.,ここの夜は、長いから。,needs_native_review
 thought_sonoda,How long was she standing there?,いつからそこにいたんだろう。,needs_native_review
 phone_kuroda_walk,Sasaki-kun will show you the time clock. He likes to leave on time.,佐々木くんがタイムレコーダーを教えてくれます。時間通りに帰りたい人だから。,needs_native_review
-thought_vending,"...A can just dropped out. I didn't press anything.",……缶が落ちてきた。何も押してないのに。,needs_native_review
+thought_vending,...A can just dropped out. I didn't press anything.,……缶が落ちてきた。何も押してないのに。,needs_native_review
 speaker_sasaki,Sasaki,佐々木,needs_native_review
 sasaki_hello,Ah. You're the new night person? Minase-san.,あ、新しい夜勤の人？　水瀬さんだよね。,needs_native_review
 sasaki_follow,Time clock's in the back. Come on.,タイムレコーダーは奥。こっち。,needs_native_review
@@ -133,10 +133,6 @@ thought_shift_start,Right. The list.,さて、リストをやろう。,needs_nat
 thought_shift_done,That's the list done. The night's barely started.,リストは終わり。夜はまだ始まったばかりだ。,needs_native_review
 speaker_customer_m,Customer,お客様,needs_native_review
 speaker_customer_f,Customer,お客様,needs_native_review
-cust1_hello,"Just these, please.",これ、お願いします。,needs_native_review
-cust1_bye,Thanks.,どうも。,needs_native_review
-cust2_hello,...You're on your own tonight?,……今夜はひとりなんですか？,needs_native_review
-cust2_bye,Be careful.,気をつけてね。,needs_native_review
 night1_title,NIGHT 1,一日目,needs_native_review
 lost_property_sign,忘れ物,忘れ物,needs_native_review
 store_sign,Yoake Mart,夜明けマート,needs_native_review
@@ -180,20 +176,47 @@ task_n_baskets,Put the stray baskets back,置きっぱなしのかごを戻す,n
 prompt_radio_on,Turn the radio on,ラジオをつける,needs_native_review
 prompt_radio_off,Turn the radio off,ラジオを消す,needs_native_review
 speaker_haru,Haru,ハル,needs_native_review
-c1_opt_bag,"""Would you like a bag?""",「袋はご利用ですか？」,needs_native_review
-c1_say_bag,Would you like a bag?,袋はご利用ですか？,needs_native_review
-c1_re_bag,...No. It's fine.,……いや、いいです。,needs_native_review
-c1_opt_warm,"""Shall I warm the onigiri?""",「おにぎり、温めますか？」,needs_native_review
-c1_say_warm,Shall I warm these up?,温めますか？,needs_native_review
-c1_re_warm,...Yeah. Thanks. Haven't eaten since this morning.,……あ、お願いします。朝から何も食べてなくて。,needs_native_review
-c1_opt_quiet,(Say nothing. Just scan.),（何も言わずにスキャンする）,needs_native_review
-c1_re_quiet,He doesn't look up. Neither do I.,彼は顔を上げない。私も。,needs_native_review
-c2_opt_yes,"""Yes, just me.""",「はい、ひとりです。」,needs_native_review
-c2_say_yes,"Yes, it's just me.",はい、ひとりです。,needs_native_review
-c2_re_alone,"Hm. ...Someone was standing across the road, looking in. Probably nothing.",ふうん。……向かいに誰か立って、こっち見てたよ。気のせいかな。,needs_native_review
-c2_opt_lie,"""The manager's in the back.""",「店長が奥にいます。」,needs_native_review
-c2_say_lie,The manager's in the back.,店長が奥にいます。,needs_native_review
-c2_re_lie,...Oh? I didn't see anyone come in.,……そう？誰も入ってくるの、見なかったけど。,needs_native_review
-c2_opt_why,"""Why do you ask?""",「どうしてですか？」,needs_native_review
-c2_say_why,Why do you ask?,どうしてですか？,needs_native_review
-c2_re_why,No reason. ...The one before you said the same thing.,別に。……前の人も、同じこと言ってたなって。,needs_native_review
+prompt_serve,Serve the customer,いらっしゃいませ,needs_native_review
+cust1_hello,Just these. ...You're new.,これだけ。……新しい人？,needs_native_review
+c1a_opt_new,"""I started tonight.""",「今夜からです。」,needs_native_review
+c1a_say_new,I started tonight.,今夜からです。,needs_native_review
+c1a_re_new,Tonight. ...Right. The girl before you always had my onigiri warmed before I asked.,今夜から。……そっか。前の子は、言う前におにぎり温めてくれてたんだ。,needs_native_review
+c1a_opt_often,"""Do you come here every night?""",「毎晩いらっしゃるんですか？」,needs_native_review
+c1a_say_often,Do you come here every night?,毎晩いらっしゃるんですか？,needs_native_review
+c1a_re_often,Every night. Same time. Same salmon onigiri. ...I don't even like salmon.,毎晩。同じ時間に、同じ鮭おにぎり。……鮭、好きでもないのに。,needs_native_review
+c1a_opt_quiet,(Say nothing. Start scanning.),（何も言わずにスキャンを始める）,needs_native_review
+c1a_re_quiet,He watches my hands the whole time.,彼はずっと私の手元を見ている。,needs_native_review
+c1a_re_quiet2,...She used to talk to me.,……あの子は、話しかけてくれたのに。,needs_native_review
+c1b_opt_who,"""The girl who worked here before me?""",「前にここで働いていた人ですか？」,needs_native_review
+c1b_say_who,The girl who worked here before me?,前にここで働いていた人ですか？,needs_native_review
+c1b_re_who,She was... I know her. I know I do. Why can't I...,あの子は……知ってる。知ってるはずなのに。なんで……,needs_native_review
+c1b_re_who2,Sorry. Forget it.,ごめん。忘れて。,needs_native_review
+c1b_opt_why,"""Then why buy it?""",「じゃあ、どうして買うんですか？」,needs_native_review
+c1b_say_why,Then why do you buy it?,じゃあ、どうして買うんですか？,needs_native_review
+c1b_re_why,"I don't know. I just end up here. Same minute, every night.",わからない。気づいたらここにいる。毎晩、同じ時間に。,needs_native_review
+c1b_opt_warm,"""Shall I warm it for you?""",「温めましょうか？」,needs_native_review
+c1b_say_warm,Shall I warm it for you?,温めましょうか？,needs_native_review
+c1b_re_warm,...Yeah. Like she used to.,……うん。あの子みたいに。,needs_native_review
+thought_cust1_after,He looked scared. Not of me.,彼は怯えていた。私にじゃない。,needs_native_review
+cust1_bye,See you tomorrow. ...Same time.,また明日。……同じ時間に。,needs_native_review
+cust2_hello,...You're on your own tonight?,……今夜はひとりなんですか？,needs_native_review
+c2a_opt_yes,"""Yes, just me.""",「はい、ひとりです。」,needs_native_review
+c2a_say_yes,"Yes, it's just me.",はい、ひとりです。,needs_native_review
+c2a_re_yes,Hm. Someone was standing across the road earlier. Looking in at the counter.,ふうん。さっき向かいに誰か立ってたよ。レジの方、じっと見て。,needs_native_review
+c2a_opt_lie,"""The manager's in the back.""",「店長が奥にいます。」,needs_native_review
+c2a_say_lie,The manager's in the back.,店長が奥にいます。,needs_native_review
+c2a_re_lie,Kuroda-san? ...Nobody's seen Kuroda-san in about a year.,黒田さん？……黒田さん、もう一年くらい誰も見てないよ。,needs_native_review
+c2a_opt_why,"""Why do you ask?""",「どうしてですか？」,needs_native_review
+c2a_say_why,Why do you ask?,どうしてですか？,needs_native_review
+c2a_re_why,"The one before you said the same thing. ""I'm fine on my own.""",前の人も同じこと言ってた。「ひとりで平気です」って。,needs_native_review
+c2b_opt_her,"""What happened to her?""",「その人、どうなったんですか？」,needs_native_review
+c2b_say_her,What happened to her?,その人、どうなったんですか？,needs_native_review
+c2b_re_her,She just... stopped being here. Funny. I can't even think of her name.,ある日、ただ……いなくなった。変だね。名前も思い出せない。,needs_native_review
+c2b_opt_kuroda,"""You knew Kuroda-san?""",「黒田さんを知ってるんですか？」,needs_native_review
+c2b_say_kuroda,You knew Kuroda-san?,黒田さんを知ってるんですか？,needs_native_review
+c2b_re_kuroda,He kept my umbrella once. Lost property. Wrote my name on a little paper tag.,一度、傘を預かってもらったの。忘れ物で。小さい紙の札に、私の名前を書いて。,needs_native_review
+c2b_re_kuroda2,I never got it back.,結局、返ってこなかった。,needs_native_review
+c2b_opt_work,"""I should get back to work.""",「仕事に戻らないと。」,needs_native_review
+c2b_say_work,I should get back to work.,仕事に戻らないと。,needs_native_review
+c2b_re_work,Mm. Don't go in the back after two.,うん。二時過ぎたら、奥には行かないでね。,needs_native_review
+cust2_bye,Be careful.,気をつけてね。,needs_native_review

@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="JHChoice" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice_option.gd" id="1_sygx5"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_sm0wq"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice.gd" id="3_0ysr4"]
+
+[sub_resource type="Resource" id="Resource_cxcih"]
+script = ExtResource("2_sm0wq")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c2b_say_her"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_d74qv"]
+script = ExtResource("2_sm0wq")
+style = 1
+speaker_key = &"speaker_customer_f"
+text_key = &"c2b_re_her"
+show_japanese = true
+duration = 4.6
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_1deje"]
+script = ExtResource("1_sygx5")
+text_key = &"c2b_opt_her"
+set_flags = PackedStringArray("cust2_asked_her")
+lines = Array[Resource]([SubResource("Resource_cxcih"), SubResource("Resource_d74qv")])
+
+[sub_resource type="Resource" id="Resource_4ougx"]
+script = ExtResource("2_sm0wq")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c2b_say_kuroda"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_mm6ry"]
+script = ExtResource("2_sm0wq")
+style = 1
+speaker_key = &"speaker_customer_f"
+text_key = &"c2b_re_kuroda"
+show_japanese = true
+duration = 5.0
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_g6n6s"]
+script = ExtResource("2_sm0wq")
+style = 1
+speaker_key = &"speaker_customer_f"
+text_key = &"c2b_re_kuroda2"
+show_japanese = true
+duration = 2.4
+delay_before = 0.6
+
+[sub_resource type="Resource" id="Resource_tp5bi"]
+script = ExtResource("1_sygx5")
+text_key = &"c2b_opt_kuroda"
+set_flags = PackedStringArray("cust2_asked_kuroda")
+lines = Array[Resource]([SubResource("Resource_4ougx"), SubResource("Resource_mm6ry"), SubResource("Resource_g6n6s")])
+
+[sub_resource type="Resource" id="Resource_gqhhy"]
+script = ExtResource("2_sm0wq")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"c2b_say_work"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_23owa"]
+script = ExtResource("2_sm0wq")
+style = 1
+speaker_key = &"speaker_customer_f"
+text_key = &"c2b_re_work"
+show_japanese = true
+duration = 3.4
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_gd7yc"]
+script = ExtResource("1_sygx5")
+text_key = &"c2b_opt_work"
+set_flags = PackedStringArray("cust2_back_to_work")
+lines = Array[Resource]([SubResource("Resource_gqhhy"), SubResource("Resource_23owa")])
+
+[resource]
+script = ExtResource("3_0ysr4")
+id = &"cust2b"
+options = Array[ExtResource("1_sygx5")]([SubResource("Resource_1deje"), SubResource("Resource_tp5bi"), SubResource("Resource_gd7yc")])
+focus_group = &"customer_at_till"
+end_flags = PackedStringArray()

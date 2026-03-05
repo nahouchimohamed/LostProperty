@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/assets/polypizza/sponge/sponge.glb" id="1_b15i1"]
+
+[node name="sponge_wipe" type="Node3D" unique_id=139973806]
+
+[node name="Model" type="Node3D" parent="." unique_id=1568350853 instance=ExtResource("1_b15i1")]
+transform = Transform3D(4.688139e-07, 0, 0, 0, 4.688139e-07, 0, 0, 0, 4.688139e-07, 0.2350451, -0.20193031, -0.18066485)

@@ -102,12 +102,14 @@ func _visit(i: int, gen: int) -> void:
 	var till := get_node_or_null(face_point) as Node3D
 	if till != null:
 		await c.face(till.global_position)
+	c.add_to_group(&"customer_at_till")  # who Haru turns to when they talk
 	Story.set_flag(_flag(i, "waiting"), true)
 	while not Story.has(_flag(i, "paid")):
 		await get_tree().create_timer(0.25).timeout
 		if gen != _gen or not is_inside_tree():
 			return
 	await get_tree().create_timer(2.8).timeout  # their thank-you line plays
+	c.remove_from_group(&"customer_at_till")
 	if gen != _gen:
 		return
 	var out: Array[Vector3] = []
