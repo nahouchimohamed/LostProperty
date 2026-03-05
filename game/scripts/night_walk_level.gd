@@ -113,12 +113,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 
 ## Where Mrs. Sonoda's face is right now (she is hunched, so not at a fixed height).
 func _sonoda_face() -> Vector3:
-	for sk: Node in sonoda.find_children("*", "Skeleton3D", true, false):
-		var s := sk as Skeleton3D
-		var b := s.find_bone("Bip01 Head")
-		if b >= 0:
-			return s.global_transform * s.get_bone_global_pose(b).origin + Vector3.UP * 0.05
-	return sonoda.global_position + Vector3.UP * 1.1
+	return sonoda.face_point()
 
 
 func _sonoda_scare() -> void:

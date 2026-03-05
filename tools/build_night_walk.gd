@@ -1945,72 +1945,63 @@ func recolour(model: Node3D, by_name: Dictionary) -> void:
 				mi.set_surface_override_material(i, by_name[m.resource_name])
 
 
-const RB := "res://game/assets/rocketbox/"
+const KC := "res://game/assets/itch/katcho_free_characters/"
+const SONODA_BENDS := {"Back": 6.0, "Chest": 30.0, "Neck": 14.0, "Head": -46.0,
+	"Arm_Upper.L": -30.0, "Arm_Upper.R": -30.0, "Arm_Lower.L": -20.0, "Arm_Lower.R": -20.0}
+const CUST2_LIFT := {"chest": -8.0, "neck": -22.0, "head": -30.0}
 
 
-## Animations from separate motion files (same skeleton as the Rocketbox people), saved as a library.
-func rb_library(nm: String, clips: Dictionary, loops: Array) -> AnimationLibrary:
-	var lib := AnimationLibrary.new()
-	for key: String in clips:
-		var sc: Node = (load(RB + "animations/" + clips[key] + ".fbx") as PackedScene).instantiate()
-		var ap := sc.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-		var a := (ap.get_animation(ap.get_animation_list()[0]) as Animation).duplicate(true) as Animation
-		a.loop_mode = Animation.LOOP_LINEAR if key in loops else Animation.LOOP_NONE
-		# keep only bone tracks: the motion files' helper nodes do not exist on the people
-		for t in range(a.get_track_count() - 1, -1, -1):
-			if not String(a.track_get_path(t)).begins_with("Skeleton3D:"):
-				a.remove_track(t)
-			elif String(a.track_get_path(t)) == "Skeleton3D:Bip01" and a.track_get_type(t) == Animation.TYPE_POSITION_3D:
-				# walk in place: the clip carries the body forward and snaps back each cycle; the game moves
-				# the person instead, so keep only the up-and-down bob of the hips
-				var x0: Vector3 = a.track_get_key_value(t, 0)
-				for i in a.track_get_key_count(t):
-					var v: Vector3 = a.track_get_key_value(t, i)
-					a.track_set_key_value(t, i, Vector3(x0.x, v.y, x0.z))
-		lib.add_animation(StringName(key), a)
-		sc.free()
-	return save_res(lib, DATA2 + "anims_%s.tres" % nm) as AnimationLibrary
-
-
-## A Rocketbox person with its own textures (body, head, hair/eyelash cut-outs).
-func rb_person(parent: Node3D, folder: String, file: String, pre: String, height: float, tint_body: Color = Color.WHITE) -> Node3D:
-	var m := instance(parent, RB + folder + "/" + file, "Model", Vector3.ZERO, 0.0)
-	m.position = Vector3.ZERO
+## A low-poly PS1-style person (katcho pack) with its own skeleton and animations. Sized to `height` by its
+## meshes, feet on the ground; `hide` lists meshes to leave out (spare heads, a walking stick).
+func kc_person(parent: Node3D, file: String, skin: String, height: float, hide: Array = [], tint: Color = Color.WHITE) -> Node3D:
+	var m := instance(parent, KC + file, "Model", Vector3.ZERO, 0.0)
 	lvl.set_editable_instance(m, true)
-	# size by the skeleton (the unposed mesh lies on its side, so its box is no use)
-	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var top := sk.find_bone("Bip01 HeadNub")
-	var head_top := sk.get_bone_global_rest(top).origin.y if top >= 0 else sk.get_bone_global_rest(sk.find_bone("Bip01 Head")).origin.y + 0.14
-	m.scale = Vector3.ONE * (height / head_top)
-	print(file, " head top ", head_top, " scale ", height / head_top)
-	var t := RB + folder + "/textures/" + pre
-	var body := StandardMaterial3D.new()
-	body.albedo_texture = tex(t + "_body_color.png")
-	body.albedo_color = tint_body
-	body.normal_enabled = true
-	body.normal_texture = tex(t + "_body_normal.png")
-	body.roughness = 0.75
-	var head := StandardMaterial3D.new()
-	head.albedo_texture = tex(t + "_head_color.png")
-	head.normal_enabled = true
-	head.normal_texture = tex(t + "_head_normal.png")
-	head.roughness = 0.6
-	var cut := StandardMaterial3D.new()
-	cut.albedo_texture = tex(t + "_opacity_color.png")
-	cut.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	cut.alpha_scissor_threshold = 0.4
-	cut.cull_mode = BaseMaterial3D.CULL_DISABLED
-	cut.roughness = 0.7
-	var by_suffix := {"_body": mat2("m_%s_body" % pre, body), "_head": mat2("m_%s_head" % pre, head), "_opacity": mat2("m_%s_cutout" % pre, cut)}
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex(KC + skin)
+	mat.albedo_color = tint
+	# hard texels like the old consoles these models imitate
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	mat.roughness = 0.9
+	var shared := mat2("m_kc_" + skin.get_file().get_basename() + ("" if tint == Color.WHITE else "_dim"), mat)
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var src := mi.mesh.surface_get_material(i)
-			var nm := src.resource_name if src != null else ""
-			for suf: String in by_suffix:
-				if nm.ends_with(suf):
-					mi.set_surface_override_material(i, by_suffix[suf])
+		var leave := false
+		for h: String in hide:
+			if String(mi.name).begins_with(h):
+				leave = true
+		mi.visible = not leave
+		mi.material_override = shared
+	var bb := aabb_of(m)
+	var k := height / bb.size.y
+	m.scale = Vector3.ONE * k
+	m.position.y = -(bb.position.y - parent.global_position.y) * k
+	print(file, " box ", bb, " scale ", k)
 	return m
+
+
+## Copies of a model's own clips with the listed bones' tracks taken out, so those bones stay in their
+## rest pose (and a JHHunchPose can place them); saved as the actor's extra "npc" library.
+func kc_quiet_clips(file: String, clips: Dictionary, still_bones: Array) -> AnimationLibrary:
+	var sc: Node = (load(KC + file) as PackedScene).instantiate()
+	var ap := sc.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var lib := AnimationLibrary.new()
+	for key: String in clips:
+		var a := (ap.get_animation(clips[key]) as Animation).duplicate(true) as Animation
+		a.loop_mode = Animation.LOOP_LINEAR
+		for t in range(a.get_track_count() - 1, -1, -1):
+			var bone := String(a.track_get_path(t)).get_slice(":", 1)
+			if bone in still_bones:
+				a.remove_track(t)
+		lib.add_animation(StringName(key), a)
+	sc.free()
+	return save_res(lib, DATA2 + "anims_%s.tres" % file.get_file().get_basename()) as AnimationLibrary
+
+
+func _hunch(sk_owner: Node3D, actor: Node3D, bends: Dictionary) -> void:
+	var sk := sk_owner.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var h := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/hunch_pose.gd", {"bends": bends})
+	add(sk, h, "Hunch")
+	setp(h, "facing_node", h.get_path_to(actor))
 
 
 func _people() -> Dictionary:
@@ -2018,42 +2009,38 @@ func _people() -> Dictionary:
 	var steps: Array = []
 	for i in 5:
 		steps.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
-	var male := rb_library("male", {"idle": "m_idle_neutral_01", "walk": "m_walk_neutral_01", "talk": "m_gestic_talk_neutral_01",
-		"Interact": "m_idle_look_around_01"}, ["idle", "walk", "talk"])
-	var female := rb_library("female", {"idle": "f_idle_neutral_01", "walk": "f_walk_slow_01"}, ["idle", "walk"])
 	# Sasaki, the evening clerk, behind the counter
 	var cpos := (markers.get_node("ClerkCounter") as Node3D).position
 	var clerk := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
-		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 1.0, "step_interval": 0.6, "step_sounds": steps, "animation_library": male}) as Node3D
+		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 1.0, "step_interval": 0.6, "step_sounds": steps}) as Node3D
 	clerk.position = cpos
 	clerk.rotation_degrees.y = 90.0
 	add(p, clerk, "Clerk")
 	clerk.add_to_group(&"door_opener", true)
-	rb_person(clerk, "male_adult_09", "Male_Adult_09.fbx", "m017", 1.72)
-	# Mrs. Sonoda: hidden until she is suddenly behind Haru
+	kc_person(clerk, "john_doe/john_doe.glb", "john_doe/paintSkin.png", 1.72)
+	# Mrs. Sonoda: hidden until she is suddenly behind Haru. Small, grey and bent nearly double, her head
+	# lifted to stare up at Haru, her arms hanging in front of her
 	var sonoda := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
 		{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": 0.88, "step_sounds": steps, "step_interval": 0.75,
-		"step_volume_db": -18.0, "animation_library": female}) as Node3D
+		"step_volume_db": -18.0, "animation_library": kc_quiet_clips("granny/granny.glb", {"idle": "Oidle", "walk": "Owalk"},
+		["Arm_Upper.L", "Arm_Lower.L", "Hand.L", "Arm_Upper.R", "Arm_Lower.R", "Hand.R"])}) as Node3D
 	sonoda.position = _apt(12.95, FLOOR2, 1.4)
 	add(p, sonoda, "Sonoda")
-	# small, grey and bent nearly double, her head lifted to stare up at Haru
-	var sm := rb_person(sonoda, "business_female_03", "Business_Female_03.fbx", "f016", 1.36, Color(0.55, 0.54, 0.54))
-	var ssk := sm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var hunch := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/hunch_pose.gd", {"bends": {
-		"Bip01 Spine": 4.0, "Bip01 Spine1": 14.0, "Bip01 Spine2": 32.0, "Bip01 Neck": 12.0, "Bip01 Head": -48.0,
-		# her arms follow the bent back, so swing them forward again to hang in front of her
-		"Bip01 L UpperArm": -62.0, "Bip01 R UpperArm": -62.0, "Bip01 L Forearm": -12.0, "Bip01 R Forearm": -12.0}})
-	add(ssk, hunch, "Hunch")
-	setp(hunch, "facing_node", hunch.get_path_to(sonoda))
-	# night-shift customers: a man on his way home from work, then a woman from an office
+	var sm := kc_person(sonoda, "granny/granny.glb", "granny/granny.png", 1.42, ["Cane"], Color(0.62, 0.6, 0.62))
+	_hunch(sm, sonoda, SONODA_BENDS)
+	# night-shift customers: a man on his way home from work, then a woman from an office. Both carry
+	# themselves a little wrong: heavy, head low, too still
 	var custs: Array[Node3D] = []
-	for c: Array in [["Customer1", male, "male_adult_08", "Male_Adult_08.fbx", "m014", 1.74, 1.05],
-			["Customer2", female, "female_adult_02", "Female_Adult_02.fbx", "f002", 1.6, 0.85]]:
+	for c: Array in [["Customer1", "male/male_z.glb", "male/male_z01.png", 1.74, 1.05, &"idlez_01", &"walkz_03", []],
+			["Customer2", "female/female_z.glb", "female/female_base_001.png", 1.6, 0.85, &"idlez_001", &"walkz_001", ["zf_head_02"]]]:
 		var cu := scripted(Node3D.new(), "res://addons/jhorror_core/npc/npc_actor.gd",
-			{"idle_anim": &"idle", "walk_anim": &"walk", "walk_speed": c[6], "step_sounds": steps, "step_interval": 0.62, "animation_library": c[1]}) as Node3D
+			{"idle_anim": c[5], "walk_anim": c[6], "walk_speed": c[4], "step_sounds": steps, "step_interval": 0.62}) as Node3D
 		cu.position = Vector3(7.8, 0, -18.5)
 		add(p, cu, c[0])
-		rb_person(cu, c[2], c[3], c[4], c[5])
+		var cm := kc_person(cu, c[1], c[2], c[3], c[7])
+		if c[0] == "Customer2":
+			# her own clips hang the head on the chest; lift it so she looks tired, not dead
+			_hunch(cm, cu, CUST2_LIFT)
 		custs.append(cu)
 	return {"clerk": clerk, "sonoda": sonoda, "customers": custs}
 

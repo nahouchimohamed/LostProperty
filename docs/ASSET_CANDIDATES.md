@@ -249,7 +249,7 @@ TehMerow store (cartoon outline style clashes).
 
 ## Part 2, round 2 (20 Dec 2026): more realistic Japanese look (user: "people look awful, city and konbini not Japanese, too cartoony, want it like Chilla's Art")
 
-Used (downloaded directly, MIT): Microsoft Rocketbox people Male_Adult_09 (clerk), Business_Female_03 (Mrs. Sonoda) and 6 motion clips.
+Used until 22 Dec 2026 (MIT): Microsoft Rocketbox people and 6 motion clips; replaced by the PS1-style Katcho characters (CC0) at the user's request.
 
 Asked the user to download:
 | What | Link | Licence | AI evidence | Notes |

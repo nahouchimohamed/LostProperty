@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/itch/katcho_free_characters/male/male_z01.png" id="1_wdfd7"]
+
+[resource]
+resource_name = "m_kc_male_z01"
+cull_mode = 2
+albedo_texture = ExtResource("1_wdfd7")
+roughness = 0.9
+texture_filter = 2

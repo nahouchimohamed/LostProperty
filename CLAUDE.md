@@ -91,6 +91,10 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   door lock (test sets all six). Murmur voices in (no VOICEVOX). New yard houses in (PSX Japanese House).
   Customer talks are mini cutscenes (JHChoice conversation: centred clickable replies, no timer, lore lines);
   cleaning shows the tool working (JHInteractable work_motion); scanned items pass a red scan line (JHUseMotion).
-  Waiting on the user to download a mop, a cloth, a modern POS set with scanner, and a decision on Sonoda.
+  22 Dec: modern till (Korean POS set, logos painted out), mop + bucket for the spill, bar towel for the glass.
+  People restyled PS1-horror (user choice): Katcho Free Characters (CC0). Sasaki = John Doe, Sonoda = Granny
+  (hunched, arm tracks removed), customers = the pack's office man/woman with their own (zombie-ish) idle/walk.
+  Granny/John Doe were converted .blend -> .glb with portable Blender 4.2 in E:/tools/blender (the .dae copies
+  do not bind to their skeletons in Godot). Rocketbox people removed.
 - Other tools: `tools/build_apartment.gd`, `tools/build_minimal_room.gd`, `tools/build_gallery.gd`,
   `tools/contact_sheet.gd` (window), `tools/measure_fps.gd` (window), `tools/new_game.py`.
