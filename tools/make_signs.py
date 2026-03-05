@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "game", "assets", "made_here", "signs")
 NOTO = os.path.join(ROOT, "game", "assets", "googlefonts", "noto_sans_jp", "NotoSansJP-wght.ttf")
 KLEE = os.path.join(ROOT, "game", "assets", "googlefonts", "klee_one", "KleeOne-SemiBold.ttf")
+YOMOGI = os.path.join(ROOT, "game", "assets", "googlefonts", "yomogi", "Yomogi-Regular.ttf")
 
 TEAL = (31, 112, 104)
 NAVY = (22, 34, 64)
@@ -160,6 +161,48 @@ def plate(key: str, name: str, size: tuple, colour) -> None:
     save(im, name)
 
 
+def old_notice() -> None:
+    """The Lost Property door's sign: an old sheet of paper, yellowed, water-stained, written by hand in marker
+    long ago and faded, the tape at the top corners gone brown."""
+    import random
+    from PIL import ImageFilter
+    rnd = random.Random(7)
+    w, h = 520, 380
+    im = Image.new("RGB", (w, h), (196, 178, 132))
+    px = im.load()
+    for y in range(h):  # uneven yellowing, darker towards the edges
+        for x in range(w):
+            e = min(x, y, w - 1 - x, h - 1 - y) / 60.0
+            k = 0.78 + 0.22 * min(e, 1.0) + rnd.uniform(-0.035, 0.035)
+            r, g, b = px[x, y]
+            px[x, y] = (int(r * k), int(g * k), int(b * k * 0.97))
+    stains = Image.new("L", (w, h), 0)
+    sd = ImageDraw.Draw(stains)
+    for _ in range(7):  # water rings and blotches
+        cx, cy, rr = rnd.randint(0, w), rnd.randint(0, h), rnd.randint(25, 90)
+        sd.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=rnd.randint(70, 140), width=rnd.randint(3, 8))
+        sd.ellipse((cx - rr * 0.6, cy - rr * 0.6, cx + rr * 0.6, cy + rr * 0.6), fill=rnd.randint(20, 60))
+    sd.rectangle((0, h - 70, w, h), fill=50)  # damp along the bottom
+    stains = stains.filter(ImageFilter.GaussianBlur(6))
+    im = Image.composite(Image.new("RGB", (w, h), (120, 92, 50)), im, stains)
+    d = ImageDraw.Draw(im)
+    for x0 in (14, w - 104):  # old tape, gone brown
+        d.rectangle((x0, -6, x0 + 90, 30), fill=(150, 120, 70))
+    ink = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    idr = ImageDraw.Draw(ink)
+    f = fit_font(idr, ja("lost_property_sign"), YOMOGI, 0, w - 90, 170)
+    l, t, r, b = idr.textbbox((0, 0), ja("lost_property_sign"), font=f)
+    idr.text(((w - (l + r)) / 2, 175 - (t + b) / 2), ja("lost_property_sign"), font=f, fill=(30, 22, 20, 215))
+    ink = ink.rotate(-2.5, resample=Image.BICUBIC, center=(w / 2, h / 2))
+    a = ink.split()[3].point(lambda v: int(v * rnd.uniform(0.75, 1.0)))  # faded, uneven marker
+    ink.putalpha(Image.composite(a, a.point(lambda v: v // 2), stains.point(lambda v: 255 - v)))
+    im.paste(ink, (0, 0), ink)
+    # torn bottom-right corner: paint it see-through grey-dark like the door behind
+    d = ImageDraw.Draw(im)
+    d.polygon([(w, h - 60), (w, h), (w - 75, h)], fill=(58, 50, 44))
+    save(im, "notice_lost_property")
+
+
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     store_sign()
@@ -168,6 +211,7 @@ def main() -> int:
     posters()
     plate("staff_only_sign", "plate_staff_only", (640, 150), (200, 30, 30))
     plate("staff_room_sign", "plate_office", (400, 150), NAVY)
+    old_notice()
     # the white back of a poster taped to glass, a little of the print showing through
     back = Image.open(os.path.join(OUT, "poster_24h.png")).transpose(Image.FLIP_LEFT_RIGHT)
     save(Image.blend(Image.new("RGB", back.size, (236, 234, 226)), back, 0.06).resize((120, 170)), "poster_back")

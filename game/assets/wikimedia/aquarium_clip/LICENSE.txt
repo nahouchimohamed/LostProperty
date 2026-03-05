@@ -1,0 +1,6 @@
+"The artificial aquatic ecosystem" by Chandroshni
+Source: https://commons.wikimedia.org/wiki/File:The_artificial_aquatic_ecosystem.webm
+Licence: CC0 1.0 Universal (Public Domain Dedication), as stated on the Wikimedia Commons file page
+(checked 2026-12-22 via the Commons API: LicenseShortName = CC0).
+Changes for this game: first 8 s (a title card) cut, sound removed, cropped to 4:3, scaled to 320x240,
+re-encoded to Ogg Theora (via Blender's encoder).

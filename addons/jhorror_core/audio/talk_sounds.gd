@@ -1,8 +1,8 @@
 class_name JHTalkSounds
 extends Node
 ## Plays a character's murmur voice (JHVoice) while their line is on screen, so people make
-## a sound when they talk without any recorded or synthesised words. Lines with a real
-## voice_file are left alone. Add one to a level and list the voices.
+## a sound when they talk without any recorded or synthesised words. Lines with a human
+## recording (JHVoiceFiles) are left alone. Add one to a level and list the voices.
 
 @export var voices: Array[JHVoice] = []
 @export var bus: StringName = &"Voice"
@@ -34,7 +34,7 @@ func is_talking() -> bool:
 
 func _on_line(line: Resource, duration: float) -> void:
 	var l := line as JHDialogueLine
-	if l == null or l.voice_file != "" or l.style == JHDialogueLine.Style.THOUGHT:
+	if l == null or l.style == JHDialogueLine.Style.THOUGHT or JHVoiceFiles.has_voice(l):
 		return
 	var v := voice_for(l.speaker_key)
 	if v == null:

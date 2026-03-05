@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice studio · LOST PROPERTY</title>
+<style>
+  :root { --bg:#141618; --card:#1d2023; --line:#2c3035; --ink:#e8e6e1; --dim:#9a9da3; --red:#e0483e; --green:#4fb07a; --accent:#d9a441; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#101214ee; border-bottom:1px solid var(--line); padding:12px 20px;
+    display:flex; flex-wrap:wrap; gap:14px; align-items:center; backdrop-filter:blur(4px); }
+  h1 { font-size:17px; margin:0 12px 0 0; letter-spacing:.04em; }
+  select, button, label.tog { background:#262a2e; color:var(--ink); border:1px solid #3a3f45; border-radius:6px; padding:6px 10px; font:inherit; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:#5a6068; }
+  button:disabled { opacity:.4; cursor:default; }
+  #meter { width:120px; height:10px; background:#262a2e; border-radius:5px; overflow:hidden; border:1px solid #3a3f45; }
+  #meter div { height:100%; width:0; background:var(--green); transition:width .05s; }
+  #progress { color:var(--dim); margin-left:auto; }
+  main { max-width:980px; margin:0 auto; padding:18px 20px 120px; }
+  .help { color:var(--dim); font-size:13px; margin:0 0 16px; }
+  .help kbd { background:#262a2e; border:1px solid #3a3f45; border-radius:4px; padding:0 5px; font-size:12px; }
+  .group { color:var(--accent); font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin:26px 0 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0; scroll-margin-top:90px; }
+  .card.sel { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .card.rec { border-color:var(--red); box-shadow:0 0 0 2px var(--red) inset; }
+  .top { display:flex; gap:10px; align-items:center; font-size:13px; color:var(--dim); }
+  .who { color:var(--ink); font-weight:600; }
+  .chip { border-radius:999px; padding:1px 9px; font-size:12px; border:1px solid #3a3f45; }
+  .chip.done { color:var(--green); border-color:#2f6b4b; }
+  .chip.phone { color:#8fb7e8; border-color:#36506f; }
+  .ja { font-size:26px; line-height:2.2; margin:4px 0 0; font-family:"Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif; }
+  .ja rt { font-size:13px; color:var(--accent); }
+  body.noruby .ja rt { visibility:hidden; }
+  .en { color:var(--dim); margin-bottom:8px; }
+  .warn { color:#e7a14a; font-size:12px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .recbtn { background:#3a1f1d; border-color:#7a302a; }
+  .card.rec .recbtn { background:var(--red); color:#fff; }
+  canvas { width:100%; height:64px; display:block; margin-top:10px; background:#15181a; border-radius:6px; cursor:ew-resize; }
+  .trimrow { font-size:12px; color:var(--dim); margin-top:4px; display:none; gap:10px; align-items:center; }
+  .has-take .trimrow { display:flex; }
+  .card:not(.has-take) canvas { display:none; }
+  .note { color:var(--dim); font-size:12px; font-style:italic; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#262a2e; border:1px solid #3a3f45; padding:8px 16px; border-radius:8px; opacity:0; transition:opacity .3s; }
+  #toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Voice studio</h1>
+  <select id="mic" title="Microphone"></select>
+  <div id="meter" title="Microphone level"><div></div></div>
+  <select id="filter" title="Show lines for"></select>
+  <label class="tog"><input type="checkbox" id="ruby" checked> Furigana</label>
+  <label class="tog"><input type="checkbox" id="norm" checked> Even out volume</label>
+  <label class="tog"><input type="checkbox" id="todo"> Only not recorded</label>
+  <span id="progress"></span>
+</header>
+<main>
+  <p class="help">
+    Pick a line, press <kbd>Space</kbd> (or ●) to start recording, <kbd>Space</kbd> again to stop. The take is saved straight
+    into the game and plays the next time that line comes up. <kbd>Enter</kbd> plays the take, <kbd>↑</kbd> <kbd>↓</kbd> move between lines.
+    Drag on the waveform to trim the start or end, then press “Save trim”. Silence at the start and end is cut by itself.
+    Old takes are kept in <code>_inbox/voice_backup</code>.
+  </p>
+  <div id="list"></div>
+</main>
+<div id="toast"></div>
+<script>
+"use strict";
+// how each character should sound (direction for the actor)
+const DIRECTION = {
+  speaker_sasaki: "Evening clerk, early 20s. Tired, wants to go home, a bit nervous about the back door.",
+  speaker_kuroda: "The manager, on the phone. Polite, flat, a little too calm. Distant, like a bad line.",
+  speaker_sonoda: "Old neighbour. Slow, quiet, almost a whisper. Kind words that feel like a warning.",
+  speaker_customer_m: "Salaryman, 30s–40s. Worn out, speaks slowly, drifts off as if he forgot what he was saying.",
+  speaker_customer_f: "Office worker, late 20s. Casual, a bit sharp, then uneasy. Speaks lower when it gets strange.",
+  speaker_haru: "Haru (you). New night clerk. Polite shop Japanese, careful, a little unsure.",
+};
+const GROUPS = {
+  beat_store_hello:"Arriving at the shop", beat_kuroda_walk:"Phone call", beat_clock_explain:"Clocking in",
+  beat_handover1:"Handover", beat_handover2:"Handover", beat_handover3:"Handover", beat_sonoda_lines:"Mrs. Sonoda",
+  beat_cust1_hello:"Customer 1 (salaryman)", choice_cust1:"Customer 1 (salaryman)", choice_cust1b:"Customer 1 (salaryman)", beat_cust1_bye:"Customer 1 (salaryman)",
+  beat_cust2_hello:"Customer 2 (office worker)", choice_cust2:"Customer 2 (office worker)", choice_cust2b:"Customer 2 (office worker)", beat_cust2_bye:"Customer 2 (office worker)",
+};
+let lines = [], sel = 0, stream = null, recorder = null, chunks = [], recKey = null;
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const takes = {};        // key -> {buf: Float32Array, rate, a, b} (trim marks in seconds)
+let playing = null;
+const $ = s => document.querySelector(s);
+
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 1800); }
+
+function rubyHTML(r, plain) {
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  if (!r) return esc(plain);
+  return esc(r).replace(/([\u4e00-\u9fff\u3005\u3006\u30f6]+)\[([^\]]+)\]/g, "<ruby>$1<rt>$2</rt></ruby>");
+}
+
+async function load() {
+  lines = await (await fetch("/api/lines")).json();
+  const f = $("#filter"), cur = f.value;
+  const who = [...new Map(lines.map(l => [l.speaker, l.speaker_en + (l.speaker === "speaker_customer_m" ? " (man)" : l.speaker === "speaker_customer_f" ? " (woman)" : "")])).entries()];
+  f.innerHTML = '<option value="">Everyone</option>' + who.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+  f.value = cur;
+  render();
+}
+
+function visible() {
+  return lines.filter(l => (!$("#filter").value || l.speaker === $("#filter").value) && (!$("#todo").checked || !l.recorded));
+}
+
+function render() {
+  const vis = visible(), list = $("#list");
+  let html = "", last = "";
+  vis.forEach((l, i) => {
+    const g = GROUPS[l.file] || l.file;
+    if (g !== last) { html += `<div class="group">${g}</div>`; last = g; }
+    html += `<div class="card${l.recorded ? " has-take" : ""}" id="c_${l.key}" data-i="${i}">
+      <div class="top"><span class="who">${l.speaker_en}</span><span>${l.speaker_ja}</span>
+        ${l.style === "phone" ? '<span class="chip phone">on the phone</span>' : ""}
+        <span class="chip ${l.recorded ? "done" : ""}">${l.recorded ? "recorded" : "not recorded"}</span>
+        <span style="margin-left:auto">${l.key}</span></div>
+      <div class="ja">${rubyHTML(l.ruby, l.ja)}</div>
+      <div class="en">${l.en}</div>
+      ${l.ruby_stale ? '<div class="warn">The Japanese text changed since the furigana was written: showing it without furigana.</div>' : ""}
+      ${!l.ruby && !l.ruby_stale && /[\u4e00-\u9fff]/.test(l.ja) ? '<div class="warn">No furigana for this line yet.</div>' : ""}
+      <div class="note">${DIRECTION[l.speaker] || ""} Subtitle shows for about ${l.duration.toFixed(1)} s.</div>
+      <div class="row" style="margin-top:8px">
+        <button class="recbtn" data-act="rec">● Record</button>
+        <button data-act="play" ${l.recorded ? "" : "disabled"}>▶ Play</button>
+        <button data-act="del" ${l.recorded ? "" : "disabled"}>Delete take</button>
+      </div>
+      <canvas width="900" height="64"></canvas>
+      <div class="trimrow"><span class="trimtxt"></span><button data-act="trim">Save trim</button><button data-act="untrim">Reset</button></div>
+    </div>`;
+  });
+  list.innerHTML = html || '<p class="help">Nothing to show.</p>';
+  const done = lines.filter(l => l.recorded).length;
+  $("#progress").textContent = `${done} / ${lines.length} lines recorded`;
+  sel = Math.min(sel, Math.max(vis.length - 1, 0));
+  vis.forEach(l => { if (l.recorded) loadTake(l.key); });
+  select(sel, false);
+}
+
+function cardOf(i) { return document.querySelector(`.card[data-i="${i}"]`); }
+function lineOf(i) { return visible()[i]; }
+
+function select(i, scroll = true) {
+  document.querySelectorAll(".card.sel").forEach(c => c.classList.remove("sel"));
+  const c = cardOf(i); if (!c) return;
+  sel = i; c.classList.add("sel");
+  if (scroll) c.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+
+// --- microphone -----------------------------------------------------------------------------------
+async function openMic() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  const id = $("#mic").value;
+  stream = await navigator.mediaDevices.getUserMedia({audio: {deviceId: id ? {exact: id} : undefined,
+    echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1}});
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  const m = $("#mic"), was = m.value || stream.getAudioTracks()[0].getSettings().deviceId;
+  m.innerHTML = devs.map(d => `<option value="${d.deviceId}">${d.label || "Microphone"}</option>`).join("");
+  m.value = was;
+  const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  const data = new Float32Array(an.fftSize);
+  (function tick() { an.getFloatTimeDomainData(data); let p = 0; for (const v of data) p = Math.max(p, Math.abs(v));
+    const bar = $("#meter div"); bar.style.width = Math.min(100, p * 140) + "%"; bar.style.background = p > 0.95 ? "var(--red)" : "var(--green)";
+    if (stream && stream.active) requestAnimationFrame(tick); })();
+}
+
+async function startRec(key) {
+  await ctx.resume();
+  if (!stream) await openMic();
+  chunks = []; recKey = key;
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => finishRec(key);
+  recorder.start();
+  document.getElementById("c_" + key).classList.add("rec");
+}
+
+function stopRec() { if (recorder && recorder.state === "recording") recorder.stop(); }
+
+async function finishRec(key) {
+  document.getElementById("c_" + key)?.classList.remove("rec");
+  recKey = null;
+  const ab = await new Blob(chunks).arrayBuffer();
+  let audio;
+  try { audio = await ctx.decodeAudioData(ab); } catch (e) { toast("Could not read the recording"); return; }
+  let buf = audio.getChannelData(0).slice();
+  buf = autoTrim(buf, audio.sampleRate);
+  if (buf.length < audio.sampleRate * 0.15) { toast("Too quiet: nothing was saved"); return; }
+  if ($("#norm").checked) normalize(buf);
+  const r = await resample(buf, audio.sampleRate);
+  await save(key, r.buf, r.rate);
+}
+
+// sound cards often run at 96 or 192 kHz: save at 48 kHz (plenty for a voice, a quarter of the size)
+async function resample(buf, rate, target = 48000) {
+  if (rate <= target) return {buf, rate};
+  const n = Math.ceil(buf.length * target / rate);
+  const off = new OfflineAudioContext(1, n, target);
+  const b = off.createBuffer(1, buf.length, rate); b.copyToChannel(buf, 0);
+  const s = off.createBufferSource(); s.buffer = b; s.connect(off.destination); s.start();
+  const out = await off.startRendering();
+  return {buf: out.getChannelData(0).slice(), rate: target};
+}
+
+function autoTrim(buf, rate) {
+  // cut silence at both ends (keep a short breath of room either side)
+  const win = Math.floor(rate * 0.02), thr = 0.02;
+  let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v));
+  const t = Math.max(thr * peak, 0.004);
+  let a = 0, b = buf.length;
+  for (let i = 0; i < buf.length; i += win) { if (rms(buf, i, win) > t) { a = i; break; } }
+  for (let i = buf.length - win; i > 0; i -= win) { if (rms(buf, i, win) > t) { b = i + win; break; } }
+  a = Math.max(0, a - Math.floor(rate * 0.12)); b = Math.min(buf.length, b + Math.floor(rate * 0.25));
+  const out = buf.slice(a, b);
+  fade(out, rate);
+  return out;
+}
+function rms(buf, i, n) { let s = 0, c = 0; for (let k = i; k < Math.min(i + n, buf.length); k++) { s += buf[k] * buf[k]; c++; } return Math.sqrt(s / Math.max(c, 1)); }
+function fade(buf, rate) { const n = Math.min(Math.floor(rate * 0.01), buf.length >> 1); for (let i = 0; i < n; i++) { buf[i] *= i / n; buf[buf.length - 1 - i] *= i / n; } }
+function normalize(buf) { let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v)); if (p > 0.001) { const g = 0.89 / p; for (let i = 0; i < buf.length; i++) buf[i] *= g; } }
+
+function wav(buf, rate) {
+  const n = buf.length, out = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); out.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); out.setUint32(16, 16, true);
+  out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true);
+  out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, "data"); out.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, buf[i])) * 0x7fff, true);
+  return new Blob([out], {type: "audio/wav"});
+}
+
+async function save(key, buf, rate) {
+  const r = await fetch("/api/save?key=" + key, {method: "POST", body: wav(buf, rate)});
+  if (!r.ok) { toast("Saving failed: " + (await r.text())); return; }
+  takes[key] = {buf, rate, a: 0, b: buf.length / rate};
+  const l = lines.find(x => x.key === key); l.recorded = true;
+  toast("Saved: " + key);
+  const keepSel = sel; render(); select(keepSel, false);
+}
+
+async function loadTake(key) {
+  if (takes[key]) return draw(key);
+  const r = await fetch("/voice/" + key + ".wav?" + Date.now());
+  if (!r.ok) return;
+  const audio = await ctx.decodeAudioData(await r.arrayBuffer());
+  takes[key] = {buf: audio.getChannelData(0).slice(), rate: audio.sampleRate, a: 0, b: audio.duration};
+  draw(key);
+}
+
+function draw(key) {
+  const c = document.querySelector(`#c_${key} canvas`), t = takes[key]; if (!c || !t) return;
+  const g = c.getContext("2d"), W = c.width, H = c.height, len = t.buf.length / t.rate;
+  g.clearRect(0, 0, W, H);
+  const step = Math.max(1, Math.floor(t.buf.length / W));
+  g.fillStyle = "#4b8f6c";
+  for (let x = 0; x < W; x++) { let p = 0; const o = x * step; for (let k = 0; k < step; k++) p = Math.max(p, Math.abs(t.buf[o + k] || 0)); const h = p * H * 0.95; g.fillRect(x, (H - h) / 2, 1, Math.max(h, 1)); }
+  g.fillStyle = "#000a"; g.fillRect(0, 0, t.a / len * W, H); g.fillRect(t.b / len * W, 0, W, H);
+  g.fillStyle = "#d9a441"; g.fillRect(t.a / len * W - 1, 0, 2, H); g.fillRect(t.b / len * W - 1, 0, 2, H);
+  document.querySelector(`#c_${key} .trimtxt`).textContent = `${len.toFixed(2)} s take · keeps ${t.a.toFixed(2)}–${t.b.toFixed(2)} s`;
+}
+
+function play(key) {
+  const t = takes[key]; if (!t) return;
+  if (playing) { try { playing.stop(); } catch (e) {} }
+  const b = ctx.createBuffer(1, t.buf.length, t.rate); b.copyToChannel(t.buf, 0);
+  const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination);
+  ctx.resume(); s.start(0, t.a, Math.max(0.05, t.b - t.a)); playing = s;
+}
+
+// --- events ---------------------------------------------------------------------------------------
+document.addEventListener("click", async e => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const i = +card.dataset.i, l = lineOf(i); select(i, false);
+  const act = e.target.dataset.act;
+  if (act === "rec") recKey ? stopRec() : startRec(l.key);
+  else if (act === "play") play(l.key);
+  else if (act === "del" && confirm("Delete this take? (a copy stays in _inbox/voice_backup)")) {
+    await fetch("/api/delete?key=" + l.key, {method: "POST"}); delete takes[l.key]; l.recorded = false; render(); toast("Deleted");
+  } else if (act === "trim") {
+    const t = takes[l.key], out = t.buf.slice(Math.floor(t.a * t.rate), Math.floor(t.b * t.rate)); fade(out, t.rate); await save(l.key, out, t.rate);
+  } else if (act === "untrim") { const t = takes[l.key]; t.a = 0; t.b = t.buf.length / t.rate; draw(l.key); }
+});
+document.addEventListener("mousedown", e => {
+  if (e.target.tagName !== "CANVAS") return;
+  const card = e.target.closest(".card"), key = lineOf(+card.dataset.i).key, t = takes[key]; if (!t) return;
+  const len = t.buf.length / t.rate, r = e.target.getBoundingClientRect();
+  const at = ev => Math.max(0, Math.min(len, (ev.clientX - r.left) / r.width * len));
+  const which = Math.abs(at(e) - t.a) < Math.abs(at(e) - t.b) ? "a" : "b";
+  const move = ev => { const v = at(ev); if (which === "a") t.a = Math.min(v, t.b - 0.1); else t.b = Math.max(v, t.a + 0.1); draw(key); };
+  move(e);
+  const up = () => { removeEventListener("mousemove", move); removeEventListener("mouseup", up); };
+  addEventListener("mousemove", move); addEventListener("mouseup", up);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  const vis = visible(); if (!vis.length) return;
+  if (e.code === "Space") { e.preventDefault(); recKey ? stopRec() : startRec(vis[sel].key); }
+  else if (e.code === "Enter") { e.preventDefault(); play(vis[sel].key); }
+  else if (e.code === "ArrowDown" && !recKey) { e.preventDefault(); select(Math.min(sel + 1, vis.length - 1)); }
+  else if (e.code === "ArrowUp" && !recKey) { e.preventDefault(); select(Math.max(sel - 1, 0)); }
+});
+$("#ruby").onchange = () => document.body.classList.toggle("noruby", !$("#ruby").checked);
+$("#filter").onchange = () => { sel = 0; render(); };
+$("#todo").onchange = () => { sel = 0; render(); };
+$("#mic").onchange = () => openMic().catch(() => toast("Could not open that microphone"));
+load();
+openMic().catch(() => toast("Allow the microphone to record (click the icon in the address bar)"));
+</script>
+</body>
+</html>

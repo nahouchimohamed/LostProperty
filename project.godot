@@ -40,3 +40,7 @@ locale/test="en"
 [audio]
 
 buses/default_bus_layout="res://default_bus_layout.tres"
+
+[jhorror]
+
+voice/folder="res://game/assets/made_here/voice/"

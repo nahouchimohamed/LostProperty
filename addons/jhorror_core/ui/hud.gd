@@ -37,6 +37,7 @@ var _note: PanelContainer
 var _note_text: RichTextLabel
 var _fade: ColorRect
 var _fade_tween: Tween
+var _card: Label
 var _lines: Array[JHDialogueLine] = []
 var _line_busy: bool = false
 var _voice: AudioStreamPlayer
@@ -302,6 +303,19 @@ func _build() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.modulate.a = 0.0
 	root.add_child(_fade)
+	# a few big lines over the black (the day between nights, an ending's name)
+	_card = Label.new()
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_theme_color_override(&"font_color", Color(0.86, 0.84, 0.8))
+	_card.add_theme_constant_override(&"line_spacing", 18)
+	if ui_font != null:
+		_card.add_theme_font_override(&"font", ui_font)
+	_card.add_theme_font_size_override(&"font_size", 44)
+	_card.modulate.a = 0.0
+	root.add_child(_card)
 
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = &"Voice"
@@ -727,10 +741,12 @@ func _play_lines() -> void:
 			_line_sfx.stream = line.sound
 			_line_sfx.play()
 		var dur := line.duration
-		if line.voice_file != "" and ResourceLoader.exists(line.voice_file):
-			_voice.stream = load(line.voice_file)
+		var rec := JHVoiceFiles.load_for(line)
+		if rec != null:
+			_voice.stream = rec
+			_voice.volume_db = -3.0 if line.style == JHDialogueLine.Style.PHONE else 0.0
 			_voice.play()
-			dur = maxf(dur, _voice.stream.get_length())
+			dur = maxf(dur, rec.get_length() + 0.4)
 		EventBus.line_started.emit(line, dur)
 		match line.style:
 			JHDialogueLine.Style.THOUGHT:
@@ -769,7 +785,11 @@ func _refresh_note() -> void:
 	if not note_open:
 		return
 	var tracker := get_tree().get_first_node_in_group(&"jh_task_tracker") as JHTaskTracker
-	var s := "[center][font_size=46]%s[/font_size][/center]\n\n" % tr(note_title_key)
+	var s := "[center][font_size=46]%s[/font_size][/center]\n" % tr(note_title_key)
+	var clock: Variant = Story.get_flag(&"clock_min")
+	if clock != null:
+		s += "[center][font_size=34]%s[/font_size][/center]\n" % JHShiftClock.format(int(clock))
+	s += "\n"
 	if tracker != null:
 		for e: Dictionary in tracker.visible_tasks():
 			var t: JHTask = e["task"]
@@ -782,6 +802,20 @@ func _refresh_note() -> void:
 			else:
 				s += "• %s\n" % line
 	_note_text.text = s
+
+
+# --- cards -------------------------------------------------------------------
+
+## Big centred text over the screen (use with fade_to(1.0) for a black card). Fades in, stays, fades
+## out; await it to wait for the end.
+func show_card(text: String, seconds: float = 3.0, font_size: int = 44) -> void:
+	_card.text = text
+	_card.add_theme_font_size_override(&"font_size", font_size)
+	var t := create_tween()
+	t.tween_property(_card, "modulate:a", 1.0, 1.2)
+	t.tween_interval(seconds)
+	t.tween_property(_card, "modulate:a", 0.0, 1.2)
+	await t.finished
 
 
 # --- fades -------------------------------------------------------------------

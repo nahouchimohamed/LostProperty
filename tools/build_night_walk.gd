@@ -976,7 +976,9 @@ func _store() -> void:
 		"bottles", "group14", "pCube10", "pCube16", "pCube17", "body_ref5", "frame_ref", "glass_glass", "ref_light",
 		"pCube6", "pCube7", "pCube8", "pCube9",
 		# the model's own untextured till and boxes on the counter (our till and POS stand there instead)
-		"inven_cashier", "screen_cashier", "stash1_mini", "stash2_mini"]
+		"inven_cashier", "screen_cashier", "stash1_mini", "stash2_mini",
+		# its plain box counter: a real checkout counter model stands there instead (_checkout_counter)
+		"counter_blinn6", "counter2_cashier", "stash_mini"]
 	var colliders: Array[MeshInstance3D] = []
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
@@ -1123,7 +1125,8 @@ func _stock(s: Node3D, col: Node3D) -> void:
 		_fridge_drinks(st, fb, k)
 	# a modern till: screen and keys face the clerk, with the hand scanner and receipt printer beside it
 	# (the set's card reader is left out: its texture carried real payment-brand logos)
-	var till := fit(st, SF + "korean_pos_set/scene.gltf", "Till", Vector3(4.02, _st(0, 76.5, 0).y, -23.62), 0.9, -90.0, 2)
+	_checkout_counter(st, col)
+	var till := fit(st, SF + "korean_pos_set/scene.gltf", "Till", Vector3(4.02, COUNTER_TOP, -23.62), 0.9, -90.0, 2)
 	lvl.set_editable_instance(till, true)
 	for mi: Node in till.find_children("*", "MeshInstance3D", true, false):
 		if String(mi.name) == "Object_6":
@@ -1490,7 +1493,6 @@ func _konbini_materials(model: Node3D) -> void:
 
 func _back_corridor() -> void:
 	var b := node3d(lvl, "BackCorridor")
-	var sign_font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
 	sign_face(b, "StaffOnly", "plate_staff_only", Vector3((STAFF_X0 + STAFF_X1) * 0.5, 2.3, ST_Z0 + 0.006), Vector2(0.64, 0.15), 0.0)
 	_staff_room(b)
 	# the Lost Property door at the dark end of the corridor
@@ -1498,11 +1500,11 @@ func _back_corridor() -> void:
 	var door := fit(b, SF + "house_entrance_door/scene.gltf", "LostPropertyDoor", Vector3(ST_X0 - 0.07, 0, (ST_Z0 + BACK_Z) * 0.5), 2.05, 0.0, 1)
 	var db := aabb_of(door)
 	_rusty_door(door)
-	var old_paper := (m2["paper"] as StandardMaterial3D).duplicate() as StandardMaterial3D
-	old_paper.albedo_color = Color(0.62, 0.55, 0.38)  # yellowed with age
-	var face := db.end.x + 0.004  # on the door's surface
-	slab(b, "LostSignPaper", Vector3(face, 1.48, db.get_center().z - 0.17), Vector3(face + 0.005, 1.72, db.get_center().z + 0.17), mat2("m_lost_sign_old", old_paper), false)
-	label3d(b, "LostSign", &"lost_property_sign", Vector3(face + 0.008, 1.6, db.get_center().z), 90.0, 64, Color(0.08, 0.08, 0.1), sign_font, false)
+	# on the door panel itself (Object_12), not out at the handle, which sticks out further
+	var face := aabb_of(door.find_child("Object_12", true, false) as Node3D).end.x + 0.003
+	# an old handwritten notice taped to it, yellowed and water-stained (made_here/signs, tools/make_signs.py)
+	var notice := sign_face(b, "LostSign", "notice_lost_property", Vector3(face, 1.58, db.get_center().z + 0.02), Vector2(0.42, 0.31), 90.0)
+	notice.rotation_degrees.z = 2.0
 	var du := use_body(it_root, "LostPropertyUse", db.get_center() + Vector3(0.05, 0, 0), Vector3(0.12, db.size.y, maxf(db.size.z, 0.8)))
 	interact(du, "Try", {"prompt_key": &"prompt_lost_property", "thought_key": &"thought_locked_room", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	_marker(markers, "LostDoorLook", db.get_center(), 0.0)
@@ -1539,7 +1541,7 @@ func _staff_room(b: Node3D) -> void:
 	var desk := fit(r, PH + "metal_office_desk/metal_office_desk.gltf", "Desk", Vector3(10.7, 0, SR_Z0 + 0.5), 1.8, 180.0, 0)
 	walk_collision(r, "DeskBody", desk, 0.05, 2.0)
 	var top := aabb_of(desk).end.y
-	var tv := fit(r, PH + "television_02/television_02.gltf", "SecurityMonitor", Vector3(10.2, top, SR_Z0 + 0.35), 0.38, 180.0, 1)
+	var tv := fit(r, PH + "television_02/television_02.gltf", "SecurityMonitor", Vector3(10.2, top, SR_Z0 + 0.35), 0.38, 0.0, 1)
 	_cctv(r, tv)
 	_corner_monitor()
 	fit(r, PH + "clipboard/clipboard.gltf", "Clipboard", Vector3(10.95, top, SR_Z0 + 0.62), 0.32, 170.0, 2)
@@ -1645,28 +1647,52 @@ func _cctv(r: Node3D, tv: Node3D) -> void:
 	m.albedo_texture = vt
 	m.resource_local_to_scene = true
 	scr.material_override = m
-	scr.position = Vector3(tb.get_center().x - 0.03, tb.position.y + tb.size.y * 0.55, tb.end.z + 0.004)
+	scr.position = Vector3(tb.get_center().x, tb.position.y + tb.size.y * 0.55, tb.end.z + 0.004)
 	add(r, scr, "CctvScreen")
 	omni2(r, "CctvGlow", scr.position + Vector3(0, 0, 0.3), Color(0.6, 0.85, 0.75), 0.25, 1.6)
 
 
-## A second old monitor on the back counter, in the corner by the glass, facing the till: it shows the same
-## shop camera as the office one (one feed, two screens), so a later story beat can put something on it.
+## An old TV up in the top corner behind the till (west wall meets the glass), on a small wall shelf, tipped
+## towards the shop. It plays a looping video that cuts to static now and then, and sometimes to the shop camera
+## (JHTvChannel), so a later story beat can put something on it.
 func _corner_monitor() -> void:
 	var st := lvl.get_node("YoakeMart") as Node3D
-	var db := aabb_of(st.find_child("BackCounter", true, false) as Node3D)
-	var tv := fit(st, PH + "television_02/television_02.gltf", "CornerMonitor", Vector3(db.get_center().x, db.end.y, db.end.z - 0.3), 0.42, -90.0, 2)
+	var piv := node3d(st, "CornerMonitor")
+	# built facing +z at the origin, then turned and lifted into the corner
+	var tv := fit(piv, PH + "television_02/television_02.gltf", "Monitor", Vector3.ZERO, 0.42, 0.0, 0)
 	var tb := aabb_of(tv)
+	slab(piv, "WallShelf", Vector3(tb.position.x - 0.04, -0.03, tb.position.z - 0.02), Vector3(tb.end.x + 0.04, 0.0, tb.end.z + 0.06), m2["frame"], false)
+	var hiss := AudioStreamPlayer3D.new()
+	hiss.unit_size = 3.0
+	hiss.volume_db = -10.0
+	hiss.bus = &"SFX"
+	add(piv, hiss, "Hiss")
+	var vids: Array[VideoStream] = [load("res://game/assets/wikimedia/aquarium_clip/aquarium.ogv")]
+	var ch := scripted(SubViewport.new(), "res://addons/jhorror_core/props/tv_channel.gd", {
+		"videos": vids,
+		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")}) as SubViewport
+	ch.size = Vector2i(320, 240)
+	add(st, ch, "CornerTvChannel")
+	setp(ch, "feed_viewport", ch.get_path_to(lvl.find_child("CctvFeed", true, false)))
+	setp(ch, "sound_player", ch.get_path_to(hiss))
 	var scr := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(tb.size.z * 0.62, tb.size.y * 0.55)
+	qm.size = Vector2(tb.size.x * 0.62, tb.size.y * 0.55)
 	scr.mesh = qm
-	var feed := lvl.find_child("CctvScreen", true, false) as MeshInstance3D
-	scr.material_override = feed.material_override
-	scr.position = Vector3(tb.end.x + 0.004, tb.position.y + tb.size.y * 0.55, tb.get_center().z - 0.03)
-	scr.rotation_degrees.y = 90.0
-	add(st, scr, "CornerMonitorScreen")
-	omni2(st, "CornerMonitorGlow", scr.position + Vector3(0.3, 0, 0), Color(0.6, 0.85, 0.75), 0.5, 1.8)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.85, 0.9, 0.88)
+	var vt := ViewportTexture.new()
+	vt.viewport_path = lvl.get_path_to(ch)
+	m.albedo_texture = vt
+	m.resource_local_to_scene = true
+	scr.material_override = m
+	scr.position = Vector3(tb.get_center().x, tb.position.y + tb.size.y * 0.55, tb.end.z + 0.004)
+	add(piv, scr, "Screen")
+	hiss.position = scr.position
+	omni2(piv, "Glow", scr.position + Vector3(0, -0.1, 0.35), Color(0.6, 0.85, 0.75), 0.5, 1.8)
+	piv.rotation_degrees.y = 135.0  # screen towards the till and the aisles
+	piv.position = Vector3(ST_X0 + 0.34, 2.02, ST_Z1 - 0.36)
 
 
 ## The old radio on the office desk: E switches it on or off; it plays calm late-night music, and a
@@ -1684,6 +1710,19 @@ func _radio(r: Node3D, at: Vector3, yaw: float = 180.0) -> void:
 	var bb := aabb_of(box)
 	var u := use_body(radio, "RadioUse", bb.get_center() - at, bb.size + Vector3(0.04, 0.04, 0.04))
 	interact(u, "Switch", {"prompt_key": &"prompt_radio_on"})
+
+
+## The checkout counter: blue and white with drawers on the clerk's side, in place of the store model's plain
+## box and just as long (2.3 m), so there is still a way round its end to the clerk's side. The model's flat
+## top is low (0.537 of a 2.3 m-long copy), so it is stretched upwards until the top meets the till (0.765 m).
+const COUNTER_TOP := 0.765
+func _checkout_counter(st: Node3D, col: Node3D) -> void:
+	var c := fit(st, SF + "cash_counter_checkout/scene.gltf", "CheckoutCounter", Vector3(3.95, 0, -22.86 - 1.15), 2.3, -90.0, 2)
+	c.scale.y *= COUNTER_TOP / 0.5367
+	var b := aabb_of(c)
+	c.global_position.y -= b.position.y
+	b = aabb_of(c)
+	box_body(col, "CheckoutCounterBody", Vector3(b.get_center().x, COUNTER_TOP * 0.5, b.get_center().z), Vector3(b.size.x, COUNTER_TOP, b.size.z), L_FURN)
 
 
 ## The clerk's back counter against the wall behind the till: a metal desk with the radio; the old CCTV
