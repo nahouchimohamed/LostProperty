@@ -54,7 +54,7 @@ const HINTS2 := {
 		"StockBox0|nocarry", "StockBox1|nocarry", "StockBox2|nocarry"],
 	"n_expired": ["WasteBinUse|carry:expired_food", "OnigiriHint|nocarry"],
 	"n_glass": ["SmudgeUse0|carry:cleaner|hide:smudge0_clean", "SmudgeUse1|carry:cleaner|hide:smudge1_clean", "SmudgeUse2|carry:cleaner|hide:smudge2_clean", "GlassCleaner|nocarry"],
-	"n_spill": ["SpillSignUse|carry:wet_sign", "SpillUse|hide:spill_clean", "WetFloorSign|nocarry"],
+	"n_spill": ["SpillSignUse|carry:wet_sign", "SpillUse|carry:mop|hide:spill_clean", "WetFloorSign|nocarry|hide:spill_sign_out", "Mop|nocarry|hide:spill_clean"],
 	"n_baskets": ["BasketStackUse|carry:basket", "StrayBasket0|nocarry", "StrayBasket1|nocarry", "StrayBasket2|nocarry"],
 	"n_sweep": ["Dirt0|carry:broom|hide:dirt0_clean", "Dirt1|carry:broom|hide:dirt1_clean", "Dirt2|carry:broom|hide:dirt2_clean", "Broom|nocarry"],
 	"n_customers": ["TillUse"],
@@ -125,6 +125,13 @@ func beat2(id: String, cfg: Dictionary) -> Resource:
 
 
 ## A reply choice: each entry is [option text key, flag it sets, Haru's spoken line key or ""].
+## Show only the named meshes of a model (for files that hold several things).
+func _keep_parts(model: Node3D, keep: Array) -> void:
+	lvl.set_editable_instance(model, true)
+	for mi: Node in model.find_children("*", "MeshInstance3D", true, false):
+		(mi as Node3D).visible = String(mi.name) in keep
+
+
 ## One question in a conversation. Each option is [text_key, flag, lines, next choice or null].
 func _talk(id: String, opts: Array, end_flags: Array = []) -> Resource:
 	var c := res_new("res://addons/jhorror_core/dialogue/choice.gd")
@@ -1085,8 +1092,13 @@ func _stock(s: Node3D, col: Node3D) -> void:
 		var fb := aabb_of(fr)
 		box_body(col, "FridgeBody%d" % k, fb.get_center(), fb.size, L_FURN)
 		_fridge_drinks(st, fb, k)
-	# an old cash register (keys, display and the cash drawer face the clerk); the drawer opens on payment
-	fit(st, PH + "CashRegister_01/CashRegister_01.gltf", "Till", _st(-160, 76.5, 360) + Vector3(-0.05, 0, -0.06), 0.5, -90.0, 2)
+	# a modern till: screen and keys face the clerk, with the hand scanner and receipt printer beside it
+	# (the set's card reader is left out: its texture carried real payment-brand logos)
+	var till := fit(st, SF + "korean_pos_set/scene.gltf", "Till", Vector3(4.02, _st(0, 76.5, 0).y, -23.62), 0.9, -90.0, 2)
+	lvl.set_editable_instance(till, true)
+	for mi: Node in till.find_children("*", "MeshInstance3D", true, false):
+		if String(mi.name) == "Object_6":
+			(mi as Node3D).visible = false
 	# stocked shelves on the wall behind the till (in place of the model's bare grey boards)
 	for k in 7:
 		_wall_shelf(st, col, "WallShelf%d" % k, Vector3(ST_X0 + 0.03, 0, -24.55 - k * 0.92), 90.0, k)
@@ -1098,9 +1110,11 @@ func _stock(s: Node3D, col: Node3D) -> void:
 
 const JCS := "res://game/assets/itch/bluepudding_konbini_free/"
 ## The barcode scanner's spot on the counter, and where scanned items are put down (clerk's side).
-const SCAN_X := 3.75
-const SCAN_Z := -24.35
-const BAG_X := 3.55
+const BAG_X := 3.62
+## The mop model is in centimetres-ish units; this makes it 1.3 m tall. MOP_TIP is the bottom of
+## its head (where it touches the floor) in the model's own units.
+const MOP_SCALE := 0.0085
+const MOP_TIP := Vector3(-0.1, -25.3, 26.0)
 ## Where the broom's head is and which way its handle runs, in the carried broom's own space (for sweeping).
 var broom_tip: Vector3 = Vector3.ZERO
 var broom_axis: Vector3 = Vector3.UP
@@ -1653,14 +1667,14 @@ func _pool_jobs(ns: Node3D) -> void:
 	carry_visual(cleaner, PH + "multi_cleaner_bottle/multi_cleaner_bottle.gltf", 1.0)
 	var smudge_tex := _blotch("t_smudge3", Color(0.88, 0.88, 0.82, 0.6), 0.012, 0.28, 2.2)  # greasy, soft-edged
 	var spots := [Vector3(5.3, 0.98, ST_Z1 - 0.02), Vector3(10.4, 1.08, ST_Z1 - 0.02), Vector3(13.2, 0.92, ST_Z1 - 0.02)]
-	var wipe_tool := tool_scene(PP + "sponge/sponge.glb", "sponge_wipe", 0.15)
+	var wipe_tool := tool_scene(SF + "filthy_bar_towel/scene.gltf", "towel_wipe", 0.24)
 	var wt := wipe_tool.instantiate() as Node3D
 	lvl.add_child(wt)
 	var wtb := aabb_of(wt)
 	wt.free()
 	var thin := 0 if wtb.size.x <= minf(wtb.size.y, wtb.size.z) else (1 if wtb.size.y <= wtb.size.z else 2)
 	var wipe_axis := Vector3.ZERO
-	wipe_axis[thin] = 1.0  # out of the back of the sponge; its other face goes on the glass
+	wipe_axis[thin] = 1.0  # out of the back of the folded cloth; its other side goes on the glass
 	var wipe_tip := -wipe_axis * wtb.size[thin] * 0.5
 	for i in 3:
 		var q := MeshInstance3D.new()
@@ -1716,8 +1730,21 @@ func _pool_jobs(ns: Node3D) -> void:
 	setp(sp, "place_sound", sfx(KN + "impact_sounds/Audio/impactPlank_medium_000.ogg"))
 	add(ns, sp, "SpillSignSpot")
 	setp(sp, "target_body", sp.get_path_to(sign_use))
+	# the mop and its bucket stand in the back by the wet-floor sign
+	var mop := carry(it_root, CARRY, "Mop", Vector3(8.3, 0, BACK_Z + 0.3), Vector3(0.3, 1.3, 0.3),
+		{"item_tag": &"mop", "prompt_key": &"prompt_pick_mop", "require_flags": PackedStringArray(["shift_started", "job:n_spill"]),
+		"hold_position": Vector3(0.22, -0.95, -0.55), "hold_rotation_deg": Vector3(-25.0, 0.0, 0.0)})
+	var mv := instance(mop, SF + "mop_bucket_low_poly/scene.gltf", "Visual", Vector3.ZERO, 0.0, MOP_SCALE)
+	_keep_parts(mv, ["Object_7", "Object_8"])  # the mop alone (the file also holds a bucket, a floor and a sky)
+	mv.rotation_degrees.z = -34.7  # its handle stands upright
+	mv.position = -(mv.transform.basis * MOP_TIP)  # the bottom of the mop head at the item's origin
+	var bucket := instance(ns, SF + "mop_bucket_low_poly/scene.gltf", "MopBucket", Vector3.ZERO, 20.0, MOP_SCALE)
+	_keep_parts(bucket, ["Object_4", "Object_5", "Object_6"])
+	var bkb := aabb_of(bucket)
+	bucket.global_position += Vector3(7.85, 0, BACK_Z + 0.4) - Vector3(bkb.get_center().x, bkb.position.y, bkb.get_center().z)
 	var mu := use_body(it_root, "SpillUse", spill_at + Vector3(0, 0.03, 0), Vector3(1.0, 0.06, 0.8))
-	interact(mu, "Mop", {"prompt_key": &"prompt_mop", "mode": 2, "hold_time": 6.0, "keep_progress": true,
+	interact(mu, "Mop", {"prompt_key": &"prompt_mop", "mode": 2, "hold_time": 6.0, "keep_progress": true, "require_item": &"mop",
+		"work_motion": 2, "work_area": Vector2(0.4, 0.3), "work_tool_axis": Vector3.UP, "work_tool_tip": Vector3.ZERO,
 		"require_flags": PackedStringArray(["shift_started", "job:n_spill", "spill_sign_out"]), "forbid_flags": PackedStringArray(["spill_clean"]),
 		"unavailable_thought_key": &"thought_sign_first", "hide_when_unavailable": false,
 		"set_flags": PackedStringArray(["spill_clean"]), "pulse_sound": fs("339961_plastic_bag_rustle"), "volume_db": -12.0})
@@ -2115,13 +2142,16 @@ func _night_shift(people: Dictionary) -> void:
 	_pool_jobs(ns)
 	# what the customers buy, on the counter; each is scanned, then payment is taken at the till
 	var till := lvl.get_node("YoakeMart/Stock/Till") as Node3D
-	var tb := aabb_of(till)
+	var tb := aabb_of(till.find_child("Object_8", true, false) as Node3D)  # the till itself
+	var scanner_box := aabb_of(till.find_child("Object_4", true, false) as Node3D)
 	var tu := use_body(it_root, "TillUse", tb.get_center(), tb.size + Vector3(0.1, 0.1, 0.1))
 	var buys: Array = [["drink_bottle", "onigiri", "onigiri"], ["noodle_cup", "drink_bottle"]]
 	# scanning: each item passes over the scanner (a red line flashes, it beeps) and is put down on the
 	# clerk's side, where it stays until the customer has paid
 	var top := tb.position.y
-	var scan_pt := Vector3(SCAN_X, top + 0.13, SCAN_Z)
+	# items are held up in front of the hand scanner's head
+	var scan_pt := Vector3(scanner_box.get_center().x + 0.06, top + 0.16, scanner_box.get_center().z)
+	print("scanner ", scanner_box)
 	print("till ", tb, " scan point ", scan_pt)
 	var laser := MeshInstance3D.new()
 	var lm := BoxMesh.new()
@@ -2148,7 +2178,7 @@ func _night_shift(people: Dictionary) -> void:
 		interact(tu, "Serve%d" % k, {"prompt_key": &"prompt_serve", "require_flags": PackedStringArray(["cust%d_waiting" % k]),
 			"forbid_flags": PackedStringArray(["cust%d_talk" % k]), "set_flags": PackedStringArray(["cust%d_talk" % k])})
 		for i in (buys[c] as Array).size():
-			var at := Vector3(4.05, tb.position.y + 0.005, (-24.9 if k == 1 else -24.28) + i * 0.2)  # each customer's own spot
+			var at := Vector3(4.05, tb.position.y + 0.005, (-25.1 if k == 1 else -24.45) + i * 0.2)  # each customer's own spot
 			var item := node3d(ns, "Cust%dItem%d" % [k, i], at)
 			item.visible = false
 			instance(item, YORU + "Models/%s.glb" % buys[c][i], "Visual", Vector3.ZERO, 90.0)
@@ -2158,7 +2188,7 @@ func _night_shift(people: Dictionary) -> void:
 			var su := use_body(it_root, "Scan%d_%d" % [k, i], at + Vector3(0, 0.07, 0), Vector3(0.16, 0.16, 0.16))
 			interact(su, "Scan", {"prompt_key": &"prompt_scan", "require_flags": PackedStringArray(["cust%d_talked" % k]),
 				"forbid_flags": PackedStringArray([flag]), "set_flags": PackedStringArray([flag])})
-			var done_at := Vector3(BAG_X, top + 0.005, SCAN_Z - 0.26 - i * 0.17)
+			var done_at := Vector3(BAG_X, top + 0.005, -24.3 - i * 0.16 - (k - 1) * 0.5)
 			var mv := scripted(Node.new(), "res://addons/jhorror_core/interaction/use_motion.gd", {"flash_at": 1, "flash_sound": _scan_beep(),
 				"flash_volume_db": -8.0, "done_flag": StringName(flag), "points": PackedVector3Array([at + Vector3(-0.12, 0.13, 0), scan_pt, done_at])})
 			add(su.get_node("Scan"), mv, "Motion")

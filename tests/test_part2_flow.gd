@@ -187,9 +187,13 @@ func _night_shift() -> void:
 	check(it.carried_tag() == &"wet_sign", "took the wet-floor sign")
 	await _use(it, root.get_node("SpillSignUse"), Vector3(10.6, 0.05, -25.4))
 	check(Story.has(&"spill_sign_out") and it.carried_tag() == &"", "the sign is out by the spill")
+	await _use(it, root.get_node("Mop"), Vector3(8.3, 0.05, -33.0))
+	check(it.carried_tag() == &"mop", "took the mop")
 	await _use(it, root.get_node("SpillUse"), Vector3(10.6, 0.05, -26.2), 6.0, true)
 	check(Story.has(&"spill_clean"), "the spill is wiped up")
 	check(Story.has(&"task:n_spill"), "spill task ticked")
+	await _put_back_held(it)
+	check(it.carried_tag() == &"", "the mop is put back")
 	# baskets left in the aisles go back on the stack by the door
 	for i in 3:
 		var bk := root.get_node("StrayBasket%d" % i) as Node3D

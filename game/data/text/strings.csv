@@ -220,3 +220,4 @@ c2b_opt_work,"""I should get back to work.""",「仕事に戻らないと。」,
 c2b_say_work,I should get back to work.,仕事に戻らないと。,needs_native_review
 c2b_re_work,Mm. Don't go in the back after two.,うん。二時過ぎたら、奥には行かないでね。,needs_native_review
 cust2_bye,Be careful.,気をつけてね。,needs_native_review
+prompt_pick_mop,Take the mop,モップを取る,needs_native_review

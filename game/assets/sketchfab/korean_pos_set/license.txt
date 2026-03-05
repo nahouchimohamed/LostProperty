@@ -1,0 +1,11 @@
+Model Information:
+* title:	Korean POS Checkout Set (한국 계산대 포스기)
+* source:	https://sketchfab.com/3d-models/korean-pos-checkout-set-8449da58e7884f07bf4e267d029c56ec
+* author:	jjj0605 (https://sketchfab.com/jjj0605)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Korean POS Checkout Set (한국 계산대 포스기)" (https://sketchfab.com/3d-models/korean-pos-checkout-set-8449da58e7884f07bf4e267d029c56ec) by jjj0605 (https://sketchfab.com/jjj0605) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
