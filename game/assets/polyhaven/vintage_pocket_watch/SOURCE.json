@@ -1,0 +1,55 @@
+{
+ "donated": true,
+ "type": 2,
+ "name": "Vintage Pocket Watch",
+ "categories": [
+  "props"
+ ],
+ "authors": {
+  "Tal Swicegood": "All"
+ },
+ "staging": null,
+ "date_published": 1638316800,
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 4200,
+ "texel_density": 34793.17504470189,
+ "dimensions": [
+  62.12473474442959,
+  13.73840169981122,
+  80.40584810078144
+ ],
+ "files_hash": "08af95599a65184a10262f52b9c2c55dba03e632",
+ "tags": [
+  "vintage",
+  "watch",
+  "time",
+  "gold",
+  "antique",
+  "pocket watch",
+  "timepiece",
+  "ornate",
+  "watchface",
+  "round",
+  "minute hand",
+  "old-fashioned",
+  "mechanical",
+  "numerals"
+ ],
+ "description": "Free 4K model of an ornate gold vintage pocket watch with embossed filigree case, Roman numerals, visible mechanical hands and an aged, slightly worn patina.",
+ "category_id": "ba62b4d1-3fe3-590d-9a7d-31ceb1cefa38",
+ "category": "Apparel & Personal Items/Accessories/Watches & Timepieces",
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "metal"
+  ]
+ },
+ "img_version": "8d14c3ae",
+ "download_count": 13347,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_pocket_watch.png?width=256&height=256&format=webp&v=8d14c3ae"
+}

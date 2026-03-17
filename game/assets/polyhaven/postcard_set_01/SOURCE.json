@@ -1,0 +1,50 @@
+{
+ "type": 2,
+ "tags": [
+  "scatter",
+  "paper",
+  "cards",
+  "notes",
+  "travel",
+  "post",
+  "mail",
+  "card",
+  "tour"
+ ],
+ "name": "Postcard Set 01",
+ "categories": [
+  "props"
+ ],
+ "date_published": 1635292800,
+ "staging": null,
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "polycount": 2720,
+ "texel_density": 10965.369121906524,
+ "dimensions": [
+  676.6785830259323,
+  0.13652443885803223,
+  544.9999868869781
+ ],
+ "files_hash": "fe10db91a4160ae11259ba78041a5520ab63e3f8",
+ "description": "Free 8K model: scatter-ready travel postcard set with weathered paper edges, varied destination images and realistic card props for scenes.",
+ "authors": {
+  "James Ray Cock": "Model And Textures",
+  "Jurita Burger": "graphic design"
+ },
+ "category_id": "1dfe5a78-61c9-5ba4-983d-ad1dcd5943dc",
+ "category": "Office & Stationery/Books & Documents/Cards & Postcards",
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "paper"
+  ]
+ },
+ "img_version": "fdfaea8c",
+ "download_count": 7833,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/postcard_set_01.png?width=256&height=256&format=webp&v=fdfaea8c"
+}

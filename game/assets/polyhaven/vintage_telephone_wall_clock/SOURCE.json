@@ -1,0 +1,55 @@
+{
+ "type": 2,
+ "name": "Vintage Telephone Wall Clock",
+ "tags": [
+  "old",
+  "vintage",
+  "antique",
+  "rotary phone",
+  "ornate",
+  "red"
+ ],
+ "description": "Free 4k model of a vintage red metal telephone wall clock with chipped paint, rotary-style dial, ornate clock hands and a worn, tarnished handset.",
+ "authors": {
+  "Adrian C": "All"
+ },
+ "donated": true,
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "categories": [
+  "props",
+  "decorative",
+  "wall decoration",
+  "collection: project_lighthouse"
+ ],
+ "polycount": 15864,
+ "texel_density": 4328.435226780611,
+ "dimensions": [
+  342.80551970005035,
+  192.5630047917366,
+  501.2321323156357
+ ],
+ "date_published": 1774252974,
+ "staging": null,
+ "social_post_pending": false,
+ "category_id": "86b8b047-c091-5db9-a416-a652c84c94f6",
+ "category": "Decor & Art/Wall Decor/Wall Clocks",
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "metal",
+   "glass"
+  ]
+ },
+ "img_version": "639ba286",
+ "files_hash": "9f205daba58958aae9558b07c12a32673333c380",
+ "download_count": 1543,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_telephone_wall_clock.png?width=256&height=256&format=webp&v=639ba286"
+}
