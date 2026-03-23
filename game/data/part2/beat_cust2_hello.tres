@@ -16,7 +16,7 @@ delay_before = 0.6
 [resource]
 script = ExtResource("3_qfjbf")
 id = &"cust2_hello"
-require_flags = PackedStringArray("cust2_talk")
+require_flags = PackedStringArray("night_1", "cust2_talk")
 forbid_flags = PackedStringArray()
 delay_seconds = 0.2
 gap_after = PackedStringArray()

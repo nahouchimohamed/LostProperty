@@ -9,4 +9,5 @@ title_key = &"task_light"
 order = 1
 visible_after_flags = PackedStringArray("woke")
 done_flags = PackedStringArray("light_on_once")
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("MainSwitch")

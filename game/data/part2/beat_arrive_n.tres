@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_qf6ei"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_m1eli"]
+
+[sub_resource type="Resource" id="Resource_t6rat"]
+script = ExtResource("1_qf6ei")
+text_key = &"thought_arrive_n"
+
+[resource]
+script = ExtResource("2_m1eli")
+id = &"arrive_n"
+require_flags = PackedStringArray("night_ge_2")
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_enter:store"
+delay_seconds = 0.8
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_t6rat")])
+set_flags = PackedStringArray("arrived", "can_clock")
+emit_events = PackedStringArray("clock_ready")

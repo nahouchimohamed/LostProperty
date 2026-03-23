@@ -1,0 +1,22 @@
+class_name LPTitleScreen
+extends Node
+## The title screen: a still of Yoake Mart at night behind the menu (New game / Continue / Nights /
+## Settings / Credits / Quit). Nights reached before can be picked again.
+
+@export var menus_path: NodePath
+@export var chapter_keys: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &"chapter_4", &"chapter_5"]
+
+
+func _ready() -> void:
+	var menus := get_node(menus_path) as JHMenus
+	menus.new_game_requested.connect(func() -> void: LPGame.new_game(get_tree()))
+	menus.chapter_requested.connect(func(i: int) -> void: LPGame.start_night(get_tree(), i + 1))
+	menus.show_title.call_deferred(chapter_keys, LPGame.nights_unlocked())
+
+
+func _notification(what: int) -> void:
+	# stop the title ambience before the window closes, so its sound is released cleanly
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		for p: Node in find_children("*", "AudioStreamPlayer", true, false):
+			(p as AudioStreamPlayer).stop()
+			(p as AudioStreamPlayer).stream = null

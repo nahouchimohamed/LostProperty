@@ -9,4 +9,6 @@ title_key = &"task_rubbish"
 order = 7
 visible_after_flags = PackedStringArray("woke")
 done_flags = PackedStringArray("rubbish_out")
+pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("Bag|nocarry", "DoorFloor|carry:rubbish")

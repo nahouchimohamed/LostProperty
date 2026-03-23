@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_0hnnc"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_6sunn"]
+
+[sub_resource type="Resource" id="Resource_af6pg"]
+script = ExtResource("1_0hnnc")
+text_key = &"thought_aisle_empty"
+delay_before = 0.6
+
+[sub_resource type="Resource" id="Resource_aesmx"]
+script = ExtResource("1_0hnnc")
+text_key = &"thought_aisle_empty2"
+delay_before = 0.6
+
+[resource]
+script = ExtResource("2_6sunn")
+id = &"n3_aisle"
+require_flags = PackedStringArray("figure_seen")
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_enter:aisle3"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_af6pg"), SubResource("Resource_aesmx")])
+set_flags = PackedStringArray("aisle_checked")
+emit_events = PackedStringArray("figure_move")

@@ -9,4 +9,5 @@ title_key = &"task_clock"
 order = 3
 visible_after_flags = PackedStringArray("arrived")
 done_flags = PackedStringArray("clocked_in")
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("PunchClockUse")

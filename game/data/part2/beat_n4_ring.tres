@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_bs0wo"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_pwvm0"]
+
+[sub_resource type="Resource" id="Resource_ibiun"]
+script = ExtResource("1_bs0wo")
+text_key = &"thought_ring_1"
+duration = 3.0
+delay_before = 3.0
+
+[sub_resource type="Resource" id="Resource_3s6s2"]
+script = ExtResource("1_bs0wo")
+text_key = &"thought_ring_2"
+delay_before = 0.8
+
+[resource]
+script = ExtResource("2_pwvm0")
+id = &"n4_ring"
+require_flags = PackedStringArray("called_back")
+forbid_flags = PackedStringArray()
+delay_seconds = 2.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_ibiun"), SubResource("Resource_3s6s2")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray("door_ring")

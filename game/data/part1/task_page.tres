@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_nnply"]
+
+[resource]
+script = ExtResource("1_nnply")
+id = &"page"
+title_key = &"task_page"
+order = 8
+visible_after_flags = PackedStringArray("woke")
+done_flags = PackedStringArray("page_read")
+pooled = true
+active_if_flags = PackedStringArray()
+hint_targets = PackedStringArray()

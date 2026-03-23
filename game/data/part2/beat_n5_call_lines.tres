@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_j1gpv"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_iu7r4"]
+
+[sub_resource type="Resource" id="Resource_lm18o"]
+script = ExtResource("1_j1gpv")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"phone_n5_1"
+show_japanese = true
+duration = 4.0
+delay_before = 0.4
+
+[sub_resource type="Resource" id="Resource_74iah"]
+script = ExtResource("1_j1gpv")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"phone_n5_2"
+show_japanese = true
+duration = 4.0
+delay_before = 0.4
+
+[resource]
+script = ExtResource("2_iu7r4")
+id = &"n5_call_lines"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"phone_answered:n5"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_lm18o"), SubResource("Resource_74iah")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

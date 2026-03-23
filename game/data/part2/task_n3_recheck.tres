@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_y7cky"]
+
+[resource]
+script = ExtResource("1_y7cky")
+id = &"n3_recheck"
+title_key = &"task_n3_recheck"
+order = 22
+visible_after_flags = PackedStringArray("aisle_checked")
+done_flags = PackedStringArray("cam_scare_done")
+optional = true
+active_if_flags = PackedStringArray()
+hint_targets = PackedStringArray()

@@ -64,6 +64,7 @@ func _ready() -> void:
 
 func set_ringing(on: bool) -> void:
 	_ringing = on
+	_outgoing = false
 	if _state == null:
 		return
 	_answer.visible = on
@@ -78,8 +79,27 @@ func set_ringing(on: bool) -> void:
 		_update_timer()
 
 
+var _outgoing: bool = false
+
+
+## Haru is the one calling: "Calling..." and only the end button, until the call is picked up.
+func set_outgoing(on: bool) -> void:
+	_outgoing = on
+	_ringing = false
+	if _state == null:
+		return
+	_answer.visible = false
+	_answer_label.visible = false
+	_decline.position.x = 128.0
+	_decline_label.position.x = 100.0
+	_decline_label.text = tr(&"phone_ui_end")
+	_state.text = tr(&"phone_ui_calling")
+
+
 func _process(_delta: float) -> void:
 	if _state == null:
+		return
+	if _outgoing:
 		return
 	if _ringing:
 		# the answer button breathes while it rings

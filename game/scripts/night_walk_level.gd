@@ -66,7 +66,13 @@ func _ready() -> void:
 	if SaveSystem.loading:
 		return
 	Story.reset()
+	LPGame.apply_night_flags()
 	sonoda.visible = false
+	if LPGame.night() > 1:
+		# Sasaki only works the evening of the first night; after that Haru is alone from the start
+		clerk.visible = false
+		clerk.remove_from_group(&"door_opener")
+		clerk.process_mode = Node.PROCESS_MODE_DISABLED
 	if DevLaunch.args.has("marker") or DevLaunch.args.has("shots"):
 		hud.fade_to(0.0, 0.0)
 	else:
@@ -88,11 +94,19 @@ func _start() -> void:
 
 
 func _on_event(id: StringName, _d: Dictionary) -> void:
+	if String(id).begins_with("phone_ring"):
+		_start_ringing(String(id).trim_prefix("phone_ring").trim_prefix(":"))
+		return
 	match id:
 		&"door_locked":
-			_sonoda_scare()
-		&"phone_ring":
-			_start_ringing()
+			if LPGame.night() == 1:
+				_sonoda_scare()
+			else:
+				_quiet_leave()
+		&"phone_call_out":
+			_call_out()
+		&"clock_out":
+			_clock_out()
 		&"sasaki_to_back":
 			_clerk_walk(clerk_to_clock, &"sasaki_at_clock")
 			hud.show_objective(&"objective_follow")
@@ -152,6 +166,18 @@ func _sonoda_scare() -> void:
 	player.controls_enabled = true
 	await get_tree().create_timer(4.0).timeout
 	hud.show_objective(&"objective_walk")
+
+
+## Nights 2-5: no one on the landing; Haru just goes.
+func _quiet_leave() -> void:
+	player.controls_enabled = false
+	await get_tree().create_timer(1.2).timeout
+	if not is_inside_tree():
+		return
+	Story.set_flag(&"sonoda_gone", true)
+	player.controls_enabled = true
+	await get_tree().create_timer(2.0).timeout
+	hud.show_objective(&"objective_walk_n")
 
 
 # --- the store ---------------------------------------------------------------
@@ -228,13 +254,38 @@ func _shake(seconds: float, strength: float) -> void:
 
 # --- the phone -----------------------------------------------------------------
 
-func _start_ringing() -> void:
-	if _ringing or Story.has(&"beat:kuroda_walk"):
+## Seconds a call rings before it stops (a missed call).
+const RING_SECONDS := 25.0
+var _call_id: String = ""
+var _ring_started: float = 0.0
+
+
+func _start_ringing(call_id: String = "") -> void:
+	if _ringing:
 		return
+	_call_id = call_id if call_id != "" else "walk"
 	_ringing = true
+	_ring_started = Story.now()
 	_show_phone(&"phone_incoming")
 	_ring_loop()
 	EventBus.prompt_changed.emit(tr(&"prompt_answer_phone"), -1.0)
+
+
+func _stop_ringing() -> void:
+	_ringing = false
+	if is_instance_valid(_ring_player):
+		_ring_player.stop()
+		_ring_player.queue_free()
+	EventBus.prompt_changed.emit("", -1.0)
+
+
+## Haru phones Mr. Kuroda (night 4): the ringing tone in her ear.
+func _call_out() -> void:
+	_show_phone(&"phone_outgoing")
+	if _phone_screen != null:
+		_phone_screen.set_outgoing(true)
+	Story.set_flag(&"calling_kuroda", true)
+	_hide_phone_after(14.0)
 
 
 func _ring_loop() -> void:
@@ -250,19 +301,25 @@ func _ring_loop() -> void:
 
 func _process(_delta: float) -> void:
 	if _ringing and player.controls_enabled and Input.is_action_just_pressed(&"interact"):
-		_ringing = false
-		if is_instance_valid(_ring_player):
-			_ring_player.stop()
-			_ring_player.queue_free()
-		EventBus.prompt_changed.emit("", -1.0)
+		_stop_ringing()
+		Story.add_count(&"run_calls_answered")
+		Story.set_flag(StringName("call_%s_answered" % _call_id), true)
 		EventBus.event.emit(&"phone_answered", {})
+		EventBus.event.emit(StringName("phone_answered:%s" % _call_id), {})
 		if _phone_screen != null:
 			_phone_screen.set_ringing(false)
 		_hide_phone_after(7.5)
+	elif _ringing and Story.now() - _ring_started > RING_SECONDS:
+		# nobody picked up: the phone goes quiet in her hand
+		_stop_ringing()
+		Story.set_flag(StringName("call_%s_missed" % _call_id), true)
+		EventBus.event.emit(StringName("phone_missed:%s" % _call_id), {})
+		_hide_phone_after(1.0)
 	if _ringing and _phone != null:
 		# the phone buzzes in her hand
 		_phone.rotation_degrees.z = sin(Time.get_ticks_msec() * 0.09) * 2.5 if fmod(Time.get_ticks_msec() * 0.001, 1.2) < 0.8 else 0.0
 	if _door_light != null:
+		_door_light.visible = Story.has(&"door_light")
 		_door_light.light_energy = _door_light_base * (0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.0021)) * randf_range(0.7, 1.0))
 		var d := get_node_or_null(lost_door_marker) as Node3D
 		if not _knocked_near and d != null and Story.has(&"sasaki_gone") == false and Story.has(&"clocked_in") \
@@ -343,9 +400,22 @@ func _play(stream: AudioStream, at: Vector3, db: float) -> void:
 	p.finished.connect(p.queue_free)
 
 
+## Shift over and clocked out: the night ends, a day card, the next night at home.
+func _clock_out() -> void:
+	if _ending:
+		return
+	_ending = true
+	player.controls_enabled = false
+	await get_tree().create_timer(1.5).timeout
+	hud.fade_to(1.0, 2.0)
+	await get_tree().create_timer(2.2).timeout
+	if is_inside_tree():
+		LPGame.finish_night(get_tree())
+
+
 func _sync_from_flags() -> void:
 	sonoda.visible = false
-	clerk.visible = not Story.has(&"sasaki_gone")
+	clerk.visible = not Story.has(&"sasaki_gone") and LPGame.night() == 1
 	hud.fade_to(0.0, 0.0)
 	player.controls_enabled = true
 

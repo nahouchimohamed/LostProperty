@@ -13,4 +13,5 @@ done_counts = {
 "baskets_returned": 3
 }
 pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("BasketStackUse|carry:basket", "StrayBasket0|nocarry", "StrayBasket1|nocarry", "StrayBasket2|nocarry")

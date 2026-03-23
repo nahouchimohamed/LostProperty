@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_4mvca"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_qoaw4"]
+
+[sub_resource type="Resource" id="Resource_0po51"]
+script = ExtResource("1_4mvca")
+text_key = &"thought_rattle"
+
+[resource]
+script = ExtResource("2_qoaw4")
+id = &"n3_rattle"
+require_flags = PackedStringArray("night_3", "time_0100")
+forbid_flags = PackedStringArray()
+delay_seconds = 1.0
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_0po51")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

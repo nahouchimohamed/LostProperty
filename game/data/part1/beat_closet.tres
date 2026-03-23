@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_hssja")
 id = &"closet"
-require_flags = PackedStringArray("light_on_once", "task:dishes")
+require_flags = PackedStringArray("night_1", "light_on_once", "task:dishes")
 forbid_flags = PackedStringArray()
 trigger_event = &"zone_exit:main"
 gap_after = PackedStringArray()

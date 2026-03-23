@@ -400,6 +400,7 @@ func _build() -> void:
 	var cat := _cat()
 	_zones()
 	_markers()
+	_night_props()
 	_systems(chores, cat)
 
 	get_root().remove_child(lvl)
@@ -1585,23 +1586,38 @@ func _systems(_chores: Node3D, _cat_node: Node3D) -> void:
 		_task("eat", 5, "task_eat", ["ate"]),
 		_task("teeth", 6, "task_teeth", ["face_washed", "teeth_brushed"]),
 		_task("rubbish", 7, "task_rubbish", ["rubbish_out"]),
-		_task("dress", 8, "task_dress", ["dressed"], {&"packed": 3}),
-		_task("leave", 9, "task_leave", ["left"], {}, true, ["chores_done"]),
+		_task("post", 8, "task_post", ["post_read"]),
+		_task("page", 8, "task_page", ["page_read"]),
+		_task("dress", 9, "task_dress", ["dressed"], {&"packed": 3}),
+		_task("leave", 10, "task_leave", ["left"], {}, true, ["chores_done"]),
 	]
+	# later nights at home are short: only some chores are on that night's list (apartment_level.night_jobs)
+	for t: Resource in tasks:
+		if String(t.get("id")) in ["dishes", "laundry", "eat", "teeth", "rubbish", "post", "page"]:
+			t.set("pooled", true)
+			save_res(t, t.resource_path)
+	level_cfg["night_jobs"] = {
+		1: PackedStringArray(["dishes", "laundry", "eat", "teeth", "rubbish"]),
+		2: PackedStringArray(["teeth", "post"]),
+		3: PackedStringArray(["dishes", "eat"]),
+		4: PackedStringArray(["rubbish", "page"]),
+		5: PackedStringArray([]),
+	}
 	typed_assign(tl, "tasks", tasks)
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/tasks/task_tracker.gd", {"task_list": save_res(tl, DATA + "tasks_part1.tres")}), "TaskTracker")
 
 	# story beats (quiet wrongness)
 	var beats: Array = [
-		_beat("cat_door", {"require_flags": PackedStringArray(["tap_on"]), "forbid_flags": PackedStringArray(["task:dishes"]), "emit_events": PackedStringArray(["cat_go_door"])}),
-		_beat("cat_back", {"require_flags": PackedStringArray(["task:dishes", "cat_food_in_bowl", "beat:cat_door"]), "emit_events": PackedStringArray(["cat_go_bowl"])}),
-		_beat("phone", {"require_flags": PackedStringArray(["cat_food_in_bowl"]), "delay_seconds": 8.0, "gap_after": PackedStringArray(["intercom"]), "min_gap_seconds": 60.0,
+		_beat("cat_door", {"require_flags": PackedStringArray(["night_1", "tap_on"]), "forbid_flags": PackedStringArray(["task:dishes"]), "emit_events": PackedStringArray(["cat_go_door"])}),
+		_beat("cat_back", {"require_flags": PackedStringArray(["night_1", "task:dishes", "cat_food_in_bowl", "beat:cat_door"]), "emit_events": PackedStringArray(["cat_go_bowl"])}),
+		_beat("phone", {"require_flags": PackedStringArray(["night_1", "cat_food_in_bowl"]), "delay_seconds": 8.0, "gap_after": PackedStringArray(["intercom"]), "min_gap_seconds": 60.0,
 			"wait_for_gap": true, "lines": [_line(2, "phone_kuroda_thanks", "speaker_kuroda", true, 0.0, fs("384487_phone_vibrating"), 5.0),
 				_line(0, "thought_didnt_tell", "", false, 1.0, null, 3.5)]}),
-		_beat("intercom", {"trigger_event": &"zone_enter:wash", "require_flags": PackedStringArray(["light_on_once"]), "gap_after": PackedStringArray(["phone"]), "min_gap_seconds": 60.0,
+		_beat("intercom", {"trigger_event": &"zone_enter:wash", "require_flags": PackedStringArray(["night_1", "light_on_once"]), "gap_after": PackedStringArray(["phone"]), "min_gap_seconds": 60.0,
 			"wait_for_gap": false, "delay_seconds": 2.0}),
-		_beat("closet", {"trigger_event": &"zone_exit:main", "require_flags": PackedStringArray(["light_on_once", "task:dishes"]), "emit_events": PackedStringArray(["closet_creep"])}),
+		_beat("closet", {"trigger_event": &"zone_exit:main", "require_flags": PackedStringArray(["night_1", "light_on_once", "task:dishes"]), "emit_events": PackedStringArray(["closet_creep"])}),
 	]
+	beats.append_array(_night_beats())
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/story/story_director.gd", {"beats": beats}), "StoryDirector")
 
 	# UI, filter, debug
@@ -1637,3 +1653,63 @@ func _systems(_chores: Node3D, _cat_node: Node3D) -> void:
 	level_cfg["balcony_panels"] = panels
 	if closet_panel != null:
 		level_cfg["closet_panel_path"] = lvl.get_path_to(closet_panel)
+
+
+# ---------------------------------------------------------------------------- later nights
+
+## Things that are only in the flat on some nights (each under a JHFlagGate): the vet card (from the
+## start), the letter for Aoi (night 2), a note in someone else's handwriting (night 3 on), Mrs. Sonoda's
+## diary page under the door (night 4). Their Japanese is read with the translation overlay.
+func _night_props() -> void:
+	var g := node3d(lvl, "NightChanges")
+	var fridge := lvl.get_node("Props/Fridge") as Node3D
+	var fb := aabb_of(fridge)
+	var front := fb.position.x - 0.004  # the fridge door faces the corridor (-x)
+	# the vet card, under a magnet: こむぎ (the cat's real name), the owner's name torn off
+	var card := note(g, "VetCard", Vector3(front, 1.32, fb.get_center().z + 0.12), -90.0, Vector2(0.11, 0.075), &"vet_card_text", 15, 3.0)
+	use_body(card, "Read", Vector3.ZERO, Vector3(0.13, 0.09, 0.04))
+	interact(card.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"vet_card_tr", "thought_key": &"thought_vet_card",
+		"set_flags": PackedStringArray(["run_saw_vet_card"]), "hide_when_unavailable": false})
+	# night 2: a letter on the step below the door slot
+	var n2 := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd", {"show_if_all": PackedStringArray(["night_2"])}) as Node3D
+	add(g, n2, "Night2")
+	var env := note(n2, "Envelope", Vector3.ZERO, 0.0, Vector2(0.19, 0.11), &"envelope_text", 17, 0.0)
+	env.rotation_degrees = Vector3(-90, 12, 0)
+	env.position = Vector3(-7.78, 0.012, -7.62)
+	use_body(env, "Read", Vector3.ZERO, Vector3(0.21, 0.13, 0.05))
+	interact(env.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"envelope_tr", "thought_key": &"thought_envelope",
+		"set_flags": PackedStringArray(["post_read", "run_saw_envelope"]), "hide_when_unavailable": false})
+	# night 3 on: a note on the fridge in round, careful handwriting that is not Haru's
+	var n3 := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd", {"show_if_all": PackedStringArray(["night_ge_3"]), "hide_if_any": PackedStringArray(["night_5"])}) as Node3D
+	add(g, n3, "Night3")
+	var memo := note(n3, "AoiMemo", Vector3(front, 1.12, fb.get_center().z - 0.14), -90.0, Vector2(0.09, 0.09), &"aoi_memo_text", 15, -4.0)
+	use_body(memo, "Read", Vector3.ZERO, Vector3(0.11, 0.11, 0.04))
+	interact(memo.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"aoi_memo_tr", "thought_key": &"thought_aoi_memo",
+		"set_flags": PackedStringArray(["run_saw_memo"]), "hide_when_unavailable": false})
+	# night 4: a page from Mrs. Sonoda's diary, pushed under the door
+	var n4 := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd", {"show_if_all": PackedStringArray(["night_4"])}) as Node3D
+	add(g, n4, "Night4")
+	var page := note(n4, "DiaryPage", Vector3.ZERO, 0.0, Vector2(0.15, 0.2), &"diary_page_text", 14, 0.0)
+	page.rotation_degrees = Vector3(-90, -20, 0)
+	page.position = Vector3(-7.62, 0.012, -7.7)
+	use_body(page, "Read", Vector3.ZERO, Vector3(0.17, 0.22, 0.05))
+	interact(page.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"diary_page_tr", "thought_key": &"thought_diary_page",
+		"set_flags": PackedStringArray(["page_read", "run_saw_diary"]), "hide_when_unavailable": false})
+
+
+func _night_beats() -> Array:
+	var vib := fs("384487_phone_vibrating")
+	return [
+		# night 2: a message from Kuroda while Haru feeds the cat
+		_beat("n2_kuroda_msg", {"require_flags": PackedStringArray(["night_2", "cat_food_in_bowl"]), "delay_seconds": 6.0,
+			"lines": [_line(2, "phone_kuroda_n2", "speaker_kuroda", true, 0.0, vib, 5.0)]}),
+		# night 3: something in the flat is different
+		_beat("n3_home", {"require_flags": PackedStringArray(["night_3", "light_on_once"]), "delay_seconds": 3.0,
+			"lines": [_line(0, "thought_n3_home", "", false, 0.0, null, 3.5)]}),
+		# night 4: Kuroda knows about the page
+		_beat("n4_kuroda_msg", {"require_flags": PackedStringArray(["night_4", "page_read"]), "delay_seconds": 9.0,
+			"lines": [_line(2, "phone_kuroda_n4", "speaker_kuroda", true, 0.0, vib, 5.0), _line(0, "thought_n4_msg", "", false, 1.0, null, 3.5)]}),
+		# night 5: the flat is quieter; the cat will not stop watching her
+		_beat("n5_home", {"require_flags": PackedStringArray(["night_5", "light_on_once"]), "delay_seconds": 2.0,
+			"lines": [_line(0, "thought_n5_home", "", false, 0.0, null, 4.0), _line(0, "thought_n5_home2", "", false, 1.0, null, 4.0)]}),
+	]

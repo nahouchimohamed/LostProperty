@@ -9,4 +9,5 @@ title_key = &"task_walk"
 order = 2
 visible_after_flags = PackedStringArray("sonoda_gone")
 done_flags = PackedStringArray("arrived")
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("StoreDoorHint")

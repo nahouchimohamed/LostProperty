@@ -1,0 +1,29 @@
+# Home on nights 2-5 (apartment)
+vet_card_text	Kagehara Animal Clinic. Patient card. Komugi (cat). Owner: (torn)	かげはら動物病院\n診察券\nこむぎ ちゃん（ねこ）\n飼い主：
+vet_card_tr	Kagehara Animal Clinic, patient card: "Komugi" (cat). The owner's name has been torn off.	かげはら動物病院の診察券：「こむぎ」（ねこ）。飼い主の名前は破れている。
+thought_vet_card	Komugi? I've been calling her Mochi.	こむぎ？　ずっとモチって呼んでた。
+envelope_text	Ms. Aoi Tachibana. Corpo Yoake 203.	立花 葵 様\n影原町三丁目\nコーポ夜明 二〇三
+envelope_tr	To: Ms. Tachibana Aoi (立花 葵), Room 203, Corpo Yoake, Kagehara 3-chome.	宛名：立花 葵 様。影原町三丁目、コーポ夜明 二〇三号室。
+thought_envelope	Room 203. That's this flat. ...Who is Tachibana Aoi?	二〇三号室。ここだ。……立花葵って、誰？
+aoi_memo_text	Komugi. Dinner at 8. Aoi	こむぎ\n夜ごはん 8時\nあおい
+aoi_memo_tr	"Komugi: dinner at 8. Aoi"	「こむぎ　夜ごはん８時　あおい」
+thought_aoi_memo	That isn't my handwriting. It wasn't here yesterday.	私の字じゃない。昨日はなかった。
+diary_page_text	Day 48. Tachibana Aoi, Room 203. The cat is Komugi. Do not answer Mr. Kuroda's calls. Do not forget.	四十八日目。\n二〇三号室の\n立花葵さん。\n猫は、こむぎ。\n黒田さんの電話に\n出てはいけない。\n忘れないこと。
+diary_page_tr	"Day 48. Tachibana Aoi, Room 203. The cat is Komugi. Do not answer Mr. Kuroda's calls. Do not forget."	「四十八日目。二〇三号室の立花葵さん。猫は、こむぎ。黒田さんの電話に出てはいけない。忘れないこと。」
+thought_diary_page	Mrs. Sonoda's handwriting. She's been counting the days.	園田さんの字だ。日にちを数えてる。
+task_post	Check the post	郵便を見る
+task_page	Pick up the paper by the door	ドアのそばの紙を拾う
+phone_kuroda_n2	Thank you for last night. Say hello to Komu... to the cat for me.	昨夜はありがとう。こむ……猫ちゃんにもよろしくね。
+phone_kuroda_n4	Don't mind what the neighbours say, Minase-san. Old people forget things.	水瀬さん、近所の人の言うことは気にしなくていいよ。お年寄りは忘れっぽいから。
+thought_n4_msg	...How does he know?	……なんで知ってるの？
+thought_wake_2	Second night. My head feels full of cotton.	二日目。頭がぼんやりする。
+thought_wake_3	I dreamt someone was calling a name. It wasn't mine.	誰かが名前を呼ぶ夢を見た。私の名前じゃなかった。
+thought_wake_4	Something rustled by the front door.	玄関のほうで、紙の音がした。
+thought_wake_5	Day forty-nine. ...Why do I know that number?	四十九日目。……なんでその数字を知ってるんだろう。
+thought_n3_home	The flat smells of someone else's shampoo.	部屋に、知らないシャンプーの匂いがする。
+thought_n5_home	It's so quiet. As if the flat is holding its breath.	静かすぎる。部屋が息を止めてるみたい。
+thought_n5_home2	The cat won't stop watching me.	猫が、ずっと私を見てる。
+day_card_2	The second night	二晩目
+day_card_3	The third night	三晩目
+day_card_4	The fourth night	四晩目
+day_card_5	The last night	最後の夜

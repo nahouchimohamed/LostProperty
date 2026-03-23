@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_3e0qu"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_wtb5e"]
+
+[sub_resource type="Resource" id="Resource_4xkjb"]
+script = ExtResource("1_3e0qu")
+style = 1
+speaker_key = &"speaker_customer_f"
+text_key = &"c2n4_thanks"
+show_japanese = true
+duration = 3.2
+
+[resource]
+script = ExtResource("2_wtb5e")
+id = &"n4_tagged"
+require_flags = PackedStringArray("late2_tagged")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.6
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_4xkjb")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray("late_item_away")

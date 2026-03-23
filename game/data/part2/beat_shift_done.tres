@@ -11,10 +11,10 @@ duration = 4.5
 [resource]
 script = ExtResource("2_ikrgd")
 id = &"shift_done"
-require_flags = PackedStringArray("part2_tasks_done", "cust2_gone")
+require_flags = PackedStringArray("night_1", "part2_tasks_done", "cust2_gone")
 forbid_flags = PackedStringArray()
 delay_seconds = 2.0
 gap_after = PackedStringArray()
 lines = Array[Resource]([SubResource("Resource_xl7b3")])
 set_flags = PackedStringArray()
-emit_events = PackedStringArray("part2_end")
+emit_events = PackedStringArray()

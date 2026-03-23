@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_y0d5w"]
+
+[resource]
+script = ExtResource("1_y0d5w")
+id = &"n5_home"
+require_flags = PackedStringArray("night_5", "light_on_once")
+forbid_flags = PackedStringArray()
+delay_seconds = 2.0
+gap_after = PackedStringArray()
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

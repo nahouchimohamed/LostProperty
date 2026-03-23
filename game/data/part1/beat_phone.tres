@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_334a6")
 id = &"phone"
-require_flags = PackedStringArray("cat_food_in_bowl")
+require_flags = PackedStringArray("night_1", "cat_food_in_bowl")
 forbid_flags = PackedStringArray()
 delay_seconds = 8.0
 gap_after = PackedStringArray("intercom")

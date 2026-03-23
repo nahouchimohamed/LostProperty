@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Resource" path="res://game/data/part2/choice_late2.tres" id="1_qgsrr"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_pf5r0"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="3_ax1ob"]
+
+[sub_resource type="Resource" id="Resource_uhy0d"]
+script = ExtResource("2_pf5r0")
+style = 1
+speaker_key = &"speaker_customer_f"
+text_key = &"c2n4_hello"
+show_japanese = true
+duration = 3.6
+delay_before = 0.6
+
+[sub_resource type="Resource" id="Resource_eylhl"]
+script = ExtResource("2_pf5r0")
+style = 1
+speaker_key = &"speaker_customer_f"
+text_key = &"c2n4_hello2"
+show_japanese = true
+duration = 3.6
+delay_before = 0.5
+
+[resource]
+script = ExtResource("3_ax1ob")
+id = &"woman_n4"
+require_flags = PackedStringArray("night_4", "cust2_talk")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.2
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_uhy0d"), SubResource("Resource_eylhl")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()
+choice = ExtResource("1_qgsrr")

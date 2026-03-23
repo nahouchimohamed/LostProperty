@@ -23,7 +23,7 @@ delay_before = 0.4
 [resource]
 script = ExtResource("2_lqu2r")
 id = &"handover1"
-require_flags = PackedStringArray("clocked_in")
+require_flags = PackedStringArray("night_1", "clocked_in")
 forbid_flags = PackedStringArray()
 delay_seconds = 1.0
 gap_after = PackedStringArray()

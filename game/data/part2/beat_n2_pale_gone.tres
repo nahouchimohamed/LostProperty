@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_yxftr"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_rf4wu"]
+
+[sub_resource type="Resource" id="Resource_xr4ek"]
+script = ExtResource("1_yxftr")
+text_key = &"thought_pale_gone"
+
+[resource]
+script = ExtResource("2_rf4wu")
+id = &"n2_pale_gone"
+require_flags = PackedStringArray("pale_gone")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.8
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_xr4ek")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray("late_item_away")

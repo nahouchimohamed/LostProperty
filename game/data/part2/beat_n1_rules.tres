@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_yct28"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_on0vl"]
+
+[sub_resource type="Resource" id="Resource_lsg4n"]
+script = ExtResource("1_yct28")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"phone_rules_1"
+show_japanese = true
+duration = 4.5
+delay_before = 0.4
+
+[sub_resource type="Resource" id="Resource_at3m6"]
+script = ExtResource("1_yct28")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"phone_rules_2"
+show_japanese = true
+duration = 4.0
+delay_before = 0.4
+
+[sub_resource type="Resource" id="Resource_og6df"]
+script = ExtResource("1_yct28")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"phone_rules_3"
+show_japanese = true
+duration = 5.5
+delay_before = 0.4
+
+[sub_resource type="Resource" id="Resource_6prds"]
+script = ExtResource("1_yct28")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"phone_rules_4"
+show_japanese = true
+delay_before = 0.4
+
+[sub_resource type="Resource" id="Resource_5hkdf"]
+script = ExtResource("1_yct28")
+text_key = &"thought_rules"
+delay_before = 1.0
+
+[resource]
+script = ExtResource("2_on0vl")
+id = &"n1_rules"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"phone_answered:rules"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_lsg4n"), SubResource("Resource_at3m6"), SubResource("Resource_og6df"), SubResource("Resource_6prds"), SubResource("Resource_5hkdf")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

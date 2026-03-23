@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_ep5ws"]
+
+[resource]
+script = ExtResource("1_ep5ws")
+id = &"n3_cams"
+title_key = &"task_n3_cams"
+order = 20
+visible_after_flags = PackedStringArray("night_3", "time_0300")
+done_flags = PackedStringArray("figure_seen")
+optional = true
+active_if_flags = PackedStringArray()
+hint_targets = PackedStringArray()

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_0rw5g"]
+
+[resource]
+script = ExtResource("1_0rw5g")
+id = &"cust_skip_n3"
+require_flags = PackedStringArray("night_3")
+forbid_flags = PackedStringArray()
+gap_after = PackedStringArray()
+set_flags = PackedStringArray("cust2_skip")
+emit_events = PackedStringArray()

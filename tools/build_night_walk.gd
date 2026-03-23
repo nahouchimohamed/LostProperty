@@ -310,6 +310,7 @@ func _build() -> void:
 	var people := _people()
 	_zones2()
 	_night_shift(people)
+	_night_store(people)
 	_systems2(people)
 
 	get_root().remove_child(lvl)
@@ -1633,6 +1634,7 @@ func _cctv(r: Node3D, tv: Node3D) -> void:
 	cam.fov = 82.0
 	cam.position = cam_at
 	add(vp, cam, "CctvCamera")
+	cam.set_cull_mask_value(19, false)  # the pale customer is not on camera
 	cam.look_at_from_position(cam_at, Vector3(6.5, 0.6, -27.0), Vector3.UP)
 	var tb := aabb_of(tv)
 	var scr := MeshInstance3D.new()
@@ -2314,7 +2316,8 @@ func _night_shift(people: Dictionary) -> void:
 	for cu: Node3D in people["customers"]:
 		cust_paths.append(NodePath("../" + String(lvl.get_path_to(cu))))
 	add(lvl, scripted(Node.new(), "res://game/scripts/konbini_customers.gd", {"customers": cust_paths, "routes_in": routes,
-		"route_out": NodePath("../" + String(lvl.get_path_to(out))), "face_point": NodePath("../" + String(lvl.get_path_to(till)))}), "Customers")
+		"route_out": NodePath("../" + String(lvl.get_path_to(out))), "face_point": NodePath("../" + String(lvl.get_path_to(till))),
+		"wait_flags": [&"ren_time", &"cust2_time"] as Array[StringName]}), "Customers")
 
 
 # ---------------------------------------------------------------------------- systems
@@ -2353,15 +2356,19 @@ func _systems2(people: Dictionary) -> void:
 		task2("n_glass", 8, "task_n_glass", [], n_after, {"glass_wiped": 3}),
 		task2("n_spill", 9, "task_n_spill", ["spill_clean"], n_after),
 		task2("n_baskets", 10, "task_n_baskets", [], n_after, {"baskets_returned": 3}),
-	])
+	] + _night_tasks())
 	for t: Resource in tl.get("tasks"):
 		if String(t.get("id")) in ["n_restock", "n_expired", "n_sweep", "n_glass", "n_spill", "n_baskets"]:
 			t.set("pooled", true)
+			save_res(t, t.resource_path)
+		if String(t.get("id")) == "n_customers":
+			t.set("active_if_flags", PackedStringArray(["night_1"]))
 			save_res(t, t.resource_path)
 	var tl_saved := save_res(tl, DATA2 + "tasks_part2.tres")
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/tasks/task_tracker.gd", {"task_list": tl_saved}), "TaskTracker")
 	# each night draws three jobs from the pool when Haru leaves home; a job left out leaves no mess behind
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/tasks/job_draw.gd", {"task_list": tl_saved, "start_flag": &"door_locked", "draw_count": 3,
+		"skip_if_flags": PackedStringArray(["night_5"]),
 		"skip_flags": {
 			"n_restock": PackedStringArray(["gap0_filled", "gap1_filled", "gap2_filled"]),
 			"n_sweep": PackedStringArray(["dirt0_clean", "dirt1_clean", "dirt2_clean"]),
@@ -2372,24 +2379,24 @@ func _systems2(people: Dictionary) -> void:
 	# story beats
 	var vib := fs("384487_phone_vibrating")
 	var beats: Array = [
-		beat2("sonoda_lines", {"require_flags": PackedStringArray(["sonoda_seen"]),
+		beat2("sonoda_lines", {"require_flags": PackedStringArray(["night_1", "sonoda_seen"]),
 			"lines": [_line(1, "sonoda_careful", "speaker_sonoda", true, 0.0, null, 3.2), _line(1, "sonoda_nights", "speaker_sonoda", true, 0.6, null, 3.6)]}),
 		beat2("sonoda_after", {"require_flags": PackedStringArray(["sonoda_gone"]), "delay_seconds": 0.6,
 			"lines": [_line(0, "thought_sonoda", "", false, 0.0, null, 3.5)]}),
-		beat2("kuroda_ring", {"trigger_event": &"zone_enter:street", "require_flags": PackedStringArray(["sonoda_gone"]), "delay_seconds": 1.5,
-			"emit_events": PackedStringArray(["phone_ring"])}),
-		beat2("kuroda_walk", {"trigger_event": &"phone_answered",
+		beat2("kuroda_ring", {"trigger_event": &"zone_enter:street", "require_flags": PackedStringArray(["night_1", "sonoda_gone"]), "delay_seconds": 1.5,
+			"emit_events": PackedStringArray(["phone_ring:walk"])}),
+		beat2("kuroda_walk", {"trigger_event": &"phone_answered:walk",
 			"lines": [_line(2, "phone_kuroda_walk", "speaker_kuroda", true, 0.4, null, 5.5)]}),
-		beat2("vending", {"trigger_event": &"zone_enter:vending", "require_flags": PackedStringArray(["sonoda_gone", "beat:kuroda_walk"]),
+		beat2("vending", {"trigger_event": &"zone_enter:vending", "require_flags": PackedStringArray(["sonoda_gone"]),
 			"lines": [_line(0, "thought_vending", "", false, 1.4, sfx(KN + "impact_sounds/Audio/impactMetal_medium_002.ogg"), 3.5)]}),
-		beat2("store_hello", {"trigger_event": &"zone_enter:store", "set_flags": PackedStringArray(["arrived"]),
+		beat2("store_hello", {"trigger_event": &"zone_enter:store", "require_flags": PackedStringArray(["night_1"]), "set_flags": PackedStringArray(["arrived"]),
 			"lines": [_line(1, "sasaki_hello", "speaker_sasaki", true, 0.8, null, 3.8), _line(1, "sasaki_follow", "speaker_sasaki", true, 0.3, null, 3.0)],
 			"delay_seconds": 0.5}),
 		beat2("clerk_go", {"require_flags": PackedStringArray(["beat:store_hello"]), "delay_seconds": 8.0, "emit_events": PackedStringArray(["sasaki_to_back"])}),
-		beat2("clock_explain", {"require_flags": PackedStringArray(["sasaki_at_clock", "in_zone:back"]), "delay_seconds": 0.5,
+		beat2("clock_explain", {"require_flags": PackedStringArray(["night_1", "sasaki_at_clock", "in_zone:back"]), "delay_seconds": 0.5,
 			"set_flags": PackedStringArray(["can_clock"]), "emit_events": PackedStringArray(["clock_ready"]),
 			"lines": [_line(1, "sasaki_clock", "speaker_sasaki", true, 0.0, null, 3.8)]}),
-		beat2("handover1", {"require_flags": PackedStringArray(["clocked_in"]), "delay_seconds": 1.0,
+		beat2("handover1", {"require_flags": PackedStringArray(["night_1", "clocked_in"]), "delay_seconds": 1.0,
 			"lines": [_line(1, "sasaki_list", "speaker_sasaki", true, 0.0, null, 3.8), _line(1, "sasaki_kuroda", "speaker_sasaki", true, 0.4, null, 4.2)]}),
 		beat2("handover2", {"require_flags": PackedStringArray(["beat:handover1"]), "delay_seconds": 9.5, "emit_events": PackedStringArray(["sasaki_look_door"]),
 			"lines": [_line(1, "sasaki_door", "speaker_sasaki", true, 1.0, null, 4.0)]}),
@@ -2399,19 +2406,21 @@ func _systems2(people: Dictionary) -> void:
 			"lines": [_line(0, "thought_alone", "", false, 0.0, null, 4.0), _line(0, "thought_shift_start", "", false, 0.5, null, 3.5)]}),
 		# customers: they wait at the till until Haru serves them; then a short conversation (a mini cutscene),
 		# then the scanning. What they say hints at the girl who worked here before.
-		beat2("cust1_hello", {"require_flags": PackedStringArray(["cust1_talk"]), "delay_seconds": 0.2,
+		beat2("cust1_hello", {"require_flags": PackedStringArray(["night_1", "cust1_talk"]), "delay_seconds": 0.2,
 			"lines": [_line(1, "cust1_hello", "speaker_customer_m", true, 0.6, null, 3.0)], "choice": _cust1_talk()}),
-		beat2("cust1_after", {"require_flags": PackedStringArray(["cust1_talked"]), "delay_seconds": 0.6,
+		beat2("cust1_after", {"require_flags": PackedStringArray(["night_1", "cust1_talked"]), "delay_seconds": 0.6,
 			"lines": [_line(0, "thought_cust1_after", "", false, 0.0, null, 3.0)]}),
 		beat2("cust1_bye", {"require_flags": PackedStringArray(["cust1_paid"]), "delay_seconds": 0.4,
 			"lines": [_line(1, "cust1_bye", "speaker_customer_m", true, 0.0, null, 2.6)]}),
-		beat2("cust2_hello", {"require_flags": PackedStringArray(["cust2_talk"]), "delay_seconds": 0.2,
+		beat2("cust2_hello", {"require_flags": PackedStringArray(["night_1", "cust2_talk"]), "delay_seconds": 0.2,
 			"lines": [_line(1, "cust2_hello", "speaker_customer_f", true, 0.6, null, 3.2)], "choice": _cust2_talk()}),
 		beat2("cust2_bye", {"require_flags": PackedStringArray(["cust2_paid"]), "delay_seconds": 0.8,
 			"lines": [_line(1, "cust2_bye", "speaker_customer_f", true, 0.0, null, 2.6)]}),
-		beat2("shift_done", {"require_flags": PackedStringArray(["part2_tasks_done", "cust2_gone"]), "delay_seconds": 2.0, "emit_events": PackedStringArray(["part2_end"]),
+		beat2("shift_done", {"require_flags": PackedStringArray(["night_1", "part2_tasks_done", "cust2_gone"]), "delay_seconds": 2.0,
 			"lines": [_line(0, "thought_shift_done", "", false, 0.0, null, 4.5)]}),
 	]
+	beats.append_array(_night_beats())
+	beats.append_array(_late_night_talks())
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/story/story_director.gd", {"beats": beats}), "StoryDirector")
 
 	# UI, filter, debug (the same presets as Part 1)
@@ -2453,3 +2462,471 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["knock_sound"] = load(PSX + "Creepy Events Sounds/knock door.wav")
 	level_cfg["door_sound"] = load(PSX + "Creepy Events Sounds/closing wood door.wav")
 	level_cfg["clock_sound"] = sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg")
+	_night_systems(player, hud, menus)
+
+
+# ---------------------------------------------------------------------------- nights 2 to 5
+
+const VX := "res://game/assets/sketchfab/"
+const OBJ := "res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/"
+const CREEPY := "res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/"
+## Arms down from the T-pose these two models come in (character space, degrees).
+const ARMS_DOWN := {"upper_arm.L": Vector3(0, 0, -84), "upper_arm.R": Vector3(0, 0, 84),
+	"forearm.L": Vector3(0, 0, -4), "forearm.R": Vector3(0, 0, 4), "head": Vector3(12, 0, 0)}
+## The Custodian: standing like a clerk behind a counter, hands folded in front.
+const HANDS_FOLDED := {"upper_arm_l": Vector3(-14, 0, -70), "upper_arm_r": Vector3(-14, 0, 70),
+	"forearm_l": Vector3(-78, -34, 0), "forearm_r": Vector3(-78, 34, 0), "neck": Vector3(10, 0, 0), "head": Vector3(8, 0, 0)}
+
+var night_cfg: Dictionary = {}
+
+
+## A still figure (vinrax PSX model): sized, tinted, posed by a JHBonePose. Faces +Z of `actor`.
+func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Dictionary, layer: int = 1) -> Node3D:
+	var m := instance(actor, VX + file, "Model", Vector3.ZERO, 0.0)
+	lvl.set_editable_instance(m, true)
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var base := mi.mesh.surface_get_material(0) as BaseMaterial3D
+		var mat := StandardMaterial3D.new()
+		if base != null:
+			mat.albedo_texture = base.albedo_texture
+		mat.albedo_color = tint
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		mat.roughness = 0.95
+		mi.material_override = mat2("m_vx_%s_%s" % [file.get_slice("/", 0), tint.to_html(false)], mat)
+		mi.layers = layer
+	# the meshes' own boxes ignore the skeleton (which stands the model up), so the height is their
+	# longest side, and the feet are at the model's origin
+	var bb := aabb_of(m)
+	var k := height / maxf(bb.size.y, bb.size.z)
+	m.scale = Vector3.ONE * k
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": pose})
+	add(sk, bp, "Pose")
+	setp(bp, "facing_node", bp.get_path_to(actor))
+	return m
+
+
+func gate(parent: Node, nm: String, show_if: Array, hide_if: Array = []) -> Node3D:
+	var g := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd",
+		{"show_if_all": PackedStringArray(show_if), "hide_if_any": PackedStringArray(hide_if)}) as Node3D
+	return add(parent, g, nm) as Node3D
+
+
+## One security camera: a model on the ceiling and a SubViewport that sees what it sees.
+func cam_feed(r: Node3D, nm: String, at: Vector3, look: Vector3) -> SubViewport:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(640, 360)
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add(r, vp, nm)
+	var cam := Camera3D.new()
+	cam.fov = 78.0
+	add(vp, cam, "Camera")
+	cam.set_cull_mask_value(19, false)  # the pale customer is not on camera
+	cam.look_at_from_position(at, look, Vector3.UP)
+	fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", nm + "Model", at + Vector3(0, 0.12, 0), 0.26,
+		rad_to_deg(atan2(look.x - at.x, look.z - at.z)) + 180.0, -1)
+	return vp
+
+
+func _night_store(people: Dictionary) -> void:
+	var n := node3d(lvl, "Nights")
+	var ld := (ST_Z0 + BACK_Z) * 0.5
+	# --- the pale customer (night 2): just there at the till, then not
+	var pale := node3d(lvl.get_node("People"), "PaleWoman", Vector3(4.92, 0, -23.92), -90.0)
+	# on render layer 19 only: Haru sees her, the security cameras do not
+	vx_figure(pale, "secretary_psx/scene.gltf", 1.6, Color(0.74, 0.76, 0.8), ARMS_DOWN, 1 << 18)
+	_marker(markers, "PaleSpot", Vector3(4.92, 0, -23.92), -90.0)
+	# the late items, on the counter once tagged
+	var g1 := gate(n, "Umbrella", ["late1_tagged"])
+	var um := fit(g1, PP + "closed_umbrella/closed_umbrella.glb", "Item", Vector3(4.12, COUNTER_TOP, -24.25), 0.85, 10.0, 0)
+	um.rotation_degrees.z = 90.0
+	var g2 := gate(n, "Shoe", ["late2_tagged"])
+	fit(g2, PP + "shoes/shoes.glb", "Item", Vector3(4.1, COUNTER_TOP, -24.1), 0.16, 70.0, 0)
+	# serve her: talk at the till (one more thing the till can do, only while she waits)
+	interact(it_root.get_node("TillUse"), "ServePale", {"prompt_key": &"prompt_serve_pale", "require_flags": PackedStringArray(["pale_waiting"]),
+		"forbid_flags": PackedStringArray(["pale_talk"]), "set_flags": PackedStringArray(["pale_talk"])})
+
+	# --- the security cameras (night 3) and the figure only they can see
+	var r := lvl.find_child("StaffRoom", true, false) as Node3D
+	var f0 := cam_feed(r, "CamFeed0", Vector3(9.6, 2.55, -23.05), Vector3(5.4, 0.6, -27.2))
+	var f1 := cam_feed(r, "CamFeed1", Vector3(6.1, 2.55, -24.9), Vector3(6.1, 0.8, -30.6))
+	var f2 := cam_feed(r, "CamFeed2", Vector3(4.2, 2.42, -32.35), Vector3(9.78, 1.1, -33.9))
+	var fig := node3d(lvl.get_node("People"), "CamFigure", Vector3(6.1, 0, -28.6), 0.0)
+	vx_figure(fig, "secretary_psx/scene.gltf", 1.62, Color(0.3, 0.3, 0.34), ARMS_DOWN, 1 << 19)
+	_marker(markers, "FigAisle", Vector3(6.1, 0, -28.6), 0.0)
+	_marker(markers, "FigDoor", Vector3(9.78, 0, -33.7), -90.0)
+	var c2 := Vector3(4.2, 2.42, -32.35)
+	var dir := (Vector3(9.78, 1.1, -33.9) - c2).normalized()
+	var face := c2 + dir * 0.75
+	_marker(markers, "FigFace", face - Vector3(0, 1.46, 0), rad_to_deg(atan2(-dir.x, -dir.z)))
+	var tv := lvl.find_child("SecurityMonitor", true, false) as Node3D
+	var tvb := aabb_of(tv)
+	var cu := use_body(it_root, "CamsUse", tvb.get_center(), tvb.size + Vector3(0.1, 0.1, 0.1))
+	interact(cu, "Watch", {"prompt_key": &"prompt_cams", "require_flags": PackedStringArray(["clocked_in"]), "emit_event": &"open_cams"})
+	# something rattling behind the lockers: Aoi's name tag
+	var g3 := gate(n, "NameTag", ["night_3", "time_0100"], ["nametag_found"])
+	var tag_at := Vector3(SR_X1 - 0.24, 0.012, BACK_Z - 0.12 - 0.45 - 3 * 0.52 - 0.5)
+	var nt := fit(g3, PP + "id_card/id_card.glb", "Card", tag_at, 0.085, 20.0, -1)
+	var rattle := AudioStreamPlayer3D.new()
+	rattle.stream = sfx(KN + "impact_sounds/Audio/impactPlate_light_001.ogg")
+	rattle.volume_db = -6.0
+	rattle.unit_size = 2.5
+	rattle.position = tag_at + Vector3(0, 0.6, 0.2)
+	add(g3, rattle, "Rattle")
+	var ru := use_body(it_root, "NameTagUse", aabb_of(nt).get_center() + Vector3(-0.05, 0.2, 0), Vector3(0.45, 0.45, 0.4))
+	interact(ru, "Pick", {"prompt_key": &"prompt_behind_lockers", "require_flags": PackedStringArray(["night_3", "time_0100"]),
+		"forbid_flags": PackedStringArray(["nametag_found"]), "set_flags": PackedStringArray(["nametag_found", "run_saw_nametag"]),
+		"translation_key": &"nametag_tr", "thought_key": &"thought_nametag", "thought_seconds": 4.5,
+		"use_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg")})
+
+	# --- night 4: Mr. Kuroda's number on the office wall; the phone behind the locked door
+	note(r, "Note_staff_note_kuroda", Vector3(9.45, 1.5, SR_Z0 + 0.004), 0.0, Vector2(0.22, 0.16), &"staff_note_kuroda", 40, -3.0)
+	var ku := use_body(it_root, "CallKurodaUse", Vector3(9.45, 1.5, SR_Z0 + 0.06), Vector3(0.3, 0.24, 0.1))
+	interact(ku, "Call", {"prompt_key": &"prompt_call_kuroda", "require_flags": PackedStringArray(["night_4", "time_0400"]),
+		"forbid_flags": PackedStringArray(["called_back"]), "set_flags": PackedStringArray(["called_back"]), "emit_event": &"phone_call_out",
+		"use_sound": load(OBJ + "DIALING PHONE SFX.wav")})
+	var ring := AudioStreamPlayer3D.new()
+	ring.stream = load(OBJ + "CALLING PHONE SFX.wav")
+	ring.volume_db = 2.0
+	ring.unit_size = 4.0
+	ring.position = Vector3(ST_X0 - 0.6, 1.4, ld)
+	add(n, ring, "DoorRing")
+
+	_lost_room(n, ld)
+	night_cfg.merge({"pale": pale, "pale_spot": markers.get_node("PaleSpot"), "umbrella": g1, "shoe": g2, "feeds": [f0, f1, f2],
+		"figure": fig, "figure_spots": [markers.get_node("FigAisle"), markers.get_node("FigDoor"), markers.get_node("FigFace")],
+		"nametag": g3, "door_ring": ring})
+	_night_extras()
+
+
+## The Lost Property room behind the rusty door: a narrow storeroom of shelves full of forgotten things,
+## one bulb on a chain, an old phone on the wall, and at the far end a counter with three tagged things.
+func _lost_room(n: Node3D, ld: float) -> void:
+	var rm := node3d(n, "LostRoom")
+	# behind the door the room runs south between the next-door house and its neighbour (the street model's
+	# buildings stand at x < -1.15 and z > -32.4); the door is in its north-east corner
+	var x0 := -1.0
+	var x1 := ST_X0 - 0.12
+	var z0 := -38.4
+	var z1 := -32.3
+	var h := 2.4
+	var wmat: Material = m2["corridor_wall"]
+	slab(rm, "Floor", Vector3(x0, -0.01, z0), Vector3(x1, 0.012, z1), m2["concrete"], false)
+	slab(rm, "FloorCol", Vector3(x0, -0.3, z0), Vector3(x1, -0.01, z1), m2["concrete"])
+	slab(rm, "Ceiling", Vector3(x0, h, z0), Vector3(x1, h + 0.05, z1), wmat, false)
+	slab(rm, "Roof", Vector3(x0 - 0.12, SHOP_H, z0 - 0.12), Vector3(x1, SHOP_H + 0.2, z1 + 0.12), m2["frame"])
+	slab(rm, "WallW", Vector3(x0 - 0.12, 0, z0 - 0.12), Vector3(x0, SHOP_H, z1 + 0.12), wmat)
+	slab(rm, "WallN", Vector3(x0, 0, z1), Vector3(x1, SHOP_H, z1 + 0.12), wmat)
+	slab(rm, "WallS", Vector3(x0, 0, z0 - 0.12), Vector3(x1 + 0.12, SHOP_H, z0), wmat)
+	slab(rm, "WallE", Vector3(x1, 0, z0), Vector3(x1 + 0.12, SHOP_H, BACK_Z - 0.12), wmat)
+	# a fence post of the yard next door would stand inside the room
+	var post := lvl.get_node("Street").find_child("Object_1133", true, false) as Node3D
+	if post != null:
+		post.visible = false
+	# steel shelves down both long walls, crowded with things nobody came back for
+	var things := [
+		[PH + "vintage_suitcase/vintage_suitcase.gltf", 0.44, -1, "vintage_suitcase_01"], [PP + "closed_umbrella/closed_umbrella.glb", 0.62, 1],
+		[PH + "fishermans_hat/fishermans_hat.gltf", 0.32, 0], [PP + "backpack/backpack.glb", 0.3, 1],
+		[PH + "garden_gloves_01/garden_gloves_01.gltf", 0.22, 0], [PH + "vintage_flashlight/vintage_flashlight.gltf", 0.22, 0],
+		[PP + "shoes/shoes.glb", 0.28, 0], [PP + "book_stack/book_stack.glb", 0.26, 1], [PP + "headphones/headphones.glb", 0.2, 0],
+		[PH + "vintage_pocket_watch/vintage_pocket_watch.gltf", 0.07, 0], [PP + "wallet/wallet.glb", 0.12, 0],
+		[PH + "cardboard_box_01/cardboard_box_01.gltf", 0.24, 1], [PH + "postcard_set_01/postcard_set_01.gltf", 0.16, 0],
+		[PP + "toothbrush_cup/toothbrush_cup.glb", 0.1, 1]]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4049
+	var k := 0
+	var shelves := [[x0 + 0.24, -34.0, 90.0], [x0 + 0.24, -35.15, 90.0], [x0 + 0.24, -36.3, 90.0],
+		[x1 - 0.24, -34.45, -90.0], [x1 - 0.24, -35.6, -90.0], [x1 - 0.24, -36.75, -90.0]]
+	for i in shelves.size():
+		var sp: Array = shelves[i]
+		var sh := fit(rm, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf%d" % i, Vector3(sp[0], 0, sp[1]), 1.05, sp[2], 2)  # turned: its length runs along z
+		walk_collision(rm, "ShelfBody%d" % i, sh, 0.05, 2.2)
+		var sb := aabb_of(sh)
+		var levels := _shelf_levels(sh)
+		for y: float in levels:
+			for j in 2:
+				var t: Array = things[k % things.size()]
+				k += 1
+				var at := Vector3(sb.get_center().x, y, sb.get_center().z + (j - 0.5) * 0.48 + rng.randf_range(-0.06, 0.06))
+				# (the suitcase file holds two cases side by side: only one is used)
+				fit(rm, t[0], "Thing%d" % k, at, t[1], float(sp[2]) + rng.randf_range(-25.0, 25.0), t[2], null, t[3] if t.size() > 3 else "")
+	fit(rm, PH + "vintage_crutches_01/vintage_crutches_01.gltf", "Crutches", Vector3(x1 - 0.2, 0, -33.75), 1.2, -90.0, 1)
+	var wc := fit(rm, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", Vector3(x0 + 0.62, 0, -33.05), 0.9, 140.0, 1)
+	walk_collision(rm, "WheelchairBody", wc, 0.05, 1.0)
+	# the counter at the far end, and the three things with tags on them
+	var cx := (x0 + x1) * 0.5
+	var cz := z0 + 0.95
+	var desk := fit(rm, PH + "metal_office_desk/metal_office_desk.gltf", "Counter", Vector3(cx, 0, cz), 1.5, 0.0, 0)
+	walk_collision(rm, "CounterBody", desk, 0.05, 1.2)
+	var top := aabb_of(desk).end.y
+	var front := aabb_of(desk).end.z
+	var items := [["cat", PP + "pet_bowl/pet_bowl.glb", 0.16, 1, -0.5], ["aoi", PP + "closed_umbrella/closed_umbrella.glb", 0.7, 1, 0.0],
+		["kuroda", PP + "id_card/id_card.glb", 0.09, -1, 0.5]]
+	for it: Array in items:
+		var at := Vector3(cx + float(it[4]), top, cz)
+		var g := gate(rm, "Tag_" + it[0], ["night_5", "room_entered"], ["secret_path"])
+		var m := fit(g, it[1], "Thing", at, it[2], 0.0, it[3])
+		if it[0] == "aoi":
+			# laid down along the counter, not stood on end
+			m.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+			var lb := aabb_of(m)
+			m.position += Vector3(at.x - lb.get_center().x, top - lb.position.y, 0.0)
+		var blank := gate(g, "Blank", [], ["name_%s_done" % it[0]])
+		var tag := note(blank, "Tag", Vector3(at.x, top + 0.003, front - 0.1), 0.0, Vector2(0.08, 0.12), StringName("room_tag_blank"), 14, 0.0)
+		tag.rotation_degrees.x = -90.0
+		var done := gate(g, "Written", ["name_%s_done" % it[0]])
+		var tag2 := note(done, "Tag", Vector3(at.x, top + 0.003, front - 0.1), 0.0, Vector2(0.08, 0.12), StringName("room_tag_written"), 14, 0.0)
+		tag2.rotation_degrees.x = -90.0
+		var u := use_body(it_root, "TagUse_" + it[0], Vector3(at.x, top + 0.08, cz + 0.1), Vector3(0.36, 0.3, 0.5))
+		interact(u, "Write", {"prompt_key": StringName("prompt_tag_%s" % it[0]), "require_flags": PackedStringArray(["night_5", "room_entered"]),
+			"forbid_flags": PackedStringArray(["name_%s_done" % it[0], "secret_path", "ending"]), "emit_event": StringName("name_tag:%s" % it[0])})
+	# one bulb on a chain over the aisle; an old phone on the wall by the counter
+	var bulb_at := Vector3(cx, h - 0.02, -35.6)
+	fit(rm, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "Socket", bulb_at, 0.12, 0.0, 1)
+	var bulb := omni2(rm, "Bulb", bulb_at + Vector3(0, -0.25, 0), Color(1.0, 0.78, 0.5), 0.9, 6.5, true)
+	var phone := fit(rm, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "WallPhone", Vector3(x1 - 0.02, 1.2, z0 + 0.5), 0.5, -90.0, 1)
+	var pr := AudioStreamPlayer3D.new()
+	pr.stream = load(OBJ + "CALLING PHONE SFX.wav")
+	pr.unit_size = 5.0
+	pr.position = aabb_of(phone).get_center()
+	add(rm, pr, "PhoneRing")
+	# the Custodian: tall, still, hands folded like a clerk waiting behind a counter; paper tags hang from it
+	var cust := node3d(lvl.get_node("People"), "Custodian", Vector3(cx, 0, z0 + 0.38), 0.0)
+	vx_figure(cust, "scientist_psx/scene.gltf", 2.25, Color(0.08, 0.08, 0.09), HANDS_FOLDED)
+	# a faint cold light in front of its face, so up close it is a face and not just a shape
+	var fl := omni2(cust, "FaceLight", Vector3(0, 1.95, 0.75), Color(0.7, 0.76, 0.9), 0.55, 1.7)
+	fl.shadow_enabled = false
+	for i in 7:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var tg := note(cust, "Tag%d" % i, Vector3(side * rng.randf_range(0.08, 0.2), 0.75 + i * 0.17, 0.17), 0.0, Vector2(0.05, 0.09),
+			StringName("custodian_tag_%d" % (i % 4)), 12, rng.randf_range(-14, 14))
+		tg.rotation_degrees.x = rng.randf_range(-10, 10)
+	var spots: Array[NodePath] = []
+	for s: Array in [["CustFar", Vector3(cx, 0, z0 + 0.38), 0.0], ["CustNear1", Vector3(x0 + 0.3, 0, cz - 0.1), 60.0],
+			["CustNear2", Vector3(x1 - 0.3, 0, cz + 0.75), -100.0], ["CustBehind", Vector3(cx, 0, cz + 1.95), 180.0]]:
+		spots.append(NodePath("../" + String(lvl.get_path_to(_marker(markers, s[0], s[1], s[2])))))
+	zone2(rm, "lost_room", Vector3(x0, 0, z0), Vector3(x1, 3, -33.45))
+	_marker(markers, "Shot_LostRoom", Vector3(cx + 0.6, 0, -33.2), 200.0)
+	night_cfg["custodian"] = cust
+	night_cfg["custodian_spots"] = spots
+	night_cfg["bulb"] = bulb
+	night_cfg["room_phone"] = pr
+
+
+## The heights of a steel shelf's boards, lowest first (the top board is left bare).
+func _shelf_levels(sh: Node3D) -> Array:
+	var bb := aabb_of(sh)
+	# the model's boards are at 5.6%, 29.5%, 53.3% and 76.8% of its height (measured from its mesh)
+	return [bb.position.y + bb.size.y * 0.058, bb.position.y + bb.size.y * 0.297, bb.position.y + bb.size.y * 0.535, bb.position.y + bb.size.y * 0.77]
+
+
+func _night_systems(player: Node, hud: Node, menus: Node) -> void:
+	var ui_font: Font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
+	var tw := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/tag_writer.gd", {"ui_font": ui_font,
+		"hand_font": load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")}), "TagWriter")
+	var keys: Array[StringName] = [&"cam_label_0", &"cam_label_1", &"cam_label_2"]
+	var cams := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/camera_console.gd", {"ui_font": ui_font, "label_keys": keys}), "CameraConsole")
+	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/story/shift_clock.gd", {"start_flag": &"clocked_in", "minutes_per_second": 0.55,
+		"marks": {"01:00": "time_0100", "01:30": "time_0130", "02:00": "time_0200", "02:10": "time_0210", "02:30": "time_0230", "03:00": "time_0300",
+			"03:33": "time_0333", "04:00": "time_0400", "04:30": "time_0430"},
+		"holds": {"01:50": "part2_tasks_done", "05:40": "night_beats_done"}}), "ShiftClock")
+	var ev := scripted(Node.new(), "res://game/scripts/night_events.gd", {}) as Node
+	add(lvl, ev, "NightEvents")
+	var c := night_cfg
+	var rel := func(x: Node) -> NodePath: return NodePath("../" + String(lvl.get_path_to(x)))
+	var feeds: Array[NodePath] = []
+	for f: Node in c["feeds"]:
+		feeds.append(rel.call(f))
+	var fspots: Array[NodePath] = []
+	for f: Node in c["figure_spots"]:
+		fspots.append(rel.call(f))
+	var cfg := {"player_path": rel.call(player), "hud_path": rel.call(hud), "menus_path": rel.call(menus), "tag_writer_path": rel.call(tw),
+		"cams_path": rel.call(cams), "pale_path": rel.call(c["pale"]), "pale_spot": rel.call(c["pale_spot"]), "umbrella_path": rel.call(c["umbrella"]),
+		"shoe_path": rel.call(c["shoe"]), "feeds": feeds, "figure_path": rel.call(c["figure"]), "figure_spots": fspots,
+		"nametag_path": rel.call(c["nametag"]), "lost_door_path": rel.call(lvl.find_child("LostPropertyDoor", true, false)),
+		"door_ring_path": rel.call(c["door_ring"]), "custodian_path": rel.call(c["custodian"]), "custodian_spots": c["custodian_spots"],
+		"room_bulb_path": rel.call(c["bulb"]), "room_phone_path": rel.call(c["room_phone"]),
+		"scare_hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"), "sting": load(CREEPY + "EVENT SOUNDS 2.wav"),
+		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "rattle_sound": load(CREEPY + "knock door.wav"),
+		"power_down": load(CREEPY + "EVENT SOUNDS 4.wav"), "bulb_buzz": load(CREEPY + "EVENT SOUNDS 3.wav"),
+		"pen_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")}
+	for k: String in cfg:
+		setp(ev, k, cfg[k])
+	# lights the blackout puts out
+	for l: Node in lvl.get_node("Lighting").get_children():
+		if String(l.name).begins_with("ShopLight") or String(l.name).begins_with("BackLight") or String(l.name) == "ShopSpill":
+			l.add_to_group(&"store_light", true)
+	var ol := lvl.find_child("OfficeLight", true, false)
+	if ol != null:
+		ol.add_to_group(&"store_light", true)
+
+
+func _night_tasks() -> Array:
+	var t: Array = [
+		task2("n3_cams", 20, "task_n3_cams", ["figure_seen"], ["night_3", "time_0300"]),
+		task2("n3_aisle", 21, "task_n3_aisle", ["aisle_checked"], ["figure_seen"]),
+		task2("n3_recheck", 22, "task_n3_recheck", ["cam_scare_done"], ["aisle_checked"]),
+		task2("n3_rattle", 23, "task_n3_rattle", ["nametag_found"], ["night_3", "time_0100"]),
+		task2("n4_callback", 24, "task_n4_callback", ["called_back"], ["night_4", "time_0400"]),
+		task2("n5_door", 25, "task_n5_door", ["room_entered"], ["night_5", "clocked_in"]),
+		task2("n5_names", 26, "task_n5_names", [], ["room_entered"], {"names_done": 3}),
+		task2("clock_out", 30, "task_clock_out", ["clocked_out"], ["shift_over"]),
+	]
+	for x: Resource in t:
+		x.set("optional", true)
+		if String(x.get("id")) == "n5_names":
+			x.set("active_if_flags", PackedStringArray(["night_5"]))
+		save_res(x, x.resource_path)
+	return t
+
+
+func _night_beats() -> Array:
+	var vib := fs("384487_phone_vibrating")
+	var kd := "speaker_kuroda"
+	var m := "speaker_customer_m"
+	var f := "speaker_customer_f"
+	var pale := "speaker_pale"
+	return [
+		# arriving alone (nights 2-5)
+		beat2("arrive_n", {"trigger_event": &"zone_enter:store", "require_flags": PackedStringArray(["night_ge_2"]), "delay_seconds": 0.8,
+			"set_flags": PackedStringArray(["arrived", "can_clock"]), "emit_events": PackedStringArray(["clock_ready"]),
+			"lines": [_line(0, "thought_arrive_n", "", false, 0.0, null, 3.5)]}),
+		beat2("arrive_n5", {"require_flags": PackedStringArray(["night_5", "arrived"]), "delay_seconds": 4.5,
+			"lines": [_line(0, "thought_arrive_n5", "", false, 0.0, null, 4.0)]}),
+		beat2("alone_n", {"require_flags": PackedStringArray(["night_ge_2", "clocked_in"]), "delay_seconds": 2.0, "set_flags": PackedStringArray(["shift_started"]),
+			"lines": [_line(0, "thought_alone_n", "", false, 0.0, null, 3.5)]}),
+		# when tonight's jobs are done
+		beat2("jobs_done_n", {"require_flags": PackedStringArray(["night_ge_2", "part2_tasks_done", "shift_started"]), "forbid_flags": PackedStringArray(["night_5"]),
+			"delay_seconds": 2.0, "lines": [_line(0, "thought_jobs_done", "", false, 0.0, null, 3.5)]}),
+		# who comes when: Ren (the man) and the woman; night 1 both after the handover
+		beat2("cust_time_n1", {"require_flags": PackedStringArray(["night_1", "shift_started"]), "set_flags": PackedStringArray(["ren_time", "cust2_time"])}),
+		beat2("cust_time_n2", {"require_flags": PackedStringArray(["night_2", "shift_started"]), "set_flags": PackedStringArray(["cust2_time"])}),
+		beat2("ren_time_n", {"require_flags": PackedStringArray(["night_ge_2", "time_0333"]), "forbid_flags": PackedStringArray(["night_5"]), "set_flags": PackedStringArray(["ren_time"])}),
+		beat2("cust_skip_n3", {"require_flags": PackedStringArray(["night_3"]), "set_flags": PackedStringArray(["cust2_skip"])}),
+		beat2("cust2_time_n4", {"require_flags": PackedStringArray(["night_4", "time_0230"]), "set_flags": PackedStringArray(["cust2_time"])}),
+		beat2("cust_skip_n5", {"require_flags": PackedStringArray(["night_5"]), "set_flags": PackedStringArray(["cust1_skip", "cust2_skip"])}),
+		# night 1: Mr. Kuroda's first call at the store, with the two rules
+		beat2("n1_call", {"require_flags": PackedStringArray(["night_1", "time_0100"]), "emit_events": PackedStringArray(["phone_ring:rules"])}),
+		beat2("n1_rules", {"trigger_event": &"phone_answered:rules", "lines": [_line(2, "phone_rules_1", kd, true, 0.4, null, 4.5),
+			_line(2, "phone_rules_2", kd, true, 0.4, null, 4.0), _line(2, "phone_rules_3", kd, true, 0.4, null, 5.5), _line(2, "phone_rules_4", kd, true, 0.4, null, 3.5),
+			_line(0, "thought_rules", "", false, 1.0, null, 3.5)]}),
+		beat2("n1_missed", {"trigger_event": &"phone_missed:rules", "lines": [_line(0, "thought_missed_call", "", false, 0.5, null, 3.5)]}),
+		beat2("n1_knock", {"require_flags": PackedStringArray(["night_1", "time_0300"]), "trigger_event": &"zone_enter:back",
+			"emit_events": PackedStringArray(["sasaki_look_door"]), "lines": [_line(0, "thought_knock", "", false, 1.6, null, 3.0)]}),
+		beat2("n1_done", {"require_flags": PackedStringArray(["night_1", "time_0430", "beat:n1_call"]), "set_flags": PackedStringArray(["night_beats_done"])}),
+		# night 2: a call, the pale customer at 2:10, the light under the door, Ren at 3:33
+		beat2("n2_call", {"require_flags": PackedStringArray(["night_2", "time_0130"]), "emit_events": PackedStringArray(["phone_ring:n2"])}),
+		beat2("n2_call_lines", {"trigger_event": &"phone_answered:n2", "lines": [_line(2, "phone_n2_1", kd, true, 0.4, null, 4.5), _line(2, "phone_n2_2", kd, true, 0.4, null, 4.0)]}),
+		beat2("n2_pale", {"require_flags": PackedStringArray(["night_2", "time_0210"]), "emit_events": PackedStringArray(["pale_arrive"])}),
+		beat2("n2_pale_seen", {"require_flags": PackedStringArray(["pale_waiting"]), "delay_seconds": 1.0, "lines": [_line(0, "thought_pale_seen", "", false, 0.0, null, 3.0)]}),
+		beat2("n2_pale_talk", {"require_flags": PackedStringArray(["pale_talk"]), "delay_seconds": 0.3,
+			"lines": [_line(1, "pale_hello", pale, true, 0.6, null, 3.6), _line(1, "pale_hello2", pale, true, 0.5, null, 3.4)], "choice": _late_choice(1, pale)}),
+		beat2("n2_tag", {"require_flags": PackedStringArray(["late1_take"]), "delay_seconds": 0.4, "emit_events": PackedStringArray(["write_tag:1"])}),
+		beat2("n2_bye_tag", {"require_flags": PackedStringArray(["late1_tagged", "night_2"]), "delay_seconds": 0.6, "emit_events": PackedStringArray(["pale_leave"]),
+			"lines": [_line(1, "pale_thanks", pale, true, 0.0, null, 3.4)]}),
+		beat2("n2_bye_ret", {"require_flags": PackedStringArray(["late1_return"]), "delay_seconds": 0.6, "emit_events": PackedStringArray(["pale_leave"]),
+			"lines": [_line(1, "pale_returned", pale, true, 0.0, null, 3.2)]}),
+		beat2("n2_pale_gone", {"require_flags": PackedStringArray(["pale_gone"]), "delay_seconds": 0.8, "emit_events": PackedStringArray(["late_item_away"]),
+			"lines": [_line(0, "thought_pale_gone", "", false, 0.0, null, 3.5)]}),
+		beat2("door_light_n2", {"require_flags": PackedStringArray(["night_2", "time_0230"]), "set_flags": PackedStringArray(["door_light"])}),
+		beat2("n2_light_seen", {"require_flags": PackedStringArray(["night_2", "door_light"]), "trigger_event": &"zone_enter:back",
+			"lines": [_line(0, "thought_door_light", "", false, 0.8, null, 3.5)]}),
+		beat2("n2_done", {"require_flags": PackedStringArray(["night_2", "pale_gone", "cust1_gone", "cust2_gone"]), "set_flags": PackedStringArray(["night_beats_done"])}),
+		# night 3: the rattle, the cameras, the aisle, the doorway
+		beat2("n3_rattle", {"require_flags": PackedStringArray(["night_3", "time_0100"]), "delay_seconds": 1.0, "lines": [_line(0, "thought_rattle", "", false, 0.0, null, 3.5)]}),
+		beat2("n3_call", {"require_flags": PackedStringArray(["night_3", "time_0300"]), "emit_events": PackedStringArray(["phone_ring:n3"])}),
+		beat2("n3_call_lines", {"trigger_event": &"phone_answered:n3", "lines": [_line(2, "phone_n3_1", kd, true, 0.4, null, 4.5), _line(2, "phone_n3_2", kd, true, 0.4, null, 3.5)]}),
+		beat2("n3_cams_hint", {"require_flags": PackedStringArray(["night_3", "time_0300"]), "delay_seconds": 30.0, "forbid_flags": PackedStringArray(["figure_seen"]),
+			"lines": [_line(0, "thought_cams_hint", "", false, 0.0, null, 3.5)]}),
+		beat2("n3_seen", {"require_flags": PackedStringArray(["figure_seen"]), "delay_seconds": 0.5, "lines": [_line(0, "thought_figure_seen", "", false, 0.0, null, 3.5)]}),
+		beat2("n3_aisle", {"require_flags": PackedStringArray(["figure_seen"]), "trigger_event": &"zone_enter:aisle3", "set_flags": PackedStringArray(["aisle_checked"]),
+			"emit_events": PackedStringArray(["figure_move"]), "lines": [_line(0, "thought_aisle_empty", "", false, 0.6, null, 3.5), _line(0, "thought_aisle_empty2", "", false, 0.6, null, 3.5)]}),
+		beat2("n3_after", {"require_flags": PackedStringArray(["cam_scare_done"]), "delay_seconds": 1.2, "lines": [_line(0, "thought_cam_after", "", false, 0.0, null, 3.5)]}),
+		beat2("n3_done", {"require_flags": PackedStringArray(["night_3", "cam_scare_done", "nametag_found", "cust1_gone"]), "set_flags": PackedStringArray(["night_beats_done"])}),
+		# night 4: a call about a shoe, the woman brings one, Ren remembers a name, Haru calls back
+		beat2("n4_call", {"require_flags": PackedStringArray(["night_4", "time_0200"]), "emit_events": PackedStringArray(["phone_ring:n4"])}),
+		beat2("n4_call_lines", {"trigger_event": &"phone_answered:n4", "lines": [_line(2, "phone_n4_1", kd, true, 0.4, null, 4.5), _line(2, "phone_n4_2", kd, true, 0.4, null, 4.0)]}),
+		beat2("n4_tag", {"require_flags": PackedStringArray(["late2_take"]), "delay_seconds": 0.4, "emit_events": PackedStringArray(["write_tag:2"])}),
+		beat2("n4_tagged", {"require_flags": PackedStringArray(["late2_tagged"]), "delay_seconds": 0.6, "emit_events": PackedStringArray(["late_item_away"]),
+			"lines": [_line(1, "c2n4_thanks", f, true, 0.0, null, 3.2)]}),
+		beat2("n4_ring", {"require_flags": PackedStringArray(["called_back"]), "delay_seconds": 2.5, "emit_events": PackedStringArray(["door_ring"]),
+			"lines": [_line(0, "thought_ring_1", "", false, 3.0, null, 3.0), _line(0, "thought_ring_2", "", false, 0.8, null, 3.5)]}),
+		beat2("n4_after", {"require_flags": PackedStringArray(["n4_door_done"]), "delay_seconds": 1.0, "lines": [_line(0, "thought_after_dark", "", false, 0.0, null, 3.5)]}),
+		beat2("n4_done", {"require_flags": PackedStringArray(["night_4", "n4_door_done", "cust1_gone", "cust2_gone"]), "set_flags": PackedStringArray(["night_beats_done"])}),
+		# night 5: the door is open; her phone rings; the room
+		beat2("n5_ring", {"require_flags": PackedStringArray(["night_5", "clocked_in"]), "delay_seconds": 6.0, "emit_events": PackedStringArray(["phone_ring:n5"])}),
+		beat2("n5_call_lines", {"trigger_event": &"phone_answered:n5", "lines": [_line(2, "phone_n5_1", kd, true, 0.4, null, 4.0), _line(2, "phone_n5_2", kd, true, 0.4, null, 4.0)]}),
+		beat2("n5_room", {"require_flags": PackedStringArray(["night_5"]), "trigger_event": &"zone_enter:lost_room", "set_flags": PackedStringArray(["room_entered"]),
+			"emit_events": PackedStringArray(["room_enter"]), "lines": [_line(0, "thought_room_1", "", false, 0.8, null, 3.5), _line(0, "thought_room_2", "", false, 0.6, null, 4.0)]}),
+		beat2("n5_secret", {"require_flags": PackedStringArray(["room_entered", "secret_path"]), "delay_seconds": 8.0,
+			"lines": [_line(0, "thought_secret_1", "", false, 0.0, null, 4.0), _line(0, "thought_secret_2", "", false, 0.6, null, 4.0)]}),
+		beat2("n5_leave", {"require_flags": PackedStringArray(["secret_path", "beat:n5_secret"]), "trigger_event": &"zone_enter:shop_exit", "emit_events": PackedStringArray(["nobody_end"])}),
+	]
+
+
+## A late lost item handed in: take it and write the tag, or hand it back.
+func _late_choice(which: int, speaker: String) -> Resource:
+	return _talk("late%d" % which, [
+		["late_opt_take", "late%d_take" % which, [_say("late_say_take", 2.6)], null],
+		["late_opt_return", "late%d_return" % which, [_say("late_say_return", 3.2)], null]],
+		["late%d_talked" % which])
+
+
+## Ren (the man, at 3:33) and the woman on the later nights: short talks that move the story on.
+func _late_night_talks() -> Array:
+	var m := "speaker_customer_m"
+	var f := "speaker_customer_f"
+	var ren2 := _talk("ren_n2", [
+		["ren2_opt_time", "ren2_time", [_say("ren2_say_time"), _line(1, "ren2_re_time", m, true, 0.8, null, 4.2)], null],
+		["ren2_opt_girl", "ren2_girl", [_say("ren2_say_girl"), _line(1, "ren2_re_girl", m, true, 0.8, null, 4.6)], null]], ["cust1_talked"])
+	var ren3 := _talk("ren_n3", [
+		["ren3_opt_cam", "ren3_cam", [_say("ren3_say_cam"), _line(1, "ren3_re_cam", m, true, 0.8, null, 4.6)], null],
+		["ren3_opt_name", "ren3_name", [_say("ren3_say_name"), _line(1, "ren3_re_name", m, true, 0.8, null, 4.6)], null]], ["cust1_talked"])
+	var ren4 := _talk("ren_n4", [
+		["ren4_opt_kuroda", "ren4_kuroda", [_say("ren4_say_kuroda"), _line(1, "ren4_re_kuroda", m, true, 0.8, null, 4.4), _line(1, "ren4_re_kuroda2", m, true, 0.6, null, 3.6)], null],
+		["ren4_opt_tired", "ren4_tired", [_say("ren4_say_tired"), _line(1, "ren4_re_tired", m, true, 0.8, null, 4.4), _line(1, "ren4_re_kuroda2", m, true, 0.6, null, 3.6)], null]], ["cust1_talked"])
+	var w2 := _talk("woman_n2", [
+		["w2_opt_umbrella", "w2_umbrella", [_say("w2_say_umbrella"), _line(1, "w2_re_umbrella", f, true, 0.8, null, 4.6)], null],
+		["w2_opt_quiet", "w2_quiet", [_say("w2_say_quiet"), _line(1, "w2_re_quiet", f, true, 0.8, null, 4.2)], null]], ["cust2_talked"])
+	var w4 := _talk("late2", [
+		["late_opt_take", "late2_take", [_say("late_say_take", 2.6)], null],
+		["late_opt_return", "late2_return", [_say("late_say_return_shoe", 3.2), _line(1, "c2n4_re_return", f, true, 0.6, null, 3.6)], null]],
+		["late2_talked", "cust2_talked"])
+	return [
+		beat2("ren_n2", {"require_flags": PackedStringArray(["night_2", "cust1_talk"]), "delay_seconds": 0.2,
+			"lines": [_line(1, "ren2_hello", m, true, 0.6, null, 3.4)], "choice": ren2}),
+		beat2("ren_n3", {"require_flags": PackedStringArray(["night_3", "cust1_talk"]), "delay_seconds": 0.2,
+			"lines": [_line(1, "ren3_hello", m, true, 0.6, null, 3.4)], "choice": ren3}),
+		beat2("ren_n4", {"require_flags": PackedStringArray(["night_4", "cust1_talk"]), "delay_seconds": 0.2,
+			"lines": [_line(1, "ren4_hello", m, true, 0.6, null, 3.4)], "choice": ren4}),
+		beat2("ren_n4_after", {"require_flags": PackedStringArray(["night_4", "cust1_talked"]), "delay_seconds": 0.6, "set_flags": PackedStringArray(["run_heard_kuroda_name"]),
+			"lines": [_line(0, "thought_ren4_after", "", false, 0.0, null, 3.5)]}),
+		beat2("woman_n2", {"require_flags": PackedStringArray(["night_2", "cust2_talk"]), "delay_seconds": 0.2,
+			"lines": [_line(1, "w2_hello", f, true, 0.6, null, 3.4)], "choice": w2}),
+		beat2("woman_n4", {"require_flags": PackedStringArray(["night_4", "cust2_talk"]), "delay_seconds": 0.2,
+			"lines": [_line(1, "c2n4_hello", f, true, 0.6, null, 3.6), _line(1, "c2n4_hello2", f, true, 0.5, null, 3.6)], "choice": w4}),
+		beat2("late1_returned", {"require_flags": PackedStringArray(["late1_return"]), "set_flags": PackedStringArray(["run_late1_returned"])}),
+		beat2("late2_returned", {"require_flags": PackedStringArray(["late2_return"]), "set_flags": PackedStringArray(["run_late2_returned"])}),
+		beat2("late2_gate", {"require_flags": PackedStringArray(["late2_take"]), "set_flags": PackedStringArray(["late2_seen"])}),
+	]
+
+
+## The things every night needs that the first night built in its own way: clocking out at six, the zones
+## the night events listen for, and the Lost Property door that stands open on the last night.
+func _night_extras() -> void:
+	var n := lvl.get_node("Nights") as Node3D
+	# clocking out is one more thing the time clock does, once it is six
+	interact(it_root.get_node("PunchClockUse"), "ClockOut", {"prompt_key": &"prompt_clock_out", "mode": 1, "hold_time": 1.0,
+		"require_flags": PackedStringArray(["shift_over"]), "forbid_flags": PackedStringArray(["clocked_out", "night_5"]),
+		"set_flags": PackedStringArray(["clocked_out"]), "emit_event": &"clock_out",
+		"use_sound": sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg"), "volume_db": -6.0})
+	zone2(n, "aisle3", Vector3(5.55, 0, -31.2), Vector3(6.65, 3, -28.6))
+	zone2(n, "shop_exit", Vector3(SDOOR_X0 - 0.6, 0, -22.3), Vector3(SDOOR_X1 + 0.6, 3, -20.6))
+	# the closed door and what goes with it, hidden once the door stands open
+	var g := gate(lvl.get_node("BackCorridor"), "LostDoorClosed", [], ["lost_door_open"])
+	for nm: String in ["LostPropertyDoor", "LostSign"]:
+		lvl.find_child(nm, true, false).reparent(g, true)
+	for nm: String in ["WallWBehindDoor", "WallWBehindDoor_Col"]:
+		lvl.get_node("YoakeMart").find_child(nm, true, false).reparent(g, true)
+	it_root.get_node("LostPropertyUse").reparent(g, true)

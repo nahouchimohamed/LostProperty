@@ -14,7 +14,7 @@ duration = 3.8
 [resource]
 script = ExtResource("2_4eg30")
 id = &"clock_explain"
-require_flags = PackedStringArray("sasaki_at_clock", "in_zone:back")
+require_flags = PackedStringArray("night_1", "sasaki_at_clock", "in_zone:back")
 forbid_flags = PackedStringArray()
 delay_seconds = 0.5
 gap_after = PackedStringArray()

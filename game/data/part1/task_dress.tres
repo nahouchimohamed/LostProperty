@@ -6,10 +6,11 @@
 script = ExtResource("1_rb12e")
 id = &"dress"
 title_key = &"task_dress"
-order = 8
+order = 9
 visible_after_flags = PackedStringArray("woke")
 done_flags = PackedStringArray("dressed")
 done_counts = {
 &"packed": 3
 }
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("UniformUse|hide:dressed", "WorkBag|carry:pack_item", "Wallet|nocarry", "NameTag|nocarry", "Keys|nocarry")

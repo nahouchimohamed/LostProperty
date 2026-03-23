@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="JHChoice" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice_option.gd" id="1_g8b4c"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_d3bth"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice.gd" id="3_eutau"]
+
+[sub_resource type="Resource" id="Resource_hxxo7"]
+script = ExtResource("2_d3bth")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"late_say_take"
+show_japanese = true
+duration = 2.6
+
+[sub_resource type="Resource" id="Resource_dafjb"]
+script = ExtResource("1_g8b4c")
+text_key = &"late_opt_take"
+set_flags = PackedStringArray("late1_take")
+lines = Array[Resource]([SubResource("Resource_hxxo7")])
+
+[sub_resource type="Resource" id="Resource_0ov20"]
+script = ExtResource("2_d3bth")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"late_say_return"
+show_japanese = true
+duration = 3.2
+
+[sub_resource type="Resource" id="Resource_5cihk"]
+script = ExtResource("1_g8b4c")
+text_key = &"late_opt_return"
+set_flags = PackedStringArray("late1_return")
+lines = Array[Resource]([SubResource("Resource_0ov20")])
+
+[resource]
+script = ExtResource("3_eutau")
+id = &"late1"
+options = Array[ExtResource("1_g8b4c")]([SubResource("Resource_dafjb"), SubResource("Resource_5cihk")])
+focus_group = &"customer_at_till"
+end_flags = PackedStringArray("late1_talked")

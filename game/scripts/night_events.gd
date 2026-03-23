@@ -1,0 +1,531 @@
+class_name LPNightEvents
+extends Node
+## The store's story moments on nights 2 to 5 that need more than lines and flags: the pale customer
+## and the lost-property tags (nights 2 and 4), the security cameras and the figure (night 3), the
+## phone ringing behind the locked door and the blackout (night 4), and the Lost Property room with its
+## three tags and the endings (night 5). The lines, choices and timing are story beats (data); they
+## emit the EventBus events this script reacts to.
+
+@export var player_path: NodePath
+@export var hud_path: NodePath
+@export var menus_path: NodePath
+@export var tag_writer_path: NodePath
+@export var cams_path: NodePath
+@export_group("Night 2: the pale customer")
+## The pale woman (a model, posed; she never walks: she is there, then she is not).
+@export var pale_path: NodePath
+@export var pale_spot: NodePath
+@export var umbrella_path: NodePath
+@export var shoe_path: NodePath
+@export_group("Night 3: the cameras")
+## SubViewports with a Camera3D each, in the order of the console's feeds.
+@export var feeds: Array[NodePath] = []
+## Seen only by the security cameras (on its own render layer).
+@export var figure_path: NodePath
+## Where the figure stands: in the aisle first, then in the office doorway, then in the camera's face.
+@export var figure_spots: Array[NodePath] = []
+@export var nametag_path: NodePath
+@export_group("Night 4: the door")
+@export var lost_door_path: NodePath
+@export var door_ring_path: NodePath
+@export_group("Night 5: the room")
+@export var custodian_path: NodePath
+## Where the Custodian stands: far end, closer, closest; the last is right behind Haru.
+@export var custodian_spots: Array[NodePath] = []
+@export var room_bulb_path: NodePath
+@export var room_phone_path: NodePath
+@export var dawn_path: NodePath
+@export_group("Sounds")
+@export var scare_hit: AudioStream
+@export var sting: AudioStream
+@export var static_sound: AudioStream
+@export var rattle_sound: AudioStream
+@export var power_down: AudioStream
+@export var bulb_buzz: AudioStream
+@export var pen_sound: AudioStream
+
+## The three names the room asks for: tag id -> accepted answers.
+const ANSWERS := {
+	"cat": ["komugi", "こむぎ", "コムギ", "小麦"],
+	"aoi": ["aoi", "tachibanaaoi", "aoitachibana", "tachibana", "立花葵", "葵", "あおい", "たちばなあおい", "立花", "アオイ"],
+	"kuroda": ["kurodamakoto", "makotokuroda", "makoto", "kuroda", "黒田誠", "誠", "まこと", "くろだまこと", "黒田"],
+}
+const OWN_NAME := ["haru", "minase", "minaseharu", "haruminase", "水瀬", "水瀬ハル", "ハル", "はる", "みなせ", "みなせはる", "水瀬晴"]
+
+var player: JHPlayer
+var hud: JHHud
+var menus: JHMenus
+var tags: JHTagWriter
+var cams: JHCameraConsole
+var _busy: bool = false
+
+
+func _ready() -> void:
+	player = get_node(player_path) as JHPlayer
+	hud = get_node(hud_path) as JHHud
+	menus = get_node_or_null(menus_path) as JHMenus
+	tags = get_node_or_null(tag_writer_path) as JHTagWriter
+	cams = get_node_or_null(cams_path) as JHCameraConsole
+	EventBus.event.connect(_on_event)
+	if cams != null:
+		for p: NodePath in feeds:
+			var f := get_node_or_null(p) as SubViewport
+			if f != null:
+				f.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				cams.feeds.append(f)
+		cams.feed_shown.connect(_on_feed)
+		cams.closed.connect(func() -> void: player.controls_enabled = true)
+	for p: NodePath in [pale_path, figure_path, custodian_path]:
+		var n := get_node_or_null(p) as Node3D
+		if n != null:
+			n.visible = false
+	# the figure on night 3 is on render layer 20: only the security cameras see it
+	for c: Node in player.find_children("*", "Camera3D", true, false):
+		(c as Camera3D).set_cull_mask_value(20, false)
+	_setup_night.call_deferred()
+
+
+func _setup_night() -> void:
+	if SaveSystem.loading:
+		return
+	var n := LPGame.night()
+	if n >= 3:
+		Story.set_flag(&"door_light", true)
+	if n == 5:
+		# the secret path: never answered a call, handed back every late item
+		if Story.count(&"run_calls_answered") == 0 and Story.has(&"run_late1_returned") and Story.has(&"run_late2_returned"):
+			Story.set_flag(&"secret_path", true)
+		_open_lost_door()
+		_room_phone_loop()
+
+
+func _on_event(id: StringName, _d: Dictionary) -> void:
+	var s := String(id)
+	if s.begins_with("write_tag:"):
+		_write_late_tag(int(s.trim_prefix("write_tag:")))
+		return
+	if s.begins_with("name_tag:"):
+		_write_name_tag(s.trim_prefix("name_tag:"))
+		return
+	match id:
+		&"pale_arrive":
+			_pale_arrive()
+		&"pale_leave":
+			_pale_leave()
+		&"open_cams":
+			_open_cams()
+		&"figure_move":
+			_move_figure(1)
+		&"door_ring":
+			_door_ring()
+		&"room_enter":
+			_room_enter()
+		&"nobody_end":
+			_ending(&"nobody")
+		&"late_item_away":
+			_late_item_away()
+		&"phone_answered:n5":
+			Story.clear_flag(&"secret_path")
+
+
+# --- helpers -------------------------------------------------------------------
+
+func _node(p: NodePath) -> Node3D:
+	return get_node_or_null(p) as Node3D
+
+
+func _play(stream: AudioStream, db: float = 0.0, at: Variant = null) -> void:
+	if stream == null:
+		return
+	if at == null:
+		var p := AudioStreamPlayer.new()
+		p.stream = stream
+		p.bus = &"SFX"
+		p.volume_db = db
+		add_child(p)
+		p.play()
+		p.finished.connect(p.queue_free)
+	else:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.stream = stream
+		p3.bus = &"SFX"
+		p3.volume_db = db
+		add_child(p3)
+		p3.global_position = at
+		p3.play()
+		p3.finished.connect(p3.queue_free)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _in_view(at: Vector3) -> bool:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	return cam.is_position_in_frustum(at) and cam.global_position.distance_to(at) < 25.0
+
+
+func _shake(seconds: float, strength: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var t := 0.0
+	while t < seconds and is_inside_tree():
+		var k := strength * (1.0 - t / seconds)
+		cam.h_offset = randf_range(-k, k)
+		cam.v_offset = randf_range(-k, k)
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	cam.h_offset = 0.0
+	cam.v_offset = 0.0
+
+
+static func is_own_name(text: String) -> bool:
+	return JHTagWriter.matches(text, PackedStringArray(OWN_NAME))
+
+
+static func is_answer(tag_id: String, text: String) -> bool:
+	return JHTagWriter.matches(text, PackedStringArray(ANSWERS.get(tag_id, [])))
+
+
+# --- nights 2 and 4: late items ---------------------------------------------------
+
+## She is simply there at the till when Haru looks up (no door, no footsteps).
+func _pale_arrive() -> void:
+	var pale := _node(pale_path)
+	var spot := _node(pale_spot)
+	if pale == null or spot == null:
+		Story.set_flag(&"pale_waiting", true)
+		return
+	# wait until Haru is not looking at the till
+	var t := 0.0
+	while _in_view(spot.global_position + Vector3.UP) and t < 20.0:
+		await _wait(0.25)
+		t += 0.25
+	pale.global_transform = spot.global_transform
+	pale.visible = true
+	pale.add_to_group(&"customer_at_till")
+	Story.set_flag(&"pale_waiting", true)
+
+
+func _pale_leave() -> void:
+	var pale := _node(pale_path)
+	if pale == null:
+		Story.set_flag(&"pale_gone", true)
+		return
+	await _wait(1.5)
+	pale.remove_from_group(&"customer_at_till")
+	pale.rotate_y(PI)  # she turns to go
+	# she is gone the moment Haru is not looking at her
+	var t := 0.0
+	while _in_view(pale.global_position + Vector3.UP) and t < 30.0:
+		await _wait(0.2)
+		t += 0.2
+	pale.visible = false
+	Story.set_flag(&"pale_gone", true)
+
+
+## A late lost item is handed in (1 = night 2's umbrella, 2 = night 4's shoe): Haru fills in the tag.
+func _write_late_tag(which: int) -> void:
+	if tags == null:
+		Story.set_flag(StringName("late%d_tagged" % which), true)
+		return
+	player.controls_enabled = false
+	var item := &"tag_item_umbrella" if which == 1 else &"tag_item_shoe"
+	var text := await tags.ask(&"tag_title_lost", &"tag_field_finder", item)
+	_play(pen_sound, -6.0)
+	Story.set_flag(StringName("run_late%d_name" % which), text)
+	if is_own_name(text):
+		Story.set_flag(&"run_own_name", true)
+		Story.set_flag(StringName("late%d_own_name" % which), true)
+	Story.set_flag(StringName("late%d_tagged" % which), true)
+	player.controls_enabled = true
+
+
+## The tagged item disappears from the counter while nobody is looking.
+func _late_item_away() -> void:
+	for p: NodePath in [umbrella_path, shoe_path]:
+		var it := _node(p)
+		if it == null or not it.visible:
+			continue
+		var t := 0.0
+		while _in_view(it.global_position) and t < 60.0:
+			await _wait(0.3)
+			t += 0.3
+		it.visible = false
+		it.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+# --- night 3: the cameras -----------------------------------------------------------
+
+func _open_cams() -> void:
+	if cams == null or cams.is_open():
+		return
+	player.controls_enabled = false
+	var start := 0
+	if Story.has(&"night_3") and Story.has(&"aisle_checked") and not Story.has(&"cam_scare_done"):
+		start = 2  # the back corridor: the office doorway, right behind her
+	elif Story.has(&"night_3") and not Story.has(&"figure_seen"):
+		start = 0
+	cams.open(start)
+
+
+func _on_feed(i: int) -> void:
+	if not Story.has(&"night_3"):
+		return
+	if i == 1 and not Story.has(&"figure_seen") and Story.has(&"time_0300"):
+		_figure_in_aisle()
+	elif i == 2 and Story.has(&"aisle_checked") and not Story.has(&"cam_scare_done"):
+		_cam_scare()
+
+
+func _figure_in_aisle() -> void:
+	_move_figure(0)
+	await _wait(2.2)
+	if cams.is_open() and cams.index == 1 and not Story.has(&"figure_seen"):
+		_play(sting, -4.0)
+		Story.set_flag(&"figure_seen", true)
+
+
+func _move_figure(spot: int) -> void:
+	var fig := _node(figure_path)
+	if fig == null or spot >= figure_spots.size():
+		return
+	var m := _node(figure_spots[spot])
+	if m == null:
+		return
+	fig.global_transform = m.global_transform
+	fig.visible = true
+
+
+## She is in the office doorway on the corridor camera; then her face fills the screen.
+func _cam_scare() -> void:
+	if _busy:
+		return
+	_busy = true
+	_move_figure(1)
+	await _wait(1.6)
+	_move_figure(2)
+	_play(scare_hit, 2.0)
+	_play(static_sound, -2.0)
+	cams.burst(0.5)
+	await _wait(0.55)
+	cams.close()
+	var fig := _node(figure_path)
+	if fig != null:
+		fig.visible = false
+	_shake(0.5, 0.05)
+	Story.set_flag(&"cam_scare_done", true)
+	_busy = false
+
+
+# --- night 4: the phone behind the door, the blackout -------------------------------
+
+func _door_ring() -> void:
+	var ring := _node(door_ring_path) as AudioStreamPlayer3D
+	var t0 := Story.now()
+	while ring != null and Story.now() - t0 < 9.0 and is_inside_tree():
+		ring.play()
+		await ring.finished
+	if ring != null:
+		ring.stop()
+	Story.set_flag(&"heard_ring", true)
+	await _wait(5.0)
+	await _blackout()
+	Story.set_flag(&"n4_door_done", true)
+
+
+func _blackout() -> void:
+	var lights: Array[Light3D] = []
+	for c: Node in get_tree().get_nodes_in_group(&"store_light"):
+		if c is Light3D and (c as Light3D).visible:
+			lights.append(c as Light3D)
+	_play(power_down, 0.0)
+	for l: Light3D in lights:
+		l.visible = false
+	await _wait(2.5)
+	var door := _node(lost_door_path)
+	if door != null:
+		_play(rattle_sound, 4.0, door.global_position + Vector3(0, 1.0, 0))
+		_rattle(door, 2.6)
+	await _wait(4.0)
+	for l: Light3D in lights:
+		l.visible = true
+
+
+func _rattle(door: Node3D, seconds: float) -> void:
+	var base := door.rotation
+	var t := 0.0
+	while t < seconds and is_inside_tree():
+		door.rotation.y = base.y + randf_range(-0.006, 0.006)
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	door.rotation = base
+
+
+# --- night 5: the room ------------------------------------------------------------------
+
+func _open_lost_door() -> void:
+	# the door is simply open tonight: the closed door (a JHFlagGate) hides on this flag
+	Story.set_flag(&"lost_door_open", true)
+
+
+func _room_phone_loop() -> void:
+	var ph := _node(room_phone_path) as AudioStreamPlayer3D
+	if ph == null:
+		return
+	await _wait(8.0)
+	while is_inside_tree() and not Story.has(&"room_entered") and not Story.has(&"ending"):
+		ph.play()
+		await ph.finished
+		await _wait(1.2)
+
+
+func _room_enter() -> void:
+	var bulb := _node(room_bulb_path) as Light3D
+	if bulb != null:
+		_play(bulb_buzz, -8.0, bulb.global_position)
+	if Story.has(&"secret_path"):
+		return  # nothing in here has her name on it
+	_place_custodian(0)
+
+
+func _place_custodian(i: int) -> void:
+	var c := _node(custodian_path)
+	if c == null or i >= custodian_spots.size():
+		return
+	var m := _node(custodian_spots[i])
+	if m == null:
+		return
+	c.global_transform = m.global_transform
+	c.visible = true
+
+
+func _flicker(seconds: float) -> void:
+	var bulb := _node(room_bulb_path) as Light3D
+	if bulb == null:
+		return
+	var base := bulb.light_energy
+	var t := 0.0
+	while t < seconds and is_inside_tree():
+		bulb.light_energy = base * randf_range(0.0, 1.0)
+		await _wait(0.06)
+		t += 0.06
+	bulb.light_energy = base
+
+
+func _write_name_tag(tag_id: String) -> void:
+	if tags == null or _busy:
+		return
+	_busy = true
+	player.controls_enabled = false
+	var field := StringName("tag_field_%s" % tag_id)
+	var text := await tags.ask(&"tag_title_name", field)
+	_play(pen_sound, -6.0)
+	Story.set_flag(StringName("name_%s" % tag_id), text)
+	Story.set_flag(StringName("name_%s_done" % tag_id), true)
+	if is_own_name(text):
+		Story.set_flag(&"wrote_own_name", true)
+	elif is_answer(tag_id, text):
+		Story.add_count(&"names_right")
+	player.controls_enabled = true
+	var done := Story.count(&"names_done") + 1
+	Story.set_flag(&"names_done", done)
+	# each name written, the light stutters, and the thing at the end of the room is nearer
+	_flicker(0.8)
+	_place_custodian(mini(done, custodian_spots.size() - 2))
+	_busy = false
+	if done >= 3 or Story.has(&"wrote_own_name"):
+		await _wait(1.5)
+		_judge()
+
+
+func _judge() -> void:
+	if Story.count(&"names_right") >= 3 and not Story.has(&"wrote_own_name"):
+		_ending(&"clocked_out")
+	else:
+		_ending(&"handover")
+
+
+func _ending(which: StringName) -> void:
+	if Story.has(&"ending"):
+		return
+	Story.set_flag(&"ending", String(which))
+	SaveSystem.set_progress("ending_%s" % which, true)
+	player.controls_enabled = false
+	match which:
+		&"clocked_out":
+			await _end_clocked_out()
+		&"handover":
+			await _end_handover()
+		&"nobody":
+			await _end_nobody()
+	if menus != null:
+		menus.show_end_screen(3.0, StringName("ending_%s_title" % which))
+
+
+func _say(key: StringName, seconds: float) -> void:
+	EventBus.thought_requested.emit(key, seconds)
+	await _wait(seconds + 0.4)
+
+
+func _end_clocked_out() -> void:
+	var c := _node(custodian_path)
+	await _flicker(1.5)
+	if c != null:
+		c.visible = false
+	var bulb := _node(room_bulb_path) as Light3D
+	if bulb != null:
+		bulb.light_color = Color(1.0, 0.95, 0.85)
+	await _say(&"end_co_1", 3.5)
+	await _say(&"end_co_2", 4.0)
+	hud.fade_to(1.0, 3.0)
+	await _wait(3.5)
+	await hud.show_card(tr(&"end_co_card1"), 3.5, 40)
+	await hud.show_card(tr(&"end_co_card2"), 3.5, 40)
+	await hud.show_card(tr(&"end_co_card3"), 3.5, 40)
+
+
+func _end_handover() -> void:
+	var c := _node(custodian_path)
+	var bulb := _node(room_bulb_path) as Light3D
+	if bulb != null:
+		bulb.visible = false
+	_play(power_down, 0.0)
+	await _wait(2.0)
+	# it is right behind her
+	_place_custodian(custodian_spots.size() - 1)
+	if bulb != null:
+		bulb.visible = true
+		bulb.light_energy *= 0.4
+	if c != null:
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			var face := c.global_position + Vector3(0, 2.0, 0)
+			player.look_toward(face, 0.25)
+	await _wait(0.2)
+	_play(scare_hit, 4.0)
+	_shake(0.6, 0.07)
+	await _wait(0.9)
+	hud.fade_to(1.0, 0.1)
+	await _wait(2.5)
+	# the last scene: her own voice, phoning the next clerk
+	for k: StringName in [&"end_ho_call1", &"end_ho_call2", &"end_ho_call3", &"end_ho_call4"]:
+		var l := JHDialogueLine.new()
+		l.style = JHDialogueLine.Style.PHONE
+		l.speaker_key = &"speaker_haru_phone"
+		l.text_key = k
+		l.show_japanese = true
+		l.duration = 4.0
+		l.delay_before = 0.6
+		EventBus.line_requested.emit(l)
+	await _wait(4.0 * 4 + 3.5)
+
+
+func _end_nobody() -> void:
+	hud.fade_to(1.0, 3.0)
+	await _wait(3.5)
+	await hud.show_card(tr(&"end_nb_card1"), 3.5, 40)
+	await hud.show_card(tr(&"end_nb_card2"), 3.5, 40)

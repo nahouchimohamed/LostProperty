@@ -10,4 +10,5 @@ order = 9
 visible_after_flags = PackedStringArray("clocked_in")
 done_flags = PackedStringArray("spill_clean")
 pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("SpillSignUse|carry:wet_sign", "SpillUse|carry:mop|hide:spill_clean", "WetFloorSign|nocarry|hide:spill_sign_out", "Mop|nocarry|hide:spill_clean")

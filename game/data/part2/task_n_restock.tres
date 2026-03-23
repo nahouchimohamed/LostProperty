@@ -13,4 +13,5 @@ done_counts = {
 "shelves_restocked": 3
 }
 pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("GapUse0|carry:stock_box|hide:gap0_filled", "GapUse1|carry:stock_box|hide:gap1_filled", "GapUse2|carry:stock_box|hide:gap2_filled", "StockBox0|nocarry", "StockBox1|nocarry", "StockBox2|nocarry")

@@ -23,7 +23,7 @@ delay_before = 0.6
 [resource]
 script = ExtResource("2_meuy7")
 id = &"sonoda_lines"
-require_flags = PackedStringArray("sonoda_seen")
+require_flags = PackedStringArray("night_1", "sonoda_seen")
 forbid_flags = PackedStringArray()
 gap_after = PackedStringArray()
 lines = Array[Resource]([SubResource("Resource_cv52r"), SubResource("Resource_smblf")])

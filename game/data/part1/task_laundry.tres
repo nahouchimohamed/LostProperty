@@ -12,4 +12,6 @@ done_flags = PackedStringArray()
 done_counts = {
 &"laundry_in": 3
 }
+pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("BalconyDoorUse|nocarry|hide:balcony_open", "BasketUse|carry:laundry", "Shirt|nocarry", "Towel|nocarry", "Socks|nocarry")

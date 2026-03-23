@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_dgvqs"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_bwjgr"]
+
+[sub_resource type="Resource" id="Resource_88mei"]
+script = ExtResource("1_dgvqs")
+text_key = &"thought_jobs_done"
+
+[resource]
+script = ExtResource("2_bwjgr")
+id = &"jobs_done_n"
+require_flags = PackedStringArray("night_ge_2", "part2_tasks_done", "shift_started")
+forbid_flags = PackedStringArray("night_5")
+delay_seconds = 2.0
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_88mei")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Resource" path="res://game/data/part2/choice_ren_n3.tres" id="1_s8e80"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_pt2fh"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="3_baihl"]
+
+[sub_resource type="Resource" id="Resource_75kb6"]
+script = ExtResource("2_pt2fh")
+style = 1
+speaker_key = &"speaker_customer_m"
+text_key = &"ren3_hello"
+show_japanese = true
+duration = 3.4
+delay_before = 0.6
+
+[resource]
+script = ExtResource("3_baihl")
+id = &"ren_n3"
+require_flags = PackedStringArray("night_3", "cust1_talk")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.2
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_75kb6")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()
+choice = ExtResource("1_s8e80")

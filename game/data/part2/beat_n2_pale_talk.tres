@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Resource" path="res://game/data/part2/choice_late1.tres" id="1_drk4e"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_8tdek"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="3_xpvo6"]
+
+[sub_resource type="Resource" id="Resource_s1gtr"]
+script = ExtResource("2_8tdek")
+style = 1
+speaker_key = &"speaker_pale"
+text_key = &"pale_hello"
+show_japanese = true
+duration = 3.6
+delay_before = 0.6
+
+[sub_resource type="Resource" id="Resource_ttrco"]
+script = ExtResource("2_8tdek")
+style = 1
+speaker_key = &"speaker_pale"
+text_key = &"pale_hello2"
+show_japanese = true
+duration = 3.4
+delay_before = 0.5
+
+[resource]
+script = ExtResource("3_xpvo6")
+id = &"n2_pale_talk"
+require_flags = PackedStringArray("pale_talk")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.3
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_s1gtr"), SubResource("Resource_ttrco")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()
+choice = ExtResource("1_drk4e")

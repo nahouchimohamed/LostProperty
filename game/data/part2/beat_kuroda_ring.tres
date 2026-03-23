@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_16wi7")
 id = &"kuroda_ring"
-require_flags = PackedStringArray("sonoda_gone")
+require_flags = PackedStringArray("night_1", "sonoda_gone")
 forbid_flags = PackedStringArray()
 trigger_event = &"zone_enter:street"
 delay_seconds = 1.5
 gap_after = PackedStringArray()
 set_flags = PackedStringArray()
-emit_events = PackedStringArray("phone_ring")
+emit_events = PackedStringArray("phone_ring:walk")

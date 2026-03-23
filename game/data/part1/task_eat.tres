@@ -9,4 +9,6 @@ title_key = &"task_eat"
 order = 5
 visible_after_flags = PackedStringArray("woke")
 done_flags = PackedStringArray("ate")
+pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("Kettle|nocarry|hide:kettle_on", "Kettle|nocarry|hide:noodles_filled", "CupNoodles|carry:kettle|hide:noodles_filled", "DeskTop|carry:noodles", "CupNoodles|any|nocarry")

@@ -13,4 +13,5 @@ done_counts = {
 "expired_binned": 3
 }
 pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("WasteBinUse|carry:expired_food", "OnigiriHint|nocarry")

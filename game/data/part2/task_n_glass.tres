@@ -13,4 +13,5 @@ done_counts = {
 "glass_wiped": 3
 }
 pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("SmudgeUse0|carry:cleaner|hide:smudge0_clean", "SmudgeUse1|carry:cleaner|hide:smudge1_clean", "SmudgeUse2|carry:cleaner|hide:smudge2_clean", "GlassCleaner|nocarry")

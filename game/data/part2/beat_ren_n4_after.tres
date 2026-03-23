@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_es70l"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_1iecm"]
+
+[sub_resource type="Resource" id="Resource_4sg81"]
+script = ExtResource("1_es70l")
+text_key = &"thought_ren4_after"
+
+[resource]
+script = ExtResource("2_1iecm")
+id = &"ren_n4_after"
+require_flags = PackedStringArray("night_4", "cust1_talked")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.6
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_4sg81")])
+set_flags = PackedStringArray("run_heard_kuroda_name")
+emit_events = PackedStringArray()

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_i5o66"]
+
+[resource]
+script = ExtResource("1_i5o66")
+id = &"clock_out"
+title_key = &"task_clock_out"
+order = 30
+visible_after_flags = PackedStringArray("shift_over")
+done_flags = PackedStringArray("clocked_out")
+optional = true
+active_if_flags = PackedStringArray()
+hint_targets = PackedStringArray()

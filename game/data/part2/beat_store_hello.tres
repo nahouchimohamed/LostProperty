@@ -24,7 +24,7 @@ delay_before = 0.3
 [resource]
 script = ExtResource("2_elxo4")
 id = &"store_hello"
-require_flags = PackedStringArray()
+require_flags = PackedStringArray("night_1")
 forbid_flags = PackedStringArray()
 trigger_event = &"zone_enter:store"
 delay_seconds = 0.5

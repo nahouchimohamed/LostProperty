@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_sxhm0"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_mvhes"]
+
+[sub_resource type="Resource" id="Resource_1pg0b"]
+script = ExtResource("1_sxhm0")
+text_key = &"thought_room_1"
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_5e3nw"]
+script = ExtResource("1_sxhm0")
+text_key = &"thought_room_2"
+duration = 4.0
+delay_before = 0.6
+
+[resource]
+script = ExtResource("2_mvhes")
+id = &"n5_room"
+require_flags = PackedStringArray("night_5")
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_enter:lost_room"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_1pg0b"), SubResource("Resource_5e3nw")])
+set_flags = PackedStringArray("room_entered")
+emit_events = PackedStringArray("room_enter")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_lilr6"]
+
+[resource]
+script = ExtResource("1_lilr6")
+id = &"n4_kuroda_msg"
+require_flags = PackedStringArray("night_4", "page_read")
+forbid_flags = PackedStringArray()
+delay_seconds = 9.0
+gap_after = PackedStringArray()
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

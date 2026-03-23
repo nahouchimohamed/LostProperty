@@ -12,4 +12,6 @@ done_flags = PackedStringArray()
 done_counts = {
 &"dishes_racked": 5
 }
+pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("Faucet|nocarry|hide:tap_on", "Faucet|carry:dish_dirty", "RackUse|carry:dish_clean", "Plate1|nocarry", "Plate2|nocarry", "Bowl|nocarry", "Cup|nocarry", "StrangeCup|nocarry")

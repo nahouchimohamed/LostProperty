@@ -17,6 +17,9 @@ extends Node
 @export_range(0.0, 120.0, 0.5) var first_delay: float = 14.0
 @export_range(0.0, 300.0, 0.5) var gap: float = 30.0
 @export_range(0.5, 20.0, 0.5) var browse_seconds: float = 4.0
+## Per customer (same order): a flag that must be set before they come in (empty = no wait), so a
+## customer can come at a set time of night. Others come in the meantime.
+@export var wait_flags: Array[StringName] = []
 
 var _running: bool = false
 var _gen: int = 0  # bumped on load, so walks started before it stop
@@ -60,18 +63,35 @@ func _flag(i: int, what: String) -> StringName:
 	return StringName("cust%d_%s" % [i + 1, what])
 
 
+func _ready_to_come(i: int) -> bool:
+	if Story.has(_flag(i, "gone")) or Story.has(_flag(i, "skip")):
+		return false
+	var w: StringName = wait_flags[i] if i < wait_flags.size() else &""
+	return w == &"" or Story.has(w)
+
+
 func _run(gen: int) -> void:
 	await get_tree().create_timer(first_delay).timeout
-	for i in customers.size():
-		if gen != _gen or not is_inside_tree():
-			return
-		if Story.has(_flag(i, "gone")):
+	var first := true
+	while is_inside_tree() and gen == _gen:
+		var left := false
+		var next := -1
+		for i in customers.size():
+			if not Story.has(_flag(i, "gone")) and not Story.has(_flag(i, "skip")):
+				left = true
+				if next < 0 and _ready_to_come(i):
+					next = i
+		if not left:
+			break
+		if next < 0:
+			await get_tree().create_timer(1.0).timeout
 			continue
-		await _visit(i, gen)
-		if gen != _gen or not is_inside_tree():
-			return
-		if i < customers.size() - 1:
+		if not first:
 			await get_tree().create_timer(gap).timeout
+			if gen != _gen or not is_inside_tree():
+				return
+		first = false
+		await _visit(next, gen)
 	_running = false
 
 

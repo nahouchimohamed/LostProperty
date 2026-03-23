@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="JHChoice" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice_option.gd" id="1_2bngj"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="2_oenxf"]
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/choice.gd" id="3_cofew"]
+
+[sub_resource type="Resource" id="Resource_a8d8u"]
+script = ExtResource("2_oenxf")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"ren2_say_time"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_wrypm"]
+script = ExtResource("2_oenxf")
+style = 1
+speaker_key = &"speaker_customer_m"
+text_key = &"ren2_re_time"
+show_japanese = true
+duration = 4.2
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_iollx"]
+script = ExtResource("1_2bngj")
+text_key = &"ren2_opt_time"
+set_flags = PackedStringArray("ren2_time")
+lines = Array[Resource]([SubResource("Resource_a8d8u"), SubResource("Resource_wrypm")])
+
+[sub_resource type="Resource" id="Resource_3tggo"]
+script = ExtResource("2_oenxf")
+style = 1
+speaker_key = &"speaker_haru"
+text_key = &"ren2_say_girl"
+show_japanese = true
+duration = 2.4
+
+[sub_resource type="Resource" id="Resource_47ww0"]
+script = ExtResource("2_oenxf")
+style = 1
+speaker_key = &"speaker_customer_m"
+text_key = &"ren2_re_girl"
+show_japanese = true
+duration = 4.6
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Resource_hv0pn"]
+script = ExtResource("1_2bngj")
+text_key = &"ren2_opt_girl"
+set_flags = PackedStringArray("ren2_girl")
+lines = Array[Resource]([SubResource("Resource_3tggo"), SubResource("Resource_47ww0")])
+
+[resource]
+script = ExtResource("3_cofew")
+id = &"ren_n2"
+options = Array[ExtResource("1_2bngj")]([SubResource("Resource_iollx"), SubResource("Resource_hv0pn")])
+focus_group = &"customer_at_till"
+end_flags = PackedStringArray("cust1_talked")

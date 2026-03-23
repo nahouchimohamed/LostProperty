@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_o32lp"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_6p0kb"]
+
+[sub_resource type="Resource" id="Resource_ie4l2"]
+script = ExtResource("1_o32lp")
+text_key = &"thought_cam_after"
+
+[resource]
+script = ExtResource("2_6p0kb")
+id = &"n3_after"
+require_flags = PackedStringArray("cam_scare_done")
+forbid_flags = PackedStringArray()
+delay_seconds = 1.2
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_ie4l2")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

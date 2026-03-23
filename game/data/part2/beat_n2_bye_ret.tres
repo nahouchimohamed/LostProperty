@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_po3dy"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_2h8ot"]
+
+[sub_resource type="Resource" id="Resource_1kbpy"]
+script = ExtResource("1_po3dy")
+style = 1
+speaker_key = &"speaker_pale"
+text_key = &"pale_returned"
+show_japanese = true
+duration = 3.2
+
+[resource]
+script = ExtResource("2_2h8ot")
+id = &"n2_bye_ret"
+require_flags = PackedStringArray("late1_return")
+forbid_flags = PackedStringArray()
+delay_seconds = 0.6
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_1kbpy")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray("pale_leave")

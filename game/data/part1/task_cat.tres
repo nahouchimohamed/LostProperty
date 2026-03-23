@@ -9,4 +9,5 @@ title_key = &"task_cat"
 order = 2
 visible_after_flags = PackedStringArray("woke")
 done_flags = PackedStringArray("cat_food_in_bowl", "water_filled")
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("FoodTin|nocarry|hide:cat_food_in_bowl", "FoodBowlUse|carry:cat_food", "Jug|nocarry|hide:water_filled", "Faucet|carry:jug|hide:jug_full", "WaterBowlUse|carry:jug")

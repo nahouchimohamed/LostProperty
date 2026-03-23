@@ -1,19 +1,21 @@
 [gd_resource type="Resource" script_class="JHTaskList" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task_list.gd" id="1_bbrb6"]
-[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="2_y8oqj"]
-[ext_resource type="Resource" path="res://game/data/part1/task_light.tres" id="3_luk1s"]
-[ext_resource type="Resource" path="res://game/data/part1/task_cat.tres" id="4_pouf2"]
-[ext_resource type="Resource" path="res://game/data/part1/task_dishes.tres" id="5_jmrvf"]
-[ext_resource type="Resource" path="res://game/data/part1/task_laundry.tres" id="6_thw1p"]
-[ext_resource type="Resource" path="res://game/data/part1/task_eat.tres" id="7_0m4pd"]
-[ext_resource type="Resource" path="res://game/data/part1/task_teeth.tres" id="8_a4qoe"]
-[ext_resource type="Resource" path="res://game/data/part1/task_rubbish.tres" id="9_nm8rc"]
-[ext_resource type="Resource" path="res://game/data/part1/task_dress.tres" id="10_fetxl"]
-[ext_resource type="Resource" path="res://game/data/part1/task_leave.tres" id="11_dgeby"]
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task_list.gd" id="1_luk1s"]
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="2_pouf2"]
+[ext_resource type="Resource" path="res://game/data/part1/task_light.tres" id="3_jmrvf"]
+[ext_resource type="Resource" path="res://game/data/part1/task_cat.tres" id="4_thw1p"]
+[ext_resource type="Resource" path="res://game/data/part1/task_dishes.tres" id="5_0m4pd"]
+[ext_resource type="Resource" path="res://game/data/part1/task_laundry.tres" id="6_a4qoe"]
+[ext_resource type="Resource" path="res://game/data/part1/task_eat.tres" id="7_nm8rc"]
+[ext_resource type="Resource" path="res://game/data/part1/task_teeth.tres" id="8_fetxl"]
+[ext_resource type="Resource" path="res://game/data/part1/task_rubbish.tres" id="9_dgeby"]
+[ext_resource type="Resource" path="res://game/data/part1/task_post.tres" id="10_s30gt"]
+[ext_resource type="Resource" path="res://game/data/part1/task_page.tres" id="11_37080"]
+[ext_resource type="Resource" path="res://game/data/part1/task_dress.tres" id="12_hkgs6"]
+[ext_resource type="Resource" path="res://game/data/part1/task_leave.tres" id="13_u84nq"]
 
 [resource]
-script = ExtResource("1_bbrb6")
+script = ExtResource("1_luk1s")
 title_key = &"note_title"
-tasks = Array[ExtResource("2_y8oqj")]([ExtResource("3_luk1s"), ExtResource("4_pouf2"), ExtResource("5_jmrvf"), ExtResource("6_thw1p"), ExtResource("7_0m4pd"), ExtResource("8_a4qoe"), ExtResource("9_nm8rc"), ExtResource("10_fetxl"), ExtResource("11_dgeby")])
+tasks = Array[ExtResource("2_pouf2")]([ExtResource("3_jmrvf"), ExtResource("4_thw1p"), ExtResource("5_0m4pd"), ExtResource("6_a4qoe"), ExtResource("7_nm8rc"), ExtResource("8_fetxl"), ExtResource("9_dgeby"), ExtResource("10_s30gt"), ExtResource("11_37080"), ExtResource("12_hkgs6"), ExtResource("13_u84nq")])
 all_done_flag = &"chores_done"

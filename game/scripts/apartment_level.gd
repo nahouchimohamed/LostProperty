@@ -25,6 +25,9 @@ extends Node3D
 @export var skip_opening: bool = false
 ## The next part, loaded after leaving the flat. Empty = show the end card instead.
 @export_file("*.tscn") var next_scene: String = ""
+## Night number -> the home chores for that night (task ids; each sets "job:<id>"). Chores not listed
+## for a night stay off its list. Night 1 is the whole of Part 1.
+@export var night_jobs: Dictionary = {}
 
 var player: JHPlayer
 var hud: JHHud
@@ -50,10 +53,19 @@ func _ready() -> void:
 	if SaveSystem.loading:
 		return
 	Story.reset()
+	LPGame.apply_night_flags()
+	_set_night_jobs()
+	_autosave.call_deferred()
 	if skip_opening or DevLaunch.args.has("marker") or DevLaunch.args.has("shots"):
 		_skip_to_awake()
 	else:
 		_start_opening.call_deferred()
+
+
+func _set_night_jobs() -> void:
+	var n := LPGame.night()
+	for id: Variant in night_jobs.get(n, night_jobs.get(str(n), PackedStringArray())):
+		Story.set_flag(StringName("job:%s" % str(id)), true)
 
 
 func _apply_dev_flags(flags: PackedStringArray) -> void:
@@ -120,7 +132,8 @@ func _wake_up() -> void:
 	Story.set_flag(&"has_phone", true)
 	Story.set_flag(&"woke", true)
 	player.controls_enabled = true
-	EventBus.thought_requested.emit(&"thought_wake", 4.0)
+	var wake_key := &"thought_wake" if LPGame.night() == 1 else StringName("thought_wake_%d" % LPGame.night())
+	EventBus.thought_requested.emit(wake_key, 4.0)
 	await get_tree().create_timer(5.0).timeout
 	hud.show_objective(objective_key)
 
@@ -259,3 +272,10 @@ func restart() -> void:
 	Story.reset()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+
+## Each night is saved as it starts at home, so Continue picks up at the start of the night.
+func _autosave() -> void:
+	await get_tree().create_timer(0.5).timeout
+	if is_inside_tree() and not DevLaunch.args.has("shots") and DisplayServer.get_name() != "headless":  # tests never touch the player's save
+		SaveSystem.save_game()

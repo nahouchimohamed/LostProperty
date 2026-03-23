@@ -9,4 +9,5 @@ title_key = &"task_lock"
 order = 1
 visible_after_flags = PackedStringArray()
 done_flags = PackedStringArray("door_locked")
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("HaruDoor")

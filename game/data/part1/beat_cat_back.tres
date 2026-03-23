@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_x1hqf")
 id = &"cat_back"
-require_flags = PackedStringArray("task:dishes", "cat_food_in_bowl", "beat:cat_door")
+require_flags = PackedStringArray("night_1", "task:dishes", "cat_food_in_bowl", "beat:cat_door")
 forbid_flags = PackedStringArray()
 gap_after = PackedStringArray()
 set_flags = PackedStringArray()

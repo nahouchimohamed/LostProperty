@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_1p4tn"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_yq1k0"]
+
+[sub_resource type="Resource" id="Resource_m2sp1"]
+script = ExtResource("1_1p4tn")
+text_key = &"thought_arrive_n5"
+duration = 4.0
+
+[resource]
+script = ExtResource("2_yq1k0")
+id = &"arrive_n5"
+require_flags = PackedStringArray("night_5", "arrived")
+forbid_flags = PackedStringArray()
+delay_seconds = 4.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_m2sp1")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

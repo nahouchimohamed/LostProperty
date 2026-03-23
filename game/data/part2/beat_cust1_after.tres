@@ -11,7 +11,7 @@ duration = 3.0
 [resource]
 script = ExtResource("2_m8jjx")
 id = &"cust1_after"
-require_flags = PackedStringArray("cust1_talked")
+require_flags = PackedStringArray("night_1", "cust1_talked")
 forbid_flags = PackedStringArray()
 delay_seconds = 0.6
 gap_after = PackedStringArray()

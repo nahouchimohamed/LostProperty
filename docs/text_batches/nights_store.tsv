@@ -1,0 +1,130 @@
+settings_preset_clean	Clean	クリーン
+settings_preset_retro	Retro	レトロ
+settings_preset_vhs	Heavy VHS	VHS（強）
+speaker_pale	Customer	お客様
+speaker_haru_phone	Haru (phone)	ハル（電話）
+prompt_clock_out	Clock out	退勤を打刻する
+prompt_serve_pale	Serve	接客する
+prompt_cams	Watch the cameras	防犯カメラを見る
+prompt_behind_lockers	Reach behind the lockers	ロッカーの裏に手を入れる
+prompt_call_kuroda	Call Mr. Kuroda	黒田さんに電話する
+prompt_tag_cat	Write the name on the cat's tag	猫の札に名前を書く
+prompt_tag_aoi	Write the name on the umbrella's tag	傘の札に名前を書く
+prompt_tag_kuroda	Write the name on the name tag's tag	名札の札に名前を書く
+cam_label_0	CAM 1  FRONT	カメラ1　入口
+cam_label_1	CAM 2  AISLE 3	カメラ2　3番通路
+cam_label_2	CAM 3  BACK	カメラ3　裏
+tag_title_lost	LOST PROPERTY TAG	忘れ物札
+tag_field_finder	Received by (your name)	受取人（あなたの名前）
+tag_item_umbrella	Item: umbrella, black, wet	品名：傘（黒・濡れている）
+tag_item_shoe	Item: child's shoe, left, red	品名：子どもの靴（左・赤）
+tag_title_name	WHOSE IS THIS?	これは誰のもの？
+tag_field_cat	The cat's name	猫の名前
+tag_field_aoi	The owner of the umbrella	傘の持ち主
+tag_field_kuroda	The name on the name tag	名札の名前
+room_tag_blank	(blank)	（空白）
+room_tag_written	(written)	（記入済み）
+custodian_tag_0	unclaimed	未引取
+custodian_tag_1	Day 1	一日目
+custodian_tag_2	no name	名無し
+custodian_tag_3	kept	保管
+staff_note_kuroda	Manager Kuroda (mobile) 090-xxxx-0233	店長 黒田（携帯）090-xxxx-0233
+nametag_tr	Name tag: Yoake Mart. TACHIBANA	名札：夜明けマート　立花
+thought_nametag	Tachibana. Like the envelope. She worked here.	立花。あの封筒と同じ。ここで働いてたんだ。
+task_clock_out	Clock out	退勤を打刻する
+task_n3_cams	Check the cameras in the office	事務所で防犯カメラを確認する
+task_n3_aisle	Check aisle 3	3番通路を確認する
+task_n3_recheck	Look at the cameras again	もう一度カメラを見る
+task_n3_rattle	Find what is rattling in the office	事務所で鳴っているものを探す
+task_n4_callback	Call Mr. Kuroda back	黒田さんに電話をかけ直す
+task_n5_door	See why the door is open	ドアが開いている理由を確かめる
+task_n5_names	Write a name on each tag	それぞれの札に名前を書く
+thought_arrive_n	Nobody at the counter. Sasaki's already gone, I suppose.	カウンターには誰もいない。佐々木くんはもう帰ったのか。
+thought_arrive_n5	The back is too quiet. Something is different tonight.	裏が静かすぎる。今夜は何かが違う。
+thought_alone_n	Clocked in. Just me again.	打刻した。また一人だ。
+thought_jobs_done	Jobs done. Now I just have to get to six.	仕事は終わり。あとは六時まで。
+phone_rules_1	Minase-san? Kuroda. You've settled in? Good.	水瀬さん？　黒田です。慣れましたか？　よかった。
+phone_rules_2	Two rules. Please remember them.	ルールが二つあります。覚えておいてください。
+phone_rules_3	One: anything left behind gets a tag, with a name on it. Always a name.	一つ。忘れ物には必ず札をつけて、名前を書くこと。必ず名前を。
+phone_rules_4	Two: the Lost Property room stays closed. Whatever you hear.	二つ。忘れ物室は開けないこと。何が聞こえても。
+thought_rules	A name on everything. Whose name?	全部に名前。誰の名前を？
+thought_missed_call	Missed call. Kuroda-san. He didn't leave a message.	不在着信。黒田さん。伝言はない。
+thought_knock	Three knocks. From inside the door.	ノックが三回。ドアの内側から。
+phone_n2_1	Minase-san. Someone may bring something in tonight.	水瀬さん。今夜、誰かが何か持ってくるかもしれません。
+phone_n2_2	Take it. Write the tag. That's all.	受け取って、札を書いてください。それだけです。
+thought_pale_seen	When did she come in? The door didn't chime.	いつ入ってきた？　ドアのチャイムは鳴らなかった。
+pale_hello	I found this. Outside. It was left at the bus stop.	これ、外で見つけました。バス停に置いてあって。
+pale_hello2	You keep things like this, don't you? Until they come back for them.	こういうの、預かってくれるんですよね。取りに来るまで。
+late_opt_take	Take it and write a tag	受け取って札を書く
+late_opt_return	Hand it back	返す
+late_say_take	I'll take it. I'll tag it for you.	お預かりします。札をつけておきますね。
+late_say_return	Sorry. Could you take it to the police box instead?	すみません。交番に届けてもらえますか？
+late_say_return_shoe	I'm sorry. Please give it back to the child yourself.	すみません。その子に直接返してあげてください。
+pale_thanks	Thank you. Someone will come for it. Someone always does.	ありがとう。誰かが取りに来ます。いつも誰かが。
+pale_returned	...Oh. Then I'll keep it. For now.	……そう。じゃあ私が持っておきます。今は。
+thought_pale_gone	She's gone. I didn't hear the door at all.	いなくなった。ドアの音もしなかった。
+thought_door_light	There's light under that door. Someone's in there.	あのドアの下から光が漏れてる。中に誰かいる。
+thought_rattle	Something's rattling in the office. Behind the lockers?	事務所で何かがカタカタ鳴ってる。ロッカーの裏？
+phone_n3_1	Minase-san. Could you look at the cameras for me? Aisle three.	水瀬さん。カメラを見てもらえますか？　三番通路です。
+phone_n3_2	Just tell me if it's empty.	空っぽかどうか、教えてください。
+thought_cams_hint	The security monitor is in the office.	防犯カメラのモニターは事務所にある。
+thought_figure_seen	Someone is standing in aisle three. Not moving.	三番通路に誰か立ってる。動かない。
+thought_aisle_empty	Nobody. There's nobody here.	誰もいない。ここには誰も。
+thought_aisle_empty2	It was right here. Facing the camera.	ここにいたはずだ。カメラの方を向いて。
+thought_cam_after	I'm not looking at the cameras again tonight.	今夜はもうカメラは見ない。
+phone_n4_1	Minase-san. A little shoe will come in tonight. A child's.	水瀬さん。今夜、小さな靴が届きます。子どもの。
+phone_n4_2	Write your name on the tag this time. Your own name. It's easier.	今度は札にあなたの名前を書いてください。自分の名前を。その方が楽です。
+c2n4_hello	Is it you again? Good. I found this on the road outside.	またあなた？　よかった。外の道でこれを見つけたの。
+c2n4_hello2	One shoe. Somebody's little girl is walking home with one shoe.	片方だけ。どこかの女の子が、片方の靴で帰ってる。
+c2n4_re_return	You're right. I'll leave it on the wall where they'll see it.	そうね。見えるように塀の上に置いておく。
+c2n4_thanks	Don't let them keep it back there too long.	あそこに長く置かせないでね。
+thought_ring_1	It's ringing. Somewhere close.	鳴ってる。すぐ近くで。
+thought_ring_2	Behind the Lost Property door. His phone is in there.	忘れ物室のドアの向こう。あの人の電話が中にある。
+thought_after_dark	The lights are back. The handle is still moving.	明かりが戻った。ドアノブはまだ動いてる。
+phone_n5_1	Minase-san. You opened it, didn't you. That's all right.	水瀬さん。開けましたね。大丈夫です。
+phone_n5_2	Everything in there needs a name. You know what to write.	中のものには全部名前が要ります。何を書けばいいか、わかりますね。
+thought_room_1	It smells like rain and old paper.	雨と古い紙のにおいがする。
+thought_room_2	Three things on the counter. Three tags. All blank.	カウンターに三つ。札も三枚。全部空白だ。
+thought_secret_1	Nothing in here has my name on it.	ここには私の名前が書かれたものはない。
+thought_secret_2	It can keep its shift. I'm going home.	シフトはあれにやらせればいい。私は帰る。
+ren2_hello	Three thirty-three. I'm always here at three thirty-three.	三時三十三分。いつもこの時間に来るんだ。
+ren2_opt_time	Why that time?	どうしてその時間に？
+ren2_say_time	Why always that time?	どうしていつもその時間に？
+ren2_re_time	It's when she closed the till. She'd say "see you tomorrow". I kept coming.	あの子がレジを締める時間でね。「また明日」って言ってくれた。だから来続けてる。
+ren2_opt_girl	The girl before me?	私の前の子ですか？
+ren2_say_girl	The girl who worked here before me?	私の前に働いてた子のことですか？
+ren2_re_girl	She remembered my onigiri. Salmon. Nobody remembers that kind of thing.	俺のおにぎりを覚えてくれてた。鮭。そんなこと、誰も覚えてないのに。
+ren3_hello	Was the camera always pointing at aisle three?	あのカメラ、前から三番通路を向いてたっけ？
+ren3_opt_cam	Why do you ask?	どうしてですか？
+ren3_say_cam	Why do you ask?	どうしてそんなことを？
+ren3_re_cam	She used to wave at it. Said someone in the back was watching.	あの子、あのカメラに手を振ってた。裏で誰かが見てるって。
+ren3_opt_name	Did she have a name tag?	名札はつけてましたか？
+ren3_say_name	Did she wear a name tag?	その子、名札をつけてました？
+ren3_re_name	A name tag... yes. Four letters? Two? It's right there and I can't read it.	名札……ああ。四文字？　二文字？　そこにあるのに読めない。
+ren4_hello	I remembered something. On the train. It just came back.	思い出したことがある。電車で。急に。
+ren4_opt_kuroda	The manager?	店長のことですか？
+ren4_say_kuroda	Is it about the manager?	店長のことですか？
+ren4_re_kuroda	The old manager. He went into the back one night with a box of lost things.	前の店長。ある夜、忘れ物の箱を抱えて裏に入っていった。
+ren4_re_kuroda2	Kuroda. Kuroda Makoto. Nobody saw him come out.	黒田。黒田誠。出てくるところは誰も見てない。
+ren4_opt_tired	You look tired.	お疲れみたいですね。
+ren4_say_tired	You look tired tonight.	今夜はお疲れみたいですね。
+ren4_re_tired	I am. But I remembered a name, and I didn't want to lose it again.	ああ。でも名前を一つ思い出した。また失くしたくなくてね。
+thought_ren4_after	Kuroda Makoto. Then who has been calling me?	黒田誠。じゃあ、私に電話してくるのは誰？
+w2_hello	The night girl. Still here? Good.	夜の子。まだいたのね。よかった。
+w2_opt_umbrella	Did you get your umbrella back?	傘は戻ってきましたか？
+w2_say_umbrella	Did you ever get your umbrella back?	傘は結局戻ってきましたか？
+w2_re_umbrella	No. And I stopped being able to picture my own front door for a week.	ううん。それから一週間、自分の家の玄関が思い出せなかった。
+w2_opt_quiet	It's quiet tonight.	今夜は静かですね。
+w2_say_quiet	It's quiet tonight.	今夜は静かですね。
+w2_re_quiet	It's always quiet before they bring things in. Don't sign for anything.	何か持ち込まれる前は、いつも静かなの。何にもサインしないで。
+end_co_1	Komugi. Tachibana Aoi. Kuroda Makoto.	こむぎ。立花葵。黒田誠。
+end_co_2	The names stay on the paper. The thing at the counter lowers its head.	名前は紙に残った。カウンターの何かが頭を下げた。
+end_co_card1	Dawn. Haru clocks out.	夜明け。ハルは退勤する。
+end_co_card2	At home, the cat answers to Komugi.	家で、猫は「こむぎ」と呼ぶと振り向いた。
+end_co_card3	Room 203 has a name on the post box again.	二〇三号室の郵便受けに、また名前がある。
+end_ho_call1	Hello? Is this the new night clerk?	もしもし？　新しい夜勤の方ですか？
+end_ho_call2	This is Minase, from Yoake Mart. I'm the manager now.	夜明けマートの水瀬です。今は私が店長です。
+end_ho_call3	There are only two rules. Please remember them.	ルールは二つだけです。覚えておいてください。
+end_ho_call4	Anything left behind gets a name. Always a name.	忘れ物には名前を。必ず名前を。
+end_nb_card1	The phone in the back rang until morning. Nobody answered it.	裏の電話は朝まで鳴り続けた。誰も出なかった。
+end_nb_card2	Yoake Mart is still open all night. Nobody works there.	夜明けマートは今も二十四時間営業。働いている人はいない。

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_tyyfs"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_ha3xc"]
+
+[sub_resource type="Resource" id="Resource_jp1x5"]
+script = ExtResource("1_tyyfs")
+text_key = &"thought_missed_call"
+delay_before = 0.5
+
+[resource]
+script = ExtResource("2_ha3xc")
+id = &"n1_missed"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"phone_missed:rules"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_jp1x5")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

@@ -9,4 +9,6 @@ title_key = &"task_teeth"
 order = 6
 visible_after_flags = PackedStringArray("woke")
 done_flags = PackedStringArray("face_washed", "teeth_brushed")
+pooled = true
+active_if_flags = PackedStringArray()
 hint_targets = PackedStringArray("Basin|hide:face_washed", "BrushCup|hide:teeth_brushed")
