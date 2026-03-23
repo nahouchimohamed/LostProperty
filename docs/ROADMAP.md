@@ -1,18 +1,25 @@
 # Roadmap
 
-Only Part 1 is being built. Everything else is listed here so nobody writes empty systems for it early.
+Parts 1 and 2 were built and approved one at a time. On 22-23 Dec 2026 the user asked for Parts 3-7 to be built
+in one go overnight; they have not been reviewed by the user yet. Details: `docs/PLAN_FULL_GAME.md`.
 
 | # | Part | Contents | Status |
 |---|---|---|---|
-| 1 | Apartment and chores | Waking up, chores, quiet wrongness, title card, asset gallery, example room | **Done** (tag `part-1`), awaiting approval |
-| 2 | Leaving home | Corridor, locking the door, the Mrs. Sonoda scare, the walk to work at night; arrive at the store, evening clerk hands over (time clock, tasks) and leaves | Next |
-| 3 | The store, Night 1 | Register, customers, coffee, hot food, shelves, toilet cleaning, rubbish, first calls, the locked door | Not started |
-| 4 | Nights 2 and 3 | Changes at home and work, cameras, Aoi's name tag, Ren | Not started |
-| 5 | Nights 4 and 5 | The ringing behind the door, the Lost Property room, three endings | Not started |
-| 6 | Polish and release | Balance, accessibility, native Japanese review, store page materials, build | Not started |
-| 7 | Template release | Clean copy of the core, ready for the next game | Not started |
+| 1 | Apartment and chores | Waking up, chores, quiet wrongness, title card, asset gallery, example room | **Approved** |
+| 2 | Leaving home | Corridor, locking the door, the Mrs. Sonoda scare, the walk; arriving, handover, customers, mini-games | **Approved** |
+| 3 | The store, Night 1 | Rest of the first shift: the 1:00 call with the rules, the knock on the locked door, clocking out at 06:00 | Built, not reviewed |
+| 4 | Nights 2 and 3 | Changes at home and work, the pale customer, tagging lost things, cameras, Aoi's name tag, Ren | Built, not reviewed |
+| 5 | Nights 4 and 5 | The ringing behind the door, the blackout, the Lost Property room, the Custodian, three endings | Built, not reviewed |
+| 6 | Polish and release | Title screen with night select, autosave, credits, store page text, Windows build | Mostly built; native Japanese review still needed |
+| 7 | Template release | Clean copy of the core, ready for the next game (`tools/new_game.py`) | Checked: a fresh copy imports and passes its tests |
 
-## Systems deliberately NOT built in Part 1
+## Not built (would need a later pass)
+
+- Toilet cleaning and rubbish jobs at the store (no suitable free models found yet).
+- Achievements / store integration.
+- More than one save slot (each night autosaves at home; the title screen can start any night already reached).
+
+## Original notes from Part 1
 
 These belong to later parts. Do not stub them out in code; add them when the part that needs them starts.
 

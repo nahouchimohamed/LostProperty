@@ -74,27 +74,29 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
 
 ## Current status
 
-- Part 1 (apartment) complete, tagged `part-1`; at Checkpoint B waiting for the user's approval.
-- Next (user decision 19 Dec 2026): Part 2, leave home, walk at night to the konbini, an evening-shift clerk hands
-  over (time clock, task list) and leaves, so Haru is alone. New asset hunt first (corridor, street, store, NPC).
+- Parts 1 and 2 approved by the user. 22-23 Dec 2026 (user asleep, told to build the rest without stopping):
+  the whole game is built: five nights, three endings, title screen. Plan + checklist: `docs/PLAN_FULL_GAME.md`.
+  Downloads the user should fetch: `docs/DOWNLOADS_NEEDED.md`. Not yet seen by the user.
+- Flow: title (`game/levels/title/title.tscn`, main scene) -> flat (apartment.tscn, night N) -> walk + shift
+  (night_walk.tscn, night N) -> clock out at 06:00 -> day card -> next night. `LPGame` (game/scripts/lp_game.gd)
+  keeps the night in Story `run_night`; flags starting `run_` survive Story.reset(). Each night autosaves at home.
+- Night 1 = Parts 1 and 2 as approved (their beats require `night_1`), plus the rest of the shift. Shift clock:
+  core JHShiftClock (22:00-06:00, holds at 01:50 until the jobs are done and at 05:40 until `night_beats_done`).
+- Store nights: `tools/build_night_walk.gd` -> `_night_store`, `_lost_room`, `_night_beats`, `_late_night_talks`;
+  events in `game/scripts/night_events.gd` (pale customer, cameras, door ring, Custodian, endings).
+  Home nights: `tools/build_apartment.gd` (`_night_props`, `_night_beats`, `night_jobs`).
+- Tests: `tests/test_nights.gd` (nights 2-4), `tests/test_endings.gd` (3 endings), shared steps in
+  `tests/night_test_base.gd`. Text check: `python -I tools/check_strings.py`. Credits are generated:
+  `python -I tools/make_credits.py` (from docs/ASSETS.md). Japanese review list: `docs/NATIVE_REVIEW.md`.
+- Voices: the user can record lines with `tools/voice_studio.cmd` (new spoken lines need furigana in
+  `game/data/text/furigana.txt`). The user deleted their first three takes (backups in `_inbox/voice_backup`).
+- Earlier notes on Part 2 (still true): JHJobDraw pool of 6 jobs, 3 per night; Katcho PS1-style people;
+  game windows only on the side monitor without focus (scratchpad runwin.sh), launch for the user only if asked.
+  Granny/John Doe were converted .blend -> .glb with portable Blender 4.2 (E:/tools/blender); the .dae copies do
+  not bind to their skeletons in Godot. Theora video: encode through that Blender (this ffmpeg's libtheora is broken).
+  vinrax PSX models (scientist = Custodian, secretary = pale customer / camera figure) have no clips; they are
+  posed with core JHBonePose, and their mesh boxes ignore the skeleton (height = the box's longest side).
 - Build: `tools\godot.cmd --headless --path . --export-release "Windows Desktop" build/windows/LostProperty.exe`
-- Part 2 (night walk, Yoake Mart, clerk handover) built with the Japanese street, houses, konbini drinks and
-  shop door fix; 14/14 headless tests pass. Waiting for the user's Part 2 checkpoint approval. Earlier note: `tools/build_night_walk.gd` ->
-  `game/levels/night_walk/night_walk.tscn`; tested headless (`tests/test_part2_flow.gd`). Not yet seen by the user.
-- Part 2 night shift (user, 21 Dec 2026): after Sasaki leaves, four konbini jobs (2 customers, restock 3 gaps, bin 3 expired
-  onigiri, sweep 3 dirt patches); the end card comes when the list is done. Customers walk via `game/scripts/konbini_customers.gd`.
-- Game windows allowed (user, 21 Dec 2026) to check visuals: batch screenshots in one run and always quit.
-- Part 2 polish (user, 22 Dec 2026): staff room with a door, radio, customer choices, scarier Sonoda, right-click
-  put-back needs looking at the ghost spot, a pool of konbini mini-games where each night draws a few.
-  Built 22 Dec: office (事務所) with JHSwingDoor + CCTV, office radio (JHRadio, Kevin MacLeod CC BY), reply choices
-  (JHChoice, keys 1-4), hunched Sonoda (JHHunchPose), put-back ghost, JHJobDraw pool of 6 jobs drawn 3 per night at
-  door lock (test sets all six). Murmur voices in (no VOICEVOX). New yard houses in (PSX Japanese House).
-  Customer talks are mini cutscenes (JHChoice conversation: centred clickable replies, no timer, lore lines);
-  cleaning shows the tool working (JHInteractable work_motion); scanned items pass a red scan line (JHUseMotion).
-  22 Dec: modern till (Korean POS set, logos painted out), mop + bucket for the spill, bar towel for the glass.
-  People restyled PS1-horror (user choice): Katcho Free Characters (CC0). Sasaki = John Doe, Sonoda = Granny
-  (hunched, arm tracks removed), customers = the pack's office man/woman with their own (zombie-ish) idle/walk.
-  Granny/John Doe were converted .blend -> .glb with portable Blender 4.2 in E:/tools/blender (the .dae copies
-  do not bind to their skeletons in Godot). Rocketbox people removed.
+
 - Other tools: `tools/build_apartment.gd`, `tools/build_minimal_room.gd`, `tools/build_gallery.gd`,
   `tools/contact_sheet.gd` (window), `tools/measure_fps.gd` (window), `tools/new_game.py`.
