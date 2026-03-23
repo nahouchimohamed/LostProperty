@@ -37,6 +37,8 @@ var controls_enabled: bool = true:
 				EventBus.prompt_changed.emit("", -1.0)
 ## While controls are off, still allow looking around (e.g. lying in bed at the start).
 var look_only: bool = false
+## Developer fly mode (DevTools F11): move where the camera looks, through walls, no gravity.
+var noclip: bool = false
 var _bob_phase: float = 0.0
 var _head_base_y: float = 0.0
 var _gravity: float = 9.8
@@ -130,6 +132,11 @@ func _physics_process(delta: float) -> void:
 		if look != Vector2.ZERO:
 			_apply_look(-look.x * pad_look_speed * delta, -look.y * pad_look_speed * delta)
 
+	if noclip:
+		var fly := head.global_transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
+		global_position += fly.normalized() * walk_speed * 3.0 * minf(input_dir.length(), 1.0) * delta
+		velocity = Vector3.ZERO
+		return
 	var wish := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y))
 	wish.y = 0.0
 	wish = wish.normalized() * walk_speed * minf(input_dir.length(), 1.0)

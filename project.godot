@@ -16,6 +16,8 @@ Story="*res://addons/jhorror_core/story/story_state.gd"
 Settings="*res://addons/jhorror_core/core/settings.gd"
 SaveSystem="*res://addons/jhorror_core/save/save_system.gd"
 DevLaunch="*res://addons/jhorror_core/debug/dev_launch.gd"
+DevTools="*res://addons/jhorror_core/debug/dev_tools.gd"
+LPDevCommands="*res://game/scripts/lp_dev_commands.gd"
 
 [display]
 

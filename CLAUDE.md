@@ -98,5 +98,8 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   posed with core JHBonePose, and their mesh boxes ignore the skeleton (height = the box's longest side).
 - Build: `tools\godot.cmd --headless --path . --export-release "Windows Desktop" build/windows/LostProperty.exe`
 
+- Dev keys (debug runs, or a release build with `-- --dev-tools`): core autoload DevTools
+  (`addons/jhorror_core/debug/dev_tools.gd`: F1 list, F6 finish target/mini-game, F7 next job, F8 speed, F10 fast
+  walk, F11 fly, PgUp/PgDn clock) + game keys in `game/scripts/lp_dev_commands.gd` (Ctrl+1-5 nights, F12 shop).
 - Other tools: `tools/build_apartment.gd`, `tools/build_minimal_room.gd`, `tools/build_gallery.gd`,
   `tools/contact_sheet.gd` (window), `tools/measure_fps.gd` (window), `tools/new_game.py`.
