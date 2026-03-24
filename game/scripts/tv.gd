@@ -22,6 +22,10 @@ extends Node3D
 @export var light_color: Color = Color(0.55, 0.65, 1.0)
 @export var light_strength: float = 0.9
 @export var ticker_enabled: bool = true
+## Footage behind the news (looped, silent). With footage the headline sits in a lower third, and the
+## picture cuts to static now and then, like the TV in the konbini.
+@export var videos: Array[VideoStream] = []
+@export var static_every: Vector2 = Vector2(14.0, 28.0)
 
 var _vp: SubViewport
 var _screen: MeshInstance3D
@@ -35,6 +39,10 @@ var _noise: ColorRect
 var _t: float = 0.0
 var _story: int = -1
 var _glitch_left: float = 0.0
+var _video: VideoStreamPlayer
+var _video_i: int = 0
+var _static_in: float = 20.0
+var _static_left: float = 0.0
 
 
 func _ready() -> void:
@@ -65,6 +73,19 @@ func _build_screen() -> void:
 	bg.color = bg_color
 	bg.size = Vector2(640, 352)
 	_vp.add_child(bg)
+	if not videos.is_empty():
+		_video = VideoStreamPlayer.new()
+		_video.size = Vector2(640, 352)
+		_video.expand = true
+		_video.volume_db = -80.0
+		_video.stream = videos[0]
+		_video.finished.connect(_next_video)
+		_vp.add_child(_video)
+		var third := ColorRect.new()
+		third.color = Color(bg_color, 0.86)
+		third.position = Vector2(0, 196)
+		third.size = Vector2(640, 116)
+		_vp.add_child(third)
 	var bar := ColorRect.new()
 	bar.color = bar_color
 	bar.position = Vector2(0, 18)
@@ -75,13 +96,14 @@ func _build_screen() -> void:
 	ch.position = Vector2(14, 22)
 	ch.size = Vector2(240, 34)
 	_vp.add_child(ch)
-	_head_ja = _label(34, Color(0.97, 0.97, 0.95))
-	_head_ja.position = Vector2(28, 92)
-	_head_ja.size = Vector2(584, 130)
+	var foot := _video != null
+	_head_ja = _label(22 if foot else 34, Color(0.97, 0.97, 0.95))
+	_head_ja.position = Vector2(22, 202) if foot else Vector2(28, 92)
+	_head_ja.size = Vector2(596, 66) if foot else Vector2(584, 130)
 	_vp.add_child(_head_ja)
-	_head_en = _label(20, Color(0.75, 0.8, 0.88))
-	_head_en.position = Vector2(28, 228)
-	_head_en.size = Vector2(584, 70)
+	_head_en = _label(13 if foot else 20, Color(0.75, 0.8, 0.88))
+	_head_en.position = Vector2(22, 262) if foot else Vector2(28, 228)
+	_head_en.size = Vector2(596, 42) if foot else Vector2(584, 70)
 	_vp.add_child(_head_en)
 	var strip := ColorRect.new()
 	strip.color = Color(0.9, 0.9, 0.86)
@@ -144,15 +166,27 @@ func _apply() -> void:
 	_screen.visible = on
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	set_process(on)
+	if _video != null:
+		if on:
+			_video.play()
+		else:
+			_video.stop()
 	if on:
 		_t = 0.0
 		_story = -1
+		_static_in = randf_range(static_every.x, static_every.y) * 0.5
 		_next_story()
 		if hum_sound != null and not _hum.playing:
 			_hum.play()
 	else:
 		_light.light_energy = 0.0
 		_hum.stop()
+
+
+func _next_video() -> void:
+	_video_i = (_video_i + 1) % videos.size()
+	_video.stream = videos[_video_i]
+	_video.play()
 
 
 func _next_story() -> void:
@@ -189,6 +223,19 @@ func _process(delta: float) -> void:
 			_glitch_left = 0.0
 			_head_ja.text = JHLoc.ja(StringName(story_keys[_story]))
 			_head_en.text = JHLoc.en(StringName(story_keys[_story]))
+	# now and then the picture breaks up into static for a moment
+	if _video != null and _glitch_left == 0.0:
+		if _static_left > 0.0:
+			_static_left -= delta
+			noise = 0.95
+			_hum.volume_db = -8.0
+			if _static_left <= 0.0:
+				_hum.volume_db = -20.0
+				_static_in = randf_range(static_every.x, static_every.y)
+		else:
+			_static_in -= delta
+			if _static_in <= 0.0:
+				_static_left = randf_range(0.4, 1.6)
 	(_noise.material as ShaderMaterial).set_shader_parameter(&"amount", noise)
 	if _t >= seconds_per_story:
 		_t = 0.0

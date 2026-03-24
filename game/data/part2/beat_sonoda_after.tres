@@ -10,7 +10,7 @@ text_key = &"thought_sonoda"
 [resource]
 script = ExtResource("2_j3xcq")
 id = &"sonoda_after"
-require_flags = PackedStringArray("sonoda_gone")
+require_flags = PackedStringArray("night_1", "sonoda_gone")
 forbid_flags = PackedStringArray()
 delay_seconds = 0.6
 gap_after = PackedStringArray()

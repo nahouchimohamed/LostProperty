@@ -11,4 +11,4 @@ visible_after_flags = PackedStringArray("night_4", "time_0400")
 done_flags = PackedStringArray("called_back")
 optional = true
 active_if_flags = PackedStringArray()
-hint_targets = PackedStringArray()
+hint_targets = PackedStringArray("CallKurodaUse")

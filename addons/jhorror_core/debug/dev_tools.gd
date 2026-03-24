@@ -3,7 +3,7 @@ extends CanvasLayer
 ## tools/godot.cmd) and in a release build started with `-- --dev-tools`. Never shown to players.
 ## This is developer-only text, so it is written here and not in the strings table.
 ##
-##   F1          show / hide this list
+##   F1          show / hide this list (shown in the top-right corner while dev mode is on)
 ##   F6          finish what you are looking at (or the mini-game you are in) at once
 ##   F7          finish the next job on the note
 ##   F8          game speed: 1x, 2x, 4x, 8x
@@ -29,17 +29,25 @@ var _commands: Array[Dictionary] = []
 func _ready() -> void:
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# the key list sits in the top-right corner whenever dev mode is on (F1 hides it)
+	var corner := Control.new()
+	corner.set_anchors_preset(Control.PRESET_FULL_RECT)
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(corner)
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(24, 140)
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0.78)
-	sb.set_content_margin_all(14)
+	sb.bg_color = Color(0, 0, 0, 0.6)
+	sb.set_content_margin_all(10)
 	_panel.add_theme_stylebox_override(&"panel", sb)
 	_text = Label.new()
-	_text.add_theme_font_size_override(&"font_size", 18)
+	_text.add_theme_font_size_override(&"font_size", 15)
+	_text.add_theme_color_override(&"font_color", Color(1, 1, 1, 0.85))
 	_panel.add_child(_text)
-	_panel.visible = false
-	add_child(_panel)
+	_panel.visible = enabled()
+	corner.add_child(_panel)
 	_toast = Label.new()
 	_toast.add_theme_font_size_override(&"font_size", 22)
 	_toast.add_theme_color_override(&"font_color", Color(1.0, 0.85, 0.3))
@@ -198,7 +206,7 @@ func _interactor() -> Node:
 func _help_text() -> String:
 	var p := _player()
 	var lines := PackedStringArray([
-		"DEV TOOLS   (F1 to hide)",
+		"DEV MODE   (F1 hides this)",
 		"F6   finish what you look at / the mini-game you're in",
 		"F7   finish the next job on the note",
 		"F8   game speed   now %dx" % int(SPEEDS[_speed_i]),

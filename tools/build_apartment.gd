@@ -290,8 +290,8 @@ func note(parent: Node, nm: String, wall_point: Vector3, yaw_deg: float, size: V
 	add(parent, paper, nm)
 	var lab := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
 	lab.font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
-	lab.font_size = font_px
 	lab.pixel_size = 0.001
+	lab.font_size = _fit_font_px(lab.font, key, font_px, size.x * 0.84 / lab.pixel_size, size.y * 0.84 / lab.pixel_size, 4.0)
 	lab.modulate = Color(0.12, 0.14, 0.32)  # blue-black ballpoint ink
 	lab.outline_size = 0
 	lab.width = size.x * 0.84 / lab.pixel_size
@@ -304,6 +304,27 @@ func note(parent: Node, nm: String, wall_point: Vector3, yaw_deg: float, size: V
 	lab.double_sided = false
 	add(paper, lab, "Writing")
 	return paper
+
+
+## The largest font size (up to `start_px`) at which the Japanese text of `key` fits in w x h pixels.
+func _fit_font_px(font: Font, key: StringName, start_px: int, w: float, h: float, line_gap: float) -> int:
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("ja")
+	var text := String(TranslationServer.translate(key))
+	TranslationServer.set_locale(was)
+	if text == String(key):
+		text = ""
+	if text == "":
+		return start_px
+	var px := start_px
+	while px > 6:
+		var sz := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w, px, -1,
+				TextServer.BREAK_MANDATORY | TextServer.BREAK_GRAPHEME_BOUND)
+		var lines := maxf(1.0, roundf(sz.y / font.get_height(px)))
+		if sz.y + lines * line_gap <= h:
+			break
+		px -= 1
+	return px
 
 
 func carry_visual(item: Node3D, path: String, scale: float = 1.0, yaw_deg: float = 0.0, only_part: String = "") -> Node3D:
@@ -858,7 +879,7 @@ func _props() -> void:
 	prop(p, PH + "multi_cleaner_bottle/multi_cleaner_bottle.gltf", "Cleaner", Vector3(-9.35, 0.87, -5.35), 0.0)
 	prop(p, SF + "toiletries/scene.gltf", "Toiletries", Vector3(-9.3, 1.12, -5.0), 90.0, 0.6)
 	prop(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "CardboardBox", Vector3(-7.4, 0.0, -3.75), 10.0, 0.8)
-	prop(p, PH + "plastic_broom/plastic_broom.gltf", "Broom", Vector3(-7.35, 0.0, -7.05), 0.0)
+	prop(p, PH + "plastic_broom/plastic_broom.gltf", "Broom", Vector3(-8.2, 0.0, 0.846), 180.0)  # out on the balcony, handle against the railing wall
 	prop(p, SF + "rice_cooker/scene.gltf", "RiceCooker", Vector3(-6.82, 0.85, -7.5), -90.0, 0.08)  # on the shoe cabinet
 	# laundry pole across the balcony: a plain metal rod (building trim, like the door rails)
 	_box_mesh(p, "LaundryPole", Vector3(-9.5, 1.835, 0.735), Vector3(-6.6, 1.865, 0.765), mats["alu"])
@@ -874,17 +895,17 @@ func _props() -> void:
 	fit(p, PP + "book_stack/book_stack.glb", "Books", Vector3(-9.33, 0.75, -0.12), 0.24, 80.0)
 	fit(p, PP + "tissue_box/tissue_box.glb", "Tissues", Vector3(-8.93, 0.75, -1.12), 0.22, 0.0)
 	fit(p, PP + "house_plant/house_plant.glb", "BalconyPlant", Vector3(-6.95, 0.02, 1.0), 0.5, 0.0, 1)
-	fit(p, PP + "trash_can/trash_can.glb", "Bin", Vector3(-7.85, 0.0, -3.78), 0.32, 0.0, 1)  # beside the box, clear of the shelf
+	fit(p, PP + "trash_can/trash_can.glb", "Bin", Vector3(-9.27, 0.0, -1.42), 0.32, 0.0, 1)  # in the corner beside the desk, out of the way to the kitchen
 	# genkan
-	fit(p, PP + "closed_umbrella/closed_umbrella.glb", "Umbrella", Vector3(-7.25, 0.0, -7.82), 0.8, 0.0, 1, null, "", Vector3(0, 0, 12))
+	fit(p, PP + "closed_umbrella/closed_umbrella.glb", "Umbrella", Vector3(-7.3, 0.0, -7.6), 0.8, 0.0, 1, null, "", Vector3(0, 0, 12))  # leaning on the shoe cabinet
 	fit(p, PP + "slippers/slippers.glb", "Slippers", Vector3(-8.0, 0.0, -6.9), 0.28, 90.0)
 	# kitchen and washroom
 	fit(p, PP + "sponge/sponge.glb", "Sponge", Vector3(-6.74, 0.92, -5.12), 0.11, 0.0)
 	fit(p, PP + "soap_dispenser/soap_dispenser.glb", "SoapDispenser", Vector3(-9.25, 0.87, -5.8), 0.17, 0.0, 1)
 	fit(p, PP + "toilet_paper/toilet_paper.glb", "ToiletPaper", Vector3(-8.95, 0.62, -5.17), 0.17, 180.0, 1)
-	# rubbish-day note on the wall by the kitchen (handwritten, translated when read)
-	note(p, "CalendarPaper", Vector3(-7.258, 1.5, -6.585), -90.0, Vector2(0.2, 0.27), &"calendar_ja", 28, 2.5)
-	var calb := use_body(p, "CalendarUse", Vector3(-7.27, 1.5, -6.56), Vector3(0.04, 0.3, 0.22))
+	# rubbish-day note taped to the genkan wall, seen on the way out (handwritten, translated when read)
+	note(p, "CalendarPaper", Vector3(-8.137, 1.45, -7.15), 90.0, Vector2(0.2, 0.27), &"calendar_ja", 28, 2.5)
+	var calb := use_body(p, "CalendarUse", Vector3(-8.12, 1.45, -7.15), Vector3(0.04, 0.3, 0.22))
 	interact(calb, "Read", {"prompt_key": &"prompt_read", "translation_key": &"calendar_ja"})
 
 
@@ -1022,8 +1043,8 @@ func _chores() -> Node3D:
 	jug.position.z = -4.45
 	jug.position.x = -6.9
 	# memo on the fridge door (Japanese, translated when read)
-	note(cat, "MemoPaper", Vector3(-7.242, 0.95, -4.72), -90.0, Vector2(0.14, 0.17), &"memo_komugi", 22, -3.0)
-	var mb := use_body(cat, "MemoUse", Vector3(-7.25, 0.95, -4.72), Vector3(0.04, 0.18, 0.15))
+	note(cat, "MemoPaper", Vector3(-7.176, 0.95, -4.72), -90.0, Vector2(0.14, 0.17), &"memo_komugi", 22, -3.0)
+	var mb := use_body(cat, "MemoUse", Vector3(-7.19, 0.95, -4.72), Vector3(0.04, 0.18, 0.15))
 	interact(mb, "Read", {"prompt_key": &"prompt_read", "translation_key": &"memo_komugi"})
 
 	# --- dishes ---
@@ -1032,8 +1053,8 @@ func _chores() -> Node3D:
 	var dirt := _dirt_material()
 	var rack_path := SF + "dish_rack_with_dishes/scene.gltf"
 	var parts := [["Plate1", "DishPlateA", Vector3(-6.98, 0.66, -5.36), 0.0], ["Plate2", "DishPlateB", Vector3(-6.98, 0.69, -5.36), 0.0],
-		["Bowl", "DishBowl", Vector3(-6.98, 0.66, -5.36), 0.0], ["Cup", "DishCup", Vector3(-6.9, 0.66, -5.12), 0.0],
-		["StrangeCup", "DishCup", Vector3(-7.05, 0.66, -5.6), 140.0]]
+		["Bowl", "DishBowl", Vector3(-6.98, 0.66, -5.36), 0.0], ["Cup", "DishCup", Vector3(-6.88, 0.66, -5.21), 0.0],
+		["StrangeCup", "DishCup", Vector3(-7.08, 0.66, -5.49), 140.0]]
 	# plates and bowl stacked in the sink, cups standing beside the stack (nothing cuts through anything)
 	var stack_top := 0.66
 	for p: Array in parts:
@@ -1366,7 +1387,8 @@ func _chores() -> Node3D:
 	var tv := Node3D.new()
 	tv.position = Vector3(-6.938, 0.84, -2.56)
 	tv.rotation_degrees.y = -90.0
-	add(ch, scripted(tv, "res://game/scripts/tv.gd", {"jp_font": load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf"),
+	var footage: Array[VideoStream] = [load("res://game/assets/wikimedia/aquarium_clip/aquarium.ogv")]
+	add(ch, scripted(tv, "res://game/scripts/tv.gd", {"jp_font": load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf"), "videos": footage,
 		"hum_sound": sfx("res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE WHITE NOISE.wav"),
 		"glitch_sound": sfx("res://game/assets/itch/threshold/STING/STING_03.wav")}), "TV")
 	var tvb := use_body(ch, "TVUse", Vector3(-6.95, 0.84, -2.56), Vector3(0.12, 0.5, 0.88))
@@ -1664,10 +1686,10 @@ func _night_props() -> void:
 	var g := node3d(lvl, "NightChanges")
 	var fridge := lvl.get_node("Props/Fridge") as Node3D
 	var fb := aabb_of(fridge)
-	var front := fb.position.x - 0.004  # the fridge door faces the corridor (-x)
+	var front := fb.position.x - 0.004  # the fridge door faces the corridor (-x); it is only 1.07 m tall
 	# the vet card, under a magnet: こむぎ (the cat's real name), the owner's name torn off
-	var card := note(g, "VetCard", Vector3(front, 1.32, fb.get_center().z + 0.12), -90.0, Vector2(0.11, 0.075), &"vet_card_text", 15, 3.0)
-	use_body(card, "Read", Vector3.ZERO, Vector3(0.13, 0.09, 0.04))
+	var card := note(g, "VetCard", Vector3(front, 0.7, fb.get_center().z + 0.15), -90.0, Vector2(0.16, 0.12), &"vet_card_text", 15, 3.0)
+	use_body(card, "Read", Vector3.ZERO, Vector3(0.18, 0.14, 0.04))
 	interact(card.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"vet_card_tr", "thought_key": &"thought_vet_card",
 		"set_flags": PackedStringArray(["run_saw_vet_card"]), "hide_when_unavailable": false})
 	# night 2: a letter on the step below the door slot
@@ -1675,14 +1697,14 @@ func _night_props() -> void:
 	add(g, n2, "Night2")
 	var env := note(n2, "Envelope", Vector3.ZERO, 0.0, Vector2(0.19, 0.11), &"envelope_text", 17, 0.0)
 	env.rotation_degrees = Vector3(-90, 12, 0)
-	env.position = Vector3(-7.78, 0.012, -7.62)
+	env.position = Vector3(-7.55, 0.012, -7.2)  # slid in under the door, clear of the shoes and the rubbish spot
 	use_body(env, "Read", Vector3.ZERO, Vector3(0.21, 0.13, 0.05))
 	interact(env.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"envelope_tr", "thought_key": &"thought_envelope",
 		"set_flags": PackedStringArray(["post_read", "run_saw_envelope"]), "hide_when_unavailable": false})
 	# night 3 on: a note on the fridge in round, careful handwriting that is not Haru's
 	var n3 := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd", {"show_if_all": PackedStringArray(["night_ge_3"]), "hide_if_any": PackedStringArray(["night_5"])}) as Node3D
 	add(g, n3, "Night3")
-	var memo := note(n3, "AoiMemo", Vector3(front, 1.12, fb.get_center().z - 0.14), -90.0, Vector2(0.09, 0.09), &"aoi_memo_text", 15, -4.0)
+	var memo := note(n3, "AoiMemo", Vector3(front, 0.5, fb.get_center().z - 0.16), -90.0, Vector2(0.09, 0.09), &"aoi_memo_text", 15, -4.0)
 	use_body(memo, "Read", Vector3.ZERO, Vector3(0.11, 0.11, 0.04))
 	interact(memo.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"aoi_memo_tr", "thought_key": &"thought_aoi_memo",
 		"set_flags": PackedStringArray(["run_saw_memo"]), "hide_when_unavailable": false})
@@ -1691,7 +1713,7 @@ func _night_props() -> void:
 	add(g, n4, "Night4")
 	var page := note(n4, "DiaryPage", Vector3.ZERO, 0.0, Vector2(0.15, 0.2), &"diary_page_text", 14, 0.0)
 	page.rotation_degrees = Vector3(-90, -20, 0)
-	page.position = Vector3(-7.62, 0.012, -7.7)
+	page.position = Vector3(-7.5, 0.012, -7.2)  # slid in under the door, clear of the shoes and the rubbish spot
 	use_body(page, "Read", Vector3.ZERO, Vector3(0.17, 0.22, 0.05))
 	interact(page.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"diary_page_tr", "thought_key": &"thought_diary_page",
 		"set_flags": PackedStringArray(["page_read", "run_saw_diary"]), "hide_when_unavailable": false})

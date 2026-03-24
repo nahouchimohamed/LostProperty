@@ -50,6 +50,7 @@ const HINTS2 := {
 	"lock": ["HaruDoor"],
 	"walk": ["StoreDoorHint"],
 	"clock": ["PunchClockUse"],
+	"n4_callback": ["CallKurodaUse"],
 	"n_restock": ["GapUse0|carry:stock_box|hide:gap0_filled", "GapUse1|carry:stock_box|hide:gap1_filled", "GapUse2|carry:stock_box|hide:gap2_filled",
 		"StockBox0|nocarry", "StockBox1|nocarry", "StockBox2|nocarry"],
 	"n_expired": ["WasteBinUse|carry:expired_food", "OnigiriHint|nocarry"],
@@ -1549,7 +1550,7 @@ func _staff_room(b: Node3D) -> void:
 	fit(r, PH + "binder_notebook/binder_notebook.gltf", "Binder", Vector3(9.95, top, SR_Z0 + 0.82), 0.3, 160.0, 0)
 	fit(r, PH + "vintage_stapler/vintage_stapler.gltf", "Stapler", Vector3(11.35, top, SR_Z0 + 0.78), 0.2, 120.0, -1)
 	fit(r, PH + "plastic_thermos/plastic_thermos.gltf", "Thermos", Vector3(9.92, top, SR_Z0 + 0.33), 0.3, 30.0, 1)
-	fit(r, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(10.62, top, SR_Z0 + 0.3), 0.15, 200.0, 1)
+	fit(r, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(10.66, top, SR_Z0 + 0.32), 0.26, 200.0, -1, null, "", Vector3(-90, 0, 0))  # the set is modelled standing up: laid flat
 	var ch := fit(r, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(10.6, 0, SR_Z0 + 1.35), 0.82, 10.0, 1)
 	walk_collision(r, "ChairBody", ch, 0.05, 1.2)
 	var st := fit(r, PH + "metal_stool_02/metal_stool_02.gltf", "Stool", Vector3(12.2, 0, SR_Z0 + 1.0), 0.46, 0.0, 1)
@@ -1622,10 +1623,15 @@ func _staff_door(r: Node3D) -> void:
 	interact(u, "Door", {"prompt_key": &"prompt_close_door"})
 
 
+## television_02's glass as parts of the whole model: width, height, and the height of its middle.
+const TV_GLASS := Vector3(0.79, 0.575, 0.624)
+
+
 ## The security monitor on the desk shows the shop floor, live, from the camera in the corner by the door.
 func _cctv(r: Node3D, tv: Node3D) -> void:
 	var cam_at := Vector3(ST_X1 - 0.3, 2.45, ST_Z1 - 0.3)
 	var cam_model := fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", "SecurityCamera", cam_at + Vector3(0, -0.2, 0), 0.28, 225.0, -1)
+	cam_only_for_eyes(cam_model)
 	var vp := SubViewport.new()
 	vp.size = Vector2i(320, 240)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -1635,11 +1641,12 @@ func _cctv(r: Node3D, tv: Node3D) -> void:
 	cam.position = cam_at
 	add(vp, cam, "CctvCamera")
 	cam.set_cull_mask_value(19, false)  # the pale customer is not on camera
+	cam.set_cull_mask_value(18, false)  # nor are the cameras themselves (a camera cannot film itself)
 	cam.look_at_from_position(cam_at, Vector3(6.5, 0.6, -27.0), Vector3.UP)
 	var tb := aabb_of(tv)
 	var scr := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(tb.size.x * 0.62, tb.size.y * 0.55)
+	qm.size = Vector2(tb.size.x * TV_GLASS.x, tb.size.y * TV_GLASS.y)  # the model's glass, measured from a front view
 	scr.mesh = qm
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1649,7 +1656,7 @@ func _cctv(r: Node3D, tv: Node3D) -> void:
 	m.albedo_texture = vt
 	m.resource_local_to_scene = true
 	scr.material_override = m
-	scr.position = Vector3(tb.get_center().x, tb.position.y + tb.size.y * 0.55, tb.end.z + 0.004)
+	scr.position = Vector3(tb.get_center().x, tb.position.y + tb.size.y * TV_GLASS.z, tb.end.z + 0.004)
 	add(r, scr, "CctvScreen")
 	omni2(r, "CctvGlow", scr.position + Vector3(0, 0, 0.3), Color(0.6, 0.85, 0.75), 0.25, 1.6)
 
@@ -1679,7 +1686,7 @@ func _corner_monitor() -> void:
 	setp(ch, "sound_player", ch.get_path_to(hiss))
 	var scr := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(tb.size.x * 0.62, tb.size.y * 0.55)
+	qm.size = Vector2(tb.size.x * TV_GLASS.x, tb.size.y * TV_GLASS.y)  # the model's glass, measured from a front view
 	scr.mesh = qm
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1689,7 +1696,7 @@ func _corner_monitor() -> void:
 	m.albedo_texture = vt
 	m.resource_local_to_scene = true
 	scr.material_override = m
-	scr.position = Vector3(tb.get_center().x, tb.position.y + tb.size.y * 0.55, tb.end.z + 0.004)
+	scr.position = Vector3(tb.get_center().x, tb.position.y + tb.size.y * TV_GLASS.z, tb.end.z + 0.004)
 	add(piv, scr, "Screen")
 	hiss.position = scr.position
 	omni2(piv, "Glow", scr.position + Vector3(0, -0.1, 0.35), Color(0.6, 0.85, 0.75), 0.5, 1.8)
@@ -2381,7 +2388,7 @@ func _systems2(people: Dictionary) -> void:
 	var beats: Array = [
 		beat2("sonoda_lines", {"require_flags": PackedStringArray(["night_1", "sonoda_seen"]),
 			"lines": [_line(1, "sonoda_careful", "speaker_sonoda", true, 0.0, null, 3.2), _line(1, "sonoda_nights", "speaker_sonoda", true, 0.6, null, 3.6)]}),
-		beat2("sonoda_after", {"require_flags": PackedStringArray(["sonoda_gone"]), "delay_seconds": 0.6,
+		beat2("sonoda_after", {"require_flags": PackedStringArray(["night_1", "sonoda_gone"]), "delay_seconds": 0.6,
 			"lines": [_line(0, "thought_sonoda", "", false, 0.0, null, 3.5)]}),
 		beat2("kuroda_ring", {"trigger_event": &"zone_enter:street", "require_flags": PackedStringArray(["night_1", "sonoda_gone"]), "delay_seconds": 1.5,
 			"emit_events": PackedStringArray(["phone_ring:walk"])}),
@@ -2495,12 +2502,18 @@ func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Di
 		mat.roughness = 0.95
 		mi.material_override = mat2("m_vx_%s_%s" % [file.get_slice("/", 0), tint.to_html(false)], mat)
 		mi.layers = layer
-	# the meshes' own boxes ignore the skeleton (which stands the model up), so the height is their
-	# longest side, and the feet are at the model's origin
-	var bb := aabb_of(m)
-	var k := height / maxf(bb.size.y, bb.size.z)
-	m.scale = Vector3.ONE * k
+	# the meshes' own boxes ignore the skeleton, so the height comes from the skeleton itself: its highest
+	# bone at rest (the top of the head), through the nodes between the model and the skeleton. Feet are at 0.
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var chain := Transform3D.IDENTITY
+	var nd: Node = sk
+	while nd != m:
+		chain = (nd as Node3D).transform * chain
+		nd = nd.get_parent()
+	var top := 0.0
+	for b in sk.get_bone_count():
+		top = maxf(top, (chain * sk.get_bone_global_rest(b)).origin.y)
+	m.scale = Vector3.ONE * (height / maxf(top, 0.01))
 	var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": pose})
 	add(sk, bp, "Pose")
 	setp(bp, "facing_node", bp.get_path_to(actor))
@@ -2523,10 +2536,18 @@ func cam_feed(r: Node3D, nm: String, at: Vector3, look: Vector3) -> SubViewport:
 	cam.fov = 78.0
 	add(vp, cam, "Camera")
 	cam.set_cull_mask_value(19, false)  # the pale customer is not on camera
+	cam.set_cull_mask_value(18, false)  # nor are the cameras themselves
 	cam.look_at_from_position(at, look, Vector3.UP)
-	fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", nm + "Model", at + Vector3(0, 0.12, 0), 0.26,
-		rad_to_deg(atan2(look.x - at.x, look.z - at.z)) + 180.0, -1)
+	cam_only_for_eyes(fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", nm + "Model", at + Vector3(0, 0.12, 0), 0.26,
+		rad_to_deg(atan2(look.x - at.x, look.z - at.z)) + 180.0, -1))
 	return vp
+
+
+## Security camera models go on render layer 18: Haru sees them, the camera feeds leave them out.
+func cam_only_for_eyes(model: Node3D) -> void:
+	lvl.set_editable_instance(model, true)
+	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).layers = 1 << 17
 
 
 func _night_store(people: Dictionary) -> void:
@@ -2539,8 +2560,8 @@ func _night_store(people: Dictionary) -> void:
 	_marker(markers, "PaleSpot", Vector3(4.92, 0, -23.92), -90.0)
 	# the late items, on the counter once tagged
 	var g1 := gate(n, "Umbrella", ["late1_tagged"])
-	var um := fit(g1, PP + "closed_umbrella/closed_umbrella.glb", "Item", Vector3(4.12, COUNTER_TOP, -24.25), 0.85, 10.0, 0)
-	um.rotation_degrees.z = 90.0
+	# laid down flat along the counter (fit() turns it first, then sits its lowest point on the counter top)
+	fit(g1, PP + "closed_umbrella/closed_umbrella.glb", "Item", Vector3(4.12, COUNTER_TOP, -24.25), 0.85, 10.0, -1, null, "", Vector3(0, 0, 90))
 	var g2 := gate(n, "Shoe", ["late2_tagged"])
 	fit(g2, PP + "shoes/shoes.glb", "Item", Vector3(4.1, COUNTER_TOP, -24.1), 0.16, 70.0, 0)
 	# serve her: talk at the till (one more thing the till can do, only while she waits)
@@ -2581,8 +2602,9 @@ func _night_store(people: Dictionary) -> void:
 		"use_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg")})
 
 	# --- night 4: Mr. Kuroda's number on the office wall; the phone behind the locked door
-	note(r, "Note_staff_note_kuroda", Vector3(9.45, 1.5, SR_Z0 + 0.004), 0.0, Vector2(0.22, 0.16), &"staff_note_kuroda", 40, -3.0)
-	var ku := use_body(it_root, "CallKurodaUse", Vector3(9.45, 1.5, SR_Z0 + 0.06), Vector3(0.3, 0.24, 0.1))
+	# a big sheet at eye height, so the number is easy to find
+	note(r, "Note_staff_note_kuroda", Vector3(9.45, 1.55, SR_Z0 + 0.004), 0.0, Vector2(0.34, 0.24), &"staff_note_kuroda", 54, -3.0)
+	var ku := use_body(it_root, "CallKurodaUse", Vector3(9.45, 1.55, SR_Z0 + 0.06), Vector3(0.42, 0.32, 0.1))
 	interact(ku, "Call", {"prompt_key": &"prompt_call_kuroda", "require_flags": PackedStringArray(["night_4", "time_0400"]),
 		"forbid_flags": PackedStringArray(["called_back"]), "set_flags": PackedStringArray(["called_back"]), "emit_event": &"phone_call_out",
 		"use_sound": load(OBJ + "DIALING PHONE SFX.wav")})

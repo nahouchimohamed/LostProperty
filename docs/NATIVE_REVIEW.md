@@ -293,7 +293,7 @@ last column of its row. 392 lines are waiting.
 | `task_n3_aisle` | Check aisle 3 | 3番通路を確認する |
 | `task_n3_recheck` | Look at the cameras again | もう一度カメラを見る |
 | `task_n3_rattle` | Find what is rattling in the office | 事務所で鳴っているものを探す |
-| `task_n4_callback` | Call Mr. Kuroda back | 黒田さんに電話をかけ直す |
+| `task_n4_callback` | Call Mr. Kuroda back (his number is on the office wall) | 黒田さんに電話をかけ直す（番号は事務所の壁） |
 | `task_n5_door` | See why the door is open | ドアが開いている理由を確かめる |
 | `task_n5_names` | Write a name on each tag | それぞれの札に名前を書く |
 | `thought_arrive_n` | Nobody at the counter. Sasaki's already gone, I suppose. | カウンターには誰もいない。佐々木くんはもう帰ったのか。 |
