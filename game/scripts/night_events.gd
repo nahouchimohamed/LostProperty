@@ -43,6 +43,8 @@ extends Node
 @export var power_down: AudioStream
 @export var bulb_buzz: AudioStream
 @export var pen_sound: AudioStream
+## Slow wet breathing that comes from the pale customer while she stands there.
+@export var pale_breath: AudioStream
 
 ## The three names the room asks for: tag id -> accepted answers.
 const ANSWERS := {
@@ -208,6 +210,43 @@ func _pale_arrive() -> void:
 	pale.visible = true
 	pale.add_to_group(&"customer_at_till")
 	Story.set_flag(&"pale_waiting", true)
+	_pale_breathing(pale)
+	# the first time Haru sees her: a cold sting
+	t = 0.0
+	while not _in_view(pale.global_position + Vector3.UP * 1.4) and t < 60.0:
+		await _wait(0.1)
+		t += 0.1
+	if t < 60.0:
+		_play(sting, -6.0)
+
+
+## Her breathing, close and slow, for as long as she is there.
+func _pale_breathing(pale: Node3D) -> void:
+	if pale_breath == null or pale.has_node(^"Breath"):
+		return
+	var b := AudioStreamPlayer3D.new()
+	b.name = "Breath"
+	b.stream = pale_breath
+	b.bus = &"SFX"
+	b.volume_db = -8.0
+	b.unit_size = 1.2
+	b.pitch_scale = 0.8
+	b.position = Vector3(0, 1.45, 0)
+	pale.add_child(b)
+	b.finished.connect(func() -> void:
+		if pale.visible:
+			b.play())
+	b.play()
+
+
+## Turns her head on her neck (degrees, on top of her standing pose).
+func _pale_head(pale: Node3D, yaw: float) -> void:
+	var bp := pale.find_child("Pose", true, false)
+	if bp == null:
+		return
+	var turns: Dictionary = (bp.get(&"turns") as Dictionary).duplicate()
+	turns["head"] = Vector3(30, yaw, 18)
+	bp.set(&"turns", turns)
 
 
 func _pale_leave() -> void:
@@ -217,13 +256,18 @@ func _pale_leave() -> void:
 		return
 	await _wait(1.5)
 	pale.remove_from_group(&"customer_at_till")
-	pale.rotate_y(PI)  # she turns to go
+	pale.rotate_y(PI)  # she turns to go: her body, not her head, which stays on Haru
+	_pale_head(pale, 180.0)
 	# she is gone the moment Haru is not looking at her
 	var t := 0.0
 	while _in_view(pale.global_position + Vector3.UP) and t < 30.0:
 		await _wait(0.2)
 		t += 0.2
 	pale.visible = false
+	_pale_head(pale, 0.0)
+	var br := pale.get_node_or_null(^"Breath") as AudioStreamPlayer3D
+	if br != null:
+		br.stop()
 	Story.set_flag(&"pale_gone", true)
 
 

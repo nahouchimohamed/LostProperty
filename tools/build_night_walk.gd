@@ -2480,6 +2480,11 @@ const CREEPY := "res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds
 ## Arms down from the T-pose these two models come in (character space, degrees).
 const ARMS_DOWN := {"upper_arm.L": Vector3(0, 0, -84), "upper_arm.R": Vector3(0, 0, 84),
 	"forearm.L": Vector3(0, 0, -4), "forearm.R": Vector3(0, 0, 4), "head": Vector3(12, 0, 0)}
+## The pale customer: arms hanging dead at her sides, the head hung forward and to one side so her
+## face stays mostly in the shadow of her hair. Neck and head come last: night_events turns them towards Haru on top of this.
+const PALE_POSE := {"upper_arm.L": Vector3(0, 0, -86), "upper_arm.R": Vector3(0, 0, 86),
+	"forearm.L": Vector3(0, 0, -4), "forearm.R": Vector3(0, 0, 4),
+	"neck": Vector3(22, 0, 8), "head": Vector3(30, 0, 18)}
 ## The Custodian: standing like a clerk behind a counter, hands folded in front.
 const HANDS_FOLDED := {"upper_arm_l": Vector3(-14, 0, -70), "upper_arm_r": Vector3(-14, 0, 70),
 	"forearm_l": Vector3(-78, -34, 0), "forearm_r": Vector3(-78, 34, 0), "neck": Vector3(10, 0, 0), "head": Vector3(8, 0, 0)}
@@ -2488,7 +2493,7 @@ var night_cfg: Dictionary = {}
 
 
 ## A still figure (vinrax PSX model): sized, tinted, posed by a JHBonePose. Faces +Z of `actor`.
-func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Dictionary, layer: int = 1) -> Node3D:
+func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Dictionary, layer: int = 1, ghost: bool = false) -> Node3D:
 	var m := instance(actor, VX + file, "Model", Vector3.ZERO, 0.0)
 	lvl.set_editable_instance(m, true)
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
@@ -2501,6 +2506,11 @@ func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Di
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 		mat.roughness = 0.95
 		mi.material_override = mat2("m_vx_%s_%s" % [file.get_slice("/", 0), tint.to_html(false)], mat)
+		if ghost:
+			var gm := ShaderMaterial.new()
+			gm.shader = load("res://game/shaders/pale_ghost.gdshader")
+			gm.set_shader_parameter(&"albedo_tex", mat.albedo_texture)
+			mi.material_override = gm
 		mi.layers = layer
 	# the meshes' own boxes ignore the skeleton, so the height comes from the skeleton itself: its highest
 	# bone at rest (the top of the head), through the nodes between the model and the skeleton. Feet are at 0.
@@ -2527,7 +2537,9 @@ func gate(parent: Node, nm: String, show_if: Array, hide_if: Array = []) -> Node
 
 
 ## One security camera: a model on the ceiling and a SubViewport that sees what it sees.
-func cam_feed(r: Node3D, nm: String, at: Vector3, look: Vector3) -> SubViewport:
+## A security camera hanging just under the ceiling (`ceil_y`) at `at` (x, z), filming towards `look`.
+func cam_feed(r: Node3D, nm: String, at: Vector3, look: Vector3, ceil_y: float = 2.69) -> SubViewport:
+	at.y = ceil_y - 0.12  # the lens, just below the model's mount
 	var vp := SubViewport.new()
 	vp.size = Vector2i(640, 360)
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -2538,7 +2550,7 @@ func cam_feed(r: Node3D, nm: String, at: Vector3, look: Vector3) -> SubViewport:
 	cam.set_cull_mask_value(19, false)  # the pale customer is not on camera
 	cam.set_cull_mask_value(18, false)  # nor are the cameras themselves
 	cam.look_at_from_position(at, look, Vector3.UP)
-	cam_only_for_eyes(fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", nm + "Model", at + Vector3(0, 0.12, 0), 0.26,
+	cam_only_for_eyes(fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", nm + "Model", Vector3(at.x, ceil_y - 0.165, at.z), 0.26,
 		rad_to_deg(atan2(look.x - at.x, look.z - at.z)) + 180.0, -1))
 	return vp
 
@@ -2556,7 +2568,7 @@ func _night_store(people: Dictionary) -> void:
 	# --- the pale customer (night 2): just there at the till, then not
 	var pale := node3d(lvl.get_node("People"), "PaleWoman", Vector3(4.92, 0, -23.92), -90.0)
 	# on render layer 19 only: Haru sees her, the security cameras do not
-	vx_figure(pale, "secretary_psx/scene.gltf", 1.6, Color(0.74, 0.76, 0.8), ARMS_DOWN, 1 << 18)
+	vx_figure(pale, "secretary_psx/scene.gltf", 1.63, Color(0.74, 0.76, 0.8), PALE_POSE, 1 << 18, true)
 	_marker(markers, "PaleSpot", Vector3(4.92, 0, -23.92), -90.0)
 	# the late items, on the counter once tagged
 	var g1 := gate(n, "Umbrella", ["late1_tagged"])
@@ -2572,7 +2584,7 @@ func _night_store(people: Dictionary) -> void:
 	var r := lvl.find_child("StaffRoom", true, false) as Node3D
 	var f0 := cam_feed(r, "CamFeed0", Vector3(9.6, 2.55, -23.05), Vector3(5.4, 0.6, -27.2))
 	var f1 := cam_feed(r, "CamFeed1", Vector3(6.1, 2.55, -24.9), Vector3(6.1, 0.8, -30.6))
-	var f2 := cam_feed(r, "CamFeed2", Vector3(4.2, 2.42, -32.35), Vector3(9.78, 1.1, -33.9))
+	var f2 := cam_feed(r, "CamFeed2", Vector3(4.2, 2.42, -32.35), Vector3(9.78, 1.1, -33.9), 2.55)  # the back corridor's lower ceiling
 	var fig := node3d(lvl.get_node("People"), "CamFigure", Vector3(6.1, 0, -28.6), 0.0)
 	vx_figure(fig, "secretary_psx/scene.gltf", 1.62, Color(0.3, 0.3, 0.34), ARMS_DOWN, 1 << 19)
 	_marker(markers, "FigAisle", Vector3(6.1, 0, -28.6), 0.0)
@@ -2771,7 +2783,7 @@ func _night_systems(player: Node, hud: Node, menus: Node) -> void:
 		"room_bulb_path": rel.call(c["bulb"]), "room_phone_path": rel.call(c["room_phone"]),
 		"scare_hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"), "sting": load(CREEPY + "EVENT SOUNDS 2.wav"),
 		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "rattle_sound": load(CREEPY + "knock door.wav"),
-		"power_down": load(CREEPY + "EVENT SOUNDS 4.wav"), "bulb_buzz": load(CREEPY + "EVENT SOUNDS 3.wav"),
+		"pale_breath": load(CREEPY + "sleeping breathe.wav"), "power_down": load(CREEPY + "EVENT SOUNDS 4.wav"), "bulb_buzz": load(CREEPY + "EVENT SOUNDS 3.wav"),
 		"pen_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")}
 	for k: String in cfg:
 		setp(ev, k, cfg[k])
