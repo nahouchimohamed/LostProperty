@@ -1630,7 +1630,7 @@ const TV_GLASS := Vector3(0.79, 0.575, 0.624)
 ## The security monitor on the desk shows the shop floor, live, from the camera in the corner by the door.
 func _cctv(r: Node3D, tv: Node3D) -> void:
 	var cam_at := Vector3(ST_X1 - 0.3, 2.45, ST_Z1 - 0.3)
-	var cam_model := fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", "SecurityCamera", cam_at + Vector3(0, -0.2, 0), 0.28, 225.0, -1)
+	var cam_model := fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", "SecurityCamera", cam_at + Vector3(0, -0.2, 0), 0.28, rad_to_deg(atan2(6.5 - cam_at.x, -27.0 - cam_at.z)), -1)  # the lens on the shop floor
 	cam_only_for_eyes(cam_model)
 	var vp := SubViewport.new()
 	vp.size = Vector2i(320, 240)
@@ -2481,9 +2481,9 @@ const CREEPY := "res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds
 const ARMS_DOWN := {"upper_arm.L": Vector3(0, 0, -84), "upper_arm.R": Vector3(0, 0, 84),
 	"forearm.L": Vector3(0, 0, -4), "forearm.R": Vector3(0, 0, 4), "head": Vector3(12, 0, 0)}
 ## The pale customer: arms hanging dead at her sides, the head hung forward and to one side so her
-## face stays mostly in the shadow of her hair. Neck and head come last: night_events turns them towards Haru on top of this.
-const PALE_POSE := {"upper_arm.L": Vector3(0, 0, -86), "upper_arm.R": Vector3(0, 0, 86),
-	"forearm.L": Vector3(0, 0, -4), "forearm.R": Vector3(0, 0, 4),
+## face stays mostly in the shadow of her hair (her blood is in game/shaders/pale_ghost.gdshader). Neck and head come last: night_events turns them towards Haru on top of this.
+const PALE_POSE := {"upper_arm.L": Vector3(0, 0, -44), "upper_arm.R": Vector3(0, 0, 44),
+	"forearm.L": Vector3(0, 0, -3), "forearm.R": Vector3(0, 0, 3),
 	"neck": Vector3(22, 0, 8), "head": Vector3(30, 0, 18)}
 ## The Custodian: standing like a clerk behind a counter, hands folded in front.
 const HANDS_FOLDED := {"upper_arm_l": Vector3(-14, 0, -70), "upper_arm_r": Vector3(-14, 0, 70),
@@ -2510,6 +2510,7 @@ func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Di
 			var gm := ShaderMaterial.new()
 			gm.shader = load("res://game/shaders/pale_ghost.gdshader")
 			gm.set_shader_parameter(&"albedo_tex", mat.albedo_texture)
+			gm.set_shader_parameter(&"height", height)
 			mi.material_override = gm
 		mi.layers = layer
 	# the meshes' own boxes ignore the skeleton, so the height comes from the skeleton itself: its highest
@@ -2551,7 +2552,7 @@ func cam_feed(r: Node3D, nm: String, at: Vector3, look: Vector3, ceil_y: float =
 	cam.set_cull_mask_value(18, false)  # nor are the cameras themselves
 	cam.look_at_from_position(at, look, Vector3.UP)
 	cam_only_for_eyes(fit(lvl.get_node("YoakeMart"), PH + "security_camera_01/security_camera_01.gltf", nm + "Model", Vector3(at.x, ceil_y - 0.165, at.z), 0.26,
-		rad_to_deg(atan2(look.x - at.x, look.z - at.z)) + 180.0, -1))
+		rad_to_deg(atan2(look.x - at.x, look.z - at.z)), -1))  # the lens points where it films
 	return vp
 
 

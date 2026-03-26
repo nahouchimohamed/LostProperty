@@ -3,6 +3,7 @@ extends Node
 ##   Ctrl+1 .. Ctrl+5   start that night at home (fresh run)
 ##   F12                skip the walk: go straight into the konbini, same night
 ##   Ctrl+T             back to the title screen
+##   Ctrl+P             night 2: stand behind the till, the pale customer comes (also: -- --dev-pale)
 
 
 func _ready() -> void:
@@ -11,6 +12,9 @@ func _ready() -> void:
 				func() -> void: _go(func() -> void: LPGame.start_night(get_tree(), n)), true)
 	DevTools.add_command(KEY_F12, "skip to inside the konbini (this night)", _to_shop)
 	DevTools.add_command(KEY_T, "title screen", func() -> void: _go(func() -> void: get_tree().change_scene_to_file(LPGame.TITLE)), true)
+	DevTools.add_command(KEY_P, "night 2: the pale customer at the till", _pale_now, true)
+	if DevTools.enabled() and "--dev-pale" in OS.get_cmdline_user_args():
+		_pale_now.call_deferred()
 
 
 func _go(change: Callable) -> void:
@@ -27,3 +31,22 @@ func _to_shop() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	DevLaunch.place_player("Shot_Aisle")
+
+
+## Night 2, clocked in, standing behind the till with her back to the counter: turn round and she is there.
+func _pale_now() -> void:
+	Story.new_game()
+	Story.set_flag(&"run_night", 2)
+	_go(func() -> void: get_tree().change_scene_to_file(LPGame.NIGHT_WALK))
+	await get_tree().scene_changed
+	for i in 3:
+		await get_tree().process_frame
+	for f: StringName in [&"arrived", &"can_clock", &"clocked_in"]:
+		Story.set_flag(f, true)
+	DevLaunch.place_player("ClerkCounter")
+	var p := get_tree().get_first_node_in_group(&"player") as Node3D
+	if p != null:
+		p.global_rotation.y = PI * 0.5  # facing the back table, away from the counter
+	await get_tree().create_timer(1.0).timeout
+	EventBus.event.emit(&"pale_arrive", {})
+	DevTools.show_toast("the pale customer: turn round to the counter")
