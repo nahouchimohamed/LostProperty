@@ -245,7 +245,7 @@ func _pale_head(pale: Node3D, yaw: float) -> void:
 	if bp == null:
 		return
 	var turns: Dictionary = (bp.get(&"turns") as Dictionary).duplicate()
-	turns["head"] = Vector3(30, yaw, 18)
+	turns["head"] = Vector3(12, yaw, 9)
 	bp.set(&"turns", turns)
 
 

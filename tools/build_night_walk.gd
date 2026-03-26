@@ -2480,11 +2480,11 @@ const CREEPY := "res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds
 ## Arms down from the T-pose these two models come in (character space, degrees).
 const ARMS_DOWN := {"upper_arm.L": Vector3(0, 0, -84), "upper_arm.R": Vector3(0, 0, 84),
 	"forearm.L": Vector3(0, 0, -4), "forearm.R": Vector3(0, 0, 4), "head": Vector3(12, 0, 0)}
-## The pale customer: arms hanging dead at her sides, the head hung forward and to one side so her
-## face stays mostly in the shadow of her hair (her blood is in game/shaders/pale_ghost.gdshader). Neck and head come last: night_events turns them towards Haru on top of this.
+## The pale customer: an ordinary woman standing too still, arms at her sides, head a little down and
+## tilted, eyes on the counter (her pallor and the trickle of blood: game/shaders/pale_ghost.gdshader). Neck and head come last: night_events turns them towards Haru on top of this.
 const PALE_POSE := {"upper_arm.L": Vector3(0, 0, -44), "upper_arm.R": Vector3(0, 0, 44),
 	"forearm.L": Vector3(0, 0, -3), "forearm.R": Vector3(0, 0, 3),
-	"neck": Vector3(22, 0, 8), "head": Vector3(30, 0, 18)}
+	"neck": Vector3(8, 0, 4), "head": Vector3(12, 0, 9)}
 ## The Custodian: standing like a clerk behind a counter, hands folded in front.
 const HANDS_FOLDED := {"upper_arm_l": Vector3(-14, 0, -70), "upper_arm_r": Vector3(-14, 0, 70),
 	"forearm_l": Vector3(-78, -34, 0), "forearm_r": Vector3(-78, 34, 0), "neck": Vector3(10, 0, 0), "head": Vector3(8, 0, 0)}
