@@ -14,6 +14,13 @@ uniform float eye_y = 1.488;
 uniform float eye_dx = 0.036;
 // the middle of her face sits a little to one side of her body (her head is tilted)
 uniform float eye_cx = -0.024;
+// 1 while her head is turned round on her shoulders (she is walking away, still looking at you)
+uniform float head_back = 0.0;
+// the way her face points, in the mesh's own axes (the model is stored lying down: its forward is not +Z)
+uniform vec3 fwd_axis = vec3(0.0, -1.0, 0.0);
+// where her eyes are then (the head sits differently when turned)
+uniform float back_eye_y = 1.537;
+uniform float back_eye_cx = 0.0;
 uniform vec2 socket_size = vec2(0.016, 0.0095);
 
 varying vec3 wpos;
@@ -45,15 +52,21 @@ void fragment() {
 
 	float h = wpos.y / height;
 	float r = length(wpos.xz - NODE_POSITION_WORLD.xz);
-	float front = step(0.0, lpos.z);
-	float ex = abs(lpos.x - eye_cx) - eye_dx;          // across, from the nearer eye
-	float ey = wpos.y - eye_y;                // up, from the eyes
+	// her face's own axes: turned round with her head when head_back is set
+	vec2 fl = vec2(lpos.x, dot(lpos, fwd_axis));  // (across, forward)
+	vec2 fxz = mix(fl, -fl, step(0.5, head_back) * step(0.78, h));
+	float front = step(0.0, fxz.y);
+	float hb = step(0.5, head_back);
+	float cx = mix(eye_cx, back_eye_cx, hb);
+	float eyy = mix(eye_y, back_eye_y, hb);
+	float ex = abs(fxz.x - cx) - eye_dx;          // across, from the nearer eye
+	float ey = wpos.y - eyy;                // up, from the eyes
 	float e = length(vec2(ex / socket_size.x, ey / socket_size.y));
 	float socket = (1.0 - smoothstep(0.75, 1.0, e)) * front;
 	float rim = (1.0 - smoothstep(1.0, 1.6, e)) * front;
 	// a line of blood from each socket down the cheek, wavering, longer on one side
-	float wav = 0.006 * (vnoise(vec2(wpos.y * 30.0, sign(lpos.x - eye_cx))) - 0.5);
-	float run = mix(0.05, 0.09, step(eye_cx, lpos.x));
+	float wav = 0.006 * (vnoise(vec2(wpos.y * 30.0, sign(fxz.x - cx))) - 0.5);
+	float run = mix(0.05, 0.09, step(cx, fxz.x));
 	float w = mix(0.0018, 0.0032, clamp(-ey / run, 0.0, 1.0));
 	float trickle = (1.0 - smoothstep(w, w * 1.6, abs(ex + wav))) * front * step(-run, ey) * step(ey, 0.0);
 	// fingertips: the very ends of her hanging hands
@@ -62,8 +75,27 @@ void fragment() {
 	float drops = step(0.93, vnoise(wpos.xz * 45.0 + wpos.y * 25.0)) * step(0.36, h) * (1.0 - step(0.5, h));
 	float blood = clamp(max(max(trickle, rim), max(fingers, drops)), 0.0, 1.0);
 
+	// clothes and legs: filthy and torn, as if she had been lying somewhere a long time
+	float body = step(0.08, h) * (1.0 - step(0.83, h));
+	float big = vnoise(wpos.xy * 7.0 + wpos.z * 5.0);
+	float fine = vnoise(wpos.xy * 60.0 + wpos.z * 41.0);
+	float grime = body * smoothstep(0.35, 0.75, big * 0.7 + fine * 0.3);
+	float mud = smoothstep(0.32, 0.1, h) * step(0.06, h) * smoothstep(0.3, 0.6, fine + big * 0.4);
+	// rips: ragged holes in the cloth with frayed lighter edges and a scratched wound under some
+	float rn = vnoise(vec2(wpos.x * 14.0 + wpos.z * 11.0, wpos.y * 9.0)) * 0.8 + fine * 0.2;
+	float rip_zone = step(0.38, h) * (1.0 - step(0.8, h));
+	float hole = rip_zone * smoothstep(0.76, 0.8, rn);
+	float fray = rip_zone * smoothstep(0.7, 0.75, rn) * (1.0 - hole);
+	vec3 cloth = skin;
+	cloth = mix(cloth, cloth * vec3(0.55, 0.48, 0.4), grime * 0.8);          // ground-in dirt
+	cloth = mix(cloth, vec3(0.16, 0.12, 0.08), mud * 0.85);                  // dried mud low down
+	cloth = mix(cloth, cloth * 1.35 + vec3(0.05), fray * 0.7);               // torn threads
+	vec3 under = mix(vec3(0.62, 0.55, 0.52), vec3(0.3, 0.03, 0.03), smoothstep(0.85, 0.9, rn));  // skin, scratched
+	cloth = mix(cloth, under * 0.8, hole);
+	vec3 base = mix(skin, cloth, body);
+
 	vec3 red = vec3(0.24, 0.01, 0.015);
-	ALBEDO = mix(mix(skin, red, blood), vec3(0.015, 0.004, 0.004), socket);
-	ROUGHNESS = mix(0.65, 0.3, blood);
+	ALBEDO = mix(mix(base, red, blood), vec3(0.015, 0.004, 0.004), socket);
+	ROUGHNESS = mix(mix(0.65, 0.9, max(grime, mud)), 0.3, blood);
 	SPECULAR = 0.5;
 }

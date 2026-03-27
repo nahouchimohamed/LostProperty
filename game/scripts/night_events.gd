@@ -247,6 +247,11 @@ func _pale_head(pale: Node3D, yaw: float) -> void:
 	var turns: Dictionary = (bp.get(&"turns") as Dictionary).duplicate()
 	turns["head"] = Vector3(12, yaw, 9)
 	bp.set(&"turns", turns)
+	# her face (eyes, blood) is drawn by her material, which has to know the head went round
+	for m: Node in pale.find_children("*", "MeshInstance3D", true, false):
+		var sm := (m as MeshInstance3D).material_override as ShaderMaterial
+		if sm != null:
+			sm.set_shader_parameter(&"head_back", 1.0 if absf(yaw) > 90.0 else 0.0)
 
 
 func _pale_leave() -> void:
