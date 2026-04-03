@@ -98,6 +98,12 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   posed with core JHBonePose, and their mesh boxes ignore the skeleton (height = the box's longest side).
 - Build: `tools\godot.cmd --headless --path . --export-release "Windows Desktop" build/windows/LostProperty.exe`
 
+- Night 5 (user, 23 Dec 2026): the Lost Property door opens on a stair down into a 12x12 maze under the street
+  (`_lost_room` in build_night_walk.gd builds it from a fixed seed; room shell only, props are sourced). The Custodian
+  hunts it with core `JHMazeStalker` (moves only while unseen; catches send Haru back to `MazeStart`, the 3rd catch =
+  handover ending). Three tagged things sit on desks at far dead ends; Kuroda's wall phone rings from the farthest.
+  Jump scares all go through core `JHJumpscare.hit()` (layered loud sounds, flash, FOV punch, shake; Master bus has a
+  limiter). Dev: Ctrl+M / `-- --dev-maze` (top of the stairs), Ctrl+P / `-- --dev-pale`.
 - Dev keys (debug runs, or a release build with `-- --dev-tools`): core autoload DevTools
   (`addons/jhorror_core/debug/dev_tools.gd`: F1 list, F6 finish target/mini-game, F7 next job, F8 speed, F10 fast
   walk, F11 fly, PgUp/PgDn clock) + game keys in `game/scripts/lp_dev_commands.gd` (Ctrl+1-5 nights, F12 shop).

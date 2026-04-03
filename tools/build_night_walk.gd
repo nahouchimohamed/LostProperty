@@ -410,15 +410,23 @@ func _mats2() -> void:
 
 func _ground_and_bounds() -> void:
 	var g := node3d(lvl, "Ground")
-	# one flat walking surface under everything; kerbs and pavements are only visual
-	var mi := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(160, 160)
-	mi.mesh = pm
-	mi.material_override = m2["ground"]
-	mi.position = Vector3(0, -0.012, 0)
-	add(g, mi, "GroundPlane")
-	box_body(g, "GroundBody", Vector3(0, -0.5, 0), Vector3(160, 1.0, 160), L_WALL)
+	# one flat walking surface under everything; kerbs and pavements are only visual. It has a hole
+	# where the stairs behind the Lost Property door go down (and it is thin, clear of the maze below).
+	var hole := Rect2(Vector2(-1.12, -38.52), Vector2(3.23, 6.34))  # x, z of the stairwell
+	var parts := [Rect2(Vector2(-80, -80), Vector2(160, hole.position.y + 80)),  # north of it
+		Rect2(Vector2(-80, hole.end.y), Vector2(160, 80 - hole.end.y)),  # south of it
+		Rect2(Vector2(-80, hole.position.y), Vector2(hole.position.x + 80, hole.size.y)),  # west
+		Rect2(Vector2(hole.end.x, hole.position.y), Vector2(80 - hole.end.x, hole.size.y))]  # east
+	for i in parts.size():
+		var r: Rect2 = parts[i]
+		var mi := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = r.size
+		mi.mesh = pm
+		mi.material_override = m2["ground"]
+		mi.position = Vector3(r.get_center().x, -0.012, r.get_center().y)
+		add(g, mi, "GroundPlane" if i == 0 else "GroundPlane%d" % i)
+		box_body(g, "GroundBody" if i == 0 else "GroundBody%d" % i, Vector3(r.get_center().x, -0.15, r.get_center().y), Vector3(r.size.x, 0.3, r.size.y), L_WALL)
 	# keep the player on the route: yard, side street, main road, shop front
 	var b := node3d(lvl, "Bounds")
 	# Inside, buildings, walls and poles are solid with their own shape (walk_collision). Around the
@@ -1969,6 +1977,7 @@ func _lights_and_env() -> void:
 	moon.light_energy = 0.12
 	moon.rotation_degrees = Vector3(-50, 35, 0)
 	moon.shadow_enabled = false
+	moon.light_cull_mask = 0xFFFFF & ~MAZE_LAYER  # not under the street
 	add(l, moon, "Moon")
 	# corridor lamps outside each upper-floor door; the one by Haru's door hums and flickers
 	for i in 4:
@@ -2461,6 +2470,7 @@ func _systems2(people: Dictionary) -> void:
 	level_cfg["lost_door_marker"] = lvl.get_path_to(markers.get_node("LostDoorLook"))
 	level_cfg["scare_sound"] = load(PSX + "Creepy Events Sounds/scary impact.wav")
 	level_cfg["scare_hit"] = load("res://game/assets/itch/threshold/HIT/HIT_06.wav")
+	level_cfg["shriek"] = load("res://game/assets/itch/threshold/STING/STING_08.wav")
 	level_cfg["breath_sound"] = load(PSX + "Creepy Events Sounds/strong breathe person.wav")
 	level_cfg["ring_sound"] = fs("384487_phone_vibrating")
 	level_cfg["phone_model"] = load(PP + "cell_phone/cell_phone.glb")
@@ -2635,31 +2645,314 @@ func _night_store(people: Dictionary) -> void:
 	_night_extras()
 
 
-## The Lost Property room behind the rusty door: a narrow storeroom of shelves full of forgotten things,
-## one bulb on a chain, an old phone on the wall, and at the far end a counter with three tagged things.
-func _lost_room(n: Node3D, ld: float) -> void:
+## Night 5: behind the open Lost Property door a narrow concrete stair goes down, a long way down, into
+## a maze of old tiled corridors under the street: the lost things nobody came back for, dead ends, bulbs
+## on chains, notes Aoi left, and the three tagged things at the far ends. The Custodian walks it, but
+## only while Haru is not looking (game/scripts: JHMazeStalker).
+const MZ_O := Vector3(-11.6, -3.2, -38.4)  # the maze's north-west corner, at its floor
+const MZ_CELL := 2.2
+const MZ_N := 12
+const MZ_IN := 5  # the stairs come down into this column of the first row
+const MZ_H := 2.5
+const MZ_T := 0.16  # wall thickness
+const MZ_DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]  # north (+z), east, south (-z), west
+const MAZE_LAYER := 1 << 9  # the moon does not light anything on this layer
+
+
+func mz_centre(c: Vector2i) -> Vector3:
+	return Vector3(MZ_O.x + (c.x + 0.5) * MZ_CELL, MZ_O.y, MZ_O.z - (c.y + 0.5) * MZ_CELL)
+
+
+func mz_open(open: PackedByteArray, c: Vector2i, d: int) -> bool:
+	return (open[c.y * MZ_N + c.x] & (1 << d)) != 0
+
+
+func _maze_grid() -> PackedByteArray:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5150
+	var open := PackedByteArray()
+	open.resize(MZ_N * MZ_N)
+	var inside := func(c: Vector2i) -> bool: return c.x >= 0 and c.y >= 0 and c.x < MZ_N and c.y < MZ_N
+	var seen := {Vector2i(MZ_IN, 0): true}
+	var stack: Array[Vector2i] = [Vector2i(MZ_IN, 0)]
+	while not stack.is_empty():
+		var c: Vector2i = stack.back()
+		var nb: Array[int] = []
+		for d in 4:
+			var o: Vector2i = c + MZ_DIRS[d]
+			if inside.call(o) and not seen.has(o):
+				nb.append(d)
+		if nb.is_empty():
+			stack.pop_back()
+			continue
+		var d: int = nb[rng.randi() % nb.size()]
+		var o: Vector2i = c + MZ_DIRS[d]
+		open[c.y * MZ_N + c.x] |= 1 << d
+		open[o.y * MZ_N + o.x] |= 1 << ((d + 2) % 4)
+		seen[o] = true
+		stack.append(o)
+	# knock through some more walls, so there is more than one way round it (and away from it)
+	var extra := 0
+	while extra < 16:
+		var c := Vector2i(rng.randi_range(0, MZ_N - 1), rng.randi_range(1, MZ_N - 1))
+		var d := rng.randi() % 4
+		var o: Vector2i = c + MZ_DIRS[d]
+		if not inside.call(o) or o.y == 0 or mz_open(open, c, d):
+			continue
+		open[c.y * MZ_N + c.x] |= 1 << d
+		open[o.y * MZ_N + o.x] |= 1 << ((d + 2) % 4)
+		extra += 1
+	return open
+
+
+## Steps from the entrance to every cell.
+func _maze_dist(open: PackedByteArray, from: Vector2i) -> Dictionary:
+	var dist := {from: 0}
+	var q: Array[Vector2i] = [from]
+	while not q.is_empty():
+		var c: Vector2i = q.pop_front()
+		for d in 4:
+			if mz_open(open, c, d):
+				var o: Vector2i = c + MZ_DIRS[d]
+				if o.x >= 0 and o.y >= 0 and o.x < MZ_N and o.y < MZ_N and not dist.has(o):
+					dist[o] = int(dist[c]) + 1
+					q.append(o)
+	return dist
+
+
+## A wall run (room shell) between two points on the floor plan.
+func _mz_wall(parent: Node3D, nm: String, a: Vector2, b: Vector2, m: Material) -> void:
+	var lo := Vector3(minf(a.x, b.x) - MZ_T * 0.5, MZ_O.y, minf(a.y, b.y) - MZ_T * 0.5)
+	var hi := Vector3(maxf(a.x, b.x) + MZ_T * 0.5, MZ_O.y + MZ_H, maxf(a.y, b.y) + MZ_T * 0.5)
+	slab(parent, nm, lo, hi, m)
+
+
+func _lost_room(n: Node3D, _ld: float) -> void:
 	var rm := node3d(n, "LostRoom")
-	# behind the door the room runs south between the next-door house and its neighbour (the street model's
-	# buildings stand at x < -1.15 and z > -32.4); the door is in its north-east corner
+	var mz := node3d(rm, "Maze")
+	var tiles := pbr2("m_maze_tiles", PH + "long_white_tiles/", "long_white_tiles", 0.55, Color(0.62, 0.6, 0.52), 0.9)
+	var grime := pbr2("m_maze_plaster", "res://game/assets/ambientcg/PaintedPlaster017/", "PaintedPlaster017", 0.5, Color(0.45, 0.44, 0.4))
+	var floor_m: Material = m2["concrete"]
+	var ceil_m: Material = m2["concrete_dark"]
+	# --- the landing behind the door, and the stair down (the room's footprint: x -1..1.99, z -38.4..-32.3)
 	var x0 := -1.0
 	var x1 := ST_X0 - 0.12
-	var z0 := -38.4
-	var z1 := -32.3
-	var h := 2.4
-	var wmat: Material = m2["corridor_wall"]
-	slab(rm, "Floor", Vector3(x0, -0.01, z0), Vector3(x1, 0.012, z1), m2["concrete"], false)
-	slab(rm, "FloorCol", Vector3(x0, -0.3, z0), Vector3(x1, -0.01, z1), m2["concrete"])
-	slab(rm, "Ceiling", Vector3(x0, h, z0), Vector3(x1, h + 0.05, z1), wmat, false)
-	slab(rm, "Roof", Vector3(x0 - 0.12, SHOP_H, z0 - 0.12), Vector3(x1, SHOP_H + 0.2, z1 + 0.12), m2["frame"])
-	slab(rm, "WallW", Vector3(x0 - 0.12, 0, z0 - 0.12), Vector3(x0, SHOP_H, z1 + 0.12), wmat)
-	slab(rm, "WallN", Vector3(x0, 0, z1), Vector3(x1, SHOP_H, z1 + 0.12), wmat)
-	slab(rm, "WallS", Vector3(x0, 0, z0 - 0.12), Vector3(x1 + 0.12, SHOP_H, z0), wmat)
-	slab(rm, "WallE", Vector3(x1, 0, z0), Vector3(x1 + 0.12, SHOP_H, BACK_Z - 0.12), wmat)
-	# a fence post of the yard next door would stand inside the room
+	var zl := -34.3  # the landing ends here and the steps begin
+	var zb := MZ_O.z  # the foot of the stair, where the maze begins
+	var sx0 := MZ_O.x + MZ_IN * MZ_CELL + MZ_T * 0.5  # the stair is as wide as a maze corridor
+	var sx1 := sx0 + MZ_CELL - MZ_T
+	var top := 2.4
+	slab(rm, "Landing", Vector3(x0, -0.3, zl), Vector3(x1, 0.0, -32.3), floor_m)
+	slab(rm, "Ceiling", Vector3(x0, top, zl - 0.3), Vector3(x1, top + 0.05, -32.3), ceil_m, false)
+	slab(rm, "Roof", Vector3(x0 - 0.12, SHOP_H, zb - 0.24), Vector3(x1, SHOP_H + 0.2, -32.18), m2["frame"])
+	slab(rm, "WallW", Vector3(x0 - 0.12, 0, zl), Vector3(x0, SHOP_H, -32.18), grime)
+	slab(rm, "WallN", Vector3(x0, 0, -32.3), Vector3(x1, SHOP_H, -32.18), grime)
+	slab(rm, "WallE", Vector3(x1, 0, zl), Vector3(x1 + 0.12, SHOP_H, BACK_Z - 0.12), grime)
+	# the stairwell's own walls go all the way down
+	slab(rm, "StairWallW", Vector3(x0 - 0.12, MZ_O.y, zb), Vector3(sx0, top, zl), grime)
+	slab(rm, "StairWallE", Vector3(sx1, MZ_O.y, zb), Vector3(x1 + 0.12, top, zl), grime)
 	var post := lvl.get_node("Street").find_child("Object_1133", true, false) as Node3D
 	if post != null:
 		post.visible = false
-	# steel shelves down both long walls, crowded with things nobody came back for
+	var steps := 16
+	var run := (zl - zb) / steps
+	var rise := -MZ_O.y / (steps + 1)
+	var edge := flat2("m_step_edge", Color(0.78, 0.64, 0.22), 0.7)  # worn yellow anti-slip strips
+	for i in steps:
+		var ztop := zl - i * run
+		var sy := -rise * (i + 1)
+		slab(rm, "Step%02d" % i, Vector3(sx0, MZ_O.y, ztop - run), Vector3(sx1, sy, ztop), floor_m, false)
+		# a worn metal edge on each step, so the steps read from the top
+		slab(rm, "Nosing%02d" % i, Vector3(sx0 + 0.05, sy - 0.04, ztop - run - 0.015), Vector3(sx1 - 0.05, sy + 0.012, ztop - run + 0.09), edge, false)
+		# the ceiling steps down with the stairs (low, close overhead), so the way down shows from the landing
+		var cy := minf(sy + 2.75, top)
+		slab(rm, "StairCeil%02d" % i, Vector3(sx0, cy, ztop - run - 0.01), Vector3(sx1, cy + 0.12, ztop + 0.01), ceil_m, false)
+		if i < steps - 1:
+			slab(rm, "StairCeilStep%02d" % i, Vector3(sx0, cy - rise, ztop - run - 0.01), Vector3(sx1, cy, ztop - run + 0.02), ceil_m, false)
+	# one smooth slope under the steps to walk on
+	var ramp := StaticBody3D.new()
+	ramp.collision_layer = L_WALL
+	ramp.collision_mask = 0
+	var ramp_len := Vector2(zl - zb, -MZ_O.y).length()
+	ramp.position = Vector3((sx0 + sx1) * 0.5, MZ_O.y * 0.5 - 0.07, (zl + zb) * 0.5)
+	ramp.rotation.x = -atan2(-MZ_O.y, zl - zb)
+	var rcs := CollisionShape3D.new()
+	var rbs := BoxShape3D.new()
+	rbs.size = Vector3(sx1 - sx0, 0.1, ramp_len)
+	rcs.shape = rbs
+	rcs.name = "Shape"
+	ramp.add_child(rcs)
+	add(rm, ramp, "StairRamp")
+	# a bare bulb halfway down, and one at the bottom that is nearly dead
+	var b1i := 5  # a bulb over the sixth step
+	var b1y := minf(-rise * (b1i + 1) + 2.75, top)
+	var b1 := omni2(rm, "StairBulb", Vector3((sx0 + sx1) * 0.5, b1y - 0.35, zl - (b1i + 0.5) * run), Color(1.0, 0.75, 0.48), 1.4, 6.0)
+	var b2 := omni2(rm, "StairFootBulb", Vector3((sx0 + sx1) * 0.5, MZ_O.y + MZ_H - 0.35, zb - 0.7), Color(1.0, 0.72, 0.45), 0.8, 4.5)
+	fit(rm, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "StairFootSocket", Vector3(b2.position.x, MZ_O.y + MZ_H - 0.14, b2.position.z), 0.12, 0.0, 1)
+	omni2(rm, "LandingGlow", Vector3((x0 + x1) * 0.5, 2.1, -33.3), Color(0.85, 1.0, 0.85), 0.5, 3.5)
+	fit(rm, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "StairSocket", Vector3(b1.position.x, b1y - 0.14, b1.position.z), 0.12, 0.0, 1)
+	zone2(rm, "lost_room", Vector3(x0, -3.5, zb), Vector3(x1, 3.0, -33.75))
+
+	# --- the maze
+	var open := _maze_grid()
+	var w := MZ_N * MZ_CELL
+	slab(mz, "Floor", Vector3(MZ_O.x, MZ_O.y - 0.3, MZ_O.z - w), Vector3(MZ_O.x + w, MZ_O.y, MZ_O.z), floor_m)
+	slab(mz, "Ceiling", Vector3(MZ_O.x, MZ_O.y + MZ_H, MZ_O.z - w), Vector3(MZ_O.x + w, MZ_O.y + MZ_H + 0.2, MZ_O.z), ceil_m)
+	var k := 0
+	# walls along each row line (east-west), joined into runs
+	for r in MZ_N + 1:
+		var z := MZ_O.z - r * MZ_CELL
+		var run_start := -1
+		for c in MZ_N + 1:
+			var closed := false
+			if c < MZ_N:
+				if r == MZ_N:
+					closed = true
+				elif r == 0:
+					closed = c != MZ_IN
+				else:
+					closed = not mz_open(open, Vector2i(c, r), 0)
+			if closed and run_start < 0:
+				run_start = c
+			elif not closed and run_start >= 0:
+				_mz_wall(mz, "WallH%d" % k, Vector2(MZ_O.x + run_start * MZ_CELL, z), Vector2(MZ_O.x + c * MZ_CELL, z), tiles)
+				k += 1
+				run_start = -1
+	# and along each column line (north-south)
+	for c in MZ_N + 1:
+		var x := MZ_O.x + c * MZ_CELL
+		var run_start := -1
+		for r in MZ_N + 1:
+			var closed := false
+			if r < MZ_N:
+				closed = c == 0 or c == MZ_N or not mz_open(open, Vector2i(c, r), 3)
+			if closed and run_start < 0:
+				run_start = r
+			elif not closed and run_start >= 0:
+				_mz_wall(mz, "WallV%d" % k, Vector2(x, MZ_O.z - run_start * MZ_CELL), Vector2(x, MZ_O.z - r * MZ_CELL), tiles)
+				k += 1
+				run_start = -1
+	# --- where things are: the three tagged things at the far dead ends, the phone at the farthest
+	var entry := Vector2i(MZ_IN, 0)
+	var dist := _maze_dist(open, entry)
+	var ends: Array[Vector2i] = []
+	for cc: Vector2i in dist:
+		var exits := 0
+		for d in 4:
+			if mz_open(open, cc, d):
+				exits += 1
+		if exits == 1 and cc != entry:
+			ends.append(cc)
+	ends.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return int(dist[a]) > int(dist[b]))
+	var picked: Array[Vector2i] = []
+	for cc: Vector2i in ends:
+		var ok := true
+		for p: Vector2i in picked:
+			if absi(p.x - cc.x) + absi(p.y - cc.y) < 6:
+				ok = false
+		if ok:
+			picked.append(cc)
+		if picked.size() == 3:
+			break
+	# the farthest is Mr. Kuroda's (with the ringing phone); then Aoi's umbrella; then the cat's bowl
+	var tag_cells := {"kuroda": picked[0], "aoi": picked[1], "cat": picked[2]}
+	var used := {entry: true}
+	for cc: Vector2i in picked:
+		used[cc] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4049
+	var items := {"cat": [PP + "pet_bowl/pet_bowl.glb", 0.16, 1], "aoi": [PP + "closed_umbrella/closed_umbrella.glb", 0.7, 1],
+		"kuroda": [PP + "id_card/id_card.glb", 0.09, -1]}
+	var lights: Array[Node] = []
+	for id: String in tag_cells:
+		var cc: Vector2i = tag_cells[id]
+		var face_d := 0
+		for d in 4:
+			if mz_open(open, cc, d):
+				face_d = d
+		# the desk stands against the dead end's back wall, facing the way in
+		var back_d := (face_d + 2) % 4
+		var cen := mz_centre(cc)
+		var dv := Vector3(MZ_DIRS[back_d].x, 0, -MZ_DIRS[back_d].y)
+		var yaw := rad_to_deg(atan2(-dv.x, -dv.z))  # the desk's front looks back along the corridor
+		var desk_at := cen + dv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.42)
+		var desk := fit(mz, PH + "metal_office_desk/metal_office_desk.gltf", "Desk_" + id, desk_at, 0.76, yaw + 180.0, 1)
+		walk_collision(mz, "DeskBody_" + id, desk, 0.05, 0.7)
+		var db := aabb_of(desk)
+		var dtop := db.end.y
+		var at := Vector3(db.get_center().x, dtop, db.get_center().z) - dv * 0.05
+		var g := gate(mz, "Tag_" + id, ["night_5", "room_entered"], ["secret_path"])
+		var it: Array = items[id]
+		if id == "aoi":
+			# laid down along the desk, not stood on end (fit() turns it first, then sits it on the desk)
+			fit(g, it[0], "Thing", at, 0.85, yaw + 90.0, -1, null, "", Vector3(0, 0, 90))
+		else:
+			fit(g, it[0], "Thing", at, it[1], yaw, it[2])
+		var tag_at := at - dv * 0.2 + Vector3(0, 0.003, 0)
+		var blank := gate(g, "Blank", [], ["name_%s_done" % id])
+		var t1 := note(blank, "Tag", tag_at, yaw, Vector2(0.08, 0.12), StringName("room_tag_blank"), 14, 0.0)
+		t1.rotation_degrees.x = -90.0
+		var done := gate(g, "Written", ["name_%s_done" % id])
+		var t2 := note(done, "Tag", tag_at, yaw, Vector2(0.08, 0.12), StringName("room_tag_written"), 14, 0.0)
+		t2.rotation_degrees.x = -90.0
+		var u := use_body(it_root, "TagUse_" + id, at + Vector3(0, 0.1, 0) - dv * 0.1, Vector3(0.6, 0.4, 0.6))
+		interact(u, "Write", {"prompt_key": StringName("prompt_tag_%s" % id), "require_flags": PackedStringArray(["night_5", "room_entered"]),
+			"forbid_flags": PackedStringArray(["name_%s_done" % id, "secret_path", "ending"]), "emit_event": StringName("name_tag:%s" % id)})
+		_marker(markers, "TagStand_" + id, at - dv * 0.95 - Vector3(0, at.y - MZ_O.y, 0), yaw)
+		# a weak bulb over each desk
+		lights.append(omni2(mz, "TagBulb_" + id, cen + Vector3(0, MZ_H - 0.35, 0), Color(1.0, 0.72, 0.45), 0.55, 3.2))
+		fit(mz, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "TagSocket_" + id, cen + Vector3(0, MZ_H - 0.02 - 0.12, 0), 0.12, 0.0, 1)
+	# Mr. Kuroda's old phone on the wall by his desk rings through the whole maze
+	var kc: Vector2i = tag_cells["kuroda"]
+	var kface := 0
+	for d in 4:
+		if mz_open(open, kc, d):
+			kface = d
+	var side_d := (kface + 1) % 4
+	if mz_open(open, kc, side_d):
+		side_d = (kface + 3) % 4
+	var sv := Vector3(MZ_DIRS[side_d].x, 0, -MZ_DIRS[side_d].y)
+	var ph_at := mz_centre(kc) + sv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.02) + Vector3(0, 1.25, 0)
+	var phone := fit(mz, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "WallPhone", ph_at, 0.5,
+		rad_to_deg(atan2(sv.x, sv.z)), 1)
+	var pr := AudioStreamPlayer3D.new()
+	pr.stream = load(OBJ + "CALLING PHONE SFX.wav")
+	pr.bus = &"SFX"
+	pr.unit_size = 9.0
+	pr.max_distance = 40.0
+	pr.volume_db = 4.0
+	pr.position = aabb_of(phone).get_center()
+	add(mz, pr, "PhoneRing")
+	# Aoi's notes, taped to the walls on the way in
+	var notes := ["maze_note_1", "maze_note_2", "maze_note_3"]
+	var note_cells: Array[Vector2i] = []
+	for want: int in [2, 9, 16]:
+		var best := Vector2i(-1, -1)
+		for cc: Vector2i in dist:
+			if used.has(cc) or note_cells.has(cc):
+				continue
+			if best.x < 0 or absi(int(dist[cc]) - want) < absi(int(dist[best]) - want):
+				best = cc
+		if best.x >= 0:
+			note_cells.append(best)
+	for i in note_cells.size():
+		var cc := note_cells[i]
+		var wd := -1
+		for d in 4:
+			if not mz_open(open, cc, d) and not (cc.y == 0 and d == 0 and cc.x == MZ_IN):
+				wd = d
+				break
+		if wd < 0:
+			continue
+		used[cc] = true
+		var wv := Vector3(MZ_DIRS[wd].x, 0, -MZ_DIRS[wd].y)
+		var at := mz_centre(cc) + wv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.004) + Vector3(0, 1.5, 0)
+		var nyaw := rad_to_deg(atan2(-wv.x, -wv.z))
+		note(mz, "Note_" + notes[i], at, nyaw, Vector2(0.2, 0.26), StringName(notes[i]), 30, rng.randf_range(-6, 6))
+		var nb := use_body(it_root, "MazeNoteUse%d" % i, at - wv * 0.05, Vector3(0.3, 0.34, 0.3))
+		interact(nb, "Read", {"prompt_key": &"prompt_read", "translation_key": StringName(notes[i] + "_tr")})
+		lights.append(omni2(mz, "NoteBulb%d" % i, mz_centre(cc) + Vector3(0, MZ_H - 0.35, 0), Color(1.0, 0.76, 0.5), 0.45, 3.0))
+	# the other dead ends: shelves of things nobody came back for
 	var things := [
 		[PH + "vintage_suitcase/vintage_suitcase.gltf", 0.44, -1, "vintage_suitcase_01"], [PP + "closed_umbrella/closed_umbrella.glb", 0.62, 1],
 		[PH + "fishermans_hat/fishermans_hat.gltf", 0.32, 0], [PP + "backpack/backpack.glb", 0.3, 1],
@@ -2668,68 +2961,67 @@ func _lost_room(n: Node3D, ld: float) -> void:
 		[PH + "vintage_pocket_watch/vintage_pocket_watch.gltf", 0.07, 0], [PP + "wallet/wallet.glb", 0.12, 0],
 		[PH + "cardboard_box_01/cardboard_box_01.gltf", 0.24, 1], [PH + "postcard_set_01/postcard_set_01.gltf", 0.16, 0],
 		[PP + "toothbrush_cup/toothbrush_cup.glb", 0.1, 1]]
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4049
-	var k := 0
-	var shelves := [[x0 + 0.24, -34.0, 90.0], [x0 + 0.24, -35.15, 90.0], [x0 + 0.24, -36.3, 90.0],
-		[x1 - 0.24, -34.45, -90.0], [x1 - 0.24, -35.6, -90.0], [x1 - 0.24, -36.75, -90.0]]
-	for i in shelves.size():
-		var sp: Array = shelves[i]
-		var sh := fit(rm, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf%d" % i, Vector3(sp[0], 0, sp[1]), 1.05, sp[2], 2)  # turned: its length runs along z
-		walk_collision(rm, "ShelfBody%d" % i, sh, 0.05, 2.2)
+	var ti := 0
+	var si := 0
+	for cc: Vector2i in ends:
+		if used.has(cc):
+			continue
+		used[cc] = true
+		var face_d := 0
+		for d in 4:
+			if mz_open(open, cc, d):
+				face_d = d
+		var back_d := (face_d + 2) % 4
+		var dv := Vector3(MZ_DIRS[back_d].x, 0, -MZ_DIRS[back_d].y)
+		var yaw := rad_to_deg(atan2(dv.x, dv.z))
+		var sh_at := mz_centre(cc) + dv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.24)
+		var axis := 0 if absf(dv.z) > 0.5 else 2
+		var sh := fit(mz, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf%d" % si, sh_at, 1.05, yaw + 90.0, axis)
+		walk_collision(mz, "ShelfBody%d" % si, sh, 0.05, 2.2)
+		si += 1
 		var sb := aabb_of(sh)
-		var levels := _shelf_levels(sh)
-		for y: float in levels:
+		var across := Vector3(-dv.z, 0, dv.x)
+		for y: float in _shelf_levels(sh):
 			for j in 2:
-				var t: Array = things[k % things.size()]
-				k += 1
-				var at := Vector3(sb.get_center().x, y, sb.get_center().z + (j - 0.5) * 0.48 + rng.randf_range(-0.06, 0.06))
-				# (the suitcase file holds two cases side by side: only one is used)
-				fit(rm, t[0], "Thing%d" % k, at, t[1], float(sp[2]) + rng.randf_range(-25.0, 25.0), t[2], null, t[3] if t.size() > 3 else "")
-	fit(rm, PH + "vintage_crutches_01/vintage_crutches_01.gltf", "Crutches", Vector3(x1 - 0.2, 0, -33.75), 1.2, -90.0, 1)
-	var wc := fit(rm, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", Vector3(x0 + 0.62, 0, -33.05), 0.9, 140.0, 1)
-	walk_collision(rm, "WheelchairBody", wc, 0.05, 1.0)
-	# the counter at the far end, and the three things with tags on them
-	var cx := (x0 + x1) * 0.5
-	var cz := z0 + 0.95
-	var desk := fit(rm, PH + "metal_office_desk/metal_office_desk.gltf", "Counter", Vector3(cx, 0, cz), 1.5, 0.0, 0)
-	walk_collision(rm, "CounterBody", desk, 0.05, 1.2)
-	var top := aabb_of(desk).end.y
-	var front := aabb_of(desk).end.z
-	var items := [["cat", PP + "pet_bowl/pet_bowl.glb", 0.16, 1, -0.5], ["aoi", PP + "closed_umbrella/closed_umbrella.glb", 0.7, 1, 0.0],
-		["kuroda", PP + "id_card/id_card.glb", 0.09, -1, 0.5]]
-	for it: Array in items:
-		var at := Vector3(cx + float(it[4]), top, cz)
-		var g := gate(rm, "Tag_" + it[0], ["night_5", "room_entered"], ["secret_path"])
-		var m := fit(g, it[1], "Thing", at, it[2], 0.0, it[3])
-		if it[0] == "aoi":
-			# laid down along the counter, not stood on end
-			m.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-			var lb := aabb_of(m)
-			m.position += Vector3(at.x - lb.get_center().x, top - lb.position.y, 0.0)
-		var blank := gate(g, "Blank", [], ["name_%s_done" % it[0]])
-		var tag := note(blank, "Tag", Vector3(at.x, top + 0.003, front - 0.1), 0.0, Vector2(0.08, 0.12), StringName("room_tag_blank"), 14, 0.0)
-		tag.rotation_degrees.x = -90.0
-		var done := gate(g, "Written", ["name_%s_done" % it[0]])
-		var tag2 := note(done, "Tag", Vector3(at.x, top + 0.003, front - 0.1), 0.0, Vector2(0.08, 0.12), StringName("room_tag_written"), 14, 0.0)
-		tag2.rotation_degrees.x = -90.0
-		var u := use_body(it_root, "TagUse_" + it[0], Vector3(at.x, top + 0.08, cz + 0.1), Vector3(0.36, 0.3, 0.5))
-		interact(u, "Write", {"prompt_key": StringName("prompt_tag_%s" % it[0]), "require_flags": PackedStringArray(["night_5", "room_entered"]),
-			"forbid_flags": PackedStringArray(["name_%s_done" % it[0], "secret_path", "ending"]), "emit_event": StringName("name_tag:%s" % it[0])})
-	# one bulb on a chain over the aisle; an old phone on the wall by the counter
-	var bulb_at := Vector3(cx, h - 0.02, -35.6)
-	fit(rm, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "Socket", bulb_at, 0.12, 0.0, 1)
-	var bulb := omni2(rm, "Bulb", bulb_at + Vector3(0, -0.25, 0), Color(1.0, 0.78, 0.5), 0.9, 6.5, true)
-	var phone := fit(rm, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "WallPhone", Vector3(x1 - 0.02, 1.2, z0 + 0.5), 0.5, -90.0, 1)
-	var pr := AudioStreamPlayer3D.new()
-	pr.stream = load(OBJ + "CALLING PHONE SFX.wav")
-	pr.unit_size = 5.0
-	pr.position = aabb_of(phone).get_center()
-	add(rm, pr, "PhoneRing")
-	# the Custodian: tall, still, hands folded like a clerk waiting behind a counter; paper tags hang from it
-	var cust := node3d(lvl.get_node("People"), "Custodian", Vector3(cx, 0, z0 + 0.38), 0.0)
+				var t: Array = things[ti % things.size()]
+				ti += 1
+				var at := Vector3(sb.get_center().x, y, sb.get_center().z) + across * ((j - 0.5) * 0.46 + rng.randf_range(-0.05, 0.05))
+				fit(mz, t[0], "Thing%d" % ti, at, t[1], yaw + rng.randf_range(-25.0, 25.0), t[2], null, t[3] if t.size() > 3 else "")
+	# lost things dropped along the corridors
+	var floor_things := [[PP + "shoes/shoes.glb", 0.28, 0], [PP + "closed_umbrella/closed_umbrella.glb", 0.62, 1], [PP + "backpack/backpack.glb", 0.32, 1],
+		[PH + "vintage_suitcase/vintage_suitcase.gltf", 0.46, -1, "vintage_suitcase_01"], [PH + "cardboard_box_01/cardboard_box_01.gltf", 0.34, 1],
+		[PH + "fishermans_hat/fishermans_hat.gltf", 0.3, 0]]
+	var fi := 0
+	for cc: Vector2i in dist:
+		if used.has(cc) or rng.randf() > 0.22:
+			continue
+		var t: Array = floor_things[fi % floor_things.size()]
+		fi += 1
+		var off := Vector3(rng.randf_range(-0.55, 0.55), 0, rng.randf_range(-0.55, 0.55))
+		var lie := Vector3(0, 0, 90) if t[0].ends_with("closed_umbrella.glb") else Vector3.ZERO
+		fit(mz, t[0], "Dropped%d" % fi, mz_centre(cc) + off, t[1], rng.randf_range(0, 360), t[2], null, t[3] if t.size() > 3 else "", lie)
+	# a few dim bulbs along the way; long stretches of nothing in between
+	var bi := 0
+	for cc: Vector2i in dist:
+		if used.has(cc) or int(dist[cc]) % 5 != 3 or rng.randf() > 0.7:
+			continue
+		var l := omni2(mz, "Bulb%d" % bi, mz_centre(cc) + Vector3(0, MZ_H - 0.35, 0), Color(1.0, 0.74, 0.46), rng.randf_range(0.3, 0.55), 3.4)
+		fit(mz, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "Socket%d" % bi, mz_centre(cc) + Vector3(0, MZ_H - 0.14, 0), 0.12, 0.0, 1)
+		lights.append(l)
+		bi += 1
+	for l: Node in lights:
+		l.add_to_group(&"maze_light", true)
+	# nothing down here is lit by the moon
+	for v: Node in rm.find_children("*", "VisualInstance3D", true, false):
+		if v is GeometryInstance3D:
+			(v as VisualInstance3D).layers = MAZE_LAYER
+	_marker(markers, "MazeStart", mz_centre(entry) + Vector3(0, 0, 0.4), 0.0)
+	_marker(markers, "Shot_LostRoom", Vector3((sx0 + sx1) * 0.5, 0, -33.2), 0.0)
+	_marker(markers, "Shot_Maze", mz_centre(entry), 0.0)
+	# the Custodian: tall, still, hands folded like a clerk; paper tags hang from it
+	var lair := Vector2i(MZ_N - 1 - MZ_IN, MZ_N / 2)
+	var cust := node3d(lvl.get_node("People"), "Custodian", mz_centre(lair), 0.0)
 	vx_figure(cust, "scientist_psx/scene.gltf", 2.25, Color(0.08, 0.08, 0.09), HANDS_FOLDED)
-	# a faint cold light in front of its face, so up close it is a face and not just a shape
 	var fl := omni2(cust, "FaceLight", Vector3(0, 1.95, 0.75), Color(0.7, 0.76, 0.9), 0.55, 1.7)
 	fl.shadow_enabled = false
 	for i in 7:
@@ -2737,16 +3029,18 @@ func _lost_room(n: Node3D, ld: float) -> void:
 		var tg := note(cust, "Tag%d" % i, Vector3(side * rng.randf_range(0.08, 0.2), 0.75 + i * 0.17, 0.17), 0.0, Vector2(0.05, 0.09),
 			StringName("custodian_tag_%d" % (i % 4)), 12, rng.randf_range(-14, 14))
 		tg.rotation_degrees.x = rng.randf_range(-10, 10)
-	var spots: Array[NodePath] = []
-	for s: Array in [["CustFar", Vector3(cx, 0, z0 + 0.38), 0.0], ["CustNear1", Vector3(x0 + 0.3, 0, cz - 0.1), 60.0],
-			["CustNear2", Vector3(x1 - 0.3, 0, cz + 0.75), -100.0], ["CustBehind", Vector3(cx, 0, cz + 1.95), 180.0]]:
-		spots.append(NodePath("../" + String(lvl.get_path_to(_marker(markers, s[0], s[1], s[2])))))
-	zone2(rm, "lost_room", Vector3(x0, 0, z0), Vector3(x1, 3, -33.45))
-	_marker(markers, "Shot_LostRoom", Vector3(cx + 0.6, 0, -33.2), 200.0)
+	# the hunt: a stalker that walks the maze's cells, but only while Haru is not looking
+	var st := scripted(Node.new(), "res://addons/jhorror_core/npc/maze_stalker.gd", {
+		"origin": MZ_O, "cell": MZ_CELL, "cols": MZ_N, "rows": MZ_N, "open": open, "lair": lair,
+		"start_flag": &"maze_hunt", "stop_flags": PackedStringArray(["ending", "secret_path"]),
+		"step_sound": load("res://game/assets/itch/threshold/STEP/STEP_03.wav"),
+		"near_sound": load(CREEPY + "demon breathing.wav")})
+	add(lvl, st, "MazeStalker")
+	setp(st, "stalker_path", NodePath("../" + String(lvl.get_path_to(cust))))
 	night_cfg["custodian"] = cust
-	night_cfg["custodian_spots"] = spots
-	night_cfg["bulb"] = bulb
+	night_cfg["bulb"] = lights[0]
 	night_cfg["room_phone"] = pr
+	night_cfg["stalker"] = st
 
 
 ## The heights of a steel shelf's boards, lowest first (the top board is left bare).
@@ -2780,9 +3074,10 @@ func _night_systems(player: Node, hud: Node, menus: Node) -> void:
 		"cams_path": rel.call(cams), "pale_path": rel.call(c["pale"]), "pale_spot": rel.call(c["pale_spot"]), "umbrella_path": rel.call(c["umbrella"]),
 		"shoe_path": rel.call(c["shoe"]), "feeds": feeds, "figure_path": rel.call(c["figure"]), "figure_spots": fspots,
 		"nametag_path": rel.call(c["nametag"]), "lost_door_path": rel.call(lvl.find_child("LostPropertyDoor", true, false)),
-		"door_ring_path": rel.call(c["door_ring"]), "custodian_path": rel.call(c["custodian"]), "custodian_spots": c["custodian_spots"],
+		"door_ring_path": rel.call(c["door_ring"]), "custodian_path": rel.call(c["custodian"]), "stalker_path": rel.call(c["stalker"]), "maze_start_path": rel.call(markers.get_node("MazeStart")),
 		"room_bulb_path": rel.call(c["bulb"]), "room_phone_path": rel.call(c["room_phone"]),
-		"scare_hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"), "sting": load(CREEPY + "EVENT SOUNDS 2.wav"),
+		"scare_hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"), "sting": load("res://game/assets/itch/threshold/STING/STING_03.wav"),
+		"shriek": load("res://game/assets/itch/threshold/STING/STING_08.wav"), "scare_impact": load(CREEPY + "scary impact.wav"),
 		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "rattle_sound": load(CREEPY + "knock door.wav"),
 		"pale_breath": load(CREEPY + "sleeping breathe.wav"), "power_down": load(CREEPY + "EVENT SOUNDS 4.wav"), "bulb_buzz": load(CREEPY + "EVENT SOUNDS 3.wav"),
 		"pen_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")}

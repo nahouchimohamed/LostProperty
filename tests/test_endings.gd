@@ -7,13 +7,14 @@ func _enter_room() -> void:
 	check(not (lvl.find_child("LostDoorClosed", true, false) as Node3D).visible, "night 5: the door stands open")
 	put(Vector3(1.4, 0.05, -32.9))
 	await physics_frames(3)
-	put(Vector3(0.5, 0.05, -35.2))
+	put(Vector3(0.5, 0.05, -34.0))
 	await wait(func() -> bool: return Story.has(&"room_entered"), 6.0)
-	check(Story.has(&"room_entered"), "Haru steps into the Lost Property room")
+	check(Story.has(&"room_entered"), "Haru finds the stairs behind the door")
 
 
 func _write(id: String, text: String) -> void:
-	await use(interactor(), lvl.find_child("TagUse_" + id, true, false), Vector3(0.5 + {"cat": -0.5, "aoi": 0.0, "kuroda": 0.5}[id], 0.05, -36.75))
+	var stand := lvl.find_child("TagStand_" + id, true, false) as Node3D
+	await use(interactor(), lvl.find_child("TagUse_" + id, true, false), stand.global_position + Vector3(0, 0.05, 0))
 	await write_tag(text)
 	check(Story.has(StringName("name_%s_done" % id)), "a name is written on the %s tag" % id)
 	await tree.create_timer(1.8).timeout
@@ -38,6 +39,43 @@ func test_ending_clocked_out() -> void:
 	await _write("aoi", "立花葵")
 	await _write("kuroda", "kuroda makoto")
 	await _end_check("clocked_out")
+
+
+## Down the stairs: the thing in the maze only comes closer while Haru is not looking, and when it
+## reaches her unseen she is thrown back to the foot of the stairs; the third time, it keeps her.
+func test_maze_hunt() -> void:
+	if not await start_shift(5):
+		return
+	await _enter_room()
+	var st := lvl.find_child("MazeStalker", true, false) as JHMazeStalker
+	var start := lvl.find_child("MazeStart", true, false) as Node3D
+	check(st != null and start != null, "the maze has its hunter and a foot of the stairs")
+	# she walks down the stairs on her own feet (no teleport): from the landing, forward, down
+	put(Vector3(0.5, 0.05, -33.9))
+	player.rotation.y = 0.0
+	(player.get(&"head") as Node3D).rotation.x = 0.0
+	await physics_frames(3)
+	Input.action_press(&"move_forward")
+	await wait(func() -> bool: return player.global_position.y < -2.9, 15.0)
+	Input.action_release(&"move_forward")
+	check(player.global_position.y < -2.9, "Haru walks down the stairs into the maze (y %.2f, z %.2f)" % [player.global_position.y, player.global_position.z])
+	put(start.global_position + Vector3(0, 0.05, 0))
+	await physics_frames(5)
+	st.step_seconds = 0.25
+	st.min_step_seconds = 0.25
+	Story.set_flag(&"maze_hunt", true)
+	var far := st.path(st.current, st.cell_of(player.global_position)).size()
+	# she faces the wall at the foot of the stairs, her back to the maze
+	player.rotation.y = 0.0 if not st.is_open(st.cell_of(player.global_position), 2) else PI
+	await wait(func() -> bool: return Story.count(&"maze_caught") >= 1, 30.0)
+	check(Story.count(&"maze_caught") == 1, "with her back turned it reaches her (it was %d cells away)" % far)
+	st.step_seconds = 60.0  # (slow it right down while the test looks)
+	st.min_step_seconds = 60.0
+	await wait(func() -> bool: return player.controls_enabled, 10.0)
+	check(player.global_position.distance_to(start.global_position) < 1.0, "she is back at the foot of the stairs")
+	check(st.path(st.current, st.cell_of(player.global_position)).size() > 4, "and it is far away again")
+	tree.current_scene.queue_free()
+	await frames(3)
 
 
 func test_ending_handover() -> void:

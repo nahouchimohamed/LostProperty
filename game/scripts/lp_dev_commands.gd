@@ -4,6 +4,7 @@ extends Node
 ##   F12                skip the walk: go straight into the konbini, same night
 ##   Ctrl+T             back to the title screen
 ##   Ctrl+P             night 2: stand behind the till, the pale customer comes (also: -- --dev-pale)
+##   Ctrl+M             night 5: at the top of the stairs down into the maze (also: -- --dev-maze)
 
 
 func _ready() -> void:
@@ -13,8 +14,11 @@ func _ready() -> void:
 	DevTools.add_command(KEY_F12, "skip to inside the konbini (this night)", _to_shop)
 	DevTools.add_command(KEY_T, "title screen", func() -> void: _go(func() -> void: get_tree().change_scene_to_file(LPGame.TITLE)), true)
 	DevTools.add_command(KEY_P, "night 2: the pale customer at the till", _pale_now, true)
+	DevTools.add_command(KEY_M, "night 5: the stairs down into the maze", _maze_now, true)
 	if DevTools.enabled() and "--dev-pale" in OS.get_cmdline_user_args():
 		_pale_now.call_deferred()
+	if DevTools.enabled() and "--dev-maze" in OS.get_cmdline_user_args():
+		_maze_now.call_deferred()
 
 
 func _go(change: Callable) -> void:
@@ -50,3 +54,19 @@ func _pale_now() -> void:
 	await get_tree().create_timer(1.0).timeout
 	EventBus.event.emit(&"pale_arrive", {})
 	DevTools.show_toast("the pale customer: turn round to the counter")
+
+
+## Night 5, clocked in, standing at the top of the stairs behind the open Lost Property door.
+func _maze_now() -> void:
+	Story.new_game()
+	Story.set_flag(&"run_night", 5)
+	Story.add_count(&"run_calls_answered")  # (not the secret ending: the maze and its hunter are there)
+	_go(func() -> void: get_tree().change_scene_to_file(LPGame.NIGHT_WALK))
+	await get_tree().scene_changed
+	for i in 3:
+		await get_tree().process_frame
+	# (Mr. Kuroda's call on the way in is skipped)
+	for f: StringName in [&"arrived", &"can_clock", &"clocked_in", &"beat:n5_ring", &"beat:n5_call_lines", &"beat:arrive_n5"]:
+		Story.set_flag(f, true)
+	DevLaunch.place_player("Shot_LostRoom")
+	DevTools.show_toast("night 5: the stairs go down into the maze")

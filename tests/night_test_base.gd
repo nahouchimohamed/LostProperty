@@ -126,7 +126,7 @@ func write_tag(text: String) -> void:
 
 func use(it: JHInteractor, body: Node, stand: Vector3, hold: float = 0.0) -> void:
 	var b := body as Node3D
-	put(Vector3(stand.x, 0.05, stand.z))
+	put(Vector3(stand.x, stand.y, stand.z))
 	await physics_frames(3)
 	var head := player.get(&"head") as Node3D
 	var to := b.global_position - head.global_position

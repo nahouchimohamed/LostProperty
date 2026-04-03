@@ -13,6 +13,8 @@ extends Node3D
 @export var sonoda_door_marker: NodePath
 ## Where she is standing when Haru turns round (just behind her, towards the stairs).
 @export var sonoda_scare_marker: NodePath
+## A loud sting layered on top of the scare's impact.
+@export var shriek: AudioStream
 @export var clerk_path: NodePath
 ## Where the clerk walks: counter -> time clock, and time clock -> out of the shop and away.
 @export var clerk_to_clock: Array[NodePath] = []
@@ -147,11 +149,7 @@ func _sonoda_scare() -> void:
 	# she is small and bent over: Haru has to look down into her face
 	var turn := player.look_toward(_sonoda_face(), 0.32)
 	await get_tree().create_timer(0.22).timeout
-	if scare_sound != null:
-		_play_flat(scare_sound, 4.0)
-	if scare_hit != null:
-		_play_flat(scare_hit, 2.0)
-	_shake(0.55, 0.06)
+	JHJumpscare.hit(self, [scare_sound, scare_hit, shriek] as Array[AudioStream], 6.0)
 	await turn.finished
 	await get_tree().create_timer(2.6).timeout  # she just stares
 	Story.set_flag(&"sonoda_seen", true)  # the beat with her lines fires on this flag

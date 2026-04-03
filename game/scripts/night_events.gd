@@ -30,10 +30,13 @@ extends Node
 @export var door_ring_path: NodePath
 @export_group("Night 5: the room")
 @export var custodian_path: NodePath
-## Where the Custodian stands: far end, closer, closest; the last is right behind Haru.
-@export var custodian_spots: Array[NodePath] = []
 @export var room_bulb_path: NodePath
 @export var room_phone_path: NodePath
+## The maze under the shop: the thing that hunts Haru through it, and where she wakes after it catches her.
+@export var stalker_path: NodePath
+@export var maze_start_path: NodePath
+## Times it may catch her before it keeps her.
+@export var catches_allowed: int = 3
 @export var dawn_path: NodePath
 @export_group("Sounds")
 @export var scare_hit: AudioStream
@@ -45,6 +48,9 @@ extends Node
 @export var pen_sound: AudioStream
 ## Slow wet breathing that comes from the pale customer while she stands there.
 @export var pale_breath: AudioStream
+## The jump scares' layers: a loud sting and a heavy impact, on top of scare_hit.
+@export var shriek: AudioStream
+@export var scare_impact: AudioStream
 
 ## The three names the room asks for: tag id -> accepted answers.
 const ANSWERS := {
@@ -60,6 +66,9 @@ var menus: JHMenus
 var tags: JHTagWriter
 var cams: JHCameraConsole
 var _busy: bool = false
+var stalker: JHMazeStalker
+var _phone_light: SpotLight3D
+var _phone_energy: float = 1.0
 
 
 func _ready() -> void:
@@ -77,6 +86,9 @@ func _ready() -> void:
 				cams.feeds.append(f)
 		cams.feed_shown.connect(_on_feed)
 		cams.closed.connect(func() -> void: player.controls_enabled = true)
+	stalker = get_node_or_null(stalker_path) as JHMazeStalker
+	if stalker != null:
+		stalker.caught.connect(_caught)
 	for p: NodePath in [pale_path, figure_path, custodian_path]:
 		var n := get_node_or_null(p) as Node3D
 		if n != null:
@@ -169,21 +181,6 @@ func _in_view(at: Vector3) -> bool:
 	return cam.is_position_in_frustum(at) and cam.global_position.distance_to(at) < 25.0
 
 
-func _shake(seconds: float, strength: float) -> void:
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var t := 0.0
-	while t < seconds and is_inside_tree():
-		var k := strength * (1.0 - t / seconds)
-		cam.h_offset = randf_range(-k, k)
-		cam.v_offset = randf_range(-k, k)
-		await get_tree().process_frame
-		t += get_process_delta_time()
-	cam.h_offset = 0.0
-	cam.v_offset = 0.0
-
-
 static func is_own_name(text: String) -> bool:
 	return JHTagWriter.matches(text, PackedStringArray(OWN_NAME))
 
@@ -217,7 +214,7 @@ func _pale_arrive() -> void:
 		await _wait(0.1)
 		t += 0.1
 	if t < 60.0:
-		_play(sting, -6.0)
+		_play(sting, 0.0)
 
 
 ## Her breathing, close and slow, for as long as she is there.
@@ -274,6 +271,37 @@ func _pale_leave() -> void:
 	if br != null:
 		br.stop()
 	Story.set_flag(&"pale_gone", true)
+	_pale_face_to_face(pale)
+
+
+## After she is gone: the next time Haru turns round, she is right there, a step away, face to face.
+func _pale_face_to_face(pale: Node3D) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	await _wait(2.5)
+	var yaw0 := cam.global_rotation.y
+	var t := 0.0
+	# wait for Haru to turn well away from where she was looking (or, failing that, any real turn)
+	while t < 45.0 and is_inside_tree():
+		var turned := absf(wrapf(cam.global_rotation.y - yaw0, -PI, PI))
+		if turned > deg_to_rad(110.0) or (t > 20.0 and turned > deg_to_rad(45.0)):
+			break
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if not is_inside_tree() or Story.has(&"ending"):
+		return
+	var fwd := -cam.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var feet := Vector3(cam.global_position.x, player.global_position.y, cam.global_position.z) + fwd * 0.55
+	pale.global_position = feet
+	pale.look_at(Vector3(cam.global_position.x, feet.y, cam.global_position.z), Vector3.UP, true)
+	# (her head stays as it is: the empty eyes are drawn where her eyes are in that pose)
+	pale.visible = true
+	JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 6.0)
+	await _wait(0.5)
+	pale.visible = false
 
 
 ## A late lost item is handed in (1 = night 2's umbrella, 2 = night 4's shoe): Haru fills in the tag.
@@ -357,15 +385,14 @@ func _cam_scare() -> void:
 	_move_figure(1)
 	await _wait(1.6)
 	_move_figure(2)
-	_play(scare_hit, 2.0)
-	_play(static_sound, -2.0)
+	JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 5.0, 0.8)
+	_play(static_sound, 2.0)
 	cams.burst(0.5)
 	await _wait(0.55)
 	cams.close()
 	var fig := _node(figure_path)
 	if fig != null:
 		fig.visible = false
-	_shake(0.5, 0.05)
 	Story.set_flag(&"cam_scare_done", true)
 	_busy = false
 
@@ -426,30 +453,92 @@ func _room_phone_loop() -> void:
 	if ph == null:
 		return
 	await _wait(8.0)
-	while is_inside_tree() and not Story.has(&"room_entered") and not Story.has(&"ending"):
+	while is_inside_tree() and Story.count(&"names_done") == 0 and not Story.has(&"ending") \
+			and not (Story.has(&"secret_path") and Story.has(&"room_entered")):
 		ph.play()
 		await ph.finished
-		await _wait(1.2)
+		await _wait(1.6)
 
 
 func _room_enter() -> void:
 	var bulb := _node(room_bulb_path) as Light3D
 	if bulb != null:
 		_play(bulb_buzz, -8.0, bulb.global_position)
+	_maze_mood()
+	_hold_up_phone()
 	if Story.has(&"secret_path"):
 		return  # nothing in here has her name on it
-	_place_custodian(0)
+	# give her a little while to find her feet down there; then it starts walking
+	await _wait(25.0)
+	if not Story.has(&"ending"):
+		Story.set_flag(&"maze_hunt", true)
 
 
-func _place_custodian(i: int) -> void:
+## Down the stairs the rain goes quiet; back up, it comes back.
+func _maze_mood() -> void:
+	var bus := AudioServer.get_bus_index(&"Ambience")
+	if bus < 0:
+		return
+	var base := AudioServer.get_bus_volume_db(bus)
+	var under := false
+	while is_inside_tree():
+		var deep := player.global_position.y < -1.2
+		if deep != under:
+			under = deep
+			var from := AudioServer.get_bus_volume_db(bus)
+			var to := base - 22.0 if deep else base
+			for i in 20:
+				AudioServer.set_bus_volume_db(bus, lerpf(from, to, (i + 1) / 20.0))
+				await _wait(0.05)
+		_flicker_phone()
+		await _wait(0.1)
+
+
+## Haru holds her phone up for its light (her own phone light, which she can still switch off).
+func _hold_up_phone() -> void:
+	if player.phone_light == null:
+		return
+	_phone_light = player.phone_light
+	_phone_energy = _phone_light.light_energy
+	if not _phone_light.visible:
+		player.set_phone_light(true)
+
+
+## When it is close, the light stutters (it does not go out for good: she can still see).
+func _flicker_phone() -> void:
+	if _phone_light == null or not _phone_light.visible:
+		return
+	var close := stalker != null and stalker.near
+	_phone_light.light_energy = _phone_energy * (randf_range(0.0, 0.8) if close and randf() < 0.5 else 1.0)
+
+
+## It reached her unseen: she turns, it is right there; then she is at the foot of the stairs again.
+func _caught() -> void:
+	if Story.has(&"ending"):
+		return
+	player.controls_enabled = false
 	var c := _node(custodian_path)
-	if c == null or i >= custodian_spots.size():
+	Story.add_count(&"maze_caught")
+	if c != null:
+		player.look_toward(c.global_position + Vector3(0, 2.0, 0), 0.14)
+	await _wait(0.12)
+	JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 6.0)
+	await _wait(0.7)
+	hud.fade_to(1.0, 0.08)
+	await _wait(1.6)
+	if Story.count(&"maze_caught") >= catches_allowed:
+		_ending(&"handover")
 		return
-	var m := _node(custodian_spots[i])
-	if m == null:
-		return
-	c.global_transform = m.global_transform
-	c.visible = true
+	var start := _node(maze_start_path)
+	if start != null:
+		player.teleport_to(start.global_transform)
+	if stalker != null:
+		stalker.reset()
+	await _wait(0.5)
+	hud.fade_to(0.0, 1.6)
+	EventBus.thought_requested.emit(StringName("thought_caught_%d" % mini(Story.count(&"maze_caught"), 2)), 4.0)
+	await _wait(1.0)
+	player.controls_enabled = true
 
 
 func _flicker(seconds: float) -> void:
@@ -484,7 +573,9 @@ func _write_name_tag(tag_id: String) -> void:
 	Story.set_flag(&"names_done", done)
 	# each name written, the light stutters, and the thing at the end of the room is nearer
 	_flicker(0.8)
-	_place_custodian(mini(done, custodian_spots.size() - 2))
+	if stalker != null:
+		stalker.pace = clampf(done / 3.0, 0.0, 1.0)
+		stalker.rush(2)
 	_busy = false
 	if done >= 3 or Story.has(&"wrote_own_name"):
 		await _wait(1.5)
@@ -545,7 +636,14 @@ func _end_handover() -> void:
 	_play(power_down, 0.0)
 	await _wait(2.0)
 	# it is right behind her
-	_place_custodian(custodian_spots.size() - 1)
+	if stalker != null:
+		stalker.paused = true
+	if c != null:
+		var back := player.camera.global_basis.z if player.camera != null else Vector3.BACK
+		back.y = 0.0
+		c.global_position = player.global_position + back.normalized() * 1.0
+		c.look_at(Vector3(player.global_position.x, c.global_position.y, player.global_position.z), Vector3.UP, true)
+		c.visible = true
 	if bulb != null:
 		bulb.visible = true
 		bulb.light_energy *= 0.4
@@ -555,8 +653,7 @@ func _end_handover() -> void:
 			var face := c.global_position + Vector3(0, 2.0, 0)
 			player.look_toward(face, 0.25)
 	await _wait(0.2)
-	_play(scare_hit, 4.0)
-	_shake(0.6, 0.07)
+	JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 6.0)
 	await _wait(0.9)
 	hud.fade_to(1.0, 0.1)
 	await _wait(2.5)

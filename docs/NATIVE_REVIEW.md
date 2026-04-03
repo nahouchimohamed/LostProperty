@@ -295,7 +295,7 @@ last column of its row. 392 lines are waiting.
 | `task_n3_rattle` | Find what is rattling in the office | 事務所で鳴っているものを探す |
 | `task_n4_callback` | Call Mr. Kuroda back (his number is on the office wall) | 黒田さんに電話をかけ直す（番号は事務所の壁） |
 | `task_n5_door` | See why the door is open | ドアが開いている理由を確かめる |
-| `task_n5_names` | Write a name on each tag | それぞれの札に名前を書く |
+| `task_n5_names` | Find the three tagged things down below and write a name on each | 下にある札のついた三つを見つけ、それぞれに名前を書く |
 | `thought_arrive_n` | Nobody at the counter. Sasaki's already gone, I suppose. | カウンターには誰もいない。佐々木くんはもう帰ったのか。 |
 | `thought_arrive_n5` | The back is too quiet. Something is different tonight. | 裏が静かすぎる。今夜は何かが違う。 |
 | `thought_alone_n` | Clocked in. Just me again. | 打刻した。また一人だ。 |
@@ -340,8 +340,8 @@ last column of its row. 392 lines are waiting.
 | `thought_after_dark` | The lights are back. The handle is still moving. | 明かりが戻った。ドアノブはまだ動いてる。 |
 | `phone_n5_1` | Minase-san. You opened it, didn't you. That's all right. | 水瀬さん。開けましたね。大丈夫です。 |
 | `phone_n5_2` | Everything in there needs a name. You know what to write. | 中のものには全部名前が要ります。何を書けばいいか、わかりますね。 |
-| `thought_room_1` | It smells like rain and old paper. | 雨と古い紙のにおいがする。 |
-| `thought_room_2` | Three things on the counter. Three tags. All blank. | カウンターに三つ。札も三枚。全部空白だ。 |
+| `thought_room_1` | Stairs. Going down. This was never here. | 階段。下へ続いてる。こんなの、なかったはず。 |
+| `thought_room_2` | The phone is ringing somewhere down there. | 下のどこかで、電話が鳴ってる。 |
 | `thought_secret_1` | Nothing in here has my name on it. | ここには私の名前が書かれたものはない。 |
 | `thought_secret_2` | It can keep its shift. I'm going home. | シフトはあれにやらせればいい。私は帰る。 |
 | `ren2_hello` | Three thirty-three. I'm always here at three thirty-three. | 三時三十三分。いつもこの時間に来るんだ。 |
@@ -398,3 +398,11 @@ last column of its row. 392 lines are waiting.
 | `chapter_5` | Night 5 · Day 49 | 第五夜　四十九日目 |
 | `title_game` | LOST PROPERTY | 忘れ物 |
 | `title_tagline` | Everything left behind needs a name. | 忘れ物には、名前が要る。 |
+| `maze_note_1` | Follow the phone. Don't run. It only moves when you aren't looking at it. — A | 電話の音をたどって。走らないで。あれは、見ていない時だけ動く。　—A |
+| `maze_note_1_tr` | A note in Aoi's handwriting: "Follow the phone. Don't run. It only moves when you aren't looking at it." | 葵の字のメモ：「電話の音をたどって。走らないで。あれは、見ていない時だけ動く。」 |
+| `maze_note_2` | Three tags. Three names. Write them right and it lets you go home. — A | 札は三枚。名前も三つ。正しく書けば、帰してくれる。　—A |
+| `maze_note_2_tr` | A note in Aoi's handwriting: "Three tags. Three names. Write them right and it lets you go home." | 葵の字のメモ：「札は三枚。名前も三つ。正しく書けば、帰してくれる。」 |
+| `maze_note_3` | I wrote my own name. I was so tired. Don't, whoever you are. | 私は自分の名前を書いた。疲れてたから。あなたは書かないで。 |
+| `maze_note_3_tr` | A note, the writing shaky: "I wrote my own name. I was so tired. Don't, whoever you are." | 震えた字のメモ：「私は自分の名前を書いた。疲れてたから。あなたは書かないで。」 |
+| `thought_caught_1` | ...The bottom of the stairs again. It let me go. This time. | ……また階段の下。逃がしてくれた。今回は。 |
+| `thought_caught_2` | Not again. Next time it won't let go. | もう嫌。次は、放してくれない。 |
