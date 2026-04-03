@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/assets/sketchfab/filthy_bar_towel/scene.gltf" id="1_dncyj"]
 
-[node name="towel_wipe" type="Node3D" unique_id=1288631667]
+[node name="towel_wipe" type="Node3D" unique_id=1777941395]
 
 [node name="Model" type="Node3D" parent="." unique_id=548526190 instance=ExtResource("1_dncyj")]
 transform = Transform3D(0.015349446, 0, 0, 0, 0.015349446, 0, 0, 0, 0.015349446, -0.015128233, -0.02396001, 0.02888693)

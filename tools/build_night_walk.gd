@@ -2682,6 +2682,10 @@ func bloody_mat(nm: String, folder: String, base: String, scale: float, tint: Co
 	m.set_shader_parameter(&"floor_y", floor_y)
 	m.set_shader_parameter(&"amount", amount)
 	m.set_shader_parameter(&"is_floor", 1.0 if is_floor else 0.0)
+	var nrm := folder + base + "_nor_gl_1k.jpg"
+	if ResourceLoader.exists(nrm):
+		m.set_shader_parameter(&"normal_tex", tex(nrm))
+		m.set_shader_parameter(&"use_normal", true)
 	return mat2(nm, m)
 
 
@@ -2756,9 +2760,9 @@ func _mz_wall(parent: Node3D, nm: String, a: Vector2, b: Vector2, m: Material) -
 func _lost_room(n: Node3D, _ld: float) -> void:
 	var rm := node3d(n, "LostRoom")
 	var mz := node3d(rm, "Maze")
-	var tiles := bloody_mat("m_maze_tiles", PH + "long_white_tiles/", "long_white_tiles", 0.55, Color(0.62, 0.6, 0.52), MZ_O.y, 0.75)
+	var tiles := bloody_mat("m_maze_tiles", PH + "concrete_wall_007/", "concrete_wall_007", 0.42, Color(0.72, 0.69, 0.62), MZ_O.y, 0.75)
 	var grime := bloody_mat("m_maze_plaster", "res://game/assets/ambientcg/PaintedPlaster017/", "PaintedPlaster017", 0.5, Color(0.45, 0.44, 0.4), 0.0, 0.45)
-	var stair_wall := bloody_mat("m_stair_plaster", "res://game/assets/ambientcg/PaintedPlaster017/", "PaintedPlaster017", 0.5, Color(0.42, 0.41, 0.37), -1.7, 0.65)
+	var stair_wall := bloody_mat("m_stair_plaster", PH + "concrete_wall_006/", "concrete_wall_006", 0.45, Color(0.68, 0.65, 0.6), -1.7, 0.65)
 	var floor_m: Material = m2["concrete"]
 	var maze_floor := bloody_mat("m_maze_floor", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.5, Color(0.6, 0.6, 0.6), MZ_O.y, 0.6, true)
 	var ceil_m: Material = m2["concrete_dark"]

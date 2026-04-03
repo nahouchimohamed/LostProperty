@@ -59,6 +59,8 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Cardboard Box 01 (model)" by Rahul Chaudhary (CC0), https://polyhaven.com/a/cardboard_box_01
 - "Ceiling Interior (texture)" by Dimitrios Savva (CC0), https://polyhaven.com/a/ceiling_interior
 - "Concrete Floor Worn 001 (texture)" by Dimitrios Savva, Rico Cilliers (CC0), https://polyhaven.com/a/concrete_floor_worn_001
+- "Concrete Wall 007 (texture)" by Dario Barresi, Rico Cilliers, Charlotte Baglioni (CC0), https://polyhaven.com/a/concrete_wall_007
+- "Concrete Wall 006 (texture)" by Dario Barresi, Charlotte Baglioni (CC0), https://polyhaven.com/a/concrete_wall_006
 - "Green Metal Rust (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/green_metal_rust
 - "Rusty Metal 02 (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/rusty_metal_02
 - "Dustpan (model)" by Balen (CC0), https://polyhaven.com/a/dustpan

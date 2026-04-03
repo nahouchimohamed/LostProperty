@@ -7,6 +7,9 @@ shader_type spatial;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rough_tex : hint_roughness_gray, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform bool use_normal = false;
+uniform float normal_depth = 1.2;
 uniform vec3 tint : source_color = vec3(0.62, 0.6, 0.52);
 uniform float tex_scale = 0.55;
 // the floor the walls stand on (world height), and how much blood there is overall (0 to 1)
@@ -36,6 +39,8 @@ float fbm(vec2 p) {
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	TANGENT = normalize(vec3(0.0, 0.0, -1.0) * abs(NORMAL.x) + vec3(1.0, 0.0, 0.0) * abs(NORMAL.y) + vec3(1.0, 0.0, 0.0) * abs(NORMAL.z));
+	BINORMAL = normalize(vec3(0.0, 1.0, 0.0) * abs(NORMAL.x) + vec3(0.0, 0.0, -1.0) * abs(NORMAL.y) + vec3(0.0, 1.0, 0.0) * abs(NORMAL.z));
 }
 
 void fragment() {
@@ -45,6 +50,10 @@ void fragment() {
 	vec3 tex = texture(albedo_tex, p.zy).rgb * bw.x + texture(albedo_tex, p.xz).rgb * bw.y + texture(albedo_tex, p.xy).rgb * bw.z;
 	float rgh = texture(rough_tex, p.zy).r * bw.x + texture(rough_tex, p.xz).r * bw.y + texture(rough_tex, p.xy).r * bw.z;
 	vec3 base = tex * tint;
+	if (use_normal) {
+		NORMAL_MAP = texture(normal_tex, p.zy).rgb * bw.x + texture(normal_tex, p.xz).rgb * bw.y + texture(normal_tex, p.xy).rgb * bw.z;
+		NORMAL_MAP_DEPTH = normal_depth;
+	}
 
 	// along the wall (works for walls facing either way) and up from the floor
 	float u = mix(wpos.x, wpos.z, step(abs(wnrm.z), abs(wnrm.x)));
@@ -64,13 +73,13 @@ void fragment() {
 	float wet = 0.0;
 	if (is_floor < 0.5) {
 		// drips: thin runs from a start height down to where they gave out
-		float col = floor(u * 9.0);
-		float has = step(0.62, hash(vec2(col, 3.1))) * zone;
-		float x0 = (col + 0.2 + 0.6 * hash(vec2(col, 7.7))) / 9.0;
+		float col = floor(u * 4.0);
+		float has = step(0.55, hash(vec2(col, 3.1))) * zone;
+		float x0 = (col + 0.2 + 0.6 * hash(vec2(col, 7.7))) / 4.0;
 		float top = 1.1 + 0.8 * hash(vec2(col, 1.9));
 		float rlen = 0.3 + 1.2 * hash(vec2(col, 5.3));
 		float wav = 0.004 * (vnoise(vec2(h * 14.0, col)) - 0.5);
-		float wid = mix(0.009, 0.0035, clamp((top - h) / rlen, 0.0, 1.0));
+		float wid = mix(0.022, 0.004, clamp((top - h) / rlen, 0.0, 1.0));
 		float drip = (1.0 - smoothstep(wid, wid * 1.8, abs(u - x0 + wav))) * step(h, top) * step(top - rlen, h) * has;
 		// a bead at the end of each run
 		float bead = (1.0 - smoothstep(0.008, 0.013, length(vec2(u - x0 + wav, (h - (top - rlen)) * 0.8)))) * has;
