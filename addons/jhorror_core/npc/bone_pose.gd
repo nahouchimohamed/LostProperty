@@ -6,6 +6,8 @@ extends SkeletonModifier3D
 ## Keys are bone names or the start of one ("upper_arm.L" matches "upper_arm.L_06").
 
 @export var turns: Dictionary = {}
+## Bones made longer (or shorter): key -> length factor along the bone (e.g. 1.5 for arms too long).
+@export var stretch: Dictionary = {}
 ## The node whose axes are the character's (+X right, +Y up, +Z forward); default: the skeleton's.
 @export var facing_node: NodePath
 
@@ -32,6 +34,10 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var face := get_node_or_null(facing_node) as Node3D
 	var fb := face.global_basis.orthonormalized() if face != null else sk.global_basis.orthonormalized()
 	var to_sk := sk.global_basis.orthonormalized().inverse()
+	for key: Variant in stretch:
+		var sb := _find(sk, String(key))
+		if sb >= 0:
+			sk.set_bone_pose_scale(sb, Vector3(1.0, float(stretch[key]), 1.0))
 	# turn in the order the keys are listed (parents first gives the expected result)
 	for key: Variant in turns:
 		var b := _find(sk, String(key))

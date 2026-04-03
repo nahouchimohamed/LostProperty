@@ -1,18 +1,17 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Color.jpg" id="1_kusvx"]
-[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_NormalGL.jpg" id="2_18ld6"]
+[ext_resource type="Shader" path="res://game/shaders/bloody_wall.gdshader" id="1_kusvx"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Color.jpg" id="2_18ld6"]
 [ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Roughness.jpg" id="3_v2o8l"]
 
 [resource]
 resource_name = "m_maze_plaster"
-cull_mode = 2
-albedo_color = Color(0.45, 0.44, 0.4, 1)
-albedo_texture = ExtResource("1_kusvx")
-roughness_texture = ExtResource("3_v2o8l")
-normal_enabled = true
-normal_scale = 0.7
-normal_texture = ExtResource("2_18ld6")
-uv1_scale = Vector3(0.5, 0.5, 0.5)
-uv1_triplanar = true
-uv1_world_triplanar = true
+render_priority = 0
+shader = ExtResource("1_kusvx")
+shader_parameter/albedo_tex = ExtResource("2_18ld6")
+shader_parameter/rough_tex = ExtResource("3_v2o8l")
+shader_parameter/tint = null
+shader_parameter/tex_scale = 0.5
+shader_parameter/floor_y = 0.0
+shader_parameter/amount = 0.45
+shader_parameter/is_floor = 0.0

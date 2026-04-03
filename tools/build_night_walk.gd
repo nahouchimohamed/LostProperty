@@ -2496,6 +2496,11 @@ const PALE_POSE := {"upper_arm.L": Vector3(0, 0, -44), "upper_arm.R": Vector3(0,
 	"forearm.L": Vector3(0, 0, -3), "forearm.R": Vector3(0, 0, 3),
 	"neck": Vector3(8, 0, 4), "head": Vector3(12, 0, 9)}
 ## The Custodian: standing like a clerk behind a counter, hands folded in front.
+## The Custodian in the maze: too tall, bent under the ceiling, its neck broken over to one side, arms
+## hanging long and loose (the forearms and hands stretched), fingers down by its knees.
+const CUSTODIAN_POSE := {"spine": Vector3(10, 0, 0), "chest": Vector3(16, 0, 4), "neck": Vector3(26, 0, -14), "head": Vector3(14, 10, -34),
+	"upper_arm_l": Vector3(-12, 0, -26), "upper_arm_r": Vector3(-8, 0, 30), "forearm_l": Vector3(-6, 0, -6), "forearm_r": Vector3(-10, 0, 8)}
+const CUSTODIAN_STRETCH := {"forearm_l": 1.45, "forearm_r": 1.45, "hand_l": 1.6, "hand_r": 1.6, "upper_arm_l": 1.15, "upper_arm_r": 1.15}
 const HANDS_FOLDED := {"upper_arm_l": Vector3(-14, 0, -70), "upper_arm_r": Vector3(-14, 0, 70),
 	"forearm_l": Vector3(-78, -34, 0), "forearm_r": Vector3(-78, 34, 0), "neck": Vector3(10, 0, 0), "head": Vector3(8, 0, 0)}
 
@@ -2503,7 +2508,8 @@ var night_cfg: Dictionary = {}
 
 
 ## A still figure (vinrax PSX model): sized, tinted, posed by a JHBonePose. Faces +Z of `actor`.
-func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Dictionary, layer: int = 1, ghost: bool = false) -> Node3D:
+func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Dictionary, layer: int = 1, ghost: bool = false,
+		shader_file: String = "", stretch: Dictionary = {}) -> Node3D:
 	var m := instance(actor, VX + file, "Model", Vector3.ZERO, 0.0)
 	lvl.set_editable_instance(m, true)
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
@@ -2516,9 +2522,9 @@ func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Di
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 		mat.roughness = 0.95
 		mi.material_override = mat2("m_vx_%s_%s" % [file.get_slice("/", 0), tint.to_html(false)], mat)
-		if ghost:
+		if ghost or shader_file != "":
 			var gm := ShaderMaterial.new()
-			gm.shader = load("res://game/shaders/pale_ghost.gdshader")
+			gm.shader = load("res://game/shaders/" + (shader_file if shader_file != "" else "pale_ghost.gdshader"))
 			gm.set_shader_parameter(&"albedo_tex", mat.albedo_texture)
 			gm.set_shader_parameter(&"height", height)
 			mi.material_override = gm
@@ -2535,7 +2541,7 @@ func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Di
 	for b in sk.get_bone_count():
 		top = maxf(top, (chain * sk.get_bone_global_rest(b)).origin.y)
 	m.scale = Vector3.ONE * (height / maxf(top, 0.01))
-	var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": pose})
+	var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": pose, "stretch": stretch})
 	add(sk, bp, "Pose")
 	setp(bp, "facing_node", bp.get_path_to(actor))
 	return m
@@ -2659,6 +2665,26 @@ const MZ_DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1
 const MAZE_LAYER := 1 << 9  # the moon does not light anything on this layer
 
 
+## A wall or floor material with blood on it (game/shaders/bloody_wall.gdshader) over a sourced texture.
+func bloody_mat(nm: String, folder: String, base: String, scale: float, tint: Color, floor_y: float, amount: float, is_floor: bool = false) -> Material:
+	var col := folder + base + "_diffuse_1k.jpg"
+	if not ResourceLoader.exists(col):
+		col = folder + base + "_1K-JPG_Color.jpg"
+	var rough := folder + base + "_rough_1k.jpg"
+	if not ResourceLoader.exists(rough):
+		rough = folder + base + "_1K-JPG_Roughness.jpg"
+	var m := ShaderMaterial.new()
+	m.shader = load("res://game/shaders/bloody_wall.gdshader")
+	m.set_shader_parameter(&"albedo_tex", tex(col))
+	m.set_shader_parameter(&"rough_tex", tex(rough))
+	m.set_shader_parameter(&"tint", Vector3(tint.r, tint.g, tint.b))
+	m.set_shader_parameter(&"tex_scale", scale)
+	m.set_shader_parameter(&"floor_y", floor_y)
+	m.set_shader_parameter(&"amount", amount)
+	m.set_shader_parameter(&"is_floor", 1.0 if is_floor else 0.0)
+	return mat2(nm, m)
+
+
 func mz_centre(c: Vector2i) -> Vector3:
 	return Vector3(MZ_O.x + (c.x + 0.5) * MZ_CELL, MZ_O.y, MZ_O.z - (c.y + 0.5) * MZ_CELL)
 
@@ -2730,9 +2756,11 @@ func _mz_wall(parent: Node3D, nm: String, a: Vector2, b: Vector2, m: Material) -
 func _lost_room(n: Node3D, _ld: float) -> void:
 	var rm := node3d(n, "LostRoom")
 	var mz := node3d(rm, "Maze")
-	var tiles := pbr2("m_maze_tiles", PH + "long_white_tiles/", "long_white_tiles", 0.55, Color(0.62, 0.6, 0.52), 0.9)
-	var grime := pbr2("m_maze_plaster", "res://game/assets/ambientcg/PaintedPlaster017/", "PaintedPlaster017", 0.5, Color(0.45, 0.44, 0.4))
+	var tiles := bloody_mat("m_maze_tiles", PH + "long_white_tiles/", "long_white_tiles", 0.55, Color(0.62, 0.6, 0.52), MZ_O.y, 0.75)
+	var grime := bloody_mat("m_maze_plaster", "res://game/assets/ambientcg/PaintedPlaster017/", "PaintedPlaster017", 0.5, Color(0.45, 0.44, 0.4), 0.0, 0.45)
+	var stair_wall := bloody_mat("m_stair_plaster", "res://game/assets/ambientcg/PaintedPlaster017/", "PaintedPlaster017", 0.5, Color(0.42, 0.41, 0.37), -1.7, 0.65)
 	var floor_m: Material = m2["concrete"]
+	var maze_floor := bloody_mat("m_maze_floor", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.5, Color(0.6, 0.6, 0.6), MZ_O.y, 0.6, true)
 	var ceil_m: Material = m2["concrete_dark"]
 	# --- the landing behind the door, and the stair down (the room's footprint: x -1..1.99, z -38.4..-32.3)
 	var x0 := -1.0
@@ -2749,26 +2777,42 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	slab(rm, "WallN", Vector3(x0, 0, -32.3), Vector3(x1, SHOP_H, -32.18), grime)
 	slab(rm, "WallE", Vector3(x1, 0, zl), Vector3(x1 + 0.12, SHOP_H, BACK_Z - 0.12), grime)
 	# the stairwell's own walls go all the way down
-	slab(rm, "StairWallW", Vector3(x0 - 0.12, MZ_O.y, zb), Vector3(sx0, top, zl), grime)
-	slab(rm, "StairWallE", Vector3(sx1, MZ_O.y, zb), Vector3(x1 + 0.12, top, zl), grime)
+	slab(rm, "StairWallW", Vector3(x0 - 0.12, MZ_O.y, zb), Vector3(sx0, top, zl), stair_wall)
+	slab(rm, "StairWallE", Vector3(sx1, MZ_O.y, zb), Vector3(x1 + 0.12, top, zl), stair_wall)
 	var post := lvl.get_node("Street").find_child("Object_1133", true, false) as Node3D
 	if post != null:
 		post.visible = false
+	# the street's road and the shop's walkway floor run flat over this room: cut the room's footprint out of
+	# both (same look, nothing drawn inside the rectangle) or they cover the stairwell like a lid
+	for pair: Array in [["Street", "Object_733"], ["YoakeMart", "walkway_walkway1_0"]]:
+		var gm := lvl.get_node(String(pair[0])).find_child(String(pair[1]), true, false) as MeshInstance3D
+		if gm == null:
+			push_warning("floor over the stairwell not found: %s" % pair[1])
+			continue
+		var src := gm.get_active_material(0) as BaseMaterial3D
+		var hm := ShaderMaterial.new()
+		hm.shader = load("res://game/shaders/floor_with_hole.gdshader")
+		hm.set_shader_parameter(&"albedo", src.albedo_color)
+		hm.set_shader_parameter(&"roughness", src.roughness)
+		hm.set_shader_parameter(&"hole", Vector4(x0, zb - 0.1, x1, -32.3))
+		if src.albedo_texture != null:
+			hm.set_shader_parameter(&"use_textures", true)
+			hm.set_shader_parameter(&"texture_albedo", src.albedo_texture)
+			hm.set_shader_parameter(&"texture_roughness", src.roughness_texture)
+			hm.set_shader_parameter(&"texture_normal", src.normal_texture)
+			hm.set_shader_parameter(&"normal_scale", src.normal_scale)
+			hm.set_shader_parameter(&"uv1_scale", src.uv1_scale)
+		gm.material_override = mat2("m_hole_" + String(pair[1]).to_lower(), hm)
 	var steps := 16
 	var run := (zl - zb) / steps
 	var rise := -MZ_O.y / (steps + 1)
-	var edge := flat2("m_step_edge", Color(0.78, 0.64, 0.22), 0.7)  # worn yellow anti-slip strips
+	var edge := flat2("m_step_edge", Color(0.5, 0.4, 0.14), 0.8)  # worn yellow anti-slip strips
 	for i in steps:
 		var ztop := zl - i * run
 		var sy := -rise * (i + 1)
 		slab(rm, "Step%02d" % i, Vector3(sx0, MZ_O.y, ztop - run), Vector3(sx1, sy, ztop), floor_m, false)
 		# a worn metal edge on each step, so the steps read from the top
-		slab(rm, "Nosing%02d" % i, Vector3(sx0 + 0.05, sy - 0.04, ztop - run - 0.015), Vector3(sx1 - 0.05, sy + 0.012, ztop - run + 0.09), edge, false)
-		# the ceiling steps down with the stairs (low, close overhead), so the way down shows from the landing
-		var cy := minf(sy + 2.75, top)
-		slab(rm, "StairCeil%02d" % i, Vector3(sx0, cy, ztop - run - 0.01), Vector3(sx1, cy + 0.12, ztop + 0.01), ceil_m, false)
-		if i < steps - 1:
-			slab(rm, "StairCeilStep%02d" % i, Vector3(sx0, cy - rise, ztop - run - 0.01), Vector3(sx1, cy, ztop - run + 0.02), ceil_m, false)
+		slab(rm, "Nosing%02d" % i, Vector3(sx0 + 0.05, sy - 0.04, ztop - run - 0.012), Vector3(sx1 - 0.05, sy + 0.008, ztop - run + 0.04), edge, false)
 	# one smooth slope under the steps to walk on
 	var ramp := StaticBody3D.new()
 	ramp.collision_layer = L_WALL
@@ -2783,9 +2827,21 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	rcs.name = "Shape"
 	ramp.add_child(rcs)
 	add(rm, ramp, "StairRamp")
+	# the ceiling: one smooth slope over the stairs, parallel to them and low overhead
+	var head_room := 2.5
+	var sc := MeshInstance3D.new()
+	var scm := BoxMesh.new()
+	scm.size = Vector3(sx1 - sx0, 0.15, ramp_len + 0.6)
+	sc.mesh = scm
+	sc.material_override = ceil_m
+	sc.position = Vector3((sx0 + sx1) * 0.5, MZ_O.y * 0.5 + head_room + 0.075, (zl + zb) * 0.5)
+	sc.rotation.x = ramp.rotation.x
+	add(rm, sc, "StairCeiling")
+	# above that slope up to the landing's ceiling, and over the maze's first cell, it is closed off
+	slab(rm, "StairHead", Vector3(sx0, MZ_O.y + MZ_H, zb - 0.2), Vector3(sx1, MZ_O.y + head_room + 0.3, zb + 0.05), ceil_m, false)
 	# a bare bulb halfway down, and one at the bottom that is nearly dead
 	var b1i := 5  # a bulb over the sixth step
-	var b1y := minf(-rise * (b1i + 1) + 2.75, top)
+	var b1y := -rise * (b1i + 1) + 2.45
 	var b1 := omni2(rm, "StairBulb", Vector3((sx0 + sx1) * 0.5, b1y - 0.35, zl - (b1i + 0.5) * run), Color(1.0, 0.75, 0.48), 1.4, 6.0)
 	var b2 := omni2(rm, "StairFootBulb", Vector3((sx0 + sx1) * 0.5, MZ_O.y + MZ_H - 0.35, zb - 0.7), Color(1.0, 0.72, 0.45), 0.8, 4.5)
 	fit(rm, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "StairFootSocket", Vector3(b2.position.x, MZ_O.y + MZ_H - 0.14, b2.position.z), 0.12, 0.0, 1)
@@ -2796,7 +2852,7 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	# --- the maze
 	var open := _maze_grid()
 	var w := MZ_N * MZ_CELL
-	slab(mz, "Floor", Vector3(MZ_O.x, MZ_O.y - 0.3, MZ_O.z - w), Vector3(MZ_O.x + w, MZ_O.y, MZ_O.z), floor_m)
+	slab(mz, "Floor", Vector3(MZ_O.x, MZ_O.y - 0.3, MZ_O.z - w), Vector3(MZ_O.x + w, MZ_O.y, MZ_O.z), maze_floor)
 	slab(mz, "Ceiling", Vector3(MZ_O.x, MZ_O.y + MZ_H, MZ_O.z - w), Vector3(MZ_O.x + w, MZ_O.y + MZ_H + 0.2, MZ_O.z), ceil_m)
 	var k := 0
 	# walls along each row line (east-west), joined into runs
@@ -3021,8 +3077,8 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	# the Custodian: tall, still, hands folded like a clerk; paper tags hang from it
 	var lair := Vector2i(MZ_N - 1 - MZ_IN, MZ_N / 2)
 	var cust := node3d(lvl.get_node("People"), "Custodian", mz_centre(lair), 0.0)
-	vx_figure(cust, "scientist_psx/scene.gltf", 2.25, Color(0.08, 0.08, 0.09), HANDS_FOLDED)
-	var fl := omni2(cust, "FaceLight", Vector3(0, 1.95, 0.75), Color(0.7, 0.76, 0.9), 0.55, 1.7)
+	vx_figure(cust, "scientist_psx/scene.gltf", 2.3, Color.WHITE, CUSTODIAN_POSE, 1, false, "custodian.gdshader", CUSTODIAN_STRETCH)
+	var fl := omni2(cust, "FaceLight", Vector3(0, 2.0, 0.8), Color(0.7, 0.76, 0.9), 0.22, 1.6)
 	fl.shadow_enabled = false
 	for i in 7:
 		var side := -1.0 if i % 2 == 0 else 1.0
