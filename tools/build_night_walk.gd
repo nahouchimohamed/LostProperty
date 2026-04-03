@@ -3081,14 +3081,24 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	# the Custodian: tall, still, hands folded like a clerk; paper tags hang from it
 	var lair := Vector2i(MZ_N - 1 - MZ_IN, MZ_N / 2)
 	var cust := node3d(lvl.get_node("People"), "Custodian", mz_centre(lair), 0.0)
-	vx_figure(cust, "scientist_psx/scene.gltf", 2.3, Color.WHITE, CUSTODIAN_POSE, 1, false, "custodian.gdshader", CUSTODIAN_STRETCH)
-	var fl := omni2(cust, "FaceLight", Vector3(0, 2.0, 0.8), Color(0.7, 0.76, 0.9), 0.22, 1.6)
+	# a hunched thing in a ragged cloak, a pale face in a crown of spikes and dozens of hands reaching out
+	# (Sketchfab "Psx hands monster" by petya-petyavich, CC BY). It stands still: it only moves unseen.
+	var hm := instance(cust, VX + "psx_hands_monster/scene.gltf", "Model", Vector3.ZERO, -90.0)  # its hands reach along its +X
+	lvl.set_editable_instance(hm, true)
+	hm.scale = Vector3.ONE * 1.9  # its skeleton is 1.07 m to the top of the head: about 2 m tall
+	hm.position = Vector3(0, 0, -0.5)  # the body over the cell's middle, the hands reaching out in front
+	for c: Node in hm.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var src := mi.get_active_material(0) as BaseMaterial3D
+		var mm := StandardMaterial3D.new()
+		mm.albedo_texture = src.albedo_texture if src != null else null
+		mm.albedo_color = Color(0.78, 0.74, 0.7)
+		mm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		mm.roughness = 0.95
+		mm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		mi.material_override = mat2("m_hands_monster", mm)
+	var fl := omni2(cust, "FaceLight", Vector3(0, 1.9, 0.6), Color(0.7, 0.76, 0.9), 0.35, 1.8)
 	fl.shadow_enabled = false
-	for i in 7:
-		var side := -1.0 if i % 2 == 0 else 1.0
-		var tg := note(cust, "Tag%d" % i, Vector3(side * rng.randf_range(0.08, 0.2), 0.75 + i * 0.17, 0.17), 0.0, Vector2(0.05, 0.09),
-			StringName("custodian_tag_%d" % (i % 4)), 12, rng.randf_range(-14, 14))
-		tg.rotation_degrees.x = rng.randf_range(-10, 10)
 	# the hunt: a stalker that walks the maze's cells, but only while Haru is not looking
 	var st := scripted(Node.new(), "res://addons/jhorror_core/npc/maze_stalker.gd", {
 		"origin": MZ_O, "cell": MZ_CELL, "cols": MZ_N, "rows": MZ_N, "open": open, "lair": lair,

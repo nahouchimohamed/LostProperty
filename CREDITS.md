@@ -109,6 +109,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Retro-TV" by Comicaroid (https://sketchfab.com/yuuuusukeeee), CC BY 4.0
 - "Cash Counter / Checkout" by Umar (https://sketchfab.com/123umar123), CC BY 4.0
 - This work is based on "Scientist PSX style" by vinrax, licensed under CC-BY-4.0
+- This work is based on "Psx hands monster (ps2 style)" by petya-petyavich, licensed under CC-BY-4.0
 - This work is based on "Female Secretary Character PSX" by vinrax, licensed under CC-BY-4.0
 - "Rice Cooker" by AyunFat (https://sketchfab.com/AyunFat), CC BY 4.0
 - "Room_[apartment_furniture]" by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee), CC BY 4.0
@@ -203,7 +204,8 @@ We never made assets with AI ourselves. These third-party assets were made or as
 could not confirm that they were not:
 
 - Cash Counter / Checkout by Umar (123umar123): Possibly AI (unknown): published 2024-10-19, no statement either way
-- Scientist PSX style (rigged man; the Custodian's body) by vinrax: Possibly AI (unlikely): published 2022-11-15, 748 faces, one of a long run of hand-made PSX characters by the same author; no statement either way
+- Scientist PSX style (rigged man; the Custodian's old body, no longer used) by vinrax: Possibly AI (unlikely): published 2022-11-15, 748 faces, one of a long run of hand-made PSX characters by the same author; no statement either way
+- Psx hands monster (ps2 style) (the Custodian in the night 5 maze) by petya-petyavich: Possibly AI (unknown): published 2024-07-30, 4065 faces, no statement either way
 - Female Secretary Character PSX (rigged woman; the pale customer / the figure on the cameras) by vinrax: Possibly AI (unknown): published 2024-01-24, same author's long PSX series; no statement either way
 - Video of a home aquarium (plays on the konbini corner TV) by Chandroshni: Possibly AI (unknown): uploaded 2026, phone footage of a real aquarium, no statement either way
 - Japan street by abhayexe: AI: yes (possibly; not confirmed)
