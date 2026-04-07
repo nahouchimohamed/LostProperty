@@ -163,6 +163,13 @@ func _run() -> void:
 	cust.global_position = b
 	cust.look_at(Vector3(a.x, b.y, a.z), Vector3.UP, true)
 	cust.visible = true
+	# Haru's phone light: the corridor in a beam, the thing at the end of it
+	var torch := SpotLight3D.new()
+	torch.spot_range = 14.0
+	torch.spot_angle = 22.0
+	torch.light_energy = 3.0
+	torch.light_color = Color(0.92, 0.95, 1.0)
+	cam.add_child(torch)
 	await fade(1.0, 0.2)
 	fade(0.0, 0.5)
 	caption("It only moves when you are not looking.", "あれは、見ていない時だけ動く。", 5.0)
@@ -171,11 +178,12 @@ func _run() -> void:
 	# 8: look away... and back
 	await dolly(cam.global_position, cam.global_position, b + Vector3(0, 1.8, 0), cam.global_position + Vector3(fwd.z, 0, -fwd.x) * 3.0 + Vector3(0, 0, 0), 0.6)
 	await create_timer(1.2).timeout
-	cust.global_position = cam.global_position + fwd * 1.0 - Vector3(0, 1.6, 0)
+	cust.global_position = cam.global_position + fwd * 1.5 - Vector3(0, 1.6, 0)
 	cust.look_at(Vector3(cam.global_position.x, cust.global_position.y, cam.global_position.z), Vector3.UP, true)
-	await dolly(cam.global_position, cam.global_position, cam.global_position + Vector3(fwd.z, 0, -fwd.x) * 3.0, cust.global_position + Vector3(0, 2.0, 0), 0.18)
+	await dolly(cam.global_position, cam.global_position, cam.global_position + Vector3(fwd.z, 0, -fwd.x) * 3.0, cust.global_position + Vector3(0, 1.75, 0), 0.18)
 	JHJumpscare.hit(ev, [ev.get(&"scare_impact"), ev.get(&"scare_hit"), ev.get(&"shriek")] as Array[AudioStream], 6.0)
-	await create_timer(0.45).timeout
+	await create_timer(0.7).timeout
+	torch.queue_free()
 	black.color.a = 1.0
 	await create_timer(1.6).timeout
 	# 9: title
