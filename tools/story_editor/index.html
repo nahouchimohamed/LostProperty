@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Story editor · LOST PROPERTY</title>
+<style>
+  :root { --bg:#141618; --card:#1d2023; --line:#2c3035; --ink:#e8e6e1; --dim:#9a9da3; --red:#e0483e; --green:#4fb07a; --accent:#d9a441; --blue:#8fb7e8; --orange:#e7a14a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#101214ee; border-bottom:1px solid var(--line); padding:10px 20px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; backdrop-filter:blur(4px); }
+  h1 { font-size:17px; margin:0 12px 0 0; letter-spacing:.04em; }
+  button, label.tog, input[type=search], select { background:#262a2e; color:var(--ink); border:1px solid #3a3f45; border-radius:6px; padding:5px 10px; font:inherit; font-size:14px; }
+  button { cursor:pointer; }
+  button:hover { border-color:#5a6068; }
+  button.tab.on { border-color:var(--accent); color:var(--accent); }
+  button.small { font-size:12px; padding:2px 8px; color:var(--dim); }
+  button.small:hover { color:var(--ink); }
+  button.save { background:#203a2b; border-color:#2f6b4b; }
+  button.del { color:#e58a82; }
+  input[type=search] { width:200px; }
+  #count { margin-left:auto; color:var(--dim); font-size:13px; }
+  main { max-width:1000px; margin:0 auto; padding:18px 20px 160px; }
+  .help { color:var(--dim); font-size:13px; margin:0 0 14px; }
+  .group { color:var(--accent); font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin:28px 0 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; }
+  .beathead { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .beatname { font-weight:600; }
+  .when { color:var(--dim); font-size:13px; }
+  .tech { display:none; color:#6f747b; font-size:12px; font-family:Consolas, monospace; margin-top:2px; }
+  body.techon .tech { display:block; }
+  .acts { margin-left:auto; display:flex; gap:4px; opacity:.35; transition:opacity .15s; }
+  .card:hover > .beathead .acts, .line:hover .acts, .opt:hover > .opthead .acts { opacity:1; }
+  .line { display:flex; gap:10px; padding:6px 0; border-top:1px solid #24282c; align-items:flex-start; }
+  .line:first-of-type { border-top:none; }
+  .who { width:150px; flex:none; font-size:13px; color:var(--dim); padding-top:1px; }
+  .who b { color:var(--ink); font-weight:600; }
+  .who.thought b { color:#b9a8d9; font-style:italic; font-weight:400; }
+  .who.phone b { color:var(--blue); }
+  .txt { flex:1; min-width:0; cursor:text; }
+  .txt:hover .en { text-decoration:underline dotted #5a6068; }
+  .en { white-space:pre-wrap; }
+  .ja { white-space:pre-wrap; color:var(--dim); font-size:14px; font-family:"Yu Gothic", "Meiryo", sans-serif; }
+  body.nojp .ja { display:none; }
+  .chip { display:inline-block; border-radius:999px; padding:0 9px; font-size:12px; border:1px solid #3a3f45; margin:2px 4px 0 0; }
+  .chip.story { color:var(--orange); border-color:#7a5524; }
+  .chip.convo { color:var(--blue); border-color:#36506f; }
+  .chip.flavour { color:var(--dim); }
+  .chip.ending { color:var(--red); border-color:#7a302a; }
+  .chip.warn { color:var(--orange); border-color:#7a5524; }
+  .chip.every { color:var(--accent); border-color:#6b5220; }
+  .choice { margin:10px 0 4px; padding:10px 12px; border-left:3px solid var(--accent); background:#191c1f; border-radius:0 8px 8px 0; }
+  .choice > .label { color:var(--accent); font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
+  .opt { border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:8px 0; background:var(--card); }
+  .opthead { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .optnum { color:var(--accent); font-weight:700; }
+  .effect { font-size:13px; color:var(--dim); margin:4px 0 2px; }
+  .effect a { color:var(--blue); cursor:pointer; }
+  textarea, input.f { width:100%; background:#121416; color:var(--ink); border:1px solid #3a3f45; border-radius:6px; padding:6px 8px; font:inherit; resize:vertical; }
+  textarea.jp { font-family:"Yu Gothic", "Meiryo", sans-serif; }
+  .form { background:#16191c; border:1px dashed #4a5058; border-radius:8px; padding:10px 12px; margin:8px 0; }
+  .form label { display:block; font-size:12px; color:var(--dim); margin:6px 0 2px; }
+  .form .row { display:flex; gap:6px; margin-top:8px; }
+  .draft { border:1px solid #6b5220; background:#211d14; border-radius:8px; padding:6px 10px; margin:6px 0; font-size:13px; }
+  .draft.done { border-color:#2f6b4b; background:#16221b; opacity:.8; }
+  .draft .k { color:var(--accent); font-weight:600; margin-right:6px; }
+  .draft.done .k { color:var(--green); }
+  .draft .reply { color:#a6d4b8; margin-top:4px; }
+  .draft .old { color:#8a8d93; text-decoration:line-through; }
+  .card.quiet { padding:5px 16px; background:#181a1d; }
+  .card.quiet .beatname { font-weight:400; color:var(--dim); }
+  .addscene { margin:16px 0; }
+  .hit { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#262a2e; border:1px solid #3a3f45; padding:8px 16px; border-radius:8px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9; }
+  #toast.show { opacity:1; }
+  .empty { color:var(--dim); font-style:italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Story editor</h1>
+  <span id="tabs"></span>
+  <input type="search" id="search" placeholder="Search words…">
+  <label class="tog"><input type="checkbox" id="jp" checked> Japanese</label>
+  <label class="tog" title="Show the flags and file names Claude uses"><input type="checkbox" id="tech"> Details</label>
+  <span id="count"></span>
+</header>
+<main id="main"></main>
+<div id="toast"></div>
+<script>
+"use strict";
+let S = null;            // story data from the server
+let tab = decodeURIComponent(location.hash.slice(1)) || "1";
+const $ = (sel, el = document) => el.querySelector(sel);
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) el.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 3200); }
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+}
+const en = k => (S.texts[k] || {}).en || "";
+const ja = k => (S.texts[k] || {}).ja || "";
+const pretty = s => s.replace(/^beat:/, "").replace(/_/g, " ").replace(/\bn(\d)\b/g, "night $1").replace(/\bcust(\d)\b/g, "customer $1");
+
+// --- plain-language "when does this happen" ---
+function whenText(b) {
+  const parts = [];
+  if (b.time) parts.push("at " + b.time);
+  const ev = b.event || "";
+  if (ev.startsWith("zone_enter:")) parts.push("when Haru walks into the " + pretty(ev.slice(11)) + " area");
+  else if (ev.startsWith("phone_answered:")) parts.push("when Haru answers the phone");
+  else if (ev.startsWith("task_done:")) parts.push("when the job \u201c" + pretty(ev.slice(10)) + "\u201d is done");
+  else if (ev) parts.push("on: " + pretty(ev));
+  const after = b.require.filter(f => !/^night_|^time_/.test(f)).map(pretty);
+  if (after.length) parts.push("after: " + after.join(", "));
+  if (b.forbid.length) parts.push("not if: " + b.forbid.map(pretty).join(", "));
+  return parts.join(" · ") || "as soon as the night starts";
+}
+
+// --- drafts attached to a target ---
+function draftsFor(target) { return S.drafts.filter(d => d.target === target); }
+const KIND = { note: "Note", add_option: "New answer", add_line: "New line", remove: "Remove", new_scene: "New scene", text_edit: "Words changed" };
+function draftView(d) {
+  const box = h("div", { class: "draft" + (d.status === "done" ? " done" : "") },
+    h("span", { class: "k" }, (d.status === "done" ? "\u2713 " : "") + KIND[d.kind]),
+    d.status === "done" ? h("span", { class: "chip" }, "built in") : h("span", { class: "chip warn" }, "waiting for Claude"));
+  const add = (label, v) => v && box.append(h("div", {}, h("span", { class: "when" }, label + " "), v));
+  if (d.kind === "text_edit") {
+    box.append(h("div", {}, h("span", { class: "old" }, d.old_en), " \u2192 ", d.en));
+  } else {
+    add("Where:", d.where); add("Answer:", d.option); add("Haru says:", d.haru); add("They reply:", d.reply);
+    add("Who:", d.speaker); add("", d.text); add("What should happen:", d.outcome);
+  }
+  if (d.reply_claude) box.append(h("div", { class: "reply" }, "Claude: " + d.reply_claude));
+  if (d.status === "open" && d.kind !== "text_edit")
+    box.append(h("button", { class: "small del", onclick: async () => { await api("/api/draft/delete", { id: d.id }); await load(); toast("Draft deleted"); } }, "delete draft"));
+  return box;
+}
+function draftBlock(target) { const ds = draftsFor(target); return ds.length ? h("div", {}, ds.map(draftView)) : null; }
+
+// --- forms ---
+function openForm(anchor, kind, target, fields, where) {
+  if (anchor.nextSibling && anchor.nextSibling.classList && anchor.nextSibling.classList.contains("form")) { anchor.nextSibling.remove(); return; }
+  const inputs = {};
+  const f = h("div", { class: "form" });
+  for (const [name, label, big] of fields) {
+    inputs[name] = big ? h("textarea", { rows: big }) : h("input", { class: "f" });
+    f.append(h("label", {}, label), inputs[name]);
+  }
+  f.append(h("div", { class: "row" },
+    h("button", { class: "save", onclick: async () => {
+      const body = { kind, target, where };
+      for (const k in inputs) body[k] = inputs[k].value;
+      if (!Object.keys(inputs).some(k => inputs[k].value.trim())) { toast("Write something first"); return; }
+      try { await api("/api/draft", body); toast("Saved as a draft. Tell Claude when you're done."); await load(); } catch (e) { toast(e.message); }
+    } }, "Save draft"),
+    h("button", { onclick: () => f.remove() }, "Cancel")));
+  anchor.after(f);
+  Object.values(inputs)[0].focus();
+}
+const noteForm = (a, target, where) => openForm(a, "note", target, [["text", "Your note: what should change here? (any words, Claude reads it)", 3]], where);
+const removeForm = (a, target, where) => openForm(a, "remove", target, [["text", "Why remove it? (optional; leave a word like \u201cyes\u201d)", 2]], where);
+
+// --- editing words in place ---
+function editText(container, key, where) {
+  if (container.querySelector("textarea")) return;
+  const t = S.texts[key];
+  if (!t) { toast("This line has no text yet"); return; }
+  const old = container.innerHTML;
+  const e1 = h("textarea", { rows: 2 }); e1.value = t.en;
+  const e2 = h("textarea", { rows: 2, class: "jp" }); e2.value = t.ja;
+  container.innerHTML = "";
+  const done = () => { container.innerHTML = old; };
+  container.append(h("div", { class: "form" },
+    h("label", {}, "English"), e1, h("label", {}, "Japanese (leave it as it is and Claude will update it to match)"), e2,
+    h("div", { class: "row" },
+      h("button", { class: "save", onclick: async ev => {
+        ev.stopPropagation();
+        try {
+          const r = await api("/api/text", { key, en: e1.value, ja: e2.value, where });
+          if (!r.changed) { toast("No change"); done(); return; }
+          toast("Saved. The game uses it next time it starts." + (r.voice ? " The voice recording of this line is now out of date." : ""));
+          await load();
+        } catch (e) { toast(e.message); }
+      } }, "Save words"),
+      h("button", { onclick: ev => { ev.stopPropagation(); done(); } }, "Cancel"))));
+  e1.focus();
+}
+function statusChips(key) {
+  const t = S.texts[key] || {};
+  const out = [];
+  if (t.review === "needs_translation_update") out.push(h("span", { class: "chip warn" }, "Japanese needs updating"));
+  return out;
+}
+
+// --- one dialogue line ---
+function lineView(l, where) {
+  const sp = l.style === "thought" ? "Haru (thinks)" : (en(l.speaker) || pretty(l.speaker) || "?");
+  const txt = h("div", { class: "txt", title: "Click to change the words", onclick: () => editText(txt, l.key, where) },
+    h("div", { class: "en" }, en(l.key) || h("span", { class: "empty" }, "(no text: " + l.key + ")")),
+    ja(l.key) ? h("div", { class: "ja" }, ja(l.key)) : null, statusChips(l.key), h("div", { class: "tech" }, l.key + " \u00b7 " + l.duration + "s"));
+  const row = h("div", { class: "line", "data-key": l.key },
+    h("div", { class: "who " + l.style }, h("b", {}, sp), l.style === "phone" ? h("div", {}, "phone") : null),
+    txt,
+    h("div", { class: "acts" },
+      h("button", { class: "small", title: "Ask for a new line after this one", onclick: () => openForm(row, "add_line", "line:" + l.key,
+        [["speaker", "Who says it? (Haru, Haru thinking, the customer, Kuroda on the phone…)"], ["text", "What do they say?", 2]], where) }, "+ line"),
+      h("button", { class: "small", onclick: () => noteForm(row, "line:" + l.key, where) }, "note"),
+      h("button", { class: "small del", onclick: () => removeForm(row, "line:" + l.key, where) }, "remove")));
+  const wrap = h("div", {}, row, draftBlock("line:" + l.key));
+  return wrap;
+}
+
+// --- choices ---
+function beatTitle(id) { const b = S.beats.find(x => x.id === id); return b ? pretty(b.id) : pretty(id); }
+function effectView(o, siblings) {
+  const e = o.effect;
+  const box = h("div", { class: "effect" });
+  if (e.beats.length || e.ending) {
+    box.append(h("span", { class: "chip story" }, "Changes the story"));
+    if (e.ending) box.append(h("span", { class: "chip ending" }, "Remembered: can change the ending"));
+    if (e.beats.length) {
+      box.append(" Leads to: ");
+      e.beats.forEach((id, i) => { if (i) box.append(", "); box.append(h("a", { onclick: () => jumpTo(id) }, beatTitle(id))); });
+    }
+  } else if (e.code.length) {
+    box.append(h("span", { class: "chip story" }, "Changes what happens (in game code)"));
+  } else if (o.branch) {
+    box.append(h("span", { class: "chip convo" }, "Changes the conversation only"), " the outcome is the same");
+  } else {
+    box.append(h("span", { class: "chip flavour" }, "Only flavour"), " the outcome is the same whatever you pick");
+  }
+  box.append(h("div", { class: "tech" }, "sets: " + (o.flags.join(", ") || "nothing") + (e.code.length ? " \u00b7 code: " + e.code.join(", ") : "")));
+  return box;
+}
+function choiceView(path, where, seen = new Set()) {
+  const c = S.choices[path];
+  if (!c) return document.createTextNode("");
+  if (seen.has(path)) return h("div", { class: "when" }, "(goes back to the earlier question)");
+  seen = new Set(seen); seen.add(path);
+  const box = h("div", { class: "choice" }, h("div", { class: "label" }, "The player chooses" + (c.timeout ? " (picked for them after " + c.timeout + "s)" : "")));
+  const nexts = new Set(c.options.map(o => o.next));
+  const shared = nexts.size === 1 ? [...nexts][0] : "";
+  c.options.forEach((o, i) => {
+    const target = "option:" + path + "#" + i;
+    const otxt = h("span", { class: "txt", title: "Click to change the words", onclick: () => editText(otxt, o.key, where + ", answer " + (i + 1)) },
+      h("span", { class: "en" }, en(o.key)), ja(o.key) ? h("span", { class: "ja" }, "  " + ja(o.key)) : null, statusChips(o.key));
+    const head = h("div", { class: "opthead" }, h("span", { class: "optnum" }, (i + 1) + "."), otxt,
+      h("span", { class: "acts" },
+        h("button", { class: "small", onclick: () => noteForm(head, target, where + ", answer " + (i + 1)) }, "note"),
+        h("button", { class: "small del", onclick: () => removeForm(head, target, where + ", answer " + (i + 1)) }, "remove")));
+    const opt = h("div", { class: "opt" }, head, effectView(o), o.lines.map(l => lineView(l, where + ", answer " + (i + 1))), draftBlock(target));
+    if (o.next && !shared) { opt.append(h("div", { class: "when" }, "then:"), choiceView(o.next, where, seen)); }
+    box.append(opt);
+  });
+  const add = h("button", { class: "small", onclick: () => openForm(add, "add_option", "choice:" + path,
+    [["option", "The answer the player can pick (short)"], ["haru", "What Haru says (optional)", 2], ["reply", "What they say back", 2],
+     ["outcome", "Should it change anything later? (e.g. \u201cno, flavour only\u201d or \u201cshe comes back on night 4\u201d)", 2]], where) }, "+ add an answer");
+  box.append(add);
+  const cd = draftBlock("choice:" + path); if (cd) box.append(cd);
+  if (shared) box.append(h("div", { class: "when", style: "margin-top:6px" }, "whatever you pick, then:"), choiceView(shared, where, seen));
+  if (c.end_flags.length) box.append(h("div", { class: "tech" }, "when it ends sets: " + c.end_flags.join(", ")));
+  return box;
+}
+
+// --- beats ---
+function beatView(b, everyNight) {
+  const where = "night " + (everyNight ? "every" : b.night) + ", " + pretty(b.id);
+  const head = h("div", { class: "beathead" },
+    h("span", { class: "beatname" }, pretty(b.id)),
+    everyNight ? h("span", { class: "chip every" }, "happens " + b.night) : null,
+    h("span", { class: "when" }, whenText(b)),
+    h("span", { class: "acts" },
+      h("button", { class: "small", onclick: () => noteForm(head, "beat:" + b.id, where) }, "note"),
+      h("button", { class: "small", onclick: () => openForm(head, "add_line", "beat:" + b.id,
+        [["speaker", "Who says it?"], ["text", "What do they say? (added at the end of this scene)", 2]], where) }, "+ line"),
+      h("button", { class: "small del", onclick: () => removeForm(head, "beat:" + b.id, where) }, "remove scene")));
+  const card = h("div", { class: "card", id: "beat-" + b.id }, head,
+    h("div", { class: "tech" }, b.file + " \u00b7 needs: " + (b.require.join(", ") || "-") + (b.forbid.length ? " \u00b7 not with: " + b.forbid.join(", ") : "") +
+      " \u00b7 sets: " + (b.set.join(", ") || "-") + (b.emit.length ? " \u00b7 events: " + b.emit.join(", ") : "")),
+    draftBlock("beat:" + b.id));
+  if (!b.lines.length && !b.choice) { card.classList.add("quiet"); head.querySelector(".beatname").after(h("span", { class: "chip flavour" }, b.emit.length ? "no words: something happens" : "no words: moves the story on")); }
+  b.lines.forEach(l => card.append(lineView(l, where)));
+  if (b.choice) card.append(choiceView(b.choice, where));
+  return card;
+}
+function nightOf(b) { return b.night; }
+function beatsFor(n) {
+  const own = [], every = [];
+  for (const b of S.beats) {
+    if (b.night === n) own.push(b);
+    else { const m = /^every night from (\d)$/.exec(b.night); if (m && +n >= +m[1]) every.push(b); }
+  }
+  const order = (a, b) => (a.order - b.order) || (a.est - b.est) || (a.depth - b.depth) || a.id.localeCompare(b.id);
+  return { own: own.sort(order), every: every.sort(order) };
+}
+const PLACES = [["home", "At home"], ["shift", "The walk and the shift"], ["", "Elsewhere"]];
+function renderNight(n) {
+  const m = $("#main");
+  m.append(h("p", { class: "help" }, "Click any words to change them; they go into the game straight away. Use ", h("b", {}, "note"), ", ", h("b", {}, "+ line"), ", ",
+    h("b", {}, "+ add an answer"), " and ", h("b", {}, "remove"), " for bigger changes: those are saved as drafts, and when you tell Claude \u201cI changed the story\u201d it builds them in and tests them. ",
+    "Each answer says whether it changes the story or is only flavour."));
+  const { own, every } = beatsFor(n);
+  for (const [place, label] of PLACES) {
+    const list = own.filter(b => b.place === place);
+    if (!list.length) continue;
+    m.append(h("div", { class: "group" }, label));
+    list.forEach(b => m.append(beatView(b, false)));
+  }
+  if (every.length) {
+    m.append(h("div", { class: "group" }, "Every night (also on this night)"));
+    every.forEach(b => m.append(beatView(b, true)));
+  }
+  m.append(h("div", { class: "group" }, "New scenes you asked for"));
+  const ds = draftBlock("night:" + n);
+  m.append(ds || h("p", { class: "empty" }, "none yet"));
+  const add = h("button", { class: "addscene", onclick: () => openForm(add, "new_scene", "night:" + n,
+    [["where", "Where and when? (e.g. \u201cin the alley on the way to work\u201d, \u201cafter the pale customer leaves\u201d)"],
+     ["text", "What happens? Who is there, what do they say, what can the player choose?", 6],
+     ["outcome", "Does it change anything later?", 2]], "night " + n) }, "+ Add a new scene to night " + n);
+  m.append(add);
+}
+function renderOther() {
+  const m = $("#main");
+  m.append(h("p", { class: "help" }, "Every other piece of text in the game: job names, button prompts, Haru's thoughts when looking at things, signs, notes, the endings. Click to change."));
+  const groups = {};
+  for (const k of S.other) (groups[k.split("_")[0]] ||= []).push(k);
+  for (const g of Object.keys(groups).sort()) {
+    m.append(h("div", { class: "group" }, g));
+    const card = h("div", { class: "card" });
+    for (const k of groups[g]) {
+      const txt = h("div", { class: "txt", onclick: () => editText(txt, k, "other text: " + k) },
+        h("div", { class: "en" }, en(k)), ja(k) ? h("div", { class: "ja" }, ja(k)) : null, statusChips(k));
+      card.append(h("div", { class: "line", "data-key": k }, h("div", { class: "who" }, h("span", { class: "tech", style: "display:block" }, k)), txt, draftBlock("line:" + k)));
+    }
+    m.append(card);
+  }
+}
+function renderDrafts() {
+  const m = $("#main");
+  m.append(h("p", { class: "help" }, "Everything you changed or asked for. Yellow is still waiting for Claude; green has been built into the game. Word changes are already in the game; they are listed so Claude can check the story still fits."));
+  const open = S.drafts.filter(d => d.status === "open"), done = S.drafts.filter(d => d.status !== "open");
+  m.append(h("div", { class: "group" }, "Waiting (" + open.length + ")"));
+  if (!open.length) m.append(h("p", { class: "empty" }, "nothing waiting"));
+  open.forEach(d => m.append(h("div", { class: "when" }, d.created + " \u00b7 " + (d.where || d.target || "")), draftView(d)));
+  m.append(h("div", { class: "group" }, "Built in (" + done.length + ")"));
+  done.slice().reverse().forEach(d => m.append(h("div", { class: "when" }, d.created + " \u00b7 " + (d.where || d.target || "")), draftView(d)));
+}
+function renderSearch(q) {
+  const m = $("#main");
+  q = q.toLowerCase();
+  const hits = Object.entries(S.texts).filter(([k, t]) => (t.en + " " + t.ja + " " + k).toLowerCase().includes(q));
+  m.append(h("p", { class: "help" }, hits.length + " matching texts. Click to change; use the night tabs to see them in the story."));
+  const card = h("div", { class: "card" });
+  for (const [k] of hits.slice(0, 300)) {
+    const txt = h("div", { class: "txt", onclick: () => editText(txt, k, "search: " + k) },
+      h("div", { class: "en" }, en(k)), ja(k) ? h("div", { class: "ja" }, ja(k)) : null, statusChips(k));
+    card.append(h("div", { class: "line" }, h("div", { class: "who" }, h("span", { class: "tech", style: "display:block" }, k)), txt));
+  }
+  m.append(card);
+}
+function jumpTo(id) {
+  const b = S.beats.find(x => x.id === id);
+  if (!b) return;
+  const m = /^every night from (\d)$/.exec(b.night);
+  const n = m ? m[1] : b.night;
+  if (tab !== n) { tab = n; render(); }
+  const el = document.getElementById("beat-" + id);
+  if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1800); }
+}
+
+function render() {
+  const tabs = $("#tabs"); tabs.innerHTML = "";
+  const open = S.drafts.filter(d => d.status === "open").length;
+  const names = [["1", "Night 1"], ["2", "Night 2"], ["3", "Night 3"], ["4", "Night 4"], ["5", "Night 5"], ["other", "Other text"], ["drafts", "Drafts" + (open ? " (" + open + ")" : "")]];
+  if (S.beats.some(b => b.night === "?")) names.splice(5, 0, ["?", "Unsorted"]);
+  for (const [k, label] of names) tabs.append(h("button", { class: "tab" + (tab === k ? " on" : ""), onclick: () => { tab = k; history.replaceState(null, "", "#" + k); $("#search").value = ""; render(); scrollTo(0, 0); } }, label), " ");
+  const y = scrollY;
+  $("#main").innerHTML = "";
+  const q = $("#search").value.trim();
+  if (q) renderSearch(q);
+  else if (tab === "other") renderOther();
+  else if (tab === "drafts") renderDrafts();
+  else renderNight(tab);
+  scrollTo(0, y);
+  $("#count").textContent = S.beats.length + " scenes \u00b7 " + Object.keys(S.choices).length + " choices";
+}
+async function load() {
+  try { S = await api("/api/story"); render(); }
+  catch (e) { $("#main").textContent = "Could not read the story: " + e.message + ". Is the story editor window still open?"; }
+}
+$("#jp").addEventListener("change", e => document.body.classList.toggle("nojp", !e.target.checked));
+$("#tech").addEventListener("change", e => document.body.classList.toggle("techon", e.target.checked));
+let st = null;
+$("#search").addEventListener("input", () => { clearTimeout(st); st = setTimeout(render, 200); });
+load();
+</script>
+</body>
+</html>

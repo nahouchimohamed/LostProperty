@@ -88,6 +88,12 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
 - Tests: `tests/test_nights.gd` (nights 2-4), `tests/test_endings.gd` (3 endings), shared steps in
   `tests/night_test_base.gd`. Text check: `python -I tools/check_strings.py`. Credits are generated:
   `python -I tools/make_credits.py` (from docs/ASSETS.md). Japanese review list: `docs/NATIVE_REVIEW.md`.
+- Story editor (user, 25 Dec 2026): `tools/story_editor.cmd` (page at 127.0.0.1:8766) shows every night's beats,
+  lines, choices and whether each answer changes the story. Word edits go straight into strings.csv (changing the
+  English sets `_review` to `needs_translation_update`: rewrite the Japanese, set it back to `needs_native_review`).
+  Bigger changes are drafts in `docs/story_drafts.json`. When the user says they changed the story: build every open
+  draft into the build scripts (rebuild, test), then set its `status` to `done` with a short `reply_claude`; read the
+  open `text_edit` drafts too (fix story/Japanese/voice fallout) and close them the same way.
 - Voices: the user can record lines with `tools/voice_studio.cmd` (new spoken lines need furigana in
   `game/data/text/furigana.txt`). The user deleted their first three takes (backups in `_inbox/voice_backup`).
 - Earlier notes on Part 2 (still true): JHJobDraw pool of 6 jobs, 3 per night; Katcho PS1-style people;
