@@ -178,6 +178,11 @@ func _process(delta: float) -> void:
 		EventBus.prompt_changed.emit(text, progress)
 
 
+## True while a hold-to-use interaction is in progress.
+func is_holding() -> bool:
+	return _hold_active
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
 		return

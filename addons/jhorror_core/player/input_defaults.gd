@@ -11,6 +11,7 @@ const KEYS: Dictionary = {
 	&"interact": [KEY_E],
 	&"cancel": [],
 	&"phone_light": [KEY_F],
+	&"camcorder": [KEY_C],
 	&"open_note": [KEY_TAB],
 	&"pause": [KEY_ESCAPE],
 }
@@ -18,12 +19,14 @@ const KEYS: Dictionary = {
 const MOUSE: Dictionary = {
 	&"interact": [MOUSE_BUTTON_LEFT],
 	&"cancel": [MOUSE_BUTTON_RIGHT],
+	&"camcorder": [MOUSE_BUTTON_RIGHT],
 }
 
 const PAD_BUTTONS: Dictionary = {
 	&"interact": [JOY_BUTTON_A],
 	&"cancel": [JOY_BUTTON_B],
 	&"phone_light": [JOY_BUTTON_Y],
+	&"camcorder": [JOY_BUTTON_LEFT_SHOULDER],
 	&"open_note": [JOY_BUTTON_BACK],
 	&"pause": [JOY_BUTTON_START],
 }

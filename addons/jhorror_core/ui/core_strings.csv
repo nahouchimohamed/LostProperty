@@ -55,3 +55,6 @@ menu_new_game,New Game,はじめから,needs_native_review
 menu_chapters,Nights,夜を選ぶ,needs_native_review
 cams_hint,A / D or arrows: switch camera    Esc or right click: close,A / D・矢印：カメラ切替　　Esc・右クリック：閉じる,needs_native_review
 tag_confirm,Write it,書く,needs_native_review
+cam_night_vision,NIGHT VISION,暗視モード,needs_native_review
+cam_no_battery,NO POWER,電源なし,needs_native_review
+cam_battery_low,BATTERY LOW,バッテリー残量低下,needs_native_review
