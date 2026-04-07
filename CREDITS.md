@@ -90,6 +90,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Wooden Cutting Board (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/wooden_cutting_board
 - "Painted Plaster 017 (texture)" by Lennart Demes (ambientCG) (CC0), https://ambientcg.com/a/PaintedPlaster017
 - "Plaster 003 (texture)" by Lennart Demes (ambientCG) (CC0), https://ambientcg.com/a/Plaster003
+- "Leaking 004 (decal: photographed wet streaks)" by Lennart Demes (ambientCG) (CC0), https://ambientcg.com/a/Leaking004
 - "Apartment_[exterior]" by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee), CC BY 4.0
 - "Street_[town]" by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee), CC BY 4.0
 - "convenience_store" by carloleal30 (https://sketchfab.com/carloleal30), CC BY 4.0

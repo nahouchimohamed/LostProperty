@@ -1,16 +1,18 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://game/shaders/bloody_wall.gdshader" id="1_kusvx"]
-[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Color.jpg" id="2_18ld6"]
-[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Roughness.jpg" id="3_v2o8l"]
+[ext_resource type="Shader" path="res://game/shaders/bloody_wall.gdshader" id="1_18ld6"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Color.jpg" id="2_v2o8l"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/PaintedPlaster017/PaintedPlaster017_1K-JPG_Roughness.jpg" id="3_yo7f7"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/Leaking004/Leaking004_1K-PNG_Opacity.png" id="4_pwfpv"]
 
 [resource]
 resource_name = "m_maze_plaster"
 render_priority = 0
-shader = ExtResource("1_kusvx")
-shader_parameter/albedo_tex = ExtResource("2_18ld6")
-shader_parameter/rough_tex = ExtResource("3_v2o8l")
+shader = ExtResource("1_18ld6")
+shader_parameter/albedo_tex = ExtResource("2_v2o8l")
+shader_parameter/rough_tex = ExtResource("3_yo7f7")
 shader_parameter/use_normal = null
+shader_parameter/streak_tex = ExtResource("4_pwfpv")
 shader_parameter/normal_depth = null
 shader_parameter/tint = null
 shader_parameter/tex_scale = 0.5

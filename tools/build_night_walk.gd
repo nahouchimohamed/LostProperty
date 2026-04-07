@@ -2682,6 +2682,7 @@ func bloody_mat(nm: String, folder: String, base: String, scale: float, tint: Co
 	m.set_shader_parameter(&"floor_y", floor_y)
 	m.set_shader_parameter(&"amount", amount)
 	m.set_shader_parameter(&"is_floor", 1.0 if is_floor else 0.0)
+	m.set_shader_parameter(&"streak_tex", tex("res://game/assets/ambientcg/Leaking004/Leaking004_1K-PNG_Opacity.png"))
 	var nrm := folder + base + "_nor_gl_1k.jpg"
 	if ResourceLoader.exists(nrm):
 		m.set_shader_parameter(&"normal_tex", tex(nrm))

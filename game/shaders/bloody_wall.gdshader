@@ -9,6 +9,8 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable
 uniform sampler2D rough_tex : hint_roughness_gray, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform bool use_normal = false;
+// the shape of the long runs: a photographed streak mask (ambientCG Leaking004, CC0)
+uniform sampler2D streak_tex : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform float normal_depth = 1.2;
 uniform vec3 tint : source_color = vec3(0.62, 0.6, 0.52);
 uniform float tex_scale = 0.55;
@@ -67,43 +69,73 @@ void fragment() {
 	base *= 1.0 - 0.45 * low;
 	base = mix(base, base * vec3(0.55, 0.5, 0.38), stain * 0.6);
 
-	vec3 fresh = vec3(0.32, 0.015, 0.02);
-	vec3 old = vec3(0.12, 0.02, 0.015);
-	float blood = 0.0;
-	float wet = 0.0;
+	// Blood is not paint: it soaks into the concrete and darkens it (the wall shows through), it is only
+	// thick and glossy where it is fresh, its edges are darker where it dried, and it is never bright red.
+	float soak = 0.0;   // soaked into the wall: darkens and reddens what is there
+	float thick = 0.0;  // a layer of it standing on the wall: covers, glossy when fresh
+	float fresh = 0.0;
 	if (is_floor < 0.5) {
-		// drips: thin runs from a start height down to where they gave out
-		float col = floor(u * 4.0);
-		float has = step(0.55, hash(vec2(col, 3.1))) * zone;
-		float x0 = (col + 0.2 + 0.6 * hash(vec2(col, 7.7))) / 4.0;
-		float top = 1.1 + 0.8 * hash(vec2(col, 1.9));
-		float rlen = 0.3 + 1.2 * hash(vec2(col, 5.3));
-		float wav = 0.004 * (vnoise(vec2(h * 14.0, col)) - 0.5);
-		float wid = mix(0.022, 0.004, clamp((top - h) / rlen, 0.0, 1.0));
-		float drip = (1.0 - smoothstep(wid, wid * 1.8, abs(u - x0 + wav))) * step(h, top) * step(top - rlen, h) * has;
-		// a bead at the end of each run
-		float bead = (1.0 - smoothstep(0.008, 0.013, length(vec2(u - x0 + wav, (h - (top - rlen)) * 0.8)))) * has;
-		// smears and wipes at hand height: dragged sideways
-		float sm = fbm(vec2(u * 1.6, h * 5.5)) * smoothstep(0.65, 1.0, h) * smoothstep(1.75, 1.35, h);
-		float smear = smoothstep(0.62, 0.7, sm) * zone;
-		float streak = smear * (0.55 + 0.45 * vnoise(vec2(u * 2.0, h * 60.0)));
-		// a spatter: fine drops thrown around the smears
-		float sp = step(0.86, vnoise(vec2(u * 70.0, h * 70.0))) * smoothstep(0.5, 0.62, sm) * zone;
-		blood = max(max(drip, bead), max(streak, sp));
-		// dried black along the foot of the wall
-		blood = max(blood, smoothstep(0.12, 0.0, h) * smoothstep(0.5, 0.7, fbm(vec2(u * 2.5, 1.0))) * zone);
-		wet = max(drip, bead);
+		// long runs from up near the ceiling: the shape of real photographed streaks, one panel at a time
+		float pw = 1.7;
+		float pi = floor(u / pw);
+		float on = step(0.3, hash(vec2(pi, 2.3))) * max(zone, 0.5);
+		float top = 2.05 + 0.3 * hash(vec2(pi, 8.1));
+		vec2 suv = vec2(fract(u / pw) * 0.8 + 0.1 * hash(vec2(pi, 4.4)), clamp((top - h) / (1.5 + 0.7 * hash(vec2(pi, 6.6))), 0.0, 1.0));
+		float run = texture(streak_tex, suv).r * step(h, top) * on;
+		run *= smoothstep(0.0, 0.06, suv.y) * (0.55 + 0.45 * fbm(vec2(u * 6.0, h * 1.5)));
+		soak = max(soak, clamp(run * 1.5, 0.0, 1.0));
+		thick = max(thick, smoothstep(0.4, 0.75, run));
+		// a few heavy drips that ran on further, ending in a bead
+		float col = floor(u * 3.0);
+		float has = step(0.6, hash(vec2(col, 3.1))) * zone;
+		float x0 = (col + 0.2 + 0.6 * hash(vec2(col, 7.7))) / 3.0;
+		float dtop = 1.2 + 0.7 * hash(vec2(col, 1.9));
+		float rlen = 0.4 + 1.1 * hash(vec2(col, 5.3));
+		float wav = 0.006 * (vnoise(vec2(h * 9.0, col)) - 0.5);
+		float wid = mix(0.016, 0.004, clamp((dtop - h) / rlen, 0.0, 1.0));
+		float drip = (1.0 - smoothstep(wid * 0.6, wid * 1.6, abs(u - x0 + wav))) * step(h, dtop) * step(dtop - rlen, h) * has;
+		float bead = (1.0 - smoothstep(0.006, 0.012, length(vec2(u - x0 + wav, (h - (dtop - rlen) - 0.008) * 0.75)))) * has;
+		thick = max(thick, max(drip, bead));
+		fresh = max(fresh, max(drip, bead));
+		// hands dragged along the wall at hand height: four fingers' worth of streaks fading off sideways
+		float hz = step(0.55, hash(vec2(floor(u / 2.3), 9.9))) * zone;
+		float hx = fract(u / 2.3);
+		float band = smoothstep(1.05, 1.15, h) * smoothstep(1.42, 1.32, h);
+		float fingers = smoothstep(0.35, 0.75, sin((h - 1.1) * 95.0) * 0.5 + 0.5);
+		float fade = smoothstep(0.85, 0.25, hx) * smoothstep(0.08, 0.16, hx);
+		float drag = band * hz * fade * mix(fingers, 1.0, smoothstep(0.25, 0.12, hx)) * (0.5 + 0.5 * vnoise(vec2(u * 30.0, h * 4.0)));
+		soak = max(soak, drag);
+		thick = max(thick, drag * smoothstep(0.35, 0.15, hx) * 0.9);
+		// spatter thrown from somewhere close: drops that thin out away from the middle, a few long ones
+		vec2 sc = vec2(floor(u / 1.9) * 1.9 + 0.95, 1.25 + 0.4 * hash(vec2(floor(u / 1.9), 1.1)));
+		float sr = length(vec2(u, h) - sc);
+		float sz = step(0.45, hash(vec2(floor(u / 1.9), 5.5))) * zone;
+		float drops = step(0.9 - 0.25 * smoothstep(0.9, 0.0, sr), vnoise(vec2(u, h) * 85.0)) * smoothstep(0.9, 0.1, sr) * sz;
+		thick = max(thick, drops);
+		soak = max(soak, smoothstep(0.5, 0.0, sr) * sz * 0.6 * fbm(vec2(u, h) * 9.0));
+		// old stains soaked into the foot of the wall, and the water stains everywhere pick up a brown-red
+		soak = max(soak, smoothstep(0.35, 0.0, h) * smoothstep(0.45, 0.7, fbm(vec2(u * 2.5, 1.0))) * zone);
+		soak = max(soak, stain * 0.35 * zone);
 	} else {
-		// on the floor: old dark stains, and here and there a pool with a drag mark through it
+		// the floor: old stains soaked in, a few pools, a body-wide drag mark through one
 		float st = fbm(wpos.xz * 0.9);
-		float pool = smoothstep(0.66, 0.7, fbm(wpos.xz * 1.7 + 11.0)) * zone;
-		float drag = smoothstep(0.6, 0.66, fbm(vec2(wpos.x * 0.6, wpos.z * 6.0))) * smoothstep(0.45, 0.6, fbm(wpos.xz * 0.5 + 3.0)) * zone;
-		base *= 1.0 - 0.35 * smoothstep(0.45, 0.8, st);
-		blood = max(pool, drag * 0.8);
-		wet = pool;
+		base *= 1.0 - 0.3 * smoothstep(0.45, 0.8, st);
+		float pool = smoothstep(0.64, 0.72, fbm(wpos.xz * 1.5 + 11.0)) * zone;
+		float dragf = smoothstep(0.58, 0.68, fbm(vec2(wpos.x * 0.5, wpos.z * 5.0))) * smoothstep(0.45, 0.6, fbm(wpos.xz * 0.5 + 3.0)) * zone;
+		soak = max(max(pool, dragf * 0.8), smoothstep(0.55, 0.8, st) * zone * 0.5);
+		thick = smoothstep(0.7, 0.95, pool);
+		fresh = thick;
 	}
-	vec3 red = mix(old, fresh, wet * 0.7 + 0.15);
-	ALBEDO = mix(base, red, clamp(blood, 0.0, 1.0));
-	ROUGHNESS = mix(rgh, 0.25, clamp(blood * (0.4 + 0.6 * wet), 0.0, 1.0));
-	SPECULAR = 0.3;
+	soak = clamp(soak, 0.0, 1.0);
+	thick = clamp(thick, 0.0, 1.0);
+	// soaked: the wall itself darkened towards a deep brown-red, its texture still there
+	vec3 soaked = base * mix(vec3(1.0), vec3(0.3, 0.035, 0.025), soak);
+	// the dried rim of every patch is darker than its middle
+	float rim = smoothstep(0.15, 0.35, soak) * (1.0 - smoothstep(0.45, 0.8, soak));
+	soaked *= 1.0 - 0.35 * rim;
+	// standing blood: almost black where it dried, deep red only where it is still wet
+	vec3 layer = mix(vec3(0.05, 0.012, 0.01), vec3(0.15, 0.008, 0.008), fresh) * (0.8 + 0.4 * vnoise(vec2(u * 40.0, wpos.y * 40.0)));
+	ALBEDO = mix(soaked, layer, thick * 0.92);
+	ROUGHNESS = mix(mix(rgh, rgh * 0.9, soak), mix(0.55, 0.12, fresh), thick);
+	SPECULAR = mix(0.3, 0.55, thick * fresh);
 }

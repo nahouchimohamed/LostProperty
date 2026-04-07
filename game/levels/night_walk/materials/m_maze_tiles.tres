@@ -1,18 +1,20 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://game/shaders/bloody_wall.gdshader" id="1_51mvw"]
-[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_007/concrete_wall_007_diffuse_1k.jpg" id="2_s0i3g"]
-[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_007/concrete_wall_007_nor_gl_1k.jpg" id="3_0aeh5"]
-[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_007/concrete_wall_007_rough_1k.jpg" id="4_m1eno"]
+[ext_resource type="Shader" path="res://game/shaders/bloody_wall.gdshader" id="1_s0i3g"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_007/concrete_wall_007_diffuse_1k.jpg" id="2_0aeh5"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_007/concrete_wall_007_nor_gl_1k.jpg" id="3_m1eno"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_007/concrete_wall_007_rough_1k.jpg" id="4_foull"]
+[ext_resource type="Texture2D" path="res://game/assets/ambientcg/Leaking004/Leaking004_1K-PNG_Opacity.png" id="5_1y8la"]
 
 [resource]
 resource_name = "m_maze_tiles"
 render_priority = 0
-shader = ExtResource("1_51mvw")
-shader_parameter/albedo_tex = ExtResource("2_s0i3g")
-shader_parameter/rough_tex = ExtResource("4_m1eno")
-shader_parameter/normal_tex = ExtResource("3_0aeh5")
+shader = ExtResource("1_s0i3g")
+shader_parameter/albedo_tex = ExtResource("2_0aeh5")
+shader_parameter/rough_tex = ExtResource("4_foull")
+shader_parameter/normal_tex = ExtResource("3_m1eno")
 shader_parameter/use_normal = true
+shader_parameter/streak_tex = ExtResource("5_1y8la")
 shader_parameter/normal_depth = null
 shader_parameter/tint = null
 shader_parameter/tex_scale = 0.42
