@@ -780,38 +780,61 @@ var _hands_mat: Material
 func _alley() -> void:
 	var a := node3d(lvl, "Alley")
 	var w := node3d(a, "Walls")
-	var m_plaster := pbr2("m_alley_plaster", HAVEN + "cracked_concrete_wall/", "cracked_concrete_wall", 0.4, Color(0.62, 0.6, 0.56))
-	var m_concrete := pbr2("m_alley_concrete", HAVEN + "concrete_wall_008/", "concrete_wall_008", 0.35, Color(0.55, 0.55, 0.54))
-	var m_block := pbr2("m_alley_block", HAVEN + "concrete_brick_wall_001/", "concrete_brick_wall_001", 0.5, Color(0.6, 0.59, 0.56))
-	var m_tin := pbr2("m_alley_tin", HAVEN + "worn_corrugated_iron/", "worn_corrugated_iron", 0.45, Color(0.5, 0.48, 0.45), 0.9)
+	# Japanese back lane: the plain backs of two-storey houses (white stucco, siding, one old charred-plank
+	# house), low ribbed block fences with a narrow garden gap and a house set back behind, dark roof eaves:
+	# the same pale palette as the street's houses.
+	var m_stucco := pbr2("m_alley_plaster", HAVEN + "white_stucco_02/", "white_stucco_02", 0.5, Color(0.78, 0.77, 0.74))
+	var m_siding := pbr2("m_alley_concrete", HAVEN + "exterior_wall_cladding_03/", "exterior_wall_cladding_03", 0.45, Color(0.74, 0.74, 0.72))
+	var m_wood := pbr2("m_alley_wood", HAVEN + "japanese_wooden_wall/", "japanese_wooden_wall", 0.4, Color(0.8, 0.8, 0.8))
+	var m_fence := pbr2("m_alley_block", HAVEN + "ribbed_block_wall/", "ribbed_block_wall", 0.55, Color(0.7, 0.7, 0.68))
+	var m_tin := pbr2("m_alley_tin", HAVEN + "worn_corrugated_iron/", "worn_corrugated_iron", 0.45, Color(0.42, 0.47, 0.5), 0.9)
 	var m_floor := pbr2("m_alley_floor", HAVEN + "dirty_concrete/", "dirty_concrete", 0.35, Color(0.5, 0.5, 0.5))
-	var m_cap := pbr2("m_alley_cap", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.6, Color(0.45, 0.45, 0.44))
-	# [name, x0, x1, z0, z1, height, material]: each run a different building's back
-	var runs: Array = [
-		# west side of the near half: a plaster block, a tin shed, a tall concrete block that turns the corner
-		["NearW1", ALLEY_A0 - AT, ALLEY_A0, 13.0, ALLEY_MOUTH + AT, 6.6, m_plaster],
-		["NearW2", ALLEY_A0 - AT, ALLEY_A0, 7.6, 13.0, 3.4, m_tin],
-		["NearW3", ALLEY_A0 - AT, ALLEY_A0, ALLEY_JOG0 - AT, 7.6, 7.2, m_concrete],
-		["JogEnd", ALLEY_A0 - AT, ALLEY_B0, ALLEY_JOG0 - AT, ALLEY_JOG0, 7.2, m_concrete],
-		["FarW1", ALLEY_B0 - AT, ALLEY_B0, -4.0, ALLEY_JOG0, 7.2, m_concrete],
-		["FarW2", ALLEY_B0 - AT, ALLEY_B0, ALLEY_EXIT - AT, -4.0, 5.6, m_plaster],
-		# east side: a tin shed, a cracked block that also closes the jog, a breeze-block wall, another shed
-		["NearE1", ALLEY_A1, ALLEY_A1 + AT, 12.6, ALLEY_MOUTH + AT, 3.6, m_tin],
-		["NearE2", ALLEY_A1, ALLEY_A1 + AT, ALLEY_JOG1, 12.6, 6.0, m_plaster],
-		["JogTop", ALLEY_A1, ALLEY_B1 + AT, ALLEY_JOG1, ALLEY_JOG1 + AT, 6.0, m_plaster],
-		["FarE1", ALLEY_B1, ALLEY_B1 + AT, -2.2, ALLEY_JOG1, 3.0, m_block],
-		["FarE2", ALLEY_B1, ALLEY_B1 + AT, ALLEY_EXIT - AT, -2.2, 3.4, m_tin],
+	var m_cap := pbr2("m_alley_cap", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.6, Color(0.24, 0.25, 0.27))
+	var m_coping := pbr2("m_alley_coping", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.6, Color(0.55, 0.55, 0.53))
+	const BACK := 1.3  # how far a house stands back behind a block fence
+	const FENCE_H := 1.7
+	# houses: [name, x0, x1, z0, z1, height, material]; the eave sticks out over every side
+	var houses: Array = [
+		# west side of the near half
+		["NearW1", ALLEY_A0 - BACK - AT, ALLEY_A0, 13.2, ALLEY_MOUTH + AT, 6.2, m_stucco],
+		["NearW2Back", ALLEY_A0 - BACK - AT, ALLEY_A0 - BACK, 9.2, 13.2, 5.8, m_siding],
+		["NearW3", ALLEY_A0 - BACK - AT, ALLEY_A0, ALLEY_JOG0 - AT, 9.2, 5.6, m_wood],
+		["JogEnd", ALLEY_A0 - BACK - AT, ALLEY_B0, ALLEY_JOG0 - AT, ALLEY_JOG0, 5.6, m_wood],
+		["FarW1", ALLEY_B0 - AT, ALLEY_B0, -4.0, ALLEY_JOG0, 6.2, m_stucco],
+		["FarW2", ALLEY_B0 - AT, ALLEY_B0, ALLEY_EXIT - AT, -4.0, 5.8, m_siding],
+		# east side of the near half: a house with a painted tin shed in front, then siding round the jog
+		["NearE1Back", ALLEY_A1 + 1.4, ALLEY_A1 + 1.4 + AT, 12.6, ALLEY_MOUTH + AT, 6.0, m_stucco],
+		["NearE2", ALLEY_A1, ALLEY_A1 + 1.4 + AT, ALLEY_JOG1, 12.6, 6.0, m_siding],
+		["JogTop", ALLEY_A1, ALLEY_B1 + BACK + AT, ALLEY_JOG1, ALLEY_JOG1 + AT, 6.0, m_siding],
+		# east side of the far half: stucco, then a fenced garden, then the old plank house by the road
+		["FarE1", ALLEY_B1, ALLEY_B1 + BACK + AT, -1.0, ALLEY_JOG1, 6.0, m_stucco],
+		["FarE2Back", ALLEY_B1 + BACK, ALLEY_B1 + BACK + AT, -9.5, -1.0, 5.8, m_siding],
+		["FarE3", ALLEY_B1, ALLEY_B1 + BACK + AT, ALLEY_EXIT - AT, -9.5, 5.4, m_wood],
 		# the faces seen from the yard and from the road, closing off what is left of the old street
-		["MouthW", -5.2, ALLEY_A0, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.6, m_plaster],
-		["MouthE", ALLEY_A1, 5.0, ALLEY_MOUTH, ALLEY_MOUTH + AT, 3.6, m_tin],
-		["ExitW", -5.2, ALLEY_B0, ALLEY_EXIT - AT, ALLEY_EXIT, 5.6, m_plaster],
-		["ExitE", ALLEY_B1, 4.1, ALLEY_EXIT - AT, ALLEY_EXIT, 3.4, m_tin],
+		["MouthW", -5.2, ALLEY_A0 - BACK - AT, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.2, m_stucco],
+		["MouthE", ALLEY_A1 + 1.4, 5.0, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.0, m_stucco],
+		["ExitW", -5.2, ALLEY_B0, ALLEY_EXIT - AT, ALLEY_EXIT, 5.8, m_siding],
 	]
-	for r: Array in runs:
+	for r: Array in houses:
 		var h: float = r[5]
 		slab(w, r[0], Vector3(r[1], 0.0, r[3]), Vector3(r[2], h, r[4]), r[6])
-		# a concrete cap along the top
-		slab(w, String(r[0]) + "Cap", Vector3(r[1] - 0.04, h, r[3] - 0.04), Vector3(r[2] + 0.04, h + 0.12, r[4] + 0.04), m_cap, false)
+		# the dark roof eave along the top
+		slab(w, String(r[0]) + "Cap", Vector3(r[1] - 0.3, h, r[3] - 0.3), Vector3(r[2] + 0.3, h + 0.18, r[4] + 0.3), m_cap, false)
+	# low block fences in front of the set-back houses: [name, x0, x1, z0, z1, material, height]
+	var fences: Array = [
+		["NearW2Fence", ALLEY_A0 - 0.15, ALLEY_A0, 9.2, 13.2, m_fence, FENCE_H],
+		["FarE2Fence", ALLEY_B1, ALLEY_B1 + 0.15, -9.5, -1.0, m_fence, FENCE_H],
+		# the tin shed in front of the near east house, and its face towards the yard
+		["NearE1Shed", ALLEY_A1, ALLEY_A1 + 1.4, 12.6, ALLEY_MOUTH + AT, m_tin, 2.6],
+	]
+	for r: Array in fences:
+		var h: float = r[6]
+		slab(w, r[0], Vector3(r[1], 0.0, r[3]), Vector3(r[2], h, r[4]), r[5])
+		slab(w, String(r[0]) + "Cap", Vector3(r[1] - 0.03, h, r[3] - 0.03), Vector3(r[2] + 0.03, h + 0.08, r[4] + 0.03), m_coping, false)
+	# the garden strips behind the fences
+	var gf := node3d(a, "Gardens")
+	slab(gf, "NearW2Garden", Vector3(ALLEY_A0 - BACK, -0.06, 9.2), Vector3(ALLEY_A0 - 0.15, 0.04, 13.2), m_floor, false)
+	slab(gf, "FarE2Garden", Vector3(ALLEY_B1 + 0.15, -0.06, -9.5), Vector3(ALLEY_B1 + BACK, 0.04, -1.0), m_floor, false)
 	var f := node3d(a, "Floor")
 	slab(f, "NearFloor", Vector3(ALLEY_A0, -0.06, ALLEY_JOG0), Vector3(ALLEY_A1, 0.03, ALLEY_MOUTH), m_floor, false)
 	slab(f, "JogFloor", Vector3(ALLEY_A1, -0.06, ALLEY_JOG0), Vector3(ALLEY_B1, 0.03, ALLEY_JOG1), m_floor, false)
@@ -881,6 +904,52 @@ func _fit_parts(parent: Node3D, path: String, nm: String, at: Vector3, size_m: f
 	return n
 
 
+## What makes the walls read as the backs of Japanese houses: shuttered windows upstairs (and over the fences),
+## potted plants and clay pots along the walls, a wall hose, a broom, shrubs in the fenced gardens.
+func _alley_house_details(p: Node3D, E: Vector3, W: Vector3) -> void:
+	var d := node3d(p, "HouseDetails")
+	var win1 := HAVEN + "rollershutter_window_01/rollershutter_window_01.gltf"
+	var win2 := HAVEN + "rollershutter_window_02/rollershutter_window_02.gltf"
+	var w1 := "rollershutter_window_01"
+	var w2 := "rollershutter_window_02 "  # (the name in the file ends with a space)
+	# [name, model, part, wall point (y = bottom), out of the wall, width]
+	var wins: Array = [
+		["WinNearW1a", win1, w1, Vector3(ALLEY_A0, 3.3, 16.2), E, 1.6],
+		["WinNearW1b", win2, w2, Vector3(ALLEY_A0, 3.4, 19.6), E, 1.2],
+		["WinNearW2", win1, w1, Vector3(ALLEY_A0 - 1.3, 2.6, 11.2), E, 1.6],
+		["WinNearW3", win2, w2, Vector3(ALLEY_A0, 3.2, 5.4), E, 1.1],
+		["WinFarW1", win1, w1, Vector3(ALLEY_B0, 3.4, -0.2), E, 1.6],
+		["WinFarW2", win2, w2, Vector3(ALLEY_B0, 3.3, -9.2), E, 1.2],
+		["WinNearE1", win2, w2, Vector3(ALLEY_A1 + 1.4, 3.5, 16.6), W, 1.2],
+		["WinNearE2", win1, w1, Vector3(ALLEY_A1, 3.3, 9.6), W, 1.6],
+		["WinFarE1", win1, w1, Vector3(ALLEY_B1, 3.4, 2.2), W, 1.6],
+		["WinFarE2", win2, w2, Vector3(ALLEY_B1 + 1.3, 2.7, -5.2), W, 1.2],
+		["WinFarE3", win2, w2, Vector3(ALLEY_B1, 3.0, -10.6), W, 1.0],
+	]
+	for r: Array in wins:
+		# (all on side walls, so the window's width runs along the alley: world Z)
+		against(d, r[1], r[0], r[3], r[4], r[5], 2, r[2], false)
+	# the house faces that look onto the road and the yard (width along X)
+	against(d, win1, "WinExitW", Vector3(-2.6, 3.2, ALLEY_EXIT - AT), Vector3(0, 0, -1), 1.6, 0, w1, false)
+	against(d, win2, "WinMouthW", Vector3(-4.0, 3.4, ALLEY_MOUTH + AT), Vector3(0, 0, 1), 1.2, 0, w2, false)
+	var plant := HAVEN + "potted_plant_02/potted_plant_02.gltf"
+	var pot := HAVEN + "planter_pot_clay/planter_pot_clay.gltf"
+	standing(d, plant, "Plant1", Vector3(ALLEY_A0 + 0.32, 0, 20.2), 0.6, 30.0, 1)
+	standing(d, pot, "Pot1", Vector3(ALLEY_A0 + 0.2, 0, 15.7), 0.3, 0.0, 1)
+	standing(d, pot, "Pot2", Vector3(ALLEY_A0 + 0.22, 0, 15.25), 0.26, 40.0, 1)
+	standing(d, plant, "Plant2", Vector3(ALLEY_A1 - 0.32, 0, 8.6), 0.55, -70.0, 1)
+	standing(d, pot, "Pot3", Vector3(ALLEY_A1 - 0.2, 0, 9.1), 0.28, 0.0, 1)
+	standing(d, pot, "Pot4", Vector3(ALLEY_B1 - 0.2, 0, -2.6), 0.3, 10.0, 1)
+	standing(d, plant, "Plant3", Vector3(ALLEY_B1 - 0.32, 0, -3.15), 0.6, 120.0, 1)
+	against(d, HAVEN + "garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.gltf", "Hose", Vector3(ALLEY_A1, 0.7, 10.4), W, 0.5, 1, "", false)
+	standing(d, HAVEN + "plastic_broom/plastic_broom.gltf", "Broom", Vector3(ALLEY_B0 + 0.3, 0, -2.0), 1.15, 90.0, 1)
+	var shrub := HAVEN + "shrub_02/shrub_02.gltf"
+	_fit_parts(d, shrub, "ShrubW1", Vector3(ALLEY_A0 - 0.7, 0.03, 10.1), 1.5, 0.0, 1, "shrub_02_a")
+	_fit_parts(d, shrub, "ShrubW2", Vector3(ALLEY_A0 - 0.75, 0.03, 12.4), 1.2, 70.0, 1, "shrub_02_c")
+	_fit_parts(d, shrub, "ShrubE1", Vector3(ALLEY_B1 + 0.7, 0.03, -2.8), 1.4, 20.0, 1, "shrub_02_b")
+	_fit_parts(d, shrub, "ShrubE2", Vector3(ALLEY_B1 + 0.7, 0.03, -7.4), 1.6, -40.0, 1, "shrub_02_d")
+
+
 func _drainpipe(parent: Node3D, nm: String, at: Vector3, normal: Vector3, height: float) -> void:
 	var n := 0
 	var y := 0.03
@@ -902,10 +971,11 @@ func _alley_props(a: Node3D) -> void:
 	var bag := HAVEN + "trashbag/trashbag.gltf"
 	var crate := HAVEN + "plastic_crate_02/plastic_crate_02.gltf"
 	var box := HAVEN + "cardboard_box_01/cardboard_box_01.gltf"
+	_alley_house_details(p, E, W)
 	# --- near half, west wall (walking north from the yard)
 	against(p, shutter, "BackDoor1", Vector3(ALLEY_A0, 0.03, 18.6), E, 2.4, 1, "rollershutter_door")
 	against(p, HAVEN + "utility_box_02/utility_box_02.gltf", "UtilityBox1", Vector3(ALLEY_A0, 0.03, 16.6), E, 1.12, 1)
-	_drainpipe(p, "DrainNear1", Vector3(ALLEY_A0, 0, 14.6), E, 6.6)
+	_drainpipe(p, "DrainNear1", Vector3(ALLEY_A0, 0, 14.6), E, 6.2)
 	against(p, HAVEN + "power_box_01/power_box_01.gltf", "PowerBox", Vector3(ALLEY_A0, 1.35, 13.6), E, 0.5, 1, "", false)
 	# the bags the cat hides in (night 2)
 	var bags := node3d(p, "CatBags", Vector3(ALLEY_A0 + 0.45, 0, 10.6))
@@ -928,7 +998,7 @@ func _alley_props(a: Node3D) -> void:
 	# --- the far half, west wall (the concrete block, then plaster)
 	against(p, ac, "AirCon3", Vector3(ALLEY_B0, 0.03, 1.2), E, 0.8, 0, "exterior_aircon_unit_rusted")
 	against(p, HAVEN + "utility_box_01/utility_box_01.gltf", "UtilityBox2", Vector3(ALLEY_B0, 0.03, -1.0), E, 1.12, 1)
-	_drainpipe(p, "DrainFar1", Vector3(ALLEY_B0, 0, -3.2), E, 7.2)
+	_drainpipe(p, "DrainFar1", Vector3(ALLEY_B0, 0, -3.2), E, 6.2)
 	against(p, shutter, "BackDoor2", Vector3(ALLEY_B0, 0.03, -6.2), E, 2.4, 1, "rollershutter_door_graffiti")
 	standing(p, bag, "Bag4", Vector3(ALLEY_B0 + 0.35, 0, -9.0), 0.7, 30.0)
 	standing(p, bag, "Bag5", Vector3(ALLEY_B0 + 0.4, 0, -9.6), 0.6, -40.0)
@@ -973,8 +1043,8 @@ func _alley_lights(a: Node3D) -> void:
 	against(l, HAVEN + "security_light/security_light.gltf", "DoorLamp", Vector3(ALLEY_A0, 2.75, 18.6), E, 0.5, 1, "", false)
 	lights.append(omni2(l, "DoorLampLight", Vector3(ALLEY_A0 + 0.45, 2.6, 18.6), Color(1.0, 0.68, 0.38), 0.9, 5.0, true))
 	# a bulkhead lamp, cold and weak
-	against(l, HAVEN + "industrial_wall_lamp/industrial_wall_lamp.gltf", "WallLamp1", Vector3(ALLEY_A1, 2.5, 15.2), W, 0.42, 1, "", false)
-	lights.append(omni2(l, "WallLamp1Light", Vector3(ALLEY_A1 - 0.3, 2.55, 15.2), Color(0.82, 0.9, 1.0), 0.45, 4.0))
+	against(l, HAVEN + "industrial_wall_lamp/industrial_wall_lamp.gltf", "WallLamp1", Vector3(ALLEY_A1, 2.0, 15.2), W, 0.42, 1, "", false)
+	lights.append(omni2(l, "WallLamp1Light", Vector3(ALLEY_A1 - 0.3, 2.05, 15.2), Color(0.82, 0.9, 1.0), 0.45, 4.0))
 	# the sodium lamp that flickers (night 3)
 	against(l, HAVEN + "security_light/security_light.gltf", "FlickerLamp", Vector3(ALLEY_A0, 3.0, 8.6), E, 0.5, 1, "", false)
 	var flick := omni2(l, "FlickerLampLight", Vector3(ALLEY_A0 + 0.45, 2.85, 8.6), Color(1.0, 0.6, 0.3), 0.85, 5.5, true)

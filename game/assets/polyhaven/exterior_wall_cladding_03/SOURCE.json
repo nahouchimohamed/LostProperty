@@ -1,0 +1,51 @@
+{
+ "type": 1,
+ "name": "Exterior Wall Cladding 03",
+ "categories": [
+  "outdoor",
+  "man made",
+  "wall",
+  "plaster-concrete"
+ ],
+ "tags": [
+  "rough",
+  "grooved",
+  "concrete",
+  "plaster",
+  "plastered",
+  "painted",
+  "painted concrete",
+  "facade",
+  "cladding",
+  "grainy",
+  "plastering"
+ ],
+ "description": "Free 8K texture of painted concrete cladding with horizontal grooves. Grainy, rough plaster surface, matte sheen, even beige tone and crisp lines.",
+ "authors": {
+  "Charlotte Baglioni": "All"
+ },
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "dimensions": [
+  1960.0000381469727,
+  1960.0000381469727
+ ],
+ "files_hash": "8ccaa6cf07aa56f915c80e665420c8cccd1f3669",
+ "staging": null,
+ "date_published": 1780617600,
+ "category_id": "9d3c7da3-4959-5d42-8abc-5c31017a2fd4",
+ "category": "Concrete/Plaster & Stucco/Painted Plaster",
+ "attributes": {
+  "surface_use": "wall",
+  "condition": [
+   "painted"
+  ],
+  "origin": "man_made",
+  "setting": "outdoor"
+ },
+ "img_version": "3e5f393e",
+ "download_count": 8003,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/exterior_wall_cladding_03.png?width=256&height=256&format=webp&v=3e5f393e"
+}

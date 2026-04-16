@@ -92,10 +92,17 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Rollershutter Door (model)" by MP (CC0), https://polyhaven.com/a/rollershutter_door
 - "Power Box 01 (model)" by Rico Cilliers, Yann Kervran (CC0), https://polyhaven.com/a/power_box_01
 - "Barrel 03 (model)" by Serhii Khromov (CC0), https://polyhaven.com/a/barrel_03
-- "Concrete Wall 008 (texture)" by Dario Barresi, Charlotte Baglioni (CC0), https://polyhaven.com/a/concrete_wall_008
-- "Cracked Concrete Wall (texture)" by Dimitrios Savva, Rico Cilliers (CC0), https://polyhaven.com/a/cracked_concrete_wall
-- "Concrete Brick Wall 001 (texture)" by Dimitrios Savva, Rico Cilliers (CC0), https://polyhaven.com/a/concrete_brick_wall_001
 - "Worn Corrugated Iron (texture)" by Jenelle van Heerden, Dimitrios Savva (CC0), https://polyhaven.com/a/worn_corrugated_iron
+- "White Stucco 02 (texture)" by Dimitrios Savva (CC0), https://polyhaven.com/a/white_stucco_02
+- "Exterior Wall Cladding 03 (texture)" by Charlotte Baglioni (CC0), https://polyhaven.com/a/exterior_wall_cladding_03
+- "Japanese Wooden Wall (texture)" by Charlotte Baglioni (CC0), https://polyhaven.com/a/japanese_wooden_wall
+- "Ribbed Block Wall (texture)" by Amal Kumar (CC0), https://polyhaven.com/a/ribbed_block_wall
+- "Rollershutter Window 01 (model)" by MP (CC0), https://polyhaven.com/a/rollershutter_window_01
+- "Rollershutter Window 02 (model)" by MP (CC0), https://polyhaven.com/a/rollershutter_window_02
+- "Planter Pot Clay (model)" by Amal Kumar (CC0), https://polyhaven.com/a/planter_pot_clay
+- "Potted Plant 02 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/potted_plant_02
+- "Garden Hose Wall Mounted 01 (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/garden_hose_wall_mounted_01
+- "Shrub 02 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/shrub_02
 - "Dirty Concrete (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/dirty_concrete
 - "Classic video camera" by Jason Toff, Poly Pizza (CC BY 3.0)
 - "AA Batteries" by Jarlan Perez, Poly Pizza (CC BY 3.0)

@@ -1,0 +1,57 @@
+{
+ "donated": true,
+ "name": "Rollershutter Window 02",
+ "type": 2,
+ "authors": {
+  "MP": "All"
+ },
+ "info": null,
+ "date_published": 1696982400,
+ "staging": null,
+ "categories": [
+  "industrial",
+  "structures",
+  "buildings",
+  "collection: hidden_alley"
+ ],
+ "tags": [
+  "urban",
+  "security shutter",
+  "garage door",
+  "roller garage door",
+  "commercial",
+  "warehouse door"
+ ],
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "polycount": 1120,
+ "texel_density": 3015.05991343144,
+ "dimensions": [
+  3600.000321865082,
+  168.07068698108196,
+  1560.8682408933419
+ ],
+ "files_hash": "97b51a0f6fdf27b52a7fda1eab44457391115806",
+ "sponsors": [
+  "101447488"
+ ],
+ "description": "Free 8K model of an urban metal roller shutter: riveted frame, worn slats, grime and soot streaks; includes a clean and graffiti-tagged variant.",
+ "category_id": "49d97a62-fac9-5a07-8302-1c233afcf789",
+ "category": "Architecture/Windows & Shutters/Roller Shutters",
+ "collections": [
+  "hidden_alley"
+ ],
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "metal"
+  ]
+ },
+ "img_version": "93d75012",
+ "download_count": 10724,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/rollershutter_window_02.png?width=256&height=256&format=webp&v=93d75012"
+}

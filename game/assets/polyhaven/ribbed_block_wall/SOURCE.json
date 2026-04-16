@@ -1,0 +1,52 @@
+{
+ "type": 1,
+ "name": "Ribbed Block Wall",
+ "categories": [
+  "wall",
+  "man made",
+  "outdoor",
+  "plaster-concrete"
+ ],
+ "category": "Brick & Block/Concrete Block & Paver/Concrete Block (CMU)",
+ "attributes": {
+  "surface_use": "wall",
+  "origin": "man_made",
+  "setting": "either",
+  "condition": [
+   "dirty",
+   "weathered"
+  ]
+ },
+ "tags": [
+  "wall",
+  "weathered",
+  "rough",
+  "concrete",
+  "uneven",
+  "exterior",
+  "discolored",
+  "cement",
+  "ribbed",
+  "blocks",
+  "mortar"
+ ],
+ "description": "Free 8K texture of a weathered tan block wall with horizontal ribbing, uneven mortar joints, rough edges, and subtle stains.",
+ "authors": {
+  "Amal Kumar": "All"
+ },
+ "category_id": "fe4b5f94-cdb5-5a48-bacc-4ce2f962d3e3",
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "dimensions": [
+  1901.311993598938,
+  1901.3179540634155
+ ],
+ "img_version": "cbd1ebbf",
+ "files_hash": "c331c5c229de9302133310db0eb69c1f736dee24",
+ "date_published": 1794787200,
+ "staging": null,
+ "download_count": 1230,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ribbed_block_wall.png?width=256&height=256&format=webp&v=cbd1ebbf"
+}
