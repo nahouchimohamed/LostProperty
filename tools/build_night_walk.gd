@@ -302,6 +302,7 @@ func _build() -> void:
 	_ground_and_bounds()
 	_apartment_block()
 	_street()
+	_alley()
 	_traffic()
 	_store()
 	_back_corridor()
@@ -701,25 +702,35 @@ func _street() -> void:
 			(c as Node3D).visible = false
 			rail += 1
 	print("rail pieces cleared at the shop door: ", rail)
+	# the back alley stands where the side street was: hide every bit of the old street inside it
+	var cleared := 0
+	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var cb := mi.global_transform * mi.get_aabb()
+		if mi.visible and not (cb.size.y < 0.35 and cb.position.y < 0.25) and ALLEY_CLEAR.has_point(cb.get_center()):
+			mi.visible = false
+			cleared += 1
+	print("street meshes cleared for the alley: ", cleared)
 	print("street collision triangles ", walk_collision(s, "StreetCollision", model))
 	var col := node3d(s, "PoleCollision")
 	# a few street lights along the way (the model's own lamps are too few)
-	var lamp_spots: Array = [[Vector3(3.6, 0, 14.0), -90.0], [Vector3(-3.3, 0, 2.0), 90.0], [Vector3(3.6, 0, -9.0), -90.0],
-		[Vector3(-9.0, 0, -12.8), 180.0], [Vector3(14.0, 0, -12.8), 180.0], [Vector3(-2.0, 0, 21.0), 0.0]]
+	# (the side street's own lamps went with it: the alley has wall lamps instead)
+	var lamp_spots: Array = [[Vector3(-9.0, 0, -12.8), 180.0], [Vector3(14.0, 0, -12.8), 180.0], [Vector3(-1.4, 0, -13.0), 180.0]]
 	var i := 0
 	for spot: Array in lamp_spots:
 		var p: Vector3 = spot[0]
 		var lamp := fit(s, PP + "street_light/street_light.glb", "StreetLight%d" % i, p, 5.2, spot[1], 1)
 		var b := aabb_of(lamp)
 		var head := Vector3(p.x, b.end.y - 0.3, p.z) + (lamp.global_basis * Vector3(0, 0, 1.2) if false else Vector3.ZERO)
-		omni2(s, "LampLight%d" % i, head + (Vector3(-1.0, 0, 0) if p.x > 0 else Vector3(1.0, 0, 0)), Color(1.0, 0.72, 0.42), 2.2, 11.0, i < 2)
+		omni2(s, "LampLight%d" % i, head + (Vector3(-1.0, 0, 0) if p.x > 0 else Vector3(1.0, 0, 0)), Color(1.0, 0.72, 0.42), 2.2, 11.0, false)
 		walk_collision(col, "LampPole%d" % i, lamp)
 		i += 1
-	# the vending machine at the corner of the side street
-	var vpos := Vector3(-3.0, 0, -8.8)  # on the pavement, clear of the zebra crossing
+	# the vending machines at the end of the alley's first stretch, against the wall where it turns,
+	# their lit fronts facing back down the alley towards the yard
+	var vpos := Vector3(-1.75, 0.03, ALLEY_JOG0 + 0.45)
 	# a pair of Japanese drink machines taken from the afx night street (red and blue, lit fronts), facing the street
 	var vm := model_parts(s, "res://game/assets/sketchfab/japanese_street_at_night/scene.gltf", "VendingMachines",
-		["Object_4", "Object_6", "Object_8", "Object_10"], vpos, 180.0)
+		["Object_4", "Object_6", "Object_8", "Object_10"], vpos, 90.0)
 	var vb := AABB()
 	var vfirst := true
 	for c: Node in vm.find_children("*", "MeshInstance3D", true, false):
@@ -728,13 +739,323 @@ func _street() -> void:
 		if vmi.is_visible_in_tree() and one.size.y > 0.3:  # the machines, not their base plates
 			vb = one if vfirst else vb.merge(one)
 			vfirst = false
+	# push them back against the wall
+	vm.global_position.z += (ALLEY_JOG0 + 0.02) - vb.position.z
+	vb.position.z = ALLEY_JOG0 + 0.02
 	box_body(col, "VendingBody", vb.get_center(), vb.size, L_WALL)
-	var vu := use_body(it_root, "VendingUse", vb.get_center() + Vector3(0.1, 0, 0), vb.size + Vector3(0.1, 0, 0))
+	var vu := use_body(it_root, "VendingUse", vb.get_center() + Vector3(0, 0, 0.1), vb.size + Vector3(0, 0, 0.1))
 	interact(vu, "Look", {"prompt_key": &"prompt_vending", "thought_key": &"thought_no_money"})
-	omni2(s, "VendingGlow", vb.get_center() + Vector3(0.9, 0.3, 0), Color(0.85, 0.95, 1.0), 1.4, 4.0)
-	_marker(markers, "Shot_Street", Vector3(0.5, 0, 12.0), 0.0)
-	_marker(markers, "Shot_Junction", Vector3(1.0, 0, -11.0), -20.0)
-	_marker(markers, "Shot_Vending", Vector3(-1.0, 0, -9.5), 120.0)
+	omni2(s, "VendingGlow", vb.get_center() + Vector3(0, 0.3, 0.9), Color(0.85, 0.95, 1.0), 1.4, 4.0)
+	_marker(markers, "Shot_Street", Vector3(-1.7, 0, 19.0), 0.0)
+	_marker(markers, "Shot_Junction", Vector3(1.4, 0, -10.8), -20.0)
+	_marker(markers, "Shot_Vending", Vector3(-1.6, 0, 7.0), 0.0)
+
+
+# ---------------------------------------------------------------------------- the back alley
+
+## The walk to work goes down a narrow back alley where the side street used to be: 2.4 m between the backs
+## of buildings, a dog-leg halfway (with the vending machines at its end) and out onto the main road at the
+## crossing in front of Yoake Mart. Room shell only (walls, floor, caps) from Poly Haven textures; everything
+## on and against the walls is a sourced model (Poly Haven "hidden alley" props and others, CC0).
+##   near half  x ALLEY_A0..ALLEY_A1, z ALLEY_MOUTH .. ALLEY_JOG0 (the yard end)
+##   the jog    x ALLEY_A0..ALLEY_B1, z ALLEY_JOG0 .. ALLEY_JOG1
+##   far half   x ALLEY_B0..ALLEY_B1, z ALLEY_JOG0 .. ALLEY_EXIT (the road end)
+const ALLEY_A0 := -2.9
+const ALLEY_A1 := -0.5
+const ALLEY_B0 := 0.2
+const ALLEY_B1 := 2.6
+const ALLEY_JOG0 := 3.0
+const ALLEY_JOG1 := 5.6
+const ALLEY_MOUTH := 20.7
+const ALLEY_EXIT := -11.7
+## Everything of the old street model inside this box is hidden (lamp posts, rails, parked things).
+const ALLEY_CLEAR := AABB(Vector3(-5.2, -1.0, -11.9), Vector3(9.4, 40.0, 33.0))
+const AT := 0.3  # wall thickness
+const HAVEN := "res://game/assets/polyhaven/"
+
+var alley_cfg: Dictionary = {}
+var _hands_mat: Material
+
+
+func _alley() -> void:
+	var a := node3d(lvl, "Alley")
+	var w := node3d(a, "Walls")
+	var m_plaster := pbr2("m_alley_plaster", HAVEN + "cracked_concrete_wall/", "cracked_concrete_wall", 0.4, Color(0.62, 0.6, 0.56))
+	var m_concrete := pbr2("m_alley_concrete", HAVEN + "concrete_wall_008/", "concrete_wall_008", 0.35, Color(0.55, 0.55, 0.54))
+	var m_block := pbr2("m_alley_block", HAVEN + "concrete_brick_wall_001/", "concrete_brick_wall_001", 0.5, Color(0.6, 0.59, 0.56))
+	var m_tin := pbr2("m_alley_tin", HAVEN + "worn_corrugated_iron/", "worn_corrugated_iron", 0.45, Color(0.5, 0.48, 0.45), 0.9)
+	var m_floor := pbr2("m_alley_floor", HAVEN + "dirty_concrete/", "dirty_concrete", 0.35, Color(0.5, 0.5, 0.5))
+	var m_cap := pbr2("m_alley_cap", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.6, Color(0.45, 0.45, 0.44))
+	# [name, x0, x1, z0, z1, height, material]: each run a different building's back
+	var runs: Array = [
+		# west side of the near half: a plaster block, a tin shed, a tall concrete block that turns the corner
+		["NearW1", ALLEY_A0 - AT, ALLEY_A0, 13.0, ALLEY_MOUTH + AT, 6.6, m_plaster],
+		["NearW2", ALLEY_A0 - AT, ALLEY_A0, 7.6, 13.0, 3.4, m_tin],
+		["NearW3", ALLEY_A0 - AT, ALLEY_A0, ALLEY_JOG0 - AT, 7.6, 7.2, m_concrete],
+		["JogEnd", ALLEY_A0 - AT, ALLEY_B0, ALLEY_JOG0 - AT, ALLEY_JOG0, 7.2, m_concrete],
+		["FarW1", ALLEY_B0 - AT, ALLEY_B0, -4.0, ALLEY_JOG0, 7.2, m_concrete],
+		["FarW2", ALLEY_B0 - AT, ALLEY_B0, ALLEY_EXIT - AT, -4.0, 5.6, m_plaster],
+		# east side: a tin shed, a cracked block that also closes the jog, a breeze-block wall, another shed
+		["NearE1", ALLEY_A1, ALLEY_A1 + AT, 12.6, ALLEY_MOUTH + AT, 3.6, m_tin],
+		["NearE2", ALLEY_A1, ALLEY_A1 + AT, ALLEY_JOG1, 12.6, 6.0, m_plaster],
+		["JogTop", ALLEY_A1, ALLEY_B1 + AT, ALLEY_JOG1, ALLEY_JOG1 + AT, 6.0, m_plaster],
+		["FarE1", ALLEY_B1, ALLEY_B1 + AT, -2.2, ALLEY_JOG1, 3.0, m_block],
+		["FarE2", ALLEY_B1, ALLEY_B1 + AT, ALLEY_EXIT - AT, -2.2, 3.4, m_tin],
+		# the faces seen from the yard and from the road, closing off what is left of the old street
+		["MouthW", -5.2, ALLEY_A0, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.6, m_plaster],
+		["MouthE", ALLEY_A1, 5.0, ALLEY_MOUTH, ALLEY_MOUTH + AT, 3.6, m_tin],
+		["ExitW", -5.2, ALLEY_B0, ALLEY_EXIT - AT, ALLEY_EXIT, 5.6, m_plaster],
+		["ExitE", ALLEY_B1, 4.1, ALLEY_EXIT - AT, ALLEY_EXIT, 3.4, m_tin],
+	]
+	for r: Array in runs:
+		var h: float = r[5]
+		slab(w, r[0], Vector3(r[1], 0.0, r[3]), Vector3(r[2], h, r[4]), r[6])
+		# a concrete cap along the top
+		slab(w, String(r[0]) + "Cap", Vector3(r[1] - 0.04, h, r[3] - 0.04), Vector3(r[2] + 0.04, h + 0.12, r[4] + 0.04), m_cap, false)
+	var f := node3d(a, "Floor")
+	slab(f, "NearFloor", Vector3(ALLEY_A0, -0.06, ALLEY_JOG0), Vector3(ALLEY_A1, 0.03, ALLEY_MOUTH), m_floor, false)
+	slab(f, "JogFloor", Vector3(ALLEY_A1, -0.06, ALLEY_JOG0), Vector3(ALLEY_B1, 0.03, ALLEY_JOG1), m_floor, false)
+	slab(f, "FarFloor", Vector3(ALLEY_B0, -0.06, ALLEY_EXIT), Vector3(ALLEY_B1, 0.03, ALLEY_JOG0), m_floor, false)
+	# a strip in front of the mouth so the yard's edge meets the alley floor
+	slab(f, "MouthFloor", Vector3(ALLEY_A0, -0.06, ALLEY_MOUTH), Vector3(ALLEY_A1, 0.03, ALLEY_MOUTH + AT), m_floor, false)
+	_alley_props(a)
+	_alley_lights(a)
+	_alley_people(a)
+	_marker(markers, "Shot_Alley", Vector3(-1.7, 0, 19.8), 0.0)
+	_marker(markers, "Shot_AlleyMid", Vector3(-1.7, 0, 13.5), 0.0)
+	_marker(markers, "Shot_AlleyJog", Vector3(-1.4, 0, 8.0), 0.0)
+	_marker(markers, "Shot_AlleyFar", Vector3(1.4, 0, 4.4), 0.0)
+	_marker(markers, "Shot_AlleyFarMid", Vector3(1.4, 0, -3.0), 0.0)
+	_marker(markers, "Shot_AlleyBack", Vector3(1.4, 0, -9.5), 180.0)
+	_marker(markers, "Shot_AlleyMouth", Vector3(-2.6, 0, 22.9), -8.0)
+	_marker(markers, "Shot_AlleyFromRoad", Vector3(1.4, 0, -16.5), 180.0)
+	_marker(markers, "AlleyFarStart", Vector3((ALLEY_B0 + ALLEY_B1) * 0.5, 0, ALLEY_JOG0 - 0.3), 0.0)
+	_marker(markers, "AlleyFarEnd", Vector3((ALLEY_B0 + ALLEY_B1) * 0.5, 0, ALLEY_EXIT + 0.3), 0.0)
+	_marker(markers, "AlleyCrossFrom", Vector3(-1.2, 0, -12.6), -90.0)
+	_marker(markers, "AlleyCrossTo", Vector3(4.2, 0, -12.6), -90.0)
+
+
+## A model put flat against a wall: `at` is the point on the wall face (y = its bottom), `normal` points
+## out of the wall into the alley. The model's front (+Z) is turned to face along the normal.
+func against(parent: Node3D, path: String, nm: String, at: Vector3, normal: Vector3, size_m: float, axis: int = -1,
+		only_part: String = "", solid: bool = true, turn: float = 0.0) -> Node3D:
+	var yaw := rad_to_deg(atan2(normal.x, normal.z)) + turn
+	var n := _fit_parts(parent, path, nm, at, size_m, yaw, axis, only_part)
+	var b := aabb_of(n)
+	# slide it so its back touches the wall
+	var back := b.position.x if normal.x > 0.5 else (b.end.x if normal.x < -0.5 else (b.position.z if normal.z > 0.5 else b.end.z))
+	var wall_c := at.x if absf(normal.x) > 0.5 else at.z
+	var shift := (wall_c - back) + 0.01 * (1.0 if (normal.x + normal.z) > 0.0 else -1.0)
+	if absf(normal.x) > 0.5:
+		n.global_position.x += shift
+	else:
+		n.global_position.z += shift
+	if solid:
+		b = aabb_of(n)
+		box_body(parent, nm + "_Body", b.get_center(), b.size, L_WALL)
+	return n
+
+
+## A model standing on the alley floor at `at`, turned `yaw`; solid.
+func standing(parent: Node3D, path: String, nm: String, at: Vector3, size_m: float, yaw: float, axis: int = -1, only_part: String = "") -> Node3D:
+	var n := _fit_parts(parent, path, nm, at + Vector3(0, 0.03, 0), size_m, yaw, axis, only_part)
+	var b := aabb_of(n)
+	box_body(parent, nm + "_Body", b.get_center(), b.size, L_WALL)
+	return n
+
+
+## fit() with only the meshes named exactly in `parts` ("a|b|c"; empty = all), sized and placed by those alone.
+func _fit_parts(parent: Node3D, path: String, nm: String, at: Vector3, size_m: float, yaw: float, axis: int, parts: String) -> Node3D:
+	if parts == "":
+		return fit(parent, path, nm, at, size_m, yaw, axis)
+	var keep := parts.split("|")
+	var n := instance(parent, path, nm, Vector3.ZERO, yaw, 1.0)
+	lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		(c as Node3D).visible = String(c.name) in keep
+	var b := aabb_of(n)
+	var dim := maxf(b.size.x, maxf(b.size.y, b.size.z)) if axis < 0 else b.size[axis]
+	n.scale = Vector3.ONE * (size_m / maxf(dim, 0.000001))
+	b = aabb_of(n)
+	n.global_position += at - Vector3(b.get_center().x, b.position.y, b.get_center().z)
+	return n
+
+
+func _drainpipe(parent: Node3D, nm: String, at: Vector3, normal: Vector3, height: float) -> void:
+	var n := 0
+	var y := 0.03
+	while y < height - 0.2:
+		against(parent, HAVEN + "modular_pipes/modular_pipes.gltf", "%s_%d" % [nm, n], Vector3(at.x, y, at.z), normal, 2.0, 1,
+			"pipe_200cm_metal", false)
+		y += 2.0
+		n += 1
+
+
+func _alley_props(a: Node3D) -> void:
+	var p := node3d(a, "Props")
+	var E := Vector3(1, 0, 0)   # out of a west wall
+	var W := Vector3(-1, 0, 0)  # out of an east wall
+	var S := Vector3(0, 0, 1)   # out of a wall at the north end, towards the yard
+	var N := Vector3(0, 0, -1)  # out of a wall at the south end, towards the road
+	var ac := HAVEN + "exterior_aircon_unit/exterior_aircon_unit.gltf"
+	var shutter := HAVEN + "rollershutter_door/rollershutter_door.gltf"
+	var bag := HAVEN + "trashbag/trashbag.gltf"
+	var crate := HAVEN + "plastic_crate_02/plastic_crate_02.gltf"
+	var box := HAVEN + "cardboard_box_01/cardboard_box_01.gltf"
+	# --- near half, west wall (walking north from the yard)
+	against(p, shutter, "BackDoor1", Vector3(ALLEY_A0, 0.03, 18.6), E, 2.4, 1, "rollershutter_door")
+	against(p, HAVEN + "utility_box_02/utility_box_02.gltf", "UtilityBox1", Vector3(ALLEY_A0, 0.03, 16.6), E, 1.12, 1)
+	_drainpipe(p, "DrainNear1", Vector3(ALLEY_A0, 0, 14.6), E, 6.6)
+	against(p, HAVEN + "power_box_01/power_box_01.gltf", "PowerBox", Vector3(ALLEY_A0, 1.35, 13.6), E, 0.5, 1, "", false)
+	# the bags the cat hides in (night 2)
+	var bags := node3d(p, "CatBags", Vector3(ALLEY_A0 + 0.45, 0, 10.6))
+	standing(bags, bag, "Bag1", Vector3(ALLEY_A0 + 0.35, 0, 10.9), 0.75, 20.0)
+	standing(bags, bag, "Bag2", Vector3(ALLEY_A0 + 0.4, 0, 10.25), 0.7, -60.0)
+	standing(bags, bag, "Bag3", Vector3(ALLEY_A0 + 0.85, 0, 10.6), 0.6, 140.0)
+	standing(bags, box, "Box1", Vector3(ALLEY_A0 + 0.32, 0, 11.5), 0.5, 10.0)
+	standing(p, HAVEN + "barrel_03/barrel_03.gltf", "Barrel1", Vector3(ALLEY_A0 + 0.36, 0, 6.1), 0.9, 0.0, 1)
+	# --- near half, east wall
+	standing(p, crate, "Crate1", Vector3(ALLEY_A1 - 0.3, 0, 19.4), 0.6, 85.0)
+	standing(p, crate, "Crate2", Vector3(ALLEY_A1 - 0.3, 0.33, 19.4), 0.6, 95.0)
+	against(p, ac, "AirCon1", Vector3(ALLEY_A1, 0.03, 13.0), W, 0.8, 0, "exterior_aircon_unit")
+	against(p, ac, "AirCon2", Vector3(ALLEY_A1, 0.03, 11.3), W, 0.8, 0, "exterior_aircon_unit_rusted")
+	_drainpipe(p, "DrainNear2", Vector3(ALLEY_A1, 0, 7.2), W, 6.0)
+	# --- the jog: the bins
+	against(p, HAVEN + "metal_trash_can/metal_trash_can.gltf", "Bin1", Vector3(2.2, 0.03, ALLEY_JOG1), N, 0.9, 1,
+		"metal_trash_can_rust|metal_trash_can_rust_handle_left|metal_trash_can_rust_handle_right")
+	against(p, HAVEN + "metal_trash_can/metal_trash_can.gltf", "Bin2", Vector3(1.55, 0.03, ALLEY_JOG1), N, 0.9, 1,
+		"metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+	# --- the far half, west wall (the concrete block, then plaster)
+	against(p, ac, "AirCon3", Vector3(ALLEY_B0, 0.03, 1.2), E, 0.8, 0, "exterior_aircon_unit_rusted")
+	against(p, HAVEN + "utility_box_01/utility_box_01.gltf", "UtilityBox2", Vector3(ALLEY_B0, 0.03, -1.0), E, 1.12, 1)
+	_drainpipe(p, "DrainFar1", Vector3(ALLEY_B0, 0, -3.2), E, 7.2)
+	against(p, shutter, "BackDoor2", Vector3(ALLEY_B0, 0.03, -6.2), E, 2.4, 1, "rollershutter_door_graffiti")
+	standing(p, bag, "Bag4", Vector3(ALLEY_B0 + 0.35, 0, -9.0), 0.7, 30.0)
+	standing(p, bag, "Bag5", Vector3(ALLEY_B0 + 0.4, 0, -9.6), 0.6, -40.0)
+	# --- the far half, east wall
+	standing(p, crate, "Crate3", Vector3(ALLEY_B1 - 0.3, 0, -6.6), 0.6, 0.0)
+	standing(p, box, "Box2", Vector3(ALLEY_B1 - 0.28, 0, -7.3), 0.45, 25.0)
+	standing(p, HAVEN + "barrel_03/barrel_03.gltf", "Barrel2", Vector3(ALLEY_B1 - 0.36, 0, -4.6), 0.9, 0.0, 1)
+	against(p, ac, "AirCon4", Vector3(ALLEY_B1, 0.03, -8.0), W, 0.8, 0, "exterior_aircon_unit")
+	# --- the camcorder on a crate by the vending machines (nights 4-5), with a lost-property tag
+	var cc := node3d(p, "CamcorderSpot")
+	standing(cc, crate, "Crate", Vector3(-0.15, 0, ALLEY_JOG0 + 0.33), 0.6, 0.0)
+	var item := node3d(p, "CamcorderItem")
+	var cam := fit(item, PP + "video_camera/video_camera.glb", "Model", Vector3(-0.15, 0.36, ALLEY_JOG0 + 0.33), 0.26, 30.0)
+	lvl.set_editable_instance(cam, true)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.16, 0.16, 0.17)
+	dark.roughness = 0.6
+	dark.metallic = 0.2
+	var dm := mat2("m_camcorder", dark)
+	for c: Node in cam.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).material_override = dm
+	var cb := aabb_of(cam)
+	if not mats.has("paper"):
+		mats["paper"] = m2["paper"]
+	var tag := note(item, "Tag", Vector3(cb.get_center().x + 0.02, cb.end.y + 0.002, cb.get_center().z + 0.08), 30.0, Vector2(0.06, 0.09),
+		&"camcorder_tag", 12, 0.0)
+	tag.rotation_degrees.x = -90.0
+	var u := use_body(item, "Take", cb.get_center() + Vector3(0, 0.05, 0), cb.size + Vector3(0.25, 0.2, 0.25))
+	interact(u, "Take", {"prompt_key": &"prompt_take_camcorder", "emit_event": &"camcorder_taken",
+		"use_sound": load("res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/PICK UP OBJECT.wav"), "volume_db": -6.0})
+	alley_cfg["camcorder_item"] = item
+	alley_cfg["bags"] = bags
+
+
+func _alley_lights(a: Node3D) -> void:
+	var l := node3d(a, "Lamps")
+	var E := Vector3(1, 0, 0)
+	var W := Vector3(-1, 0, 0)
+	var N := Vector3(0, 0, -1)
+	var lights: Array[Node] = []
+	# over the first back door: a caged security lamp, warm
+	against(l, HAVEN + "security_light/security_light.gltf", "DoorLamp", Vector3(ALLEY_A0, 2.75, 18.6), E, 0.5, 1, "", false)
+	lights.append(omni2(l, "DoorLampLight", Vector3(ALLEY_A0 + 0.45, 2.6, 18.6), Color(1.0, 0.68, 0.38), 0.9, 5.0, true))
+	# a bulkhead lamp, cold and weak
+	against(l, HAVEN + "industrial_wall_lamp/industrial_wall_lamp.gltf", "WallLamp1", Vector3(ALLEY_A1, 2.5, 15.2), W, 0.42, 1, "", false)
+	lights.append(omni2(l, "WallLamp1Light", Vector3(ALLEY_A1 - 0.3, 2.55, 15.2), Color(0.82, 0.9, 1.0), 0.45, 4.0))
+	# the sodium lamp that flickers (night 3)
+	against(l, HAVEN + "security_light/security_light.gltf", "FlickerLamp", Vector3(ALLEY_A0, 3.0, 8.6), E, 0.5, 1, "", false)
+	var flick := omni2(l, "FlickerLampLight", Vector3(ALLEY_A0 + 0.45, 2.85, 8.6), Color(1.0, 0.6, 0.3), 0.85, 5.5, true)
+	lights.append(flick)
+	# over the bins at the jog
+	against(l, HAVEN + "industrial_wall_lamp/industrial_wall_lamp.gltf", "JogLamp", Vector3(0.7, 2.6, ALLEY_JOG1), N, 0.42, 1, "", false)
+	lights.append(omni2(l, "JogLampLight", Vector3(0.7, 2.6, ALLEY_JOG1 - 0.3), Color(0.82, 0.9, 1.0), 0.35, 3.5))
+	# the far half: one lamp over the second back door (it dies from night 4)
+	against(l, HAVEN + "security_light/security_light.gltf", "FarLamp", Vector3(ALLEY_B0, 2.75, -6.2), E, 0.5, 1, "", false)
+	var far := omni2(l, "FarLampLight", Vector3(ALLEY_B0 + 0.45, 2.6, -6.2), Color(0.85, 0.92, 1.0), 0.6, 5.0)
+	lights.append(far)
+	for x: Node in lights:
+		x.add_to_group(&"alley_light", true)
+	alley_cfg["lights"] = lights
+	alley_cfg["flicker"] = flick
+	alley_cfg["far"] = far
+
+
+func _alley_people(a: Node3D) -> void:
+	var ppl := node3d(a, "Things")
+	# the woman (nights 1 and 3): the same pale woman as the shop's, seen with the eyes
+	var wk := node3d(ppl, "AlleyWoman", Vector3(-1.7, 0, 6.0), 0.0)
+	vx_figure(wk, "secretary_psx/scene.gltf", 1.62, Color(0.5, 0.52, 0.56), ARMS_DOWN, 1, true)
+	# the same woman again, only on the camcorder's tape (render layer 16, night 4)
+	var tf := node3d(ppl, "TapeWoman", Vector3(1.4, 0, -6.0), 0.0)
+	vx_figure(tf, "secretary_psx/scene.gltf", 1.62, Color(0.75, 0.78, 0.8), ARMS_DOWN, 1 << 15, true)
+	# the Custodian (night 5): the hands monster from the maze
+	var cust := node3d(ppl, "AlleyCustodian", Vector3(1.4, 0, -8.0), 0.0)
+	var hm := instance(cust, VX + "psx_hands_monster/scene.gltf", "Model", Vector3(0, 0, -0.5), -90.0)
+	lvl.set_editable_instance(hm, true)
+	hm.scale = Vector3.ONE * 1.9
+	for c: Node in hm.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if _hands_mat == null:
+			var src := mi.get_active_material(0) as BaseMaterial3D
+			var nm := StandardMaterial3D.new()
+			nm.albedo_texture = src.albedo_texture if src != null else null
+			nm.albedo_color = Color(0.78, 0.74, 0.7)
+			nm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+			nm.roughness = 0.95
+			nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			_hands_mat = mat2("m_hands_monster", nm)
+		mi.material_override = _hands_mat
+	# a black stray cat (night 2), bolting from the bags
+	var cat := node3d(ppl, "AlleyCat", Vector3(-2.2, 0, 10.6), 0.0)
+	var cm := instance(cat, SF + "black_cat_psx/scene.gltf", "Model", Vector3.ZERO)
+	# (natural size, like Haru's cat at home: the mesh boxes ignore the skeleton and are no guide)
+	alley_cfg["walker"] = wk
+	alley_cfg["tape"] = tf
+	alley_cfg["custodian"] = cust
+	alley_cfg["cat"] = cat
+
+
+## The alley's scares (game/scripts/alley_events.gd), wired once the player and the HUD exist.
+func _alley_systems(player: Node, hud: Node) -> void:
+	var ev := scripted(Node.new(), "res://game/scripts/alley_events.gd", {}) as Node
+	add(lvl, ev, "AlleyEvents")
+	var rel := func(x: Node) -> NodePath: return NodePath("../" + String(lvl.get_path_to(x)))
+	var c := alley_cfg
+	var lp: Array[NodePath] = []
+	for x: Node in c["lights"]:
+		lp.append(rel.call(x))
+	var steps: Array[AudioStream] = []
+	for i in 4:
+		steps.append(load("res://game/assets/itch/threshold/STEP/STEP_0%d.wav" % (i + 1)))
+	var cfg := {"player_path": rel.call(player), "hud_path": rel.call(hud), "lights": lp,
+		"flicker_light": rel.call(c["flicker"]), "far_light": rel.call(c["far"]),
+		"vending_path": rel.call(lvl.find_child("VendingMachines", true, false)), "vending_glow": rel.call(lvl.find_child("VendingGlow", true, false)),
+		"walker_path": rel.call(c["walker"]), "tape_figure_path": rel.call(c["tape"]), "custodian_path": rel.call(c["custodian"]),
+		"cat_path": rel.call(c["cat"]), "bags_path": rel.call(c["bags"]), "camcorder_item": rel.call(c["camcorder_item"]),
+		"cross_from": rel.call(markers.get_node("AlleyCrossFrom")), "cross_to": rel.call(markers.get_node("AlleyCrossTo")),
+		"far_start": rel.call(markers.get_node("AlleyFarStart")), "far_end": rel.call(markers.get_node("AlleyFarEnd")),
+		"step_sounds": steps, "rustle": fs("339961_plastic_bag_rustle"), "cat_cry": fs("508686_cat_high_meows"),
+		"buzz": fs("484157_fluorescent_flicker"), "power_down": load(CREEPY + "EVENT SOUNDS 4.wav"),
+		"sting": load("res://game/assets/itch/threshold/STING/STING_03.wav"), "hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"),
+		"impact": load(CREEPY + "scary impact.wav"), "shriek": load("res://game/assets/itch/threshold/STING/STING_08.wav"),
+		"breath": load(CREEPY + "demon breathing.wav"), "heavy_step": load("res://game/assets/itch/threshold/STEP/STEP_03.wav")}
+	if night_cfg.has("batteries"):
+		cfg["batteries_root"] = rel.call(night_cfg["batteries"])
+	for k: String in cfg:
+		setp(ev, k, cfg[k])
 
 
 # ---------------------------------------------------------------------------- traffic
@@ -2169,8 +2490,15 @@ func _people() -> Dictionary:
 
 func _zones2() -> void:
 	var z := node3d(lvl, "Zones")
-	zone2(z, "street", Vector3(-3.6, 0, -2.0), Vector3(3.9, 3, 10.0))
-	zone2(z, "vending", Vector3(-3.6, 0, -12.5), Vector3(1.0, 3, -8.5))
+	# the alley (the "street" zone keeps its name: night 1's phone call rings there)
+	zone2(z, "street", Vector3(ALLEY_A0, 0, 12.0), Vector3(ALLEY_A1, 3, 17.0))
+	zone2(z, "vending", Vector3(ALLEY_A0, 0, ALLEY_JOG0), Vector3(ALLEY_B0, 3, 6.5))
+	zone2(z, "alley_cat", Vector3(ALLEY_A0, 0, 11.9), Vector3(ALLEY_A1, 3, 13.2))
+	zone2(z, "alley_flick", Vector3(ALLEY_A0, 0, 10.4), Vector3(ALLEY_A1, 3, 11.8))
+	zone2(z, "alley_jog", Vector3(ALLEY_A1, 0, ALLEY_JOG0), Vector3(ALLEY_B1, 3, ALLEY_JOG1))
+	zone2(z, "alley_b", Vector3(ALLEY_B0, 0, -1.0), Vector3(ALLEY_B1, 3, 1.6))
+	zone2(z, "alley_b2", Vector3(ALLEY_B0, 0, -6.0), Vector3(ALLEY_B1, 3, -4.5))
+	zone2(z, "alley_exit", Vector3(ALLEY_B0, 0, ALLEY_EXIT - 0.8), Vector3(ALLEY_B1, 3, ALLEY_EXIT + 1.2))
 	zone2(z, "store", Vector3(ST_X0, 0, ST_Z0), Vector3(ST_X1, 3, ST_Z1 - 0.4))
 	zone2(z, "back", Vector3(ST_X0, 0, BACK_Z), Vector3(ST_X1, 3, ST_Z0 - 0.15))
 
@@ -2344,6 +2672,10 @@ func _systems2(people: Dictionary) -> void:
 	player.rotation = start.rotation
 	lvl.set_editable_instance(player, true)
 	player_cfg = {"phone_light_flag": &"", "phone_light_sound": sfx(KN + "interface_sounds/Audio/click_002.ogg")}
+	# the camcorder Haru finds in the alley on night 4 (kept for the rest of the game: run_camcorder)
+	add(player, scripted(Node.new(), "res://addons/jhorror_core/player/camcorder.gd", {"owned_flag": &"run_camcorder", "tape_layer": 16,
+		"raise_sound": sfx(KN + "interface_sounds/Audio/switch_003.ogg"), "lower_sound": sfx(KN + "interface_sounds/Audio/switch_006.ogg"),
+		"low_battery_sound": sfx(KN + "interface_sounds/Audio/error_004.ogg"), "zoom_sound": sfx(KN + "interface_sounds/Audio/tick_001.ogg")}), "Camcorder")
 	var st := res_new("res://addons/jhorror_core/audio/footstep_set.gd")
 	var surf := {}
 	for s: String in ["concrete", "wood"]:
@@ -2920,6 +3252,31 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	var used := {entry: true}
 	for cc: Vector2i in picked:
 		used[cc] = true
+	# camcorder batteries lying at three other dead ends (picked up with E: more night vision)
+	var bat_root := node3d(mz, "Batteries")
+	var bn := 0
+	for cc: Vector2i in ends:
+		if bn == 3:
+			break
+		if used.has(cc) or int(dist[cc]) < 5:
+			continue
+		var far_enough := true
+		for p: Vector2i in used:
+			if absi(p.x - cc.x) + absi(p.y - cc.y) < 3:
+				far_enough = false
+		if not far_enough:
+			continue
+		used[cc] = true
+		var bat := node3d(bat_root, "Battery%d" % bn)
+		var bat_at := mz_centre(cc) + Vector3(0.25, 0.0, -0.2)
+		fit(bat, PP + "aa_batteries/aa_batteries.glb", "Model", bat_at, 0.11, 35.0)
+		var bu := use_body(bat, "Take", bat_at + Vector3(0, 0.06, 0), Vector3(0.4, 0.25, 0.4))
+		interact(bu, "Take", {"prompt_key": &"prompt_take_battery", "require_flags": PackedStringArray(["run_camcorder"]),
+			"emit_event": StringName("battery_taken:Battery%d" % bn),
+			"use_sound": load("res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/PICK UP OBJECT.wav"), "volume_db": -6.0})
+		bn += 1
+	print("maze batteries: ", bn)
+	night_cfg["batteries"] = bat_root
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4049
 	var items := {"cat": [PP + "pet_bowl/pet_bowl.glb", 0.16, 1], "aoi": [PP + "closed_umbrella/closed_umbrella.glb", 0.7, 1],
@@ -3097,7 +3454,9 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 		mm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 		mm.roughness = 0.95
 		mm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-		mi.material_override = mat2("m_hands_monster", mm)
+		if _hands_mat == null:
+			_hands_mat = mat2("m_hands_monster", mm)
+		mi.material_override = _hands_mat
 	var fl := omni2(cust, "FaceLight", Vector3(0, 1.9, 0.6), Color(0.7, 0.76, 0.9), 0.35, 1.8)
 	fl.shadow_enabled = false
 	# the hunt: a stalker that walks the maze's cells, but only while Haru is not looking
@@ -3161,6 +3520,7 @@ func _night_systems(player: Node, hud: Node, menus: Node) -> void:
 	var ol := lvl.find_child("OfficeLight", true, false)
 	if ol != null:
 		ol.add_to_group(&"store_light", true)
+	_alley_systems(player, hud)
 
 
 func _night_tasks() -> Array:

@@ -5,6 +5,8 @@ extends Node
 ##   Ctrl+T             back to the title screen
 ##   Ctrl+P             night 2: stand behind the till, the pale customer comes (also: -- --dev-pale)
 ##   Ctrl+M             night 5: at the top of the stairs down into the maze (also: -- --dev-maze)
+##   Shift+1 .. Shift+5 the back alley on that night, at its mouth (nights 4-5 with the camcorder
+##                      waiting or already taken); also: -- --dev-alley=N
 
 
 func _ready() -> void:
@@ -15,6 +17,11 @@ func _ready() -> void:
 	DevTools.add_command(KEY_T, "title screen", func() -> void: _go(func() -> void: get_tree().change_scene_to_file(LPGame.TITLE)), true)
 	DevTools.add_command(KEY_P, "night 2: the pale customer at the till", _pale_now, true)
 	DevTools.add_command(KEY_M, "night 5: the stairs down into the maze", _maze_now, true)
+	for n in range(1, LPGame.LAST_NIGHT + 1):
+		DevTools.add_command((KEY_0 + n) as Key, "the back alley on night %d" % n, func() -> void: _alley_now(n), false, true)
+	for a: String in OS.get_cmdline_user_args():
+		if DevTools.enabled() and a.begins_with("--dev-alley="):
+			_alley_now.call_deferred(int(a.trim_prefix("--dev-alley=")))
 	if DevTools.enabled() and "--dev-pale" in OS.get_cmdline_user_args():
 		_pale_now.call_deferred()
 	if DevTools.enabled() and "--dev-maze" in OS.get_cmdline_user_args():
@@ -70,3 +77,20 @@ func _maze_now() -> void:
 		Story.set_flag(f, true)
 	DevLaunch.place_player("Shot_LostRoom")
 	DevTools.show_toast("night 5: the stairs go down into the maze")
+
+
+## The back alley on night n, at its mouth facing in, the front door already locked. On night 5 Haru already has
+## the camcorder (as if she took it on night 4).
+func _alley_now(n: int) -> void:
+	Story.new_game()
+	Story.set_flag(&"run_night", n)
+	if n >= 5:
+		Story.set_flag(&"run_camcorder", true)
+	_go(func() -> void: get_tree().change_scene_to_file(LPGame.NIGHT_WALK))
+	await get_tree().scene_changed
+	for i in 3:
+		await get_tree().process_frame
+	for f: StringName in [&"door_locked", &"sonoda_gone"]:
+		Story.set_flag(f, true)
+	DevLaunch.place_player("Shot_Alley")
+	DevTools.show_toast("night %d: the back alley" % n)

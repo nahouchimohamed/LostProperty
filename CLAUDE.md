@@ -110,6 +110,12 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   handover ending). Three tagged things sit on desks at far dead ends; Kuroda's wall phone rings from the farthest.
   Jump scares all go through core `JHJumpscare.hit()` (layered loud sounds, flash, FOV punch, shake; Master bus has a
   limiter). Dev: Ctrl+M / `-- --dev-maze` (top of the stairs), Ctrl+P / `-- --dev-pale`.
+- Back alley + camcorder (user, 25 Dec 2026): the side street is now a narrow back alley (`_alley` in
+  build_night_walk.gd: room shell + Poly Haven "hidden alley" props, vending machines at the dog-leg). Scares per night
+  in `game/scripts/alley_events.gd` (N1 steps + figure at the exit, N2 cat, N3 flicker woman, N4 camcorder found on a
+  crate + woman only on tape, N5 blackout + Custodian that moves while unseen). Core `JHCamcorder`
+  (addons/jhorror_core/player/camcorder.gd): right mouse / C, night vision, battery, tape-only render layer 16;
+  owned via run flag `run_camcorder`; 3 battery pickups in the maze. Tests: `tests/test_alley.gd`. Dev: Shift+1-5.
 - Dev keys (debug runs, or a release build with `-- --dev-tools`): core autoload DevTools
   (`addons/jhorror_core/debug/dev_tools.gd`: F1 list, F6 finish target/mini-game, F7 next job, F8 speed, F10 fast
   walk, F11 fly, PgUp/PgDn clock) + game keys in `game/scripts/lp_dev_commands.gd` (Ctrl+1-5 nights, F12 shop).

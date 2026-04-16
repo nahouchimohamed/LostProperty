@@ -2,7 +2,7 @@
 
 Every Japanese line in the game was written by us and is marked `needs_native_review` in
 `game/data/text/strings.csv`. A native speaker should read each one; when a line is checked, clear the
-last column of its row. 392 lines are waiting.
+last column of its row. 417 lines are waiting.
 
 | Key | English | Japanese |
 |---|---|---|
@@ -174,6 +174,7 @@ last column of its row. 392 lines are waiting.
 | `prompt_pick_sign` | Take the wet-floor sign | 「床が濡れています」の看板を取る |
 | `prompt_place_sign` | Put the sign out | 看板を置く |
 | `prompt_mop` | Wipe up the spill (move the mouse) | こぼれた飲み物を拭く（マウスを動かす） |
+| `thought_sign_first` | Sign out first, or someone slips. | 先に看板を出さないと、誰か滑る。 |
 | `prompt_pick_basket` | Pick up the basket | かごを拾う |
 | `prompt_stack_basket` | Stack the basket | かごを重ねる |
 | `task_n_glass` | Wipe the smudges off the windows | 窓の汚れを拭く |
@@ -227,16 +228,16 @@ last column of its row. 392 lines are waiting.
 | `c2b_re_work` | Mm. Don't go in the back after two. | うん。二時過ぎたら、奥には行かないでね。 |
 | `cust2_bye` | Be careful. | 気をつけてね。 |
 | `prompt_pick_mop` | Take the mop | モップを取る |
-| `vet_card_text` | Kagehara Animal Clinic. Patient card. Komugi (cat). Owner: (torn) | かげはら動物病院 / 診察券 / こむぎ ちゃん（ねこ） / 飼い主： |
+| `vet_card_text` | Kagehara Animal Clinic. Patient card. Komugi (cat). Owner: (torn) | かげはら動物病院 / 診察券 / こむぎ ちゃん（ねこ） / 飼い主： |
 | `vet_card_tr` | Kagehara Animal Clinic, patient card: "Komugi" (cat). The owner's name has been torn off. | かげはら動物病院の診察券：「こむぎ」（ねこ）。飼い主の名前は破れている。 |
 | `thought_vet_card` | Komugi? I've been calling her Mochi. | こむぎ？　ずっとモチって呼んでた。 |
-| `envelope_text` | Ms. Aoi Tachibana. Corpo Yoake 203. | 立花 葵 様 / 影原町三丁目 / コーポ夜明 二〇三 |
+| `envelope_text` | Ms. Aoi Tachibana. Corpo Yoake 203. | 立花 葵 様 / 影原町三丁目 / コーポ夜明 二〇三 |
 | `envelope_tr` | To: Ms. Tachibana Aoi (立花 葵), Room 203, Corpo Yoake, Kagehara 3-chome. | 宛名：立花 葵 様。影原町三丁目、コーポ夜明 二〇三号室。 |
 | `thought_envelope` | Room 203. That's this flat. ...Who is Tachibana Aoi? | 二〇三号室。ここだ。……立花葵って、誰？ |
-| `aoi_memo_text` | Komugi. Dinner at 8. Aoi | こむぎ / 夜ごはん 8時 / あおい |
+| `aoi_memo_text` | Komugi. Dinner at 8. Aoi | こむぎ / 夜ごはん 8時 / あおい |
 | `aoi_memo_tr` | "Komugi: dinner at 8. Aoi" | 「こむぎ　夜ごはん８時　あおい」 |
 | `thought_aoi_memo` | That isn't my handwriting. It wasn't here yesterday. | 私の字じゃない。昨日はなかった。 |
-| `diary_page_text` | Day 48. Tachibana Aoi, Room 203. The cat is Komugi. Do not answer Mr. Kuroda's calls. Do not forget. | 四十八日目。 / 二〇三号室の / 立花葵さん。 / 猫は、こむぎ。 / 黒田さんの電話に / 出てはいけない。 / 忘れないこと。 |
+| `diary_page_text` | Day 48. Tachibana Aoi, Room 203. The cat is Komugi. Do not answer Mr. Kuroda's calls. Do not forget. | 四十八日目。 / 二〇三号室の / 立花葵さん。 / 猫は、こむぎ。 / 黒田さんの電話に / 出てはいけない。 / 忘れないこと。 |
 | `diary_page_tr` | "Day 48. Tachibana Aoi, Room 203. The cat is Komugi. Do not answer Mr. Kuroda's calls. Do not forget." | 「四十八日目。二〇三号室の立花葵さん。猫は、こむぎ。黒田さんの電話に出てはいけない。忘れないこと。」 |
 | `thought_diary_page` | Mrs. Sonoda's handwriting. She's been counting the days. | 園田さんの字だ。日にちを数えてる。 |
 | `task_post` | Check the post | 郵便を見る |
@@ -406,3 +407,19 @@ last column of its row. 392 lines are waiting.
 | `maze_note_3_tr` | A note, the writing shaky: "I wrote my own name. I was so tired. Don't, whoever you are." | 震えた字のメモ：「私は自分の名前を書いた。疲れてたから。あなたは書かないで。」 |
 | `thought_caught_1` | ...The bottom of the stairs again. It let me go. This time. | ……また階段の下。逃がしてくれた。今回は。 |
 | `thought_caught_2` | Not again. Next time it won't let go. | もう嫌。次は、放してくれない。 |
+| `thought_alley_steps` | ...Hello? There's nobody there. | ……誰？　誰もいない。 |
+| `thought_alley_someone` | Someone just walked past the end of the alley. | 今、路地の先を誰かが通った。 |
+| `thought_alley_cat` | Just a stray. Not Mochi. Mochi's at home. | ただの野良猫。モチじゃない。モチは家にいる。 |
+| `thought_alley_woman` | No. No, no. Keep walking. | やめて。やだ。歩いて。 |
+| `thought_alley_crate` | Something on that crate. | あの箱の上に何かある。 |
+| `prompt_take_camcorder` | Take the camcorder | ビデオカメラを取る |
+| `camcorder_tag` | MINASE | 水瀬 |
+| `thought_camcorder_tag` | A camcorder with a lost-property tag. It has my name on it. | 忘れ物の札が付いたビデオカメラ。私の名前が書いてある。 |
+| `hint_camcorder` | [Right mouse] or [C]: raise the camcorder. It has night vision. | ［右クリック］か［C］でビデオカメラを構える。暗視機能付き。 |
+| `thought_alley_dark` | The lamp down there is dead. The camera can see in the dark. | あそこの電灯が切れてる。カメラなら暗くても見える。 |
+| `thought_alley_tape` | Gone. She was only ever on the tape. | 消えた。テープにしか映ってなかった。 |
+| `thought_alley_blackout` | All the lights... The camera. Use the camera. | 電気が全部……カメラ。カメラを使って。 |
+| `thought_alley_blackout_nocam` | All the lights... I can't see anything. | 電気が全部……何も見えない。 |
+| `thought_alley_after` | Don't think. Just get to work. | 考えないで。仕事に行くだけ。 |
+| `prompt_take_battery` | Take the batteries | 電池を取る |
+| `thought_battery` | Batteries. The camera's good for a bit longer. | 電池だ。カメラがもう少しもつ。 |

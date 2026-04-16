@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/cracked_concrete_wall/cracked_concrete_wall_diffuse_1k.jpg" id="1_v8wj7"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/cracked_concrete_wall/cracked_concrete_wall_nor_gl_1k.jpg" id="2_flkrw"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/cracked_concrete_wall/cracked_concrete_wall_rough_1k.jpg" id="3_m3uh8"]
+
+[resource]
+resource_name = "m_alley_plaster"
+cull_mode = 2
+albedo_color = Color(0.62, 0.6, 0.56, 1)
+albedo_texture = ExtResource("1_v8wj7")
+roughness_texture = ExtResource("3_m3uh8")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_flkrw")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true

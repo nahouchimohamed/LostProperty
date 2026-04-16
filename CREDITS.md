@@ -83,6 +83,22 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Television 02 (model)" by Benny Weimer (CC0), https://polyhaven.com/a/television_02
 - "Throw Pillows 01 (model)" by Serhii Khromov (CC0), https://polyhaven.com/a/throw_pillows_01
 - "Trashbag (model)" by Benny Weimer (CC0), https://polyhaven.com/a/trashbag
+- "Metal Trash Can (model)" by GurJas Studios (CC0), https://polyhaven.com/a/metal_trash_can
+- "Utility Box 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/utility_box_01
+- "Utility Box 02 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/utility_box_02
+- "Modular Pipes (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/modular_pipes
+- "Security Light (model)" by Maximilian Schuster (CC0), https://polyhaven.com/a/security_light
+- "Industrial Wall Lamp (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/industrial_wall_lamp
+- "Rollershutter Door (model)" by MP (CC0), https://polyhaven.com/a/rollershutter_door
+- "Power Box 01 (model)" by Rico Cilliers, Yann Kervran (CC0), https://polyhaven.com/a/power_box_01
+- "Barrel 03 (model)" by Serhii Khromov (CC0), https://polyhaven.com/a/barrel_03
+- "Concrete Wall 008 (texture)" by Dario Barresi, Charlotte Baglioni (CC0), https://polyhaven.com/a/concrete_wall_008
+- "Cracked Concrete Wall (texture)" by Dimitrios Savva, Rico Cilliers (CC0), https://polyhaven.com/a/cracked_concrete_wall
+- "Concrete Brick Wall 001 (texture)" by Dimitrios Savva, Rico Cilliers (CC0), https://polyhaven.com/a/concrete_brick_wall_001
+- "Worn Corrugated Iron (texture)" by Jenelle van Heerden, Dimitrios Savva (CC0), https://polyhaven.com/a/worn_corrugated_iron
+- "Dirty Concrete (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/dirty_concrete
+- "Classic video camera" by Jason Toff, Poly Pizza (CC BY 3.0)
+- "AA Batteries" by Jarlan Perez, Poly Pizza (CC BY 3.0)
 - "Vintage Electric Kettle (model)" by SV Garip (CC0), https://polyhaven.com/a/vintage_electric_kettle
 - "Vintage Microwave (model)" by Adam Nekola (CC0), https://polyhaven.com/a/vintage_microwave
 - "Wall Clock (model)" by PierreB3D (CC0), https://polyhaven.com/a/wall_clock

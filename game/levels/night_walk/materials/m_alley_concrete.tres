@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_008/concrete_wall_008_diffuse_1k.jpg" id="1_l5npd"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg" id="2_54dtf"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_wall_008/concrete_wall_008_rough_1k.jpg" id="3_cixf8"]
+
+[resource]
+resource_name = "m_alley_concrete"
+cull_mode = 2
+albedo_color = Color(0.55, 0.55, 0.54, 1)
+albedo_texture = ExtResource("1_l5npd")
+roughness_texture = ExtResource("3_cixf8")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_54dtf")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
+uv1_world_triplanar = true

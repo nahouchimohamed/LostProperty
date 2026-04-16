@@ -38,7 +38,7 @@ func test_part2_plays_through() -> void:
 	check(bool(player.get(&"controls_enabled")), "controls back after the scare")
 
 	# the walk: street zone (phone message), then the shop
-	_put(Vector3(0.0, 0.05, 4.0))
+	_put(Vector3(-1.7, 0.05, 14.5))  # the first stretch of the back alley
 	await _wait(func() -> bool: return Story.has(&"beat:kuroda_ring"), 5.0)
 	check(Story.has(&"beat:kuroda_ring"), "the phone rings on the street")
 	await frames(10)
