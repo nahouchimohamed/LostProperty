@@ -167,7 +167,7 @@ prompt_wipe_glass,Spray and wipe (move the mouse),吹きかけて拭く（マウ
 prompt_pick_sign,Take the wet-floor sign,「床が濡れています」の看板を取る,needs_native_review
 prompt_place_sign,Put the sign out,看板を置く,needs_native_review
 prompt_mop,Wipe up the spill (move the mouse),こぼれた飲み物を拭く（マウスを動かす）,needs_native_review
-thought_sign_first,Sign out first, or someone slips.,先に看板を出さないと、誰か滑る。,needs_native_review
+thought_sign_first,"Sign out first, or someone slips.",先に看板を出さないと、誰か滑る。,needs_native_review
 prompt_pick_basket,Pick up the basket,かごを拾う,needs_native_review
 prompt_stack_basket,Stack the basket,かごを重ねる,needs_native_review
 task_n_glass,Wipe the smudges off the windows,窓の汚れを拭く,needs_native_review
@@ -413,3 +413,19 @@ maze_note_3,"I wrote my own name. I was so tired. Don't, whoever you are.",私�
 maze_note_3_tr,"A note, the writing shaky: ""I wrote my own name. I was so tired. Don't, whoever you are.""",震えた字のメモ：「私は自分の名前を書いた。疲れてたから。あなたは書かないで。」,needs_native_review
 thought_caught_1,...The bottom of the stairs again. It let me go. This time.,……また階段の下。逃がしてくれた。今回は。,needs_native_review
 thought_caught_2,Not again. Next time it won't let go.,もう嫌。次は、放してくれない。,needs_native_review
+thought_alley_steps,...Hello? There's nobody there.,……誰？　誰もいない。,needs_native_review
+thought_alley_someone,Someone just walked past the end of the alley.,今、路地の先を誰かが通った。,needs_native_review
+thought_alley_cat,Just a stray. Not Mochi. Mochi's at home.,ただの野良猫。モチじゃない。モチは家にいる。,needs_native_review
+thought_alley_woman,"No. No, no. Keep walking.",やめて。やだ。歩いて。,needs_native_review
+thought_alley_crate,Something on that crate.,あの箱の上に何かある。,needs_native_review
+prompt_take_camcorder,Take the camcorder,ビデオカメラを取る,needs_native_review
+camcorder_tag,MINASE,水瀬,needs_native_review
+thought_camcorder_tag,A camcorder with a lost-property tag. It has my name on it.,忘れ物の札が付いたビデオカメラ。私の名前が書いてある。,needs_native_review
+hint_camcorder,[Right mouse] or [C]: raise the camcorder. It has night vision.,［右クリック］か［C］でビデオカメラを構える。暗視機能付き。,needs_native_review
+thought_alley_dark,The lamp down there is dead. The camera can see in the dark.,あそこの電灯が切れてる。カメラなら暗くても見える。,needs_native_review
+thought_alley_tape,Gone. She was only ever on the tape.,消えた。テープにしか映ってなかった。,needs_native_review
+thought_alley_blackout,All the lights... The camera. Use the camera.,電気が全部……カメラ。カメラを使って。,needs_native_review
+thought_alley_blackout_nocam,All the lights... I can't see anything.,電気が全部……何も見えない。,needs_native_review
+thought_alley_after,Don't think. Just get to work.,考えないで。仕事に行くだけ。,needs_native_review
+prompt_take_battery,Take the batteries,電池を取る,needs_native_review
+thought_battery,Batteries. The camera's good for a bit longer.,電池だ。カメラがもう少しもつ。,needs_native_review

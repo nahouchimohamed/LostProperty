@@ -1,16 +1,21 @@
-"""List text keys used by levels and data that have no row in the string tables.
+"""List text keys used by levels and data that have no row in the string tables, and rows that do not have
+exactly as many columns as the header (an unquoted comma splits a line, and the game then shows half of it).
 
-Run: python -I tools/check_strings.py   (exit 1 when keys are missing)
+Run: python -I tools/check_strings.py   (exit 1 when keys are missing or a row is broken)
 """
 import csv, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 have = set()
+broken = []
 for t in ["game/data/text/strings.csv", "addons/jhorror_core/ui/core_strings.csv"]:
     with open(ROOT / t, encoding="utf-8", newline="") as f:
-        for row in csv.reader(f):
-            if row:
-                have.add(row[0])
+        rows = list(csv.reader(f))
+    for n, row in enumerate(rows, 1):
+        if row:
+            have.add(row[0])
+            if len(row) != len(rows[0]):
+                broken.append("%s line %d (%s): %d columns, the header has %d" % (t, n, row[0], len(row), len(rows[0])))
 KEY_PROPS = r'(?:text_key|prompt_key|thought_key|title_key|translation_key|speaker_key|field_key|item_key|label_keys|note_title_key|objective_key|hint_key|key)'
 used = {}
 pat = re.compile(KEY_PROPS + r'\s*=\s*&"([a-z0-9_]+)"')
@@ -34,4 +39,6 @@ missing = sorted(k for k in used if k not in have)
 for k in missing:
     print(k, "<-", used[k])
 print(len(missing), "missing of", len(used), "used")
-sys.exit(1 if missing else 0)
+for b in broken:
+    print("BROKEN ROW:", b)
+sys.exit(1 if missing or broken else 0)
