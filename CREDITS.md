@@ -103,6 +103,8 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Potted Plant 02 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/potted_plant_02
 - "Garden Hose Wall Mounted 01 (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/garden_hose_wall_mounted_01
 - "Shrub 02 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/shrub_02
+- "Modular Electricity Poles (model)" by James Ray Cock (CC0), https://polyhaven.com/a/modular_electricity_poles
+- "Water Manhole Cover (model)" by Raunox (CC0), https://polyhaven.com/a/water_manhole_cover
 - "Dirty Concrete (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/dirty_concrete
 - "Classic video camera" by Jason Toff, Poly Pizza (CC BY 3.0)
 - "AA Batteries" by Jarlan Perez, Poly Pizza (CC BY 3.0)

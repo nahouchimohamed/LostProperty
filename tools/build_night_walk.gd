@@ -711,6 +711,14 @@ func _street() -> void:
 			mi.visible = false
 			cleared += 1
 	print("street meshes cleared for the alley: ", cleared)
+	# the zebra crossing that ran over the old side street's mouth now leads into the alley: paint it out
+	# (the crossing over the main road, to Yoake Mart, stays)
+	var side_crossing := AABB(Vector3(-3.4, -0.5, -13.4), Vector3(6.4, 1.0, 0.5))
+	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var cb := mi.global_transform * mi.get_aabb()
+		if mi.visible and cb.size.y < 0.05 and cb.size.z > 3.0 and cb.size.x < 0.6 and side_crossing.has_point(cb.get_center()):
+			mi.visible = false
 	print("street collision triangles ", walk_collision(s, "StreetCollision", model))
 	var col := node3d(s, "PoleCollision")
 	# a few street lights along the way (the model's own lamps are too few)
@@ -887,7 +895,8 @@ func standing(parent: Node3D, path: String, nm: String, at: Vector3, size_m: flo
 	return n
 
 
-## fit() with only the meshes named exactly in `parts` ("a|b|c"; empty = all), sized and placed by those alone.
+## fit() with only the meshes named exactly in `parts` ("a|b|c"; "pre*" = every name starting "pre"; empty = all),
+## sized and placed by those alone.
 func _fit_parts(parent: Node3D, path: String, nm: String, at: Vector3, size_m: float, yaw: float, axis: int, parts: String) -> Node3D:
 	if parts == "":
 		return fit(parent, path, nm, at, size_m, yaw, axis)
@@ -895,7 +904,12 @@ func _fit_parts(parent: Node3D, path: String, nm: String, at: Vector3, size_m: f
 	var n := instance(parent, path, nm, Vector3.ZERO, yaw, 1.0)
 	lvl.set_editable_instance(n, true)
 	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
-		(c as Node3D).visible = String(c.name) in keep
+		var cn := String(c.name)
+		var on := cn in keep
+		for k: String in keep:
+			if k.ends_with("*") and cn.begins_with(k.trim_suffix("*")):
+				on = true
+		(c as Node3D).visible = on
 	var b := aabb_of(n)
 	var dim := maxf(b.size.x, maxf(b.size.y, b.size.z)) if axis < 0 else b.size[axis]
 	n.scale = Vector3.ONE * (size_m / maxf(dim, 0.000001))
@@ -943,6 +957,12 @@ func _alley_house_details(p: Node3D, E: Vector3, W: Vector3) -> void:
 	standing(d, plant, "Plant3", Vector3(ALLEY_B1 - 0.32, 0, -3.15), 0.6, 120.0, 1)
 	against(d, HAVEN + "garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.gltf", "Hose", Vector3(ALLEY_A1, 0.7, 10.4), W, 0.5, 1, "", false)
 	standing(d, HAVEN + "plastic_broom/plastic_broom.gltf", "Broom", Vector3(ALLEY_B0 + 0.3, 0, -2.0), 1.15, 90.0, 1)
+	# where the lane meets the road: a utility pole with its transformer on the corner, a manhole in the lane
+	var pole := _fit_parts(d, HAVEN + "modular_electricity_poles/modular_electricity_poles.gltf", "CornerPole",
+		Vector3(2.95, 0.0, ALLEY_EXIT - 0.75), 8.5, 90.0, 1, "preset_03_*")
+	box_body(d, "CornerPole_Body", Vector3(2.95, 2.0, ALLEY_EXIT - 0.75), Vector3(0.36, 4.0, 0.36), L_WALL)
+	pole.name = "CornerPole"
+	_fit_parts(d, HAVEN + "water_manhole_cover/water_manhole_cover.gltf", "Manhole", Vector3(1.4, 0.032, -7.6), 0.62, 15.0, 0, "")
 	var shrub := HAVEN + "shrub_02/shrub_02.gltf"
 	_fit_parts(d, shrub, "ShrubW1", Vector3(ALLEY_A0 - 0.7, 0.03, 10.1), 1.5, 0.0, 1, "shrub_02_a")
 	_fit_parts(d, shrub, "ShrubW2", Vector3(ALLEY_A0 - 0.75, 0.03, 12.4), 1.2, 70.0, 1, "shrub_02_c")
