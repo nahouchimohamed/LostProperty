@@ -415,11 +415,11 @@ last column of its row. 417 lines are waiting.
 | `prompt_take_camcorder` | Take the camcorder | ビデオカメラを取る |
 | `camcorder_tag` | MINASE | 水瀬 |
 | `thought_camcorder_tag` | A camcorder with a lost-property tag. It has my name on it. | 忘れ物の札が付いたビデオカメラ。私の名前が書いてある。 |
-| `hint_camcorder` | [Right mouse] or [C]: raise the camcorder. It has night vision. | ［右クリック］か［C］でビデオカメラを構える。暗視機能付き。 |
-| `thought_alley_dark` | The lamp down there is dead. The camera can see in the dark. | あそこの電灯が切れてる。カメラなら暗くても見える。 |
+| `hint_camcorder` | [Right mouse] or [C]: raise the camcorder. [F]: night vision. [R]: change the battery. | ［右クリック］か［C］でビデオカメラを構える。［F］で暗視。［R］でバッテリー交換。 |
+| `thought_alley_dark` | The lamp down there is dead. The camera has night vision. | あそこの電灯が切れてる。カメラには暗視機能がある。 |
 | `thought_alley_tape` | Gone. She was only ever on the tape. | 消えた。テープにしか映ってなかった。 |
-| `thought_alley_blackout` | All the lights... The camera. Use the camera. | 電気が全部……カメラ。カメラを使って。 |
+| `thought_alley_blackout` | All the lights... The camera. Night vision. | 電気が全部……カメラ。暗視にして。 |
 | `thought_alley_blackout_nocam` | All the lights... I can't see anything. | 電気が全部……何も見えない。 |
 | `thought_alley_after` | Don't think. Just get to work. | 考えないで。仕事に行くだけ。 |
 | `prompt_take_battery` | Take the batteries | 電池を取る |
-| `thought_battery` | Batteries. The camera's good for a bit longer. | 電池だ。カメラがもう少しもつ。 |
+| `thought_battery` | Batteries for the camera. Spares. | カメラの電池。予備にしよう。 |

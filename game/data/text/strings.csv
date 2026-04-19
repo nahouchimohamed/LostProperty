@@ -421,11 +421,11 @@ thought_alley_crate,Something on that crate.,あの箱の上に何かある。,n
 prompt_take_camcorder,Take the camcorder,ビデオカメラを取る,needs_native_review
 camcorder_tag,MINASE,水瀬,needs_native_review
 thought_camcorder_tag,A camcorder with a lost-property tag. It has my name on it.,忘れ物の札が付いたビデオカメラ。私の名前が書いてある。,needs_native_review
-hint_camcorder,[Right mouse] or [C]: raise the camcorder. It has night vision.,［右クリック］か［C］でビデオカメラを構える。暗視機能付き。,needs_native_review
-thought_alley_dark,The lamp down there is dead. The camera can see in the dark.,あそこの電灯が切れてる。カメラなら暗くても見える。,needs_native_review
+hint_camcorder,[Right mouse] or [C]: raise the camcorder. [F]: night vision. [R]: change the battery.,［右クリック］か［C］でビデオカメラを構える。［F］で暗視。［R］でバッテリー交換。,needs_native_review
+thought_alley_dark,The lamp down there is dead. The camera has night vision.,あそこの電灯が切れてる。カメラには暗視機能がある。,needs_native_review
 thought_alley_tape,Gone. She was only ever on the tape.,消えた。テープにしか映ってなかった。,needs_native_review
-thought_alley_blackout,All the lights... The camera. Use the camera.,電気が全部……カメラ。カメラを使って。,needs_native_review
+thought_alley_blackout,All the lights... The camera. Night vision.,電気が全部……カメラ。暗視にして。,needs_native_review
 thought_alley_blackout_nocam,All the lights... I can't see anything.,電気が全部……何も見えない。,needs_native_review
 thought_alley_after,Don't think. Just get to work.,考えないで。仕事に行くだけ。,needs_native_review
 prompt_take_battery,Take the batteries,電池を取る,needs_native_review
-thought_battery,Batteries. The camera's good for a bit longer.,電池だ。カメラがもう少しもつ。,needs_native_review
+thought_battery,Batteries for the camera. Spares.,カメラの電池。予備にしよう。,needs_native_review

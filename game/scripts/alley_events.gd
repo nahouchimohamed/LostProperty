@@ -104,7 +104,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			b.visible = false
 			b.process_mode = Node.PROCESS_MODE_DISABLED
 		if cam != null:
-			cam.add_battery(0.6)
+			cam.add_spare(1)
 		hud.show_thought(&"thought_battery", 3.0)
 		return
 	if not s.begins_with("zone_enter:"):

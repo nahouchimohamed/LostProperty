@@ -86,7 +86,13 @@ func test_night_4_camcorder() -> void:
 	cam.raise()
 	await frames(3)
 	check(cam.is_raised() and pc.get_cull_mask_value(16), "raised, the camcorder shows the tape layer")
-	check(cam.night_vision_on(), "night vision is on")
+	check(not cam.night_vision_on(), "raised, it starts in normal mode")
+	await tree.create_timer(0.3).timeout
+	check(is_equal_approx(cam.battery, b0), "without night vision the battery does not drain")
+	_press(&"phone_light")
+	await frames(2)
+	check(cam.night_vision_on(), "F switches night vision on")
+	check(not pc.get_node("PhoneLight").visible, "(and not the phone light while the camcorder is up)")
 	check(cam.is_seeing(tape.global_position + Vector3(0, 1.4, 0)), "she is in the viewfinder")
 	await tree.create_timer(0.5).timeout
 	check(cam.battery < b0, "night vision drains the battery")
@@ -159,5 +165,26 @@ func test_maze_batteries() -> void:
 	cam.battery = 0.1
 	EventBus.event.emit(&"battery_taken:Battery0", {})
 	await frames(2)
-	check(cam.battery > 0.6, "a battery charges the camcorder")
+	check(cam.spare_batteries == 1, "a battery goes in the pocket as a spare")
 	check(not (root.get_node("Battery0") as Node3D).visible, "the battery is taken")
+	cam.raise()
+	await frames(2)
+	_press(&"camcorder_reload")
+	await tree.create_timer(1.4).timeout
+	check(cam.battery > 0.99 and cam.spare_batteries == 0, "R swaps the spare in: a full battery")
+	_press(&"camcorder_reload")
+	await frames(2)
+	check(cam.spare_batteries == 0 and cam.battery > 0.99, "with no spare left nothing happens")
+	cam.lower()
+
+
+func _press(action: StringName) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await tree.process_frame
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)

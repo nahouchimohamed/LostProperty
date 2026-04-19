@@ -1,11 +1,14 @@
 class_name JHCamcorder
 extends Node
-## A handheld camcorder with night vision, held up to the eye (child of a JHPlayer).
+## A handheld camcorder with night vision, held up to the eye (child of a JHPlayer), in the manner of the
+## found-footage horror camcorder.
 ##
-## Press the camcorder button (right mouse / C / left shoulder) to raise or lower it. Raised, the view is
-## the viewfinder: REC and a running timecode, the battery, and green night vision that lights up the
-## dark (an infrared lamp on the camera and a boosted picture). Night vision drains the battery; when it
-## is empty the picture goes dim and noisy until a battery is added (add_battery). The mouse wheel zooms.
+## Press the camcorder button (right mouse / C / left shoulder) to raise or lower it: a blink of static,
+## then the viewfinder (REC and a running timecode, the battery and spare batteries, a W-T zoom bar) over a
+## camcorder picture (bent lens edges, colour fringes, grain, a slight handheld wobble). While it is up the
+## phone-light button (F / Y) switches night vision: a green, boosted picture and an infrared lamp that
+## light up the dark. Only night vision drains the battery. Spare batteries (add_spare) are swapped in
+## with the reload button (R / X); when the battery is empty night vision fails. The mouse wheel zooms.
 ##
 ## Things on `tape_layer` are only seen through the camera: the player's camera shows that render layer
 ## only while the camcorder is up. Scares can ask is_seeing(point) and listen to raised_changed or the
@@ -29,11 +32,19 @@ signal battery_changed(level: float)
 ## Field of view while raised, as a share of the normal one; the wheel zooms between these.
 @export var fov_scale: float = 0.86
 @export var zoom_min_scale: float = 0.4
+## Spare batteries carried (swapped in with the reload button).
+@export var spare_batteries: int = 0
+## Night vision is on as soon as the camcorder is raised (otherwise it waits for the button).
+@export var start_with_night_vision: bool = false
+## How far the picture wobbles in the hand (camera offset, in view units).
+@export var handheld_wobble: float = 0.006
 @export_group("Sounds")
 @export var raise_sound: AudioStream
 @export var lower_sound: AudioStream
 @export var low_battery_sound: AudioStream
 @export var zoom_sound: AudioStream
+@export var night_vision_sound: AudioStream
+@export var reload_sound: AudioStream
 
 var raised: bool = false
 var player: JHPlayer
@@ -54,6 +65,13 @@ var _blink: float = 0.0
 var _low_warned: bool = false
 var _sfx: AudioStreamPlayer
 var _glitch: float = 0.0
+var _nv: bool = false
+var _boot: float = 0.0
+var _reloading: bool = false
+var _spare_label: Label
+var _note: Label
+var _note_time: float = 0.0
+var _wobble_t: float = 0.0
 
 
 func _ready() -> void:
@@ -88,7 +106,45 @@ func is_raised() -> bool:
 
 
 func night_vision_on() -> bool:
-	return raised and battery > 0.0
+	return raised and _nv and battery > 0.0 and not _reloading
+
+
+## Switch night vision (only while raised; fails with an empty battery).
+func set_night_vision(on: bool) -> void:
+	if not raised:
+		return
+	if on and battery <= 0.0:
+		_flash_note(tr(&"cam_no_battery"))
+		return
+	if _nv == on:
+		return
+	_nv = on
+	_play(night_vision_sound if night_vision_sound != null else zoom_sound, -6.0)
+	interference(0.35, 0.3)
+	_apply()
+
+
+func add_spare(count: int = 1) -> void:
+	spare_batteries += count
+	_update_spare()
+
+
+## Swap in a spare battery (a second of static while the old one comes out).
+func reload() -> void:
+	if _reloading or battery >= 0.999:
+		return
+	if spare_batteries <= 0:
+		_flash_note(tr(&"cam_no_spare"))
+		return
+	_reloading = true
+	spare_batteries -= 1
+	_update_spare()
+	_play(reload_sound if reload_sound != null else lower_sound, -4.0)
+	_flash_note(tr(&"cam_reloading"), 1.1)
+	_apply()
+	await get_tree().create_timer(1.1).timeout
+	_reloading = false
+	add_battery(1.0)
 
 
 func add_battery(amount: float = 1.0) -> void:
@@ -109,7 +165,12 @@ func raise() -> void:
 	if raised or player == null:
 		return
 	raised = true
+	_nv = start_with_night_vision and battery > 0.0
 	_play(raise_sound)
+	# a blink of black and static as the viewfinder comes on
+	_boot = 1.0
+	var t := create_tween()
+	t.tween_property(self, "_boot", 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_apply()
 	raised_changed.emit(true)
 	EventBus.event.emit(&"camcorder_up", {})
@@ -120,6 +181,9 @@ func lower() -> void:
 		return
 	raised = false
 	_play(lower_sound)
+	if player != null:
+		player.camera.h_offset = 0.0
+		player.camera.v_offset = 0.0
 	_apply()
 	raised_changed.emit(false)
 	EventBus.event.emit(&"camcorder_down", {})
@@ -151,6 +215,12 @@ func _input(event: InputEvent) -> void:
 		else:
 			raise()
 		get_viewport().set_input_as_handled()
+	elif raised and event.is_action_pressed(&"phone_light") and not event.is_echo():
+		set_night_vision(not _nv)
+		get_viewport().set_input_as_handled()
+	elif raised and event.is_action_pressed(&"camcorder_reload") and not event.is_echo():
+		reload()
+		get_viewport().set_input_as_handled()
 	elif raised and event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var b := (event as InputEventMouseButton).button_index
 		if b == MOUSE_BUTTON_WHEEL_UP or b == MOUSE_BUTTON_WHEEL_DOWN:
@@ -167,19 +237,31 @@ func _process(delta: float) -> void:
 		return
 	_tape_time += delta
 	_blink += delta
-	if battery > 0.0:
+	# the hand is never quite still
+	_wobble_t += delta
+	var wob := handheld_wobble * (1.0 + 0.6 * float(player.velocity.length() > 0.5))
+	player.camera.h_offset = (sin(_wobble_t * 1.3) + 0.5 * sin(_wobble_t * 3.1 + 1.7)) * wob
+	player.camera.v_offset = (sin(_wobble_t * 1.7 + 0.4) + 0.5 * sin(_wobble_t * 2.6)) * wob
+	if _note_time > 0.0:
+		_note_time -= delta
+		_note.visible = _note_time > 0.0
+	if night_vision_on():
 		battery = maxf(battery - delta / maxf(battery_seconds, 1.0), 0.0)
 		battery_changed.emit(battery)
 		if battery < 0.2 and not _low_warned:
 			_low_warned = true
 			_play(low_battery_sound, -6.0)
 		if battery <= 0.0:
+			_nv = false
+			interference(0.8, 0.8)
 			_apply()
 	_rec.visible = fmod(_blink, 1.0) < 0.6
 	var s := int(_tape_time)
 	_time.text = "%02d:%02d:%02d" % [s / 3600, (s / 60) % 60, s % 60]
 	_low.visible = battery < 0.2 and fmod(_blink, 0.8) < 0.5
-	(_screen.material as ShaderMaterial).set_shader_parameter(&"glitch", _glitch)
+	var sm := _screen.material as ShaderMaterial
+	sm.set_shader_parameter(&"glitch", maxf(_glitch, 0.9 if _reloading else 0.0))
+	sm.set_shader_parameter(&"boot", _boot)
 	_frame.queue_redraw()
 
 
@@ -192,7 +274,7 @@ func _apply() -> void:
 	if _ir != null:
 		_ir.visible = nv
 	(_screen.material as ShaderMaterial).set_shader_parameter(&"night_vision", 1.0 if nv else 0.0)
-	_mode.text = tr(&"cam_night_vision") if nv else tr(&"cam_no_battery")
+	_mode.text = tr(&"cam_night_vision") if nv else (tr(&"cam_no_battery") if battery <= 0.0 else "")
 	_set_exposure(nv)
 	_apply_fov()
 
@@ -203,6 +285,8 @@ func _apply_fov() -> void:
 	var base := float(Settings.get_value(&"fov"))
 	player.camera.fov = base * fov_scale / _zoom if raised else base
 	_zoom_label.text = "x%.1f" % _zoom
+	if _frame != null:
+		_frame.queue_redraw()
 
 
 func _set_exposure(on: bool) -> void:
@@ -252,8 +336,24 @@ func _build_ui() -> void:
 	_time = _label("00:00:00", Color(0.92, 0.95, 0.92), Vector2(0.08, 0.21), 22)
 	_mode = _label("", Color(0.92, 0.95, 0.92), Vector2(0.08, 0.86), 20)
 	_zoom_label = _label("x1.0", Color(0.92, 0.95, 0.92), Vector2(0.86, 0.86), 20)
-	_low = _label("", Color(1.0, 0.3, 0.25), Vector2(0.42, 0.86), 22)
+	_low = _label("", Color(1.0, 0.3, 0.25), Vector2(0.42, 0.16), 22)
 	_low.text = tr(&"cam_battery_low")
+	_spare_label = _label("", Color(0.92, 0.95, 0.92), Vector2(0.835, 0.115), 20)
+	_note = _label("", Color(0.92, 0.95, 0.92), Vector2(0.5, 0.5), 24)
+	_note.visible = false
+	_update_spare()
+
+
+func _update_spare() -> void:
+	if _spare_label != null:
+		_spare_label.text = "+%d" % spare_batteries if spare_batteries > 0 else ""
+
+
+func _flash_note(text: String, seconds: float = 1.6) -> void:
+	_note.text = text
+	_note.visible = true
+	_note.position.x = -_note.get_minimum_size().x * 0.5
+	_note_time = seconds
 
 
 func _label(text: String, c: Color, at: Vector2, px: int) -> Label:
@@ -295,6 +395,20 @@ func _draw_frame() -> void:
 	var bp := Vector2(sz.x - m.x - bw - 20, m.y + 18)
 	_frame.draw_rect(Rect2(bp, Vector2(bw, bh)), c, false, 2.5)
 	_frame.draw_rect(Rect2(bp + Vector2(bw, bh * 0.3), Vector2(5, bh * 0.4)), c)
+	# zoom: a W-T bar at the bottom
+	var zw := sz.x * 0.22
+	var zp := Vector2(sz.x * 0.5 - zw * 0.5, sz.y - m.y - 16)
+	var zf := Color(c, 0.75)
+	_frame.draw_line(zp, zp + Vector2(zw, 0), zf, 2.0)
+	for i in 11:
+		var tx := zp.x + zw * i / 10.0
+		_frame.draw_line(Vector2(tx, zp.y - (6 if i % 5 == 0 else 3)), Vector2(tx, zp.y), zf, 1.5)
+	var zt := inverse_lerp(1.0, fov_scale / zoom_min_scale, _zoom)
+	var kx := zp.x + zw * zt
+	_frame.draw_rect(Rect2(Vector2(kx - 3, zp.y - 12), Vector2(6, 16)), c)
+	var font := ThemeDB.fallback_font
+	_frame.draw_string(font, zp + Vector2(-26, 6), "W", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, zf)
+	_frame.draw_string(font, zp + Vector2(zw + 10, 6), "T", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, zf)
 	var bars := ceili(battery * 4.0)
 	var bc := c if battery >= 0.2 else Color(1.0, 0.3, 0.25)
 	for i in bars:
