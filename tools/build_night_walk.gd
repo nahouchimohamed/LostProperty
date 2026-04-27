@@ -1097,7 +1097,7 @@ func _alley_people(a: Node3D) -> void:
 	var ppl := node3d(a, "Things")
 	# the woman (nights 1 and 3): the same pale woman as the shop's, seen with the eyes
 	var wk := node3d(ppl, "AlleyWoman", Vector3(-1.7, 0, 6.0), 0.0)
-	vx_figure(wk, "secretary_psx/scene.gltf", 1.62, Color(0.5, 0.52, 0.56), ARMS_DOWN, 1, true)
+	vx_figure(wk, "secretary_psx/scene.gltf", 1.62, Color(0.5, 0.52, 0.56), ARMS_DOWN, 1, true, "", {}, true)
 	# the same woman again, only on the camcorder's tape (render layer 16, night 4)
 	var tf := node3d(ppl, "TapeWoman", Vector3(1.4, 0, -6.0), 0.0)
 	vx_figure(tf, "secretary_psx/scene.gltf", 1.62, Color(0.75, 0.78, 0.8), ARMS_DOWN, 1 << 15, true)
@@ -2949,7 +2949,7 @@ var night_cfg: Dictionary = {}
 
 ## A still figure (vinrax PSX model): sized, tinted, posed by a JHBonePose. Faces +Z of `actor`.
 func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Dictionary, layer: int = 1, ghost: bool = false,
-		shader_file: String = "", stretch: Dictionary = {}) -> Node3D:
+		shader_file: String = "", stretch: Dictionary = {}, walks: bool = false) -> Node3D:
 	var m := instance(actor, VX + file, "Model", Vector3.ZERO, 0.0)
 	lvl.set_editable_instance(m, true)
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
@@ -2984,6 +2984,11 @@ func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Di
 	var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": pose, "stretch": stretch})
 	add(sk, bp, "Pose")
 	setp(bp, "facing_node", bp.get_path_to(actor))
+	if walks:
+		# no walk clip in these models: core JHWalkCycle strides the legs and swings the arms while it moves
+		var wc := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/walk_cycle.gd", {})
+		add(sk, wc, "Walk")
+		setp(wc, "facing_node", wc.get_path_to(actor))
 	return m
 
 

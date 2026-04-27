@@ -218,7 +218,7 @@ func _woman_crosses() -> void:
 	w.look_at(b.global_position, Vector3.UP, true)
 	w.visible = true
 	var tw := create_tween()
-	tw.tween_property(w, "global_position", b.global_position, 2.4)
+	tw.tween_property(w, "global_position", b.global_position, 3.2)
 	await tw.finished
 	w.visible = false
 	await _wait(0.6)
