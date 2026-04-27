@@ -713,7 +713,8 @@ func _street() -> void:
 	print("street meshes cleared for the alley: ", cleared)
 	# the zebra crossing that ran over the old side street's mouth now leads into the alley: paint it out
 	# (the crossing over the main road, to Yoake Mart, stays)
-	var side_crossing := AABB(Vector3(-3.4, -0.5, -13.4), Vector3(6.4, 1.0, 0.5))
+	# (its stripes run along the old side street: centres at z -11.15, x -2.7 .. 2.7)
+	var side_crossing := AABB(Vector3(-3.4, -0.5, -11.6), Vector3(6.6, 1.0, 1.0))
 	for c: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
 		var cb := mi.global_transform * mi.get_aabb()
@@ -821,7 +822,7 @@ func _alley() -> void:
 		# the faces seen from the yard and from the road, closing off what is left of the old street
 		["MouthW", -5.2, ALLEY_A0 - BACK - AT, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.2, m_stucco],
 		["MouthE", ALLEY_A1 + 1.4, 5.0, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.0, m_stucco],
-		["ExitW", -5.2, ALLEY_B0, ALLEY_EXIT - AT, ALLEY_EXIT, 5.8, m_siding],
+		["ExitW", -5.2, ALLEY_B0, ALLEY_EXIT - AT, ALLEY_EXIT, 5.8, m_stucco],
 	]
 	for r: Array in houses:
 		var h: float = r[5]
@@ -860,6 +861,9 @@ func _alley() -> void:
 	_marker(markers, "Shot_AlleyBack", Vector3(1.4, 0, -9.5), 180.0)
 	_marker(markers, "Shot_AlleyMouth", Vector3(-2.6, 0, 22.9), -8.0)
 	_marker(markers, "Shot_AlleyFromRoad", Vector3(1.4, 0, -16.5), 180.0)
+	_marker(markers, "Shot_AlleyRoadWide", Vector3(-4.0, 0, -19.5), 160.0)
+	_marker(markers, "Shot_AlleyRoadWide2", Vector3(8.0, 0, -19.5), -160.0)
+	_marker(markers, "Shot_AlleyOut", Vector3(1.4, 0, -9.0), 0.0)
 	_marker(markers, "AlleyFarStart", Vector3((ALLEY_B0 + ALLEY_B1) * 0.5, 0, ALLEY_JOG0 - 0.3), 0.0)
 	_marker(markers, "AlleyFarEnd", Vector3((ALLEY_B0 + ALLEY_B1) * 0.5, 0, ALLEY_EXIT + 0.3), 0.0)
 	_marker(markers, "AlleyCrossFrom", Vector3(-1.2, 0, -12.6), -90.0)
@@ -945,6 +949,8 @@ func _alley_house_details(p: Node3D, E: Vector3, W: Vector3) -> void:
 		against(d, r[1], r[0], r[3], r[4], r[5], 2, r[2], false)
 	# the house faces that look onto the road and the yard (width along X)
 	against(d, win1, "WinExitW", Vector3(-2.6, 3.2, ALLEY_EXIT - AT), Vector3(0, 0, -1), 1.6, 0, w1, false)
+	against(d, win2, "WinExitW2", Vector3(-1.0, 1.0, ALLEY_EXIT - AT), Vector3(0, 0, -1), 1.1, 0, w2, false)
+	against(d, win2, "WinExitE", Vector3(3.3, 3.0, ALLEY_EXIT - AT), Vector3(0, 0, -1), 0.9, 0, w2, false)
 	against(d, win2, "WinMouthW", Vector3(-4.0, 3.4, ALLEY_MOUTH + AT), Vector3(0, 0, 1), 1.2, 0, w2, false)
 	var plant := HAVEN + "potted_plant_02/potted_plant_02.gltf"
 	var pot := HAVEN + "planter_pot_clay/planter_pot_clay.gltf"
@@ -1076,6 +1082,10 @@ func _alley_lights(a: Node3D) -> void:
 	against(l, HAVEN + "security_light/security_light.gltf", "FarLamp", Vector3(ALLEY_B0, 2.75, -6.2), E, 0.5, 1, "", false)
 	var far := omni2(l, "FarLampLight", Vector3(ALLEY_B0 + 0.45, 2.6, -6.2), Color(0.85, 0.92, 1.0), 0.6, 5.0)
 	lights.append(far)
+	# a small lamp on the corner house, facing the road, so the lane's mouth is not a black slot from the street
+	against(l, HAVEN + "industrial_wall_lamp/industrial_wall_lamp.gltf", "MouthLamp", Vector3(-0.35, 2.7, ALLEY_EXIT - AT), Vector3(0, 0, -1), 0.42, 1, "", false)
+	var mouth := omni2(l, "MouthLampLight", Vector3(-0.35, 2.6, ALLEY_EXIT - AT - 0.35), Color(1.0, 0.82, 0.6), 0.6, 4.5)
+	lights.append(mouth)
 	for x: Node in lights:
 		x.add_to_group(&"alley_light", true)
 	alley_cfg["lights"] = lights
