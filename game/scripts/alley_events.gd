@@ -61,6 +61,7 @@ var _dark: bool = false
 var _tape_stage: int = -1
 var _tape_seen: bool = false
 var _hunt: bool = false
+var _screamed: bool = false
 var _unseen: float = 0.0
 var _vending_mats: Dictionary = {}
 
@@ -403,6 +404,11 @@ func _hunt_tick(delta: float) -> void:
 		return
 	if _seen_by_haru(face):
 		_unseen = 0.0
+		if not _screamed:
+			# the first time Haru finds it in the viewfinder, it screams at her
+			_screamed = true
+			_animate(c, &"Scream")
+			_play_at(shriek, face, -4.0)
 		return
 	_unseen += delta
 	if _unseen < 2.2:
@@ -422,6 +428,7 @@ func _custodian_scare(c: Node3D) -> void:
 	fwd.y = 0.0
 	c.global_position = Vector3(player.global_position.x, 0.0, player.global_position.z) + fwd.normalized() * 1.0
 	_face_player(c)
+	_animate(c, &"Attack_Lunge", 1.3)
 	JHJumpscare.hit(self, [impact, hit, shriek] as Array[AudioStream], 6.0)
 	if cam != null:
 		cam.interference(1.0, 1.5)
@@ -441,6 +448,13 @@ func _custodian_scare(c: Node3D) -> void:
 	_vending_power(true)
 	_dark = false
 	hud.show_thought(&"thought_alley_after", 4.0)
+
+
+## A one-off clip on an animated figure (its JHCreatureAnimator child), if it has one.
+func _animate(figure: Node, clip: StringName, playback: float = 1.0) -> void:
+	var a := figure.get_node_or_null("Animator")
+	if a != null and a.has_method(&"play_once"):
+		a.call(&"play_once", clip, playback)
 
 
 func _stop_hunts() -> void:

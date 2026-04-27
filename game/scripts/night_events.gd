@@ -521,6 +521,7 @@ func _caught() -> void:
 	Story.add_count(&"maze_caught")
 	if c != null:
 		player.look_toward(c.global_position + Vector3(0, 2.0, 0), 0.14)
+		_animate(c, &"Attack_Lunge", 1.3)
 	await _wait(0.12)
 	JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 6.0)
 	await _wait(0.7)
@@ -606,6 +607,13 @@ func _ending(which: StringName) -> void:
 		menus.show_end_screen(3.0, StringName("ending_%s_title" % which))
 
 
+## A one-off clip on an animated figure (its JHCreatureAnimator child), if it has one.
+func _animate(figure: Node, clip: StringName, playback: float = 1.0) -> void:
+	var a := figure.get_node_or_null("Animator")
+	if a != null and a.has_method(&"play_once"):
+		a.call(&"play_once", clip, playback)
+
+
 func _say(key: StringName, seconds: float) -> void:
 	EventBus.thought_requested.emit(key, seconds)
 	await _wait(seconds + 0.4)
@@ -652,6 +660,7 @@ func _end_handover() -> void:
 		if cam != null:
 			var face := c.global_position + Vector3(0, 2.0, 0)
 			player.look_toward(face, 0.25)
+		_animate(c, &"Attack_Lunge", 1.1)
 	await _wait(0.2)
 	JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 6.0)
 	await _wait(0.9)

@@ -1,0 +1,11 @@
+THE WRAPPED - PSX Horror Character (Rigged, Animated), by Codyanka
+Source: https://codyanka.itch.io/the-wrapped  (downloaded by the user 2026-12-25 as "TheWrapper V2.zip"; free,
+"Name your own price", minimum $0)
+
+Licence as stated on the asset page (read 2026-12-25):
+  "CC0 — public domain. Commercial use, modification and redistribution allowed. No credit required."
+  Asset licence tag on itch.io: Creative Commons Zero v1.0 Universal.
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+AI: the page carries itch.io's tag "No generative AI was used". Devlog "Version 2" dated 2026-08-10.
+Files kept: MonsterPSX.fbx (mesh, rig, animations), MonsterPSX_Diffuse.png (256x256 texture).

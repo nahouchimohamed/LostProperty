@@ -782,7 +782,7 @@ const AT := 0.3  # wall thickness
 const HAVEN := "res://game/assets/polyhaven/"
 
 var alley_cfg: Dictionary = {}
-var _hands_mat: Material
+var _custodian_mat: Material
 
 
 func _alley() -> void:
@@ -1091,23 +1091,9 @@ func _alley_people(a: Node3D) -> void:
 	# the same woman again, only on the camcorder's tape (render layer 16, night 4)
 	var tf := node3d(ppl, "TapeWoman", Vector3(1.4, 0, -6.0), 0.0)
 	vx_figure(tf, "secretary_psx/scene.gltf", 1.62, Color(0.75, 0.78, 0.8), ARMS_DOWN, 1 << 15, true)
-	# the Custodian (night 5): the hands monster from the maze
+	# the Custodian (night 5): the same long wrapped thing that hunts the maze
 	var cust := node3d(ppl, "AlleyCustodian", Vector3(1.4, 0, -8.0), 0.0)
-	var hm := instance(cust, VX + "psx_hands_monster/scene.gltf", "Model", Vector3(0, 0, -0.5), -90.0)
-	lvl.set_editable_instance(hm, true)
-	hm.scale = Vector3.ONE * 1.9
-	for c: Node in hm.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		if _hands_mat == null:
-			var src := mi.get_active_material(0) as BaseMaterial3D
-			var nm := StandardMaterial3D.new()
-			nm.albedo_texture = src.albedo_texture if src != null else null
-			nm.albedo_color = Color(0.78, 0.74, 0.7)
-			nm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-			nm.roughness = 0.95
-			nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-			_hands_mat = mat2("m_hands_monster", nm)
-		mi.material_override = _hands_mat
+	_custodian_body(cust)
 	# a black stray cat (night 2), bolting from the bags
 	var cat := node3d(ppl, "AlleyCat", Vector3(-2.2, 0, 10.6), 0.0)
 	var cm := instance(cat, SF + "black_cat_psx/scene.gltf", "Model", Vector3.ZERO)
@@ -1116,6 +1102,28 @@ func _alley_people(a: Node3D) -> void:
 	alley_cfg["tape"] = tf
 	alley_cfg["custodian"] = cust
 	alley_cfg["cat"] = cat
+
+
+## The Custodian's body: The Wrapped (2.4 m: a little stretched, long and thin) with its own clips, driven by
+## core JHCreatureAnimator (walk while it moves, the watchful idle while it stands; scripts call the lunge).
+func _custodian_body(root: Node3D) -> Node3D:
+	var m := instance(root, "res://game/assets/itch/the_wrapped/the_wrapped.glb", "Model", Vector3.ZERO)
+	lvl.set_editable_instance(m, true)
+	m.scale = Vector3(1.2, 1.38, 1.2)
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if _custodian_mat == null:
+			var nm := StandardMaterial3D.new()
+			nm.albedo_texture = load("res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png")
+			nm.albedo_color = Color(0.86, 0.84, 0.8)
+			nm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+			nm.roughness = 1.0
+			nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			_custodian_mat = mat2("m_custodian", nm)
+		mi.material_override = _custodian_mat
+	add(root, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": &"Idle_Watchful", "walk_clip": &"Walk_Nervous", "run_clip": &"Run_Frantic"}), "Animator")
+	return m
 
 
 ## The alley's scares (game/scripts/alley_events.gd), wired once the player and the HUD exist.
@@ -3529,25 +3537,10 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	# the Custodian: tall, still, hands folded like a clerk; paper tags hang from it
 	var lair := Vector2i(MZ_N - 1 - MZ_IN, MZ_N / 2)
 	var cust := node3d(lvl.get_node("People"), "Custodian", mz_centre(lair), 0.0)
-	# a hunched thing in a ragged cloak, a pale face in a crown of spikes and dozens of hands reaching out
-	# (Sketchfab "Psx hands monster" by petya-petyavich, CC BY). It stands still: it only moves unseen.
-	var hm := instance(cust, VX + "psx_hands_monster/scene.gltf", "Model", Vector3.ZERO, -90.0)  # its hands reach along its +X
-	lvl.set_editable_instance(hm, true)
-	hm.scale = Vector3.ONE * 1.9  # its skeleton is 1.07 m to the top of the head: about 2 m tall
-	hm.position = Vector3(0, 0, -0.5)  # the body over the cell's middle, the hands reaching out in front
-	for c: Node in hm.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		var src := mi.get_active_material(0) as BaseMaterial3D
-		var mm := StandardMaterial3D.new()
-		mm.albedo_texture = src.albedo_texture if src != null else null
-		mm.albedo_color = Color(0.78, 0.74, 0.7)
-		mm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-		mm.roughness = 0.95
-		mm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-		if _hands_mat == null:
-			_hands_mat = mat2("m_hands_monster", mm)
-		mi.material_override = _hands_mat
-	var fl := omni2(cust, "FaceLight", Vector3(0, 1.9, 0.6), Color(0.7, 0.76, 0.9), 0.35, 1.8)
+	# a long, thin thing wrapped head to foot in grey bandages (itch.io "The Wrapped" by Codyanka, CC0), animated:
+	# it stands watching, breathing and twitching, walks with a nervous lurch, screams and lunges
+	_custodian_body(cust)
+	var fl := omni2(cust, "FaceLight", Vector3(0, 2.3, 0.6), Color(0.7, 0.76, 0.9), 0.35, 1.8)
 	fl.shadow_enabled = false
 	# the hunt: a stalker that walks the maze's cells, but only while Haru is not looking
 	var st := scripted(Node.new(), "res://addons/jhorror_core/npc/maze_stalker.gd", {
