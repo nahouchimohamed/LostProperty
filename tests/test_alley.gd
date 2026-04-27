@@ -61,6 +61,24 @@ func test_alley_way_through_is_clear() -> void:
 	check(not _cam().can_raise(), "no camcorder before night 4")
 
 
+func test_night_1_can_drops() -> void:
+	if not await _start_walk(1):
+		return
+	Story.set_flag(&"sonoda_gone", true)
+	var g := lvl.find_child("VendingGlow", true, false) as Light3D
+	put(g.global_position + Vector3(0, -1.2, 1.2))
+	EventBus.event.emit(&"zone_enter:vending", {})
+	var dropped := [false]
+	EventBus.event.connect(func(id: StringName, _d: Dictionary) -> void:
+		if id == &"alley_can_dropped":
+			dropped[0] = true)
+	await wait(func() -> bool: return dropped[0], 4.0)
+	check(dropped[0], "a can drops out of the vending machine as Haru passes")
+	await wait(func() -> bool: return Story.has(&"beat:vending"), 4.0)
+	check(Story.has(&"beat:vending"), "Haru's line about it follows the drop")
+	check(g.visible and g.light_energy > 0.0, "the machine's light comes back after stuttering")
+
+
 func test_night_4_camcorder() -> void:
 	if not await _start_walk(4):
 		return

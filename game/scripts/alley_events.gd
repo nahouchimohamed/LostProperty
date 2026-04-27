@@ -56,6 +56,10 @@ extends Node
 @export var shriek: AudioStream
 @export var breath: AudioStream
 @export var heavy_step: AudioStream
+## A can dropping inside a vending machine, in layers: the thunk inside, the can hitting the tray, its rattle.
+@export var can_thunk: AudioStream
+@export var can_hit: Array[AudioStream] = []
+@export var can_rattle: AudioStream
 
 var player: JHPlayer
 var hud: JHHud
@@ -121,6 +125,8 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 	match [night, zone]:
 		[1, "alley_b"]:
 			_once("n1_steps", _footsteps_behind)
+		[1, "vending"]:
+			_once("n1_can", _can_drops)
 		[1, "alley_b2"]:
 			_once("n1_peek", _woman_peeks)
 		[2, "alley_cat"]:
@@ -265,6 +271,41 @@ func _woman_peeks() -> void:
 	if seen:
 		await _wait(0.4)
 		hud.show_thought(&"thought_alley_someone", 3.5)
+
+
+## Night 1: as Haru passes the vending machines, one of them drops a can, loud, with nobody near it.
+## Its lights stutter. Then the beat that says so (trigger "alley_can_dropped") gets its line in.
+func _can_drops() -> void:
+	var g := get_node_or_null(vending_glow) as Light3D
+	if g == null:
+		return
+	var tray := g.global_position + Vector3(0, -0.9, -0.5)
+	# wait until she is right beside them (or gives up waiting)
+	var t := 0.0
+	while t < 8.0:
+		var flat := Vector2(player.global_position.x - tray.x, player.global_position.z - tray.z)
+		if flat.length() < 2.4:
+			break
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	_play_at(can_thunk, tray + Vector3(0, 0.8, 0), 4.0)
+	await _wait(0.07)
+	if not can_hit.is_empty():
+		_play_at(can_hit[0], tray, 6.0)
+	JHJumpscare._punch(self, 0.55)
+	JHJumpscare.shake(self, 0.45, 0.04)
+	var base := g.light_energy
+	for i in 3:
+		g.light_energy = 0.0
+		_vending_power(false)
+		await _wait(0.05 + 0.04 * i)
+		g.light_energy = base
+		_vending_power(true)
+		await _wait(0.06)
+		if i == 0 and can_hit.size() > 1:
+			_play_at(can_hit[1], tray, -2.0)
+	_play_at(can_rattle, tray, -6.0)
+	EventBus.event.emit(&"alley_can_dropped", {})
 
 
 ## Quick running steps from `from` along the road, fading away towards run_to.

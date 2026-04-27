@@ -1161,7 +1161,10 @@ func _alley_systems(player: Node, hud: Node) -> void:
 		"buzz": fs("484157_fluorescent_flicker"), "power_down": load(CREEPY + "EVENT SOUNDS 4.wav"),
 		"sting": load("res://game/assets/itch/threshold/STING/STING_03.wav"), "hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"),
 		"impact": load(CREEPY + "scary impact.wav"), "shriek": load("res://game/assets/itch/threshold/STING/STING_08.wav"),
-		"breath": load(CREEPY + "demon breathing.wav"), "heavy_step": load("res://game/assets/itch/threshold/STEP/STEP_03.wav")}
+		"breath": load(CREEPY + "demon breathing.wav"), "heavy_step": load("res://game/assets/itch/threshold/STEP/STEP_03.wav"),
+		"can_thunk": sfx(KN + "impact_sounds/Audio/impactMetal_heavy_001.ogg"),
+		"can_hit": [sfx(KN + "impact_sounds/Audio/impactTin_medium_002.ogg"), sfx(KN + "impact_sounds/Audio/impactTin_medium_004.ogg")] as Array[AudioStream],
+		"can_rattle": sfx(KN + "impact_sounds/Audio/impactMetal_light_003.ogg")}
 	if night_cfg.has("batteries"):
 		cfg["batteries_root"] = rel.call(night_cfg["batteries"])
 	for k: String in cfg:
@@ -2846,8 +2849,9 @@ func _systems2(people: Dictionary) -> void:
 			"emit_events": PackedStringArray(["phone_ring:walk"])}),
 		beat2("kuroda_walk", {"trigger_event": &"phone_answered:walk",
 			"lines": [_line(2, "phone_kuroda_walk", "speaker_kuroda", true, 0.4, null, 5.5)]}),
-		beat2("vending", {"trigger_event": &"zone_enter:vending", "require_flags": PackedStringArray(["sonoda_gone"]),
-			"lines": [_line(0, "thought_vending", "", false, 1.4, sfx(KN + "impact_sounds/Audio/impactMetal_medium_002.ogg"), 3.5)]}),
+		# the can itself drops in game/scripts/alley_events.gd (loud, from the machine, its lights stutter)
+		beat2("vending", {"trigger_event": &"alley_can_dropped", "require_flags": PackedStringArray(["sonoda_gone"]),
+			"lines": [_line(0, "thought_vending", "", false, 1.3, null, 3.5)]}),
 		beat2("store_hello", {"trigger_event": &"zone_enter:store", "require_flags": PackedStringArray(["night_1"]), "set_flags": PackedStringArray(["arrived"]),
 			"lines": [_line(1, "sasaki_hello", "speaker_sasaki", true, 0.8, null, 3.8), _line(1, "sasaki_follow", "speaker_sasaki", true, 0.3, null, 3.0)],
 			"delay_seconds": 0.5}),
