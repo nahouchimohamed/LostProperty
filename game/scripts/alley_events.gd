@@ -1,7 +1,9 @@
 class_name LPAlleyEvents
 extends Node
 ## The back alley on the walk to work: a different scare each night, worse every night.
-##   Night 1  footsteps behind Haru that stop when she stops; someone crosses the end of the alley.
+##   Night 1  footsteps behind Haru that stop when she stops (and a breath when they do); a woman peeks
+##            round the corner at the end of the alley, watching. Come close and she snaps back and runs;
+##            look away and she is simply gone.
 ##   Night 2  a black cat bursts out of the rubbish bags.
 ##   Night 3  the flickering lamp goes out; when it comes back a woman is standing right in front of her.
 ##   Night 4  a camcorder with a lost-property tag (Haru's own name) on a crate. The far half of the alley
@@ -29,9 +31,14 @@ extends Node
 @export var bags_path: NodePath
 ## The camcorder on its crate (taken on night 4, or night 5 if left).
 @export var camcorder_item: NodePath
-## Where the woman crosses the end of the alley (night 1), from and to.
-@export var cross_from: NodePath
-@export var cross_to: NodePath
+## Where the woman peeks round the corner at the end of the alley (night 1): she stands here, hidden by the
+## wall, facing the alley (+Z), and leans out. `run_to` is where her running steps fade away.
+@export var peek_at: NodePath
+@export var run_to: NodePath
+## How far she leans (degrees; + leans towards her -X, - towards +X) and how close Haru may come before
+## she snaps back.
+@export var peek_lean: float = -24.0
+@export var flee_distance: float = 7.0
 ## The far half's centre line: from its start (near the jog) to the exit. Night 4 and 5 figures stand on it.
 @export var far_start: NodePath
 @export var far_end: NodePath
@@ -115,7 +122,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		[1, "alley_b"]:
 			_once("n1_steps", _footsteps_behind)
 		[1, "alley_b2"]:
-			_once("n1_cross", _woman_crosses)
+			_once("n1_peek", _woman_peeks)
 		[2, "alley_cat"]:
 			_once("n2_cat", _cat_bursts)
 		[3, "alley_flick"]:
@@ -204,25 +211,85 @@ func _footsteps_behind() -> void:
 				_steps.volume_db = -6.0
 				_steps.play()
 	if still >= 1.4:
-		await _wait(0.5)
+		# when they stop: something breathing, right behind her
+		await _wait(0.7)
+		_play_at(breath, _behind(1.2) + Vector3(0, 1.5, 0), -16.0)
+		await _wait(1.2)
 		hud.show_thought(&"thought_alley_steps", 3.5)
 
 
-func _woman_crosses() -> void:
+func _woman_peeks() -> void:
 	var w := get_node_or_null(walker_path) as Node3D
-	var a := get_node_or_null(cross_from) as Node3D
-	var b := get_node_or_null(cross_to) as Node3D
-	if w == null or a == null or b == null:
+	var at := get_node_or_null(peek_at) as Node3D
+	if w == null or at == null:
 		return
-	w.global_transform = a.global_transform
-	w.look_at(b.global_position, Vector3.UP, true)
+	# hidden behind the corner, facing down the alley; she leans out until her head and a shoulder show
+	var base := at.global_transform
+	w.global_transform = base
 	w.visible = true
+	var lean := base
+	lean.basis = base.basis * Basis(Vector3.BACK, deg_to_rad(peek_lean))
 	var tw := create_tween()
-	tw.tween_property(w, "global_position", b.global_position, 3.2)
-	await tw.finished
+	tw.tween_property(w, "global_transform", lean, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var face := lean * Vector3(0, 1.5, 0)
+	var seen := false
+	var unseen := 0.0
+	var t := 0.0
+	while t < 45.0:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		t += dt
+		var flat := Vector2(player.global_position.x - base.origin.x, player.global_position.z - base.origin.z)
+		if flat.length() < flee_distance:
+			# too close: she snaps back behind the wall and runs
+			tw.kill()
+			var back := create_tween()
+			back.tween_property(w, "global_transform", base.translated(base.basis.x * 0.5 * signf(peek_lean)), 0.13)
+			_play_at(sting, face, -10.0)
+			await back.finished
+			w.visible = false
+			_run_away(base.origin)
+			await _wait(1.6)
+			hud.show_thought(&"thought_alley_someone", 3.5)
+			return
+		if _in_view(face):
+			seen = true
+			unseen = 0.0
+		elif seen:
+			unseen += dt
+			if unseen > 0.8:
+				break  # Haru looked away: when she looks back, the corner is empty
+	tw.kill()
+	w.global_transform = base
 	w.visible = false
-	await _wait(0.6)
-	hud.show_thought(&"thought_alley_someone", 3.5)
+	if seen:
+		await _wait(0.4)
+		hud.show_thought(&"thought_alley_someone", 3.5)
+
+
+## Quick running steps from `from` along the road, fading away towards run_to.
+func _run_away(from: Vector3) -> void:
+	var to_n := get_node_or_null(run_to) as Node3D
+	var to := to_n.global_position if to_n != null else from + Vector3(8, 0, 0)
+	for i in 9:
+		if step_sounds.is_empty():
+			return
+		var p := from.lerp(to, float(i) / 8.0)
+		_play_at(step_sounds[randi() % step_sounds.size()], p + Vector3(0, 0.1, 0), -4.0 - i * 1.5)
+		await _wait(0.27)
+
+
+## Haru is looking at this point with her own eyes (in view, near the middle, not behind a wall).
+func _in_view(at: Vector3) -> bool:
+	var pc := player.camera
+	if not pc.is_position_in_frustum(at):
+		return false
+	var to := (at - pc.global_position).normalized()
+	if to.dot(-pc.global_transform.basis.z) < cos(deg_to_rad(32.0)):
+		return false
+	var q := PhysicsRayQueryParameters3D.create(pc.global_position, at)
+	q.exclude = [player.get_rid()]
+	return pc.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 # --- night 2: the cat ----------------------------------------------------------------------

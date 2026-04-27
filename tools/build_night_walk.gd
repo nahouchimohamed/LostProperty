@@ -866,8 +866,9 @@ func _alley() -> void:
 	_marker(markers, "Shot_AlleyOut", Vector3(1.4, 0, -9.0), 0.0)
 	_marker(markers, "AlleyFarStart", Vector3((ALLEY_B0 + ALLEY_B1) * 0.5, 0, ALLEY_JOG0 - 0.3), 0.0)
 	_marker(markers, "AlleyFarEnd", Vector3((ALLEY_B0 + ALLEY_B1) * 0.5, 0, ALLEY_EXIT + 0.3), 0.0)
-	_marker(markers, "AlleyCrossFrom", Vector3(-1.2, 0, -12.6), -90.0)
-	_marker(markers, "AlleyCrossTo", Vector3(4.2, 0, -12.6), -90.0)
+	# night 1: she stands just round the west corner of the alley's end, hidden by the wall, facing the alley
+	_marker(markers, "AlleyPeek", Vector3(-0.25, 0, -12.4), 0.0)
+	_marker(markers, "AlleyRunTo", Vector3(-9.0, 0, -13.5), 0.0)
 
 
 ## A model put flat against a wall: `at` is the point on the wall face (y = its bottom), `normal` points
@@ -1145,15 +1146,16 @@ func _alley_systems(player: Node, hud: Node) -> void:
 	var lp: Array[NodePath] = []
 	for x: Node in c["lights"]:
 		lp.append(rel.call(x))
+	# her own footsteps on concrete (the same sounds as Haru's), a beat late behind her
 	var steps: Array[AudioStream] = []
-	for i in 4:
-		steps.append(load("res://game/assets/itch/threshold/STEP/STEP_0%d.wav" % (i + 1)))
+	for i in 5:
+		steps.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
 	var cfg := {"player_path": rel.call(player), "hud_path": rel.call(hud), "lights": lp,
 		"flicker_light": rel.call(c["flicker"]), "far_light": rel.call(c["far"]),
 		"vending_path": rel.call(lvl.find_child("VendingMachines", true, false)), "vending_glow": rel.call(lvl.find_child("VendingGlow", true, false)),
 		"walker_path": rel.call(c["walker"]), "tape_figure_path": rel.call(c["tape"]), "custodian_path": rel.call(c["custodian"]),
 		"cat_path": rel.call(c["cat"]), "bags_path": rel.call(c["bags"]), "camcorder_item": rel.call(c["camcorder_item"]),
-		"cross_from": rel.call(markers.get_node("AlleyCrossFrom")), "cross_to": rel.call(markers.get_node("AlleyCrossTo")),
+		"peek_at": rel.call(markers.get_node("AlleyPeek")), "run_to": rel.call(markers.get_node("AlleyRunTo")),
 		"far_start": rel.call(markers.get_node("AlleyFarStart")), "far_end": rel.call(markers.get_node("AlleyFarEnd")),
 		"step_sounds": steps, "rustle": fs("339961_plastic_bag_rustle"), "cat_cry": fs("508686_cat_high_meows"),
 		"buzz": fs("484157_fluorescent_flicker"), "power_down": load(CREEPY + "EVENT SOUNDS 4.wav"),
@@ -2605,7 +2607,8 @@ func _zones2() -> void:
 	zone2(z, "alley_flick", Vector3(ALLEY_A0, 0, 10.4), Vector3(ALLEY_A1, 3, 11.8))
 	zone2(z, "alley_jog", Vector3(ALLEY_A1, 0, ALLEY_JOG0), Vector3(ALLEY_B1, 3, ALLEY_JOG1))
 	zone2(z, "alley_b", Vector3(ALLEY_B0, 0, -1.0), Vector3(ALLEY_B1, 3, 1.6))
-	zone2(z, "alley_b2", Vector3(ALLEY_B0, 0, -6.0), Vector3(ALLEY_B1, 3, -4.5))
+	# night 1: as Haru turns into the far half, the woman leans out at its end
+	zone2(z, "alley_b2", Vector3(ALLEY_B0, 0, 0.5), Vector3(ALLEY_B1, 3, 2.5))
 	zone2(z, "alley_exit", Vector3(ALLEY_B0, 0, ALLEY_EXIT - 0.8), Vector3(ALLEY_B1, 3, ALLEY_EXIT + 1.2))
 	zone2(z, "store", Vector3(ST_X0, 0, ST_Z0), Vector3(ST_X1, 3, ST_Z1 - 0.4))
 	zone2(z, "back", Vector3(ST_X0, 0, BACK_Z), Vector3(ST_X1, 3, ST_Z0 - 0.15))

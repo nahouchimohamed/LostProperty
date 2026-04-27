@@ -408,7 +408,7 @@ last column of its row. 417 lines are waiting.
 | `thought_caught_1` | ...The bottom of the stairs again. It let me go. This time. | ……また階段の下。逃がしてくれた。今回は。 |
 | `thought_caught_2` | Not again. Next time it won't let go. | もう嫌。次は、放してくれない。 |
 | `thought_alley_steps` | ...Hello? There's nobody there. | ……誰？　誰もいない。 |
-| `thought_alley_someone` | Someone just walked past the end of the alley. | 今、路地の先を誰かが通った。 |
+| `thought_alley_someone` | Someone was watching me. From the corner. | 誰かが見てた。あの角から。 |
 | `thought_alley_cat` | Just a stray. Not Mochi. Mochi's at home. | ただの野良猫。モチじゃない。モチは家にいる。 |
 | `thought_alley_woman` | No. No, no. Keep walking. | やめて。やだ。歩いて。 |
 | `thought_alley_crate` | Something on that crate. | あの箱の上に何かある。 |
