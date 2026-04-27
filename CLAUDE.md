@@ -106,7 +106,7 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
 
 - Night 5 (user, 23 Dec 2026): the Lost Property door opens on a stair down into a 12x12 maze under the street
   (`_lost_room` in build_night_walk.gd builds it from a fixed seed; room shell only, props are sourced). The Custodian
-  hunts it with core `JHMazeStalker` (moves only while unseen; catches send Haru back to `MazeStart`, the 3rd catch =
+  (itch "The Wrapped", CC0, 6 clips, played by core `JHCreatureAnimator`) hunts it with core `JHMazeStalker` (moves only while unseen; catches send Haru back to `MazeStart`, the 3rd catch =
   handover ending). Three tagged things sit on desks at far dead ends; Kuroda's wall phone rings from the farthest.
   Jump scares all go through core `JHJumpscare.hit()` (layered loud sounds, flash, FOV punch, shake; Master bus has a
   limiter). Dev: Ctrl+M / `-- --dev-maze` (top of the stairs), Ctrl+P / `-- --dev-pale`.
