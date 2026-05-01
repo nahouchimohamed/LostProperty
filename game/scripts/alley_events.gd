@@ -56,10 +56,10 @@ extends Node
 @export var shriek: AudioStream
 @export var breath: AudioStream
 @export var heavy_step: AudioStream
-## A can dropping inside a vending machine, in layers: the thunk inside, the can hitting the tray, its rattle.
-@export var can_thunk: AudioStream
-@export var can_hit: Array[AudioStream] = []
-@export var can_rattle: AudioStream
+## A can coming down inside a vending machine and landing in the tray (a real recording), and when in it
+## the can hits the tray (seconds from its start: her head snaps round then).
+@export var can_drop: AudioStream
+@export var can_drop_hit_at: float = 0.5
 
 var player: JHPlayer
 var hud: JHHud
@@ -288,21 +288,14 @@ func _can_drops() -> void:
 			break
 		await get_tree().process_frame
 		t += get_process_delta_time()
-	_play_at(can_thunk, tray + Vector3(0, 0.8, 0), 4.0)
-	await _wait(0.07)
-	if not can_hit.is_empty():
-		_play_at(can_hit[0], tray, 6.0)
+	_play_at(can_drop, tray + Vector3(0, 0.3, 0), 6.0)
+	await _wait(can_drop_hit_at - 0.05)
 	# her head snaps round to the machine and holds there a moment: the can lies in the tray
 	var had := bool(player.get(&"controls_enabled"))
 	player.set(&"controls_enabled", false)
 	player.look_toward(tray, 0.22)
 	JHJumpscare.shake(self, 0.4, 0.035)
-	await _wait(0.16)
-	if can_hit.size() > 1:
-		_play_at(can_hit[1], tray, -2.0)
-	await _wait(0.2)
-	_play_at(can_rattle, tray, -6.0)
-	await _wait(1.0)
+	await _wait(1.6)
 	if had:
 		player.set(&"controls_enabled", true)
 	EventBus.event.emit(&"alley_can_dropped", {})

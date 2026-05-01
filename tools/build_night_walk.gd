@@ -1162,9 +1162,7 @@ func _alley_systems(player: Node, hud: Node) -> void:
 		"sting": load("res://game/assets/itch/threshold/STING/STING_03.wav"), "hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"),
 		"impact": load(CREEPY + "scary impact.wav"), "shriek": load("res://game/assets/itch/threshold/STING/STING_08.wav"),
 		"breath": load(CREEPY + "demon breathing.wav"), "heavy_step": load("res://game/assets/itch/threshold/STEP/STEP_03.wav"),
-		"can_thunk": sfx(KN + "impact_sounds/Audio/impactMetal_heavy_001.ogg"),
-		"can_hit": [sfx(KN + "impact_sounds/Audio/impactTin_medium_002.ogg"), sfx(KN + "impact_sounds/Audio/impactTin_medium_004.ogg")] as Array[AudioStream],
-		"can_rattle": sfx(KN + "impact_sounds/Audio/impactMetal_light_003.ogg")}
+		"can_drop": load("res://game/assets/freesound/250194_vending_can_drop/vending_can_drop.wav")}
 	if night_cfg.has("batteries"):
 		cfg["batteries_root"] = rel.call(night_cfg["batteries"])
 	for k: String in cfg:

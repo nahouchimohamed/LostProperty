@@ -187,6 +187,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "water in pipes (sound)" by bushi3593 (CC0), https://freesound.org/people/bushi3593/sounds/219372/
 - "tap running (sound)" by JacksonML (CC0), https://freesound.org/people/JacksonML/sounds/336368/
 - "plastic bag rustle (sound)" by vladnegrila (CC0), https://freesound.org/people/vladnegrila/sounds/339961/
+- "Vending machine (sound; the can that drops on night 1)" by Emma7073 (CC0), https://freesound.org/people/Emma7073/sounds/250194/
 - "light switch click (sound)" by tbrook (CC0), https://freesound.org/people/tbrook/sounds/348224/
 - "slurping ramen (sound)" by macdaddyno1 (CC0), https://freesound.org/people/macdaddyno1/sounds/382576/
 - "phone vibrating (sound)" by mobaudio (CC0), https://freesound.org/people/mobaudio/sounds/384487/
