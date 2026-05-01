@@ -274,7 +274,7 @@ func _woman_peeks() -> void:
 
 
 ## Night 1: as Haru passes the vending machines, one of them drops a can, loud, with nobody near it.
-## Its lights stutter. Then the beat that says so (trigger "alley_can_dropped") gets its line in.
+## Her head snaps round to it. Then the beat that says so (trigger "alley_can_dropped") gets its line in.
 func _can_drops() -> void:
 	var g := get_node_or_null(vending_glow) as Light3D
 	if g == null:
@@ -292,19 +292,19 @@ func _can_drops() -> void:
 	await _wait(0.07)
 	if not can_hit.is_empty():
 		_play_at(can_hit[0], tray, 6.0)
-	JHJumpscare._punch(self, 0.55)
-	JHJumpscare.shake(self, 0.45, 0.04)
-	var base := g.light_energy
-	for i in 3:
-		g.light_energy = 0.0
-		_vending_power(false)
-		await _wait(0.05 + 0.04 * i)
-		g.light_energy = base
-		_vending_power(true)
-		await _wait(0.06)
-		if i == 0 and can_hit.size() > 1:
-			_play_at(can_hit[1], tray, -2.0)
+	# her head snaps round to the machine and holds there a moment: the can lies in the tray
+	var had := bool(player.get(&"controls_enabled"))
+	player.set(&"controls_enabled", false)
+	player.look_toward(tray, 0.22)
+	JHJumpscare.shake(self, 0.4, 0.035)
+	await _wait(0.16)
+	if can_hit.size() > 1:
+		_play_at(can_hit[1], tray, -2.0)
+	await _wait(0.2)
 	_play_at(can_rattle, tray, -6.0)
+	await _wait(1.0)
+	if had:
+		player.set(&"controls_enabled", true)
 	EventBus.event.emit(&"alley_can_dropped", {})
 
 

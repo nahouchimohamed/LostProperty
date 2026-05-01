@@ -76,7 +76,7 @@ func test_night_1_can_drops() -> void:
 	check(dropped[0], "a can drops out of the vending machine as Haru passes")
 	await wait(func() -> bool: return Story.has(&"beat:vending"), 4.0)
 	check(Story.has(&"beat:vending"), "Haru's line about it follows the drop")
-	check(g.visible and g.light_energy > 0.0, "the machine's light comes back after stuttering")
+	check(bool(player.get(&"controls_enabled")), "Haru can move again after looking at it")
 
 
 func test_night_4_camcorder() -> void:
