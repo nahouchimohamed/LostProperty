@@ -802,27 +802,28 @@ func _alley() -> void:
 	var m_coping := pbr2("m_alley_coping", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.6, Color(0.55, 0.55, 0.53))
 	const BACK := 1.3  # how far a house stands back behind a block fence
 	const FENCE_H := 1.7
-	# houses: [name, x0, x1, z0, z1, height, material]; the eave sticks out over every side
+	# houses: [name, x0, x1, z0, z1, height, material]; the eave sticks out over every side.
+	# No two houses share a face or an eave height where they meet (that flickers: z-fighting).
 	var houses: Array = [
 		# west side of the near half
 		["NearW1", ALLEY_A0 - BACK - AT, ALLEY_A0, 13.2, ALLEY_MOUTH + AT, 6.2, m_stucco],
 		["NearW2Back", ALLEY_A0 - BACK - AT, ALLEY_A0 - BACK, 9.2, 13.2, 5.8, m_siding],
 		["NearW3", ALLEY_A0 - BACK - AT, ALLEY_A0, ALLEY_JOG0 - AT, 9.2, 5.6, m_wood],
-		["JogEnd", ALLEY_A0 - BACK - AT, ALLEY_B0, ALLEY_JOG0 - AT, ALLEY_JOG0, 5.6, m_wood],
+		["JogEnd", ALLEY_A0, ALLEY_B0 - AT, ALLEY_JOG0 - AT, ALLEY_JOG0, 5.7, m_wood],
 		["FarW1", ALLEY_B0 - AT, ALLEY_B0, -4.0, ALLEY_JOG0, 6.2, m_stucco],
-		["FarW2", ALLEY_B0 - AT, ALLEY_B0, ALLEY_EXIT - AT, -4.0, 5.8, m_siding],
+		["FarW2", ALLEY_B0 - AT, ALLEY_B0, ALLEY_EXIT, -4.0, 5.8, m_siding],
 		# east side of the near half: a house with a painted tin shed in front, then siding round the jog
-		["NearE1Back", ALLEY_A1 + 1.4, ALLEY_A1 + 1.4 + AT, 12.6, ALLEY_MOUTH + AT, 6.0, m_stucco],
-		["NearE2", ALLEY_A1, ALLEY_A1 + 1.4 + AT, ALLEY_JOG1, 12.6, 6.0, m_siding],
-		["JogTop", ALLEY_A1, ALLEY_B1 + BACK + AT, ALLEY_JOG1, ALLEY_JOG1 + AT, 6.0, m_siding],
+		["NearE1Back", ALLEY_A1 + 1.4, ALLEY_A1 + 1.4 + AT, 12.6, ALLEY_MOUTH, 6.1, m_stucco],
+		["NearE2", ALLEY_A1, ALLEY_A1 + 1.4 + AT, ALLEY_JOG1 + AT, 12.6, 6.0, m_siding],
+		["JogTop", ALLEY_A1, ALLEY_B1 + BACK + AT, ALLEY_JOG1, ALLEY_JOG1 + AT, 6.15, m_siding],
 		# east side of the far half: stucco, then a fenced garden, then the old plank house by the road
 		["FarE1", ALLEY_B1, ALLEY_B1 + BACK + AT, -1.0, ALLEY_JOG1, 6.0, m_stucco],
 		["FarE2Back", ALLEY_B1 + BACK, ALLEY_B1 + BACK + AT, -9.5, -1.0, 5.8, m_siding],
 		["FarE3", ALLEY_B1, ALLEY_B1 + BACK + AT, ALLEY_EXIT - AT, -9.5, 5.4, m_wood],
 		# the faces seen from the yard and from the road, closing off what is left of the old street
-		["MouthW", -5.2, ALLEY_A0 - BACK - AT, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.2, m_stucco],
+		["MouthW", -5.2, ALLEY_A0 - BACK - AT, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.3, m_stucco],
 		["MouthE", ALLEY_A1 + 1.4, 5.0, ALLEY_MOUTH, ALLEY_MOUTH + AT, 6.0, m_stucco],
-		["ExitW", -5.2, ALLEY_B0, ALLEY_EXIT - AT, ALLEY_EXIT, 5.8, m_stucco],
+		["ExitW", -5.2, ALLEY_B0, ALLEY_EXIT - AT, ALLEY_EXIT, 5.9, m_stucco],
 	]
 	for r: Array in houses:
 		var h: float = r[5]
