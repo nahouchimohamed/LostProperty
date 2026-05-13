@@ -1,0 +1,61 @@
+{
+ "type": 1,
+ "tags": [
+  "weathered",
+  "chipped",
+  "cracked",
+  "damaged",
+  "discolored",
+  "scratched",
+  "concrete",
+  "grungy",
+  "industrial",
+  "stained",
+  "cemented floor",
+  "scuffed",
+  "battered",
+  "cracked cement"
+ ],
+ "date_published": 1685577600,
+ "name": "Garage Floor",
+ "categories": [
+  "man made",
+  "plaster-concrete",
+  "indoor",
+  "floor",
+  "concrete"
+ ],
+ "staging": null,
+ "info": null,
+ "dimensions": [
+  1886.4402770996094,
+  1886.4402770996094
+ ],
+ "sponsors": [
+  "42579608"
+ ],
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "authors": {
+  "Jenelle van Heerden": "All"
+ },
+ "files_hash": "baf7611722fdc79ec8b730af8fbda14e2494b013",
+ "description": "Free 8K texture of a weathered, stained concrete garage floor with cracks, chips, scuffs and grungy discoloration - a battered industrial cement surface.",
+ "category_id": "0a7b70c3-bc79-531b-8cf3-cadeb4cbf686",
+ "category": "Concrete/Cast Walls & Floors/Bare Cast",
+ "attributes": {
+  "surface_use": "floor",
+  "condition": [
+   "weathered",
+   "damaged",
+   "cracked"
+  ],
+  "origin": "man_made",
+  "setting": "indoor"
+ },
+ "img_version": "bddf1e96",
+ "download_count": 60478,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/garage_floor.png?width=256&height=256&format=webp&v=bddf1e96"
+}

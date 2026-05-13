@@ -1,0 +1,52 @@
+{
+ "type": 2,
+ "name": "Medical Tape",
+ "categories": [
+  "collection: project_lighthouse",
+  "props",
+  "industrial",
+  "tools"
+ ],
+ "category": "Apparel & Personal Items/Mobility & Medical",
+ "tags": [
+  "tape",
+  "hospital",
+  "bandage",
+  "tissue-roll",
+  "cylindrical roll"
+ ],
+ "description": "Free 4K model of a white medical tape roll with soft matte paper, subtle fibers and scuffs, slightly irregular edges, and a clean hollow core.",
+ "authors": {
+  "Miroslav Turura": "All"
+ },
+ "donated": true,
+ "category_id": "d6b44f67-824d-5313-b425-96f4785cdf66",
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 1408,
+ "texel_density": 35294.65194618349,
+ "dimensions": [
+  45.2995840460062,
+  45.17091251909733,
+  25.0389501452446
+ ],
+ "date_published": 1783036800,
+ "staging": null,
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "material": [
+   "paper"
+  ],
+  "condition": [
+   "clean"
+  ]
+ },
+ "img_version": "1d995d96",
+ "files_hash": "a408917c739c0d7c68f3a1e013e99d57d74be113",
+ "download_count": 847,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/medical_tape.png?width=256&height=256&format=webp&v=1d995d96"
+}

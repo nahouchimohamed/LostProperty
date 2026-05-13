@@ -162,6 +162,26 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Vintage Stapler (model)" by Mateusz Sadek (CC0), https://polyhaven.com/a/vintage_stapler
 - "Binder Notebook (model)" by DaDrood (CC0), https://polyhaven.com/a/binder_notebook
 - "Metal Stool 02 (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/metal_stool_02
+- "Old Bed Frame (model)" by Luca B (CC0), https://polyhaven.com/a/old_bed_frame
+- "Medical Box (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/medical_box
+- "Medical Tape (model)" by Miroslav Turura (CC0), https://polyhaven.com/a/medical_tape
+- "Mounted Fluorescent Lights (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/mounted_fluorescent_lights
+- "Drawer Cabinet (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/drawer_cabinet
+- "Caged Hanging Light (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/caged_hanging_light
+- "Industrial Storage Cart (model)" by Jule Bielitz (CC0), https://polyhaven.com/a/industrial_storage_cart
+- "Chemistry Set (model)" by Jiří Ptáček (CC0), https://polyhaven.com/a/chemistry_set
+- "Vintage Video Camera (model)" by James Ray Cock, Jenelle van Heerden (CC0), https://polyhaven.com/a/vintage_video_camera
+- "Vintage Radio Transceiver (model)" by Mateusz Sadek (CC0), https://polyhaven.com/a/vintage_radio_transceiver
+- "Security Camera 02 (model)" by Garrison Gager, Yann Kervran (CC0), https://polyhaven.com/a/security_camera_02
+- "Desk Lamp Arm 01 (model)" by Yann Kervran, Kuutti Siitonen (CC0), https://polyhaven.com/a/desk_lamp_arm_01
+- "Flood Lights (model)" by James Ray Cock (CC0), https://polyhaven.com/a/flood_lights
+- "Metal Stool 01 (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/metal_stool_01
+- "Peeling Painted Wall (texture)" by Dimitrios Savva (CC0), https://polyhaven.com/a/peeling_painted_wall
+- "Worn Tile Floor (texture)" by Dimitrios Savva (CC0), https://polyhaven.com/a/worn_tile_floor
+- "Dirty Tiles (texture)" by Matterfield, Jenelle van Heerden (CC0), https://polyhaven.com/a/dirty_tiles
+- "Garage Floor (texture)" by Jenelle van Heerden (CC0), https://polyhaven.com/a/garage_floor
+- "Painted Concrete (texture)" by Dario Barresi, Dimitrios Savva (CC0), https://polyhaven.com/a/painted_concrete
+- "Rough Concrete (texture)" by Dimitrios Savva (CC0), https://polyhaven.com/a/rough_concrete
 - "Free Characters + Granny and Gramps (subset: Granny, John Doe, female and male office workers)" by Katcho (CC0 1.0), https://katcho.itch.io/free-characters
 - "Japanese street at night" by AFX/CGMotion 3DModel Maker (https://sketchfab.com/afx_cgmotion), CC BY 4.0
 - "Japan street" by abhayexe (https://sketchfab.com/abhayexe), CC BY 4.0

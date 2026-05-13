@@ -1,0 +1,55 @@
+{
+ "type": 1,
+ "name": "Worn Tile Floor",
+ "categories": [
+  "floor",
+  "man made",
+  "tiles"
+ ],
+ "tags": [
+  "old",
+  "weathered",
+  "worn",
+  "rough",
+  "tiles",
+  "tiled",
+  "distressed",
+  "discolored",
+  "damaged",
+  "floor",
+  "deteriorated",
+  "peeling"
+ ],
+ "authors": {
+  "Dimitrios Savva": "All"
+ },
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "dimensions": [
+  2000,
+  2000
+ ],
+ "date_published": 1746662400,
+ "staging": null,
+ "sponsors": [
+  "121968951"
+ ],
+ "files_hash": "ccc3befd59d8d8dfabb4aaa806e9673085d75bad",
+ "description": "Free 8K texture of worn, weathered ceramic tiles with rough, peeling surfaces, dark discoloration, chipped grout and distressed, uneven sheen.",
+ "category_id": "ce781525-aa20-5d90-9d19-8530e8e243ba",
+ "category": "Ceramic/Glazed Tiles/Glossy Glazed",
+ "attributes": {
+  "surface_use": "floor",
+  "condition": [
+   "weathered",
+   "worn",
+   "damaged"
+  ],
+  "origin": "man_made"
+ },
+ "img_version": "6f9d7140",
+ "download_count": 29686,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/worn_tile_floor.png?width=256&height=256&format=webp&v=6f9d7140"
+}

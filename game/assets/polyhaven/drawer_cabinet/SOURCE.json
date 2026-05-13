@@ -1,0 +1,51 @@
+{
+ "type": 2,
+ "tags": [
+  "wood",
+  "furniture",
+  "shelf",
+  "drawer",
+  "metal",
+  "modern"
+ ],
+ "date_published": 1598525497,
+ "name": "Drawer Cabinet",
+ "old_id": 46,
+ "categories": [
+  "furniture"
+ ],
+ "authors": {
+  "Ulan Cabanilla": "All"
+ },
+ "donated": true,
+ "sponsors": [
+  "4714267"
+ ],
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 26406,
+ "texel_density": 1053.7831317512453,
+ "dimensions": [
+  1141.0778760910034,
+  488.08445036411285,
+  1881.253957748413
+ ],
+ "files_hash": "dda532faa842f6046d05e7ffcfddaea897152f78",
+ "description": "Free 4K modern drawer cabinet featuring warm wood drawers and shelves, slim black metal frame, four horizontal drawers, and open shelving.",
+ "category_id": "f4401003-06dc-5a1f-97c1-f7a27a1c88d4",
+ "category": "Furniture/Storage Furniture/Drawers & Dressers",
+ "attributes": {
+  "condition": [
+   "clean"
+  ],
+  "material": [
+   "wood",
+   "metal"
+  ]
+ },
+ "img_version": "7f8d82f5",
+ "download_count": 17075,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/drawer_cabinet.png?width=256&height=256&format=webp&v=7f8d82f5"
+}
