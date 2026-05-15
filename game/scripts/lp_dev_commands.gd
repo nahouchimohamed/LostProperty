@@ -7,6 +7,8 @@ extends Node
 ##   Ctrl+M             night 5: at the top of the stairs down into the maze (also: -- --dev-maze)
 ##   Shift+1 .. Shift+5 the back alley on that night, at its mouth (nights 4-5 with the camcorder
 ##                      waiting or already taken); also: -- --dev-alley=N
+##   Ctrl+D / Ctrl+B    the dreams: the hospital tape / the guard booth radio, as if that thing was taken
+##                      home on night 1 (also: -- --dev-dream=tape / radio)
 
 
 func _ready() -> void:
@@ -19,9 +21,13 @@ func _ready() -> void:
 	DevTools.add_command(KEY_M, "night 5: the stairs down into the maze", _maze_now, true)
 	for n in range(1, LPGame.LAST_NIGHT + 1):
 		DevTools.add_command((KEY_0 + n) as Key, "the back alley on night %d" % n, func() -> void: _alley_now(n), false, true)
+	DevTools.add_command(KEY_D, "dream: the hospital (the camcorder's owner)", func() -> void: _dream_now(&"tape"), true)
+	DevTools.add_command(KEY_B, "dream: the guard booth (the radio's owner)", func() -> void: _dream_now(&"radio"), true)
 	for a: String in OS.get_cmdline_user_args():
 		if DevTools.enabled() and a.begins_with("--dev-alley="):
 			_alley_now.call_deferred(int(a.trim_prefix("--dev-alley=")))
+		if DevTools.enabled() and a.begins_with("--dev-dream="):
+			_dream_now.call_deferred(StringName(a.trim_prefix("--dev-dream=")))
 	if DevTools.enabled() and "--dev-pale" in OS.get_cmdline_user_args():
 		_pale_now.call_deferred()
 	if DevTools.enabled() and "--dev-maze" in OS.get_cmdline_user_args():
@@ -32,6 +38,17 @@ func _go(change: Callable) -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	change.call()
+
+
+## Straight into a dream, as if Haru took that thing home after night 1 (clocking out leads on to night 2).
+func _dream_now(id: StringName) -> void:
+	Story.new_game()
+	Story.set_flag(&"run_night", 2)
+	for d: LPDream in LPDreams.all():
+		if d.id == id:
+			LPDreams.take(d)
+			_go(func() -> void: get_tree().change_scene_to_file(d.scene))
+			return
 
 
 func _to_shop() -> void:

@@ -75,14 +75,20 @@ func _st(cx: float, cy: float, cz: float) -> Vector3:  # store model centimetres
 	return Vector3(ST_X + cx * 0.01, cy * 0.01, ST_Z + cz * 0.01)
 
 
+## Where mat2/pbr2/flat2 save materials and beat2 saves beats (the dream builders point these at their own
+## folders).
+var mat_dir: String = DIR2
+var data_dir: String = DATA2
+
+
 func mat2(nm: String, m: Material) -> Material:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR2 + "materials"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(mat_dir + "materials"))
 	m.resource_name = nm
 	# the street and block models are made of one-sided walls drawn from both sides (their own materials are
 	# double-sided); ours must be too, or every wall seen from behind turns invisible
 	if m is BaseMaterial3D:
 		(m as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
-	return save_res(m, DIR2 + "materials/" + nm + ".tres") as Material
+	return save_res(m, mat_dir + "materials/" + nm + ".tres") as Material
 
 
 func flat2(nm: String, c: Color, rough: float, metal: float = 0.0) -> StandardMaterial3D:
@@ -122,7 +128,7 @@ func beat2(id: String, cfg: Dictionary) -> Resource:
 	b.set("id", StringName(id))
 	for k: String in cfg:
 		typed_assign(b, k, cfg[k])
-	return save_res(b, DATA2 + "beat_%s.tres" % id)
+	return save_res(b, data_dir + "beat_%s.tres" % id)
 
 
 ## A reply choice: each entry is [option text key, flag it sets, Haru's spoken line key or ""].
@@ -1954,6 +1960,25 @@ func _back_corridor() -> void:
 	# one weak, dirty-yellow light above it, just enough to show the rust
 	omni2(b, "LostDoorBulb", Vector3(ST_X0 + 0.7, 2.4, db.get_center().z), Color(1.0, 0.8, 0.5), 0.7, 3.2, true)
 	_marker(markers, "Shot_Back", Vector3(8.6, 0, BACK_Z + 1.2), 90.0)
+	_lost_crate(b)
+
+
+## The new lost things, waiting on a desk by the Lost Property door to be logged and put away. The things
+## themselves are laid out at runtime by game/scripts/lp_lost_crate.gd (whichever dreams Haru has not had).
+func _lost_crate(b: Node3D) -> void:
+	var c := node3d(b, "LostCrate", Vector3.ZERO, 0.0)  # at the origin: its children use world positions
+	var desk := fit(c, PH + "metal_office_desk/metal_office_desk.gltf", "Desk", Vector3(12.6, 0, BACK_Z + 0.42), 0.74, 0.0, 1)
+	var db := aabb_of(desk)
+	box_body(c, "DeskCol", db.get_center(), db.size, L_WALL)
+	var top := db.end.y
+	fit(c, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box", Vector3(db.position.x + 0.22, top, db.get_center().z + 0.02), 0.36, 12.0, -1)
+	var slots := [Vector3(db.get_center().x - 0.12, top, db.get_center().z + 0.05), Vector3(db.get_center().x + 0.22, top, db.get_center().z - 0.02),
+		Vector3(db.end.x - 0.18, top, db.get_center().z + 0.06)]
+	for i in slots.size():
+		_marker(c, "Slot%d" % i, slots[i], 0.0)
+	note(c, "Note_note_new_lost", Vector3(12.6, 1.3, BACK_Z + 0.004), 0.0, Vector2(0.3, 0.2), &"note_new_lost", 46, 2.0)
+	scripted(c, "res://game/scripts/lp_lost_crate.gd", {"take_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg")})
+	_marker(markers, "Shot_LostCrate", Vector3(12.6, 0, BACK_Z + 1.9), 0.0)
 
 
 ## The staff room behind the corridor: a door you open and close, the time clock and lockers by it, a desk

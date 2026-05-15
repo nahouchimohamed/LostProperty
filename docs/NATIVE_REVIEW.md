@@ -2,7 +2,7 @@
 
 Every Japanese line in the game was written by us and is marked `needs_native_review` in
 `game/data/text/strings.csv`. A native speaker should read each one; when a line is checked, clear the
-last column of its row. 417 lines are waiting.
+last column of its row. 487 lines are waiting.
 
 | Key | English | Japanese |
 |---|---|---|
@@ -423,3 +423,73 @@ last column of its row. 417 lines are waiting.
 | `thought_alley_after` | Don't think. Just get to work. | 考えないで。仕事に行くだけ。 |
 | `prompt_take_battery` | Take the batteries | 電池を取る |
 | `thought_battery` | Batteries for the camera. Spares. | カメラの電池。予備にしよう。 |
+| `note_new_lost` | New lost things. / Log them, then into the room. / — Kuroda | 新しい忘れ物 / 記録してから部屋へ / — 黒田 |
+| `thought_dream_one_only` | One is enough. I'm not a thief. | 一つで十分。泥棒じゃないんだから。 |
+| `thought_dream_retry` | ...Again. From here. | ……また。ここから。 |
+| `dream_tape_name` | An old camcorder (take it home) | 古いビデオカメラ（持ち帰る） |
+| `dream_tape_tag` | Tag: Video camera. Bench at the No. 9 bus stop. 3 Dec. Nobody came for it. | 札：ビデオカメラ　9番バス停のベンチ　12/3　引き取り手なし |
+| `dream_tape_take` | Just for tonight. Someone should look after it. | 今夜だけ。誰かが預かってあげないと。 |
+| `dream_tape_intro` | Haru falls asleep with the camcorder on her chest. / The tape is still turning. | ハルはビデオカメラを胸に抱いたまま眠った。 / テープはまだ回っている。 |
+| `dream_tape_outro` | The tape stops there. / The last four minutes are black. Someone is breathing. | テープはそこで終わっている。 / 最後の四分間は真っ暗で、誰かの息だけが聞こえる。 |
+| `dream_tape_title` | The Tape | テープ |
+| `hint_tape_camcorder` | [Right mouse] camcorder · [F] night vision · [Shift] run · [E] on a locker: hide | ［右クリック］カメラ・［F］暗視・［Shift］走る・ロッカーで［E］隠れる |
+| `obj_tape_reception` | Film the reception | 受付を撮る |
+| `obj_tape_room4` | Find Room 4 and film it | 4号室を探して撮る |
+| `obj_tape_ward` | Film the big ward | 大部屋を撮る |
+| `obj_tape_exit` | Get out by the back door | 裏口から出る |
+| `film_tape_reception` | RECEPTION | 受付 |
+| `film_tape_room4` | ROOM 4 | 4号室 |
+| `film_tape_ward` | THE WARD | 大部屋 |
+| `room_plate_1` | Room 1 | 1号室 |
+| `room_plate_2` | Room 2 | 2号室 |
+| `room_plate_3` | Room 3 | 3号室 |
+| `room_plate_4` | Room 4 | 4号室 |
+| `room4_scrawl` | Still watching. | まだ見てる |
+| `prompt_hide_locker` | Hide in the locker | ロッカーに隠れる |
+| `prompt_read_file` | Read the patient file | カルテを読む |
+| `thought_tape_file` | Room 4. Admitted 1998. Discharged... blank. Every page after it has the same date. | 4号室。1998年入院。退院……空欄。その後のページは全部同じ日付。 |
+| `thought_tape_not_yet` | Not yet. The ward first, or there's no video. | まだだめ。大部屋を撮らないと動画にならない。 |
+| `tape_line_start` | Okay. We're in. Shirasagi Hospital, closed since '99. | よし、入った。白鷺病院、99年から閉鎖。 |
+| `tape_line_start2` | Three shots and out. Reception first. | 三カット撮ったら帰る。まず受付。 |
+| `tape_line_reception` | Got it. Now the famous one. Room 4. | 撮れた。次は有名なやつ。4号室。 |
+| `tape_line_room4` | ...Did something just get up? | ……今、何か起き上がった？ |
+| `tape_line_ward` | That's the ward. That's enough. Back door. Now. | 大部屋、撮れた。もう十分。裏口、今すぐ。 |
+| `dream_radio_name` | A guard's radio (take it home) | 警備員の無線機（持ち帰る） |
+| `dream_radio_tag` | Tag: Two-way radio. Found switched on, in the bin outside. 9 Dec. It still crackles. | 札：無線機　表のゴミ箱に電源が入ったまま　12/9　まだ鳴る |
+| `dream_radio_take` | It's still warm. Who throws away a radio that's on? | まだ温かい。電源の入った無線機を誰が捨てるの？ |
+| `dream_radio_intro` | Haru leaves the radio on the table. / At 2 a.m. it starts to talk. | ハルは無線機をテーブルに置いて眠った。 / 午前二時、それが喋りだす。 |
+| `dream_radio_outro` | Nobody came to relieve Okabe at five. / The radio was found in the bin, still on. | 五時になっても、岡部の交代は来なかった。 / 無線機はゴミ箱の中で、電源が入ったまま見つかった。 |
+| `dream_radio_title` | The Radio | 無線 |
+| `speaker_base` | Base (radio) | 本部（無線） |
+| `obj_booth_watch` | Watch the cameras until five | 五時までカメラを見張る |
+| `obj_booth_light` | If someone is on a camera, light them up [F] | 誰か映ったらライトを当てる［F］ |
+| `obj_booth_still` | Lamp off. Don't move. Don't look at her. | ライトを消せ。動くな。見るな。 |
+| `booth_cam_0` | CAM 1  RAMP | CAM 1  スロープ |
+| `booth_cam_1` | CAM 2  B2 NORTH | CAM 2  B2 北 |
+| `booth_cam_2` | CAM 3  BAY 14 | CAM 3  14番 |
+| `booth_cam_3` | CAM 4  LIFT | CAM 4  エレベーター |
+| `booth_cam_4` | CAM 5  PILLARS | CAM 5  柱 |
+| `booth_cam_5` | CAM 6  BOOTH | CAM 6  詰所 |
+| `booth_light_ready` | LIGHT READY  [F] | ライト準備よし［F］ |
+| `booth_light_wait` | LIGHT COOLING  %d | ライト冷却中  %d |
+| `booth_rules` | NIGHT RULES / 1. The door stays shut until 5:00. / 2. Light anyone on the level. / 3. If she comes to the glass: lamp off, keep still. / 4. Base never asks you to open the door. | 夜間規則 / 一、五時まで扉を開けない。 / 二、場内に人がいたらライトを当てる。 / 三、ガラスまで来たら、灯りを消して動かない。 / 四、本部が扉を開けろと言うことはない。 |
+| `prompt_watch_cams` | Watch the cameras | カメラを見る |
+| `prompt_booth_lamp` | Desk lamp | スタンドライト |
+| `prompt_booth_radio` | Call base | 本部を呼ぶ |
+| `prompt_booth_door` | Open the door | 扉を開ける |
+| `thought_booth_door` | Not till five. That's rule one. | 五時までは開けない。規則その一。 |
+| `thought_booth_no_cams` | Not now. She's right there. | 今はだめ。すぐそこにいる。 |
+| `booth_line_start` | Okabe here. All quiet. Like every night. | 岡部です。異常なし。毎晩と同じ。 |
+| `booth_radio_start` | Base to Okabe. Last night shift in that car park, eh? Check the cameras now and then. | 本部より岡部へ。あの駐車場の夜勤も今夜で最後だな。たまにカメラを見ておけ。 |
+| `booth_radio_light` | Okabe. If you see anyone down there, hit them with the floodlight. They usually leave. | 岡部。誰かいたら投光器を当てろ。たいてい出ていく。 |
+| `booth_radio_bay14` | Camera three. Did someone just park in fourteen? | 三番カメラ。今、14番に誰か停めたか？ |
+| `booth_radio_bay14b` | ...That's not a car. Leave it where it is. | ……車じゃないな。そのままにしておけ。 |
+| `booth_radio_behind` | Okabe. Who's in the booth with you? | 岡部。詰所に誰といる？ |
+| `booth_radio_0400` | Four o'clock. One more hour, Okabe. | 四時だ。あと一時間。 |
+| `booth_radio_wrong` | Okabe, it's me. I came down to relieve you. Open the door, it's cold out here. | 岡部、俺だ。交代に来た。扉を開けてくれ、外は寒い。 |
+| `booth_radio_end` | Five o'clock, Okabe. Your shift is over. ...Okabe? | 五時だ、岡部。勤務終了。……岡部？ |
+| `booth_radio_window` | She's at the glass. Lamp off. Don't move. Don't look at her. | ガラスのところにいる。灯りを消せ。動くな。見るな。 |
+| `booth_radio_gone` | ...She's gone. Breathe, Okabe. | ……行った。息をしろ、岡部。 |
+| `booth_radio_call0` | Base here. Stay in the booth, Okabe. | 本部だ。詰所から出るなよ、岡部。 |
+| `booth_radio_call1` | Keep watching. It's quieter if you watch. | 見張り続けろ。見ていれば静かだ。 |
+| `booth_radio_call2` | We hear you. Don't call unless you have to. | 聞こえてる。用がなければ呼ぶな。 |

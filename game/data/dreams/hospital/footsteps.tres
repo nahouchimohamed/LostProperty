@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JHFootstepSet" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_u6p3k"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_000.ogg" id="2_1hqyw"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_001.ogg" id="3_tlfc3"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_002.ogg" id="4_3bx15"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_003.ogg" id="5_dgd73"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_004.ogg" id="6_sb2lf"]
+
+[resource]
+script = ExtResource("1_u6p3k")
+surfaces = {
+&"concrete": Array[AudioStream]([ExtResource("2_1hqyw"), ExtResource("3_tlfc3"), ExtResource("4_3bx15"), ExtResource("5_dgd73"), ExtResource("6_sb2lf")])
+}
+default_surface = &"concrete"
+volume_db = -12.0

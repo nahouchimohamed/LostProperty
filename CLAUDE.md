@@ -116,6 +116,14 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   crate + woman only on tape, N5 blackout + Custodian that moves while unseen). Core `JHCamcorder`
   (addons/jhorror_core/player/camcorder.gd): right mouse / C, night vision, battery, tape-only render layer 16;
   owned via run flag `run_camcorder`; 3 battery pickups in the maze. Tests: `tests/test_alley.gd`. Dev: Shift+1-5.
+- Dreams (user, 26 Dec 2026): each shift nights 1-4 a desk of new lost things waits in the back corridor
+  (`_lost_crate` in build_night_walk.gd, game/scripts/lp_lost_crate.gd); Haru takes one home and its owner's dream
+  plays after clocking out (`LPGame.finish_night` -> dream scene -> `LPGame.finish_dream` -> day card). List:
+  game/scripts/lp_dreams.gd + game/data/dreams/*.tres (tools/build_dream_data.gd). Frame: LPDreamLevel
+  (checkpoints "cp_*", catch = retry). "The tape" = abandoned hospital, camcorder, film 3 shots, the doctor hunts by
+  sound (core JHNoiseHunter, lockers = JHHideSpot, Shift = run): tools/build_dream_hospital.gd, game/scripts/dream_hospital.gd.
+  "The radio" = car park guard booth 02:00-05:00, 6 CCTV feeds, woman moves while unwatched, F floodlight, lamp off
+  at the glass: tools/build_dream_booth.gd, game/scripts/dream_booth.gd. Dev: Ctrl+D / Ctrl+B, `-- --dev-dream=tape|radio`.
 - Dev keys (debug runs, or a release build with `-- --dev-tools`): core autoload DevTools
   (`addons/jhorror_core/debug/dev_tools.gd`: F1 list, F6 finish target/mini-game, F7 next job, F8 speed, F10 fast
   walk, F11 fly, PgUp/PgDn clock) + game keys in `game/scripts/lp_dev_commands.gd` (Ctrl+1-5 nights, F12 shop).

@@ -47,11 +47,33 @@ static func nights_unlocked() -> int:
 	return clampi(int(SaveSystem.get_progress("nights_unlocked", 1)), 1, LAST_NIGHT)
 
 
-## The shift is over: a day card, then the next night at home.
+## The shift is over. If Haru took a lost thing home, she sleeps and its owner's dream plays first
+## (LPDreams); then a day card, then the next night at home.
 static func finish_night(tree: SceneTree) -> void:
 	var n := night() + 1
 	Story.set_flag(&"run_night", n)
 	SaveSystem.set_progress("nights_unlocked", maxi(nights_unlocked(), n))
+	var d := LPDreams.taken()
+	if d != null and d.scene != "" and not LPDreams.seen(d):
+		var sleep := LPDayCard.new()
+		sleep.next_scene = d.scene
+		sleep.text = TranslationServer.translate(d.intro_key)
+		sleep.seconds = 4.0
+		tree.root.add_child(sleep)
+		return
+	_day_card(tree, n)
+
+
+## A dream is over (its level calls this): Haru wakes, then the day card and the next night.
+static func finish_dream(tree: SceneTree) -> void:
+	var d := LPDreams.taken()
+	if d != null:
+		LPDreams.mark_seen(d)
+	LPDreams.clear_taken()
+	_day_card(tree, night())
+
+
+static func _day_card(tree: SceneTree, n: int) -> void:
 	var card := LPDayCard.new()
 	card.next_scene = APARTMENT
 	card.text = "%d日目\n%s" % [FIRST_DAY + n - 1, TranslationServer.translate(StringName("day_card_%d" % n))]

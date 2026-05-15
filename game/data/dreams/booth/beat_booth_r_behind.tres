@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_6wyxp"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/interface_sounds/Audio/error_002.ogg" id="2_cdnap"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="3_oi5cq"]
+
+[sub_resource type="Resource" id="Resource_yea4w"]
+script = ExtResource("1_6wyxp")
+style = 2
+speaker_key = &"speaker_base"
+text_key = &"booth_radio_behind"
+duration = 4.5
+delay_before = 0.6
+sound = ExtResource("2_cdnap")
+
+[resource]
+script = ExtResource("3_oi5cq")
+id = &"booth_r_behind"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"booth_r_behind"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_yea4w")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

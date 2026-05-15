@@ -429,3 +429,93 @@ thought_alley_blackout_nocam,All the lights... I can't see anything.,電気が�
 thought_alley_after,Don't think. Just get to work.,考えないで。仕事に行くだけ。,needs_native_review
 prompt_take_battery,Take the batteries,電池を取る,needs_native_review
 thought_battery,Batteries for the camera. Spares.,カメラの電池。予備にしよう。,needs_native_review
+note_new_lost,"New lost things.
+Log them, then into the room.
+— Kuroda","新しい忘れ物
+記録してから部屋へ
+— 黒田",needs_native_review
+thought_dream_one_only,One is enough. I'm not a thief.,一つで十分。泥棒じゃないんだから。,needs_native_review
+thought_dream_retry,...Again. From here.,……また。ここから。,needs_native_review
+dream_tape_name,An old camcorder (take it home),古いビデオカメラ（持ち帰る）,needs_native_review
+dream_tape_tag,Tag: Video camera. Bench at the No. 9 bus stop. 3 Dec. Nobody came for it.,札：ビデオカメラ　9番バス停のベンチ　12/3　引き取り手なし,needs_native_review
+dream_tape_take,Just for tonight. Someone should look after it.,今夜だけ。誰かが預かってあげないと。,needs_native_review
+dream_tape_intro,"Haru falls asleep with the camcorder on her chest.
+The tape is still turning.","ハルはビデオカメラを胸に抱いたまま眠った。
+テープはまだ回っている。",needs_native_review
+dream_tape_outro,"The tape stops there.
+The last four minutes are black. Someone is breathing.","テープはそこで終わっている。
+最後の四分間は真っ暗で、誰かの息だけが聞こえる。",needs_native_review
+dream_tape_title,The Tape,テープ,needs_native_review
+hint_tape_camcorder,[Right mouse] camcorder · [F] night vision · [Shift] run · [E] on a locker: hide,［右クリック］カメラ・［F］暗視・［Shift］走る・ロッカーで［E］隠れる,needs_native_review
+obj_tape_reception,Film the reception,受付を撮る,needs_native_review
+obj_tape_room4,Find Room 4 and film it,4号室を探して撮る,needs_native_review
+obj_tape_ward,Film the big ward,大部屋を撮る,needs_native_review
+obj_tape_exit,Get out by the back door,裏口から出る,needs_native_review
+film_tape_reception,RECEPTION,受付,needs_native_review
+film_tape_room4,ROOM 4,4号室,needs_native_review
+film_tape_ward,THE WARD,大部屋,needs_native_review
+room_plate_1,Room 1,1号室,needs_native_review
+room_plate_2,Room 2,2号室,needs_native_review
+room_plate_3,Room 3,3号室,needs_native_review
+room_plate_4,Room 4,4号室,needs_native_review
+room4_scrawl,Still watching.,まだ見てる,needs_native_review
+prompt_hide_locker,Hide in the locker,ロッカーに隠れる,needs_native_review
+prompt_read_file,Read the patient file,カルテを読む,needs_native_review
+thought_tape_file,Room 4. Admitted 1998. Discharged... blank. Every page after it has the same date.,4号室。1998年入院。退院……空欄。その後のページは全部同じ日付。,needs_native_review
+thought_tape_not_yet,"Not yet. The ward first, or there's no video.",まだだめ。大部屋を撮らないと動画にならない。,needs_native_review
+tape_line_start,"Okay. We're in. Shirasagi Hospital, closed since '99.",よし、入った。白鷺病院、99年から閉鎖。,needs_native_review
+tape_line_start2,Three shots and out. Reception first.,三カット撮ったら帰る。まず受付。,needs_native_review
+tape_line_reception,Got it. Now the famous one. Room 4.,撮れた。次は有名なやつ。4号室。,needs_native_review
+tape_line_room4,...Did something just get up?,……今、何か起き上がった？,needs_native_review
+tape_line_ward,That's the ward. That's enough. Back door. Now.,大部屋、撮れた。もう十分。裏口、今すぐ。,needs_native_review
+dream_radio_name,A guard's radio (take it home),警備員の無線機（持ち帰る）,needs_native_review
+dream_radio_tag,"Tag: Two-way radio. Found switched on, in the bin outside. 9 Dec. It still crackles.",札：無線機　表のゴミ箱に電源が入ったまま　12/9　まだ鳴る,needs_native_review
+dream_radio_take,It's still warm. Who throws away a radio that's on?,まだ温かい。電源の入った無線機を誰が捨てるの？,needs_native_review
+dream_radio_intro,"Haru leaves the radio on the table.
+At 2 a.m. it starts to talk.","ハルは無線機をテーブルに置いて眠った。
+午前二時、それが喋りだす。",needs_native_review
+dream_radio_outro,"Nobody came to relieve Okabe at five.
+The radio was found in the bin, still on.","五時になっても、岡部の交代は来なかった。
+無線機はゴミ箱の中で、電源が入ったまま見つかった。",needs_native_review
+dream_radio_title,The Radio,無線,needs_native_review
+speaker_base,Base (radio),本部（無線）,needs_native_review
+obj_booth_watch,Watch the cameras until five,五時までカメラを見張る,needs_native_review
+obj_booth_light,"If someone is on a camera, light them up [F]",誰か映ったらライトを当てる［F］,needs_native_review
+obj_booth_still,Lamp off. Don't move. Don't look at her.,ライトを消せ。動くな。見るな。,needs_native_review
+booth_cam_0,CAM 1  RAMP,CAM 1  スロープ,needs_native_review
+booth_cam_1,CAM 2  B2 NORTH,CAM 2  B2 北,needs_native_review
+booth_cam_2,CAM 3  BAY 14,CAM 3  14番,needs_native_review
+booth_cam_3,CAM 4  LIFT,CAM 4  エレベーター,needs_native_review
+booth_cam_4,CAM 5  PILLARS,CAM 5  柱,needs_native_review
+booth_cam_5,CAM 6  BOOTH,CAM 6  詰所,needs_native_review
+booth_light_ready,LIGHT READY  [F],ライト準備よし［F］,needs_native_review
+booth_light_wait,LIGHT COOLING  %d,ライト冷却中  %d,needs_native_review
+booth_rules,"NIGHT RULES
+1. The door stays shut until 5:00.
+2. Light anyone on the level.
+3. If she comes to the glass: lamp off, keep still.
+4. Base never asks you to open the door.","夜間規則
+一、五時まで扉を開けない。
+二、場内に人がいたらライトを当てる。
+三、ガラスまで来たら、灯りを消して動かない。
+四、本部が扉を開けろと言うことはない。",needs_native_review
+prompt_watch_cams,Watch the cameras,カメラを見る,needs_native_review
+prompt_booth_lamp,Desk lamp,スタンドライト,needs_native_review
+prompt_booth_radio,Call base,本部を呼ぶ,needs_native_review
+prompt_booth_door,Open the door,扉を開ける,needs_native_review
+thought_booth_door,Not till five. That's rule one.,五時までは開けない。規則その一。,needs_native_review
+thought_booth_no_cams,Not now. She's right there.,今はだめ。すぐそこにいる。,needs_native_review
+booth_line_start,Okabe here. All quiet. Like every night.,岡部です。異常なし。毎晩と同じ。,needs_native_review
+booth_radio_start,"Base to Okabe. Last night shift in that car park, eh? Check the cameras now and then.",本部より岡部へ。あの駐車場の夜勤も今夜で最後だな。たまにカメラを見ておけ。,needs_native_review
+booth_radio_light,"Okabe. If you see anyone down there, hit them with the floodlight. They usually leave.",岡部。誰かいたら投光器を当てろ。たいてい出ていく。,needs_native_review
+booth_radio_bay14,Camera three. Did someone just park in fourteen?,三番カメラ。今、14番に誰か停めたか？,needs_native_review
+booth_radio_bay14b,...That's not a car. Leave it where it is.,……車じゃないな。そのままにしておけ。,needs_native_review
+booth_radio_behind,Okabe. Who's in the booth with you?,岡部。詰所に誰といる？,needs_native_review
+booth_radio_0400,"Four o'clock. One more hour, Okabe.",四時だ。あと一時間。,needs_native_review
+booth_radio_wrong,"Okabe, it's me. I came down to relieve you. Open the door, it's cold out here.",岡部、俺だ。交代に来た。扉を開けてくれ、外は寒い。,needs_native_review
+booth_radio_end,"Five o'clock, Okabe. Your shift is over. ...Okabe?",五時だ、岡部。勤務終了。……岡部？,needs_native_review
+booth_radio_window,She's at the glass. Lamp off. Don't move. Don't look at her.,ガラスのところにいる。灯りを消せ。動くな。見るな。,needs_native_review
+booth_radio_gone,"...She's gone. Breathe, Okabe.",……行った。息をしろ、岡部。,needs_native_review
+booth_radio_call0,"Base here. Stay in the booth, Okabe.",本部だ。詰所から出るなよ、岡部。,needs_native_review
+booth_radio_call1,Keep watching. It's quieter if you watch.,見張り続けろ。見ていれば静かだ。,needs_native_review
+booth_radio_call2,We hear you. Don't call unless you have to.,聞こえてる。用がなければ呼ぶな。,needs_native_review

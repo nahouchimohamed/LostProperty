@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_emwfi"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_3wdf4"]
+
+[sub_resource type="Resource" id="Resource_g3cga"]
+script = ExtResource("1_emwfi")
+text_key = &"booth_line_start"
+delay_before = 0.2
+
+[resource]
+script = ExtResource("2_3wdf4")
+id = &"booth_r_start2"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"booth_r_start2"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_g3cga")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

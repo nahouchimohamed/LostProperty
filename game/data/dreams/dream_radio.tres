@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LPDream" format=3]
+
+[ext_resource type="PackedScene" path="res://game/assets/polyhaven/vintage_radio_transceiver/vintage_radio_transceiver.gltf" id="1_tn5y0"]
+[ext_resource type="Script" path="res://game/scripts/lp_dream.gd" id="2_5ax0w"]
+
+[resource]
+script = ExtResource("2_5ax0w")
+id = &"radio"
+name_key = &"dream_radio_name"
+tag_key = &"dream_radio_tag"
+take_key = &"dream_radio_take"
+intro_key = &"dream_radio_intro"
+outro_key = &"dream_radio_outro"
+model = ExtResource("1_tn5y0")
+model_size = 0.3
+model_yaw_deg = 160.0
+scene = "res://game/levels/dreams/booth.tscn"
