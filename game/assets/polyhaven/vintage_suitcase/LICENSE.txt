@@ -5,4 +5,4 @@ Provenance: "All assets ... are the original work of Poly Haven staff, or artist
 donate/sell their work to Poly Haven."
 Author(s): Maximilian Schuster
 Published: 2024-01-22
-Downloaded: 2026-12-22 via the Poly Haven public API.
+Downloaded: 2026-12-26 via the Poly Haven public API.

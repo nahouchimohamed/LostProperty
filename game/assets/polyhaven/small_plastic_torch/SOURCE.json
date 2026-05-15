@@ -1,0 +1,56 @@
+{
+ "type": 2,
+ "name": "Small Plastic Torch",
+ "categories": [
+  "collection: project_lighthouse",
+  "tools",
+  "props"
+ ],
+ "category": "Lighting/Portable/Flashlights & Torches",
+ "tags": [
+  "vintage",
+  "old",
+  "worn",
+  "plastic",
+  "flashlight"
+ ],
+ "description": "Free 4K model of a small yellow plastic torch with black end caps, red slider switch, molded grips and scuffed, chipped wear, clear lens and reflector.",
+ "authors": {
+  "Abiyyu Panggalih (Abiyyu_xyz)": "All"
+ },
+ "donated": true,
+ "category_id": "bce8fbb1-b34a-5076-af3e-b5811f81eda2",
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 13252,
+ "texel_density": 16539.854292150274,
+ "dimensions": [
+  99.77347403764725,
+  227.47594863176346,
+  55.05072325468063
+ ],
+ "date_published": 1783036800,
+ "staging": null,
+ "sponsors": [
+  "121968951"
+ ],
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "material": [
+   "plastic",
+   "glass",
+   "metal"
+  ],
+  "condition": [
+   "worn"
+  ]
+ },
+ "img_version": "95f1c58b",
+ "files_hash": "71f862f6af308067d9bb6f382ff0015594be21b9",
+ "download_count": 5128,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/small_plastic_torch.png?width=256&height=256&format=webp&v=95f1c58b"
+}

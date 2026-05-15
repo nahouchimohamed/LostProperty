@@ -182,6 +182,52 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Garage Floor (texture)" by Jenelle van Heerden (CC0), https://polyhaven.com/a/garage_floor
 - "Painted Concrete (texture)" by Dario Barresi, Dimitrios Savva (CC0), https://polyhaven.com/a/painted_concrete
 - "Rough Concrete (texture)" by Dimitrios Savva (CC0), https://polyhaven.com/a/rough_concrete
+- "School Chair 01 (model)" by Ethan Place (CC0), https://polyhaven.com/a/SchoolChair_01
+- "School Desk 01 (model)" by Ethan Place (CC0), https://polyhaven.com/a/SchoolDesk_01
+- "Binoculars (model)" by Derek Wight (CC0), https://polyhaven.com/a/binoculars
+- "Boulder 01 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/boulder_01
+- "Ceramic Vase 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/ceramic_vase_01
+- "Chinese Screen Panels (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/chinese_screen_panels
+- "Dead Tree Trunk (model)" by Rob Tuytel (CC0), https://polyhaven.com/a/dead_tree_trunk
+- "Dead Tree Trunk 02 (model)" by Jenelle van Heerden, Rico Cilliers (CC0), https://polyhaven.com/a/dead_tree_trunk_02
+- "Dry Branches Medium 01 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/dry_branches_medium_01
+- "Fern 02 (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/fern_02
+- "Fir Tree 01 (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/fir_tree_01
+- "Forest Ground 04 (texture)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/forest_ground_04
+- "Forest Leaves 02 (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/forest_leaves_02
+- "Grey Plaster (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/grey_plaster
+- "Hinoki Planks (texture)" by Charlotte Baglioni (CC0), https://polyhaven.com/a/hinoki_planks
+- "Mantel Clock 01 (model)" by Yann Kervran, Rico Cilliers (CC0), https://polyhaven.com/a/mantel_clock_01
+- "Moss 01 (model)" by Rob Tuytel (CC0), https://polyhaven.com/a/moss_01
+- "Mossy Rock (texture)" by Rob Tuytel (CC0), https://polyhaven.com/a/mossy_rock
+- "Old Wood Floor (texture)" by Guillaume Monsergent (CC0), https://polyhaven.com/a/old_wood_floor
+- "Ornate Mirror 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/ornate_mirror_01
+- "Painted Wooden Cabinet (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/painted_wooden_cabinet
+- "Painted Wooden Chair 01 (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/painted_wooden_chair_01
+- "Painted Wooden Nightstand (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/painted_wooden_nightstand
+- "Painted Wooden Shelves (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/painted_wooden_shelves
+- "Painted Wooden Table (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/painted_wooden_table
+- "Pine Sapling Medium (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/pine_sapling_medium
+- "Pine Tree 01 (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/pine_tree_01
+- "Plastered Wall 02 (texture)" by Charlotte Baglioni (CC0), https://polyhaven.com/a/plastered_wall_02
+- "Portable Cassette Player (model)" by Mateusz Sadek (CC0), https://polyhaven.com/a/portable_cassette_player
+- "Rock Moss Set 01 (model)" by Kless Gyzen (CC0), https://polyhaven.com/a/rock_moss_set_01
+- "Rock Moss Set 02 (model)" by Kless Gyzen (CC0), https://polyhaven.com/a/rock_moss_set_02
+- "Root Cluster 01 (model)" by Jenelle van Heerden, Rico Cilliers (CC0), https://polyhaven.com/a/root_cluster_01
+- "Shrub 01 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/shrub_01
+- "Small Plastic Torch (model)" by Abiyyu Panggalih (Abiyyu_xyz) (CC0), https://polyhaven.com/a/small_plastic_torch
+- "Standing Chalkboard 01 (model)" by ParzivalCG (CC0), https://polyhaven.com/a/standing_chalkboard_01
+- "Tatami Mat (texture)" by Charlotte Baglioni (CC0), https://polyhaven.com/a/tatami_mat
+- "Tea Set 01 (model)" by James Ray Cock, Rico Cilliers, Jurita Burger (CC0), https://polyhaven.com/a/tea_set_01
+- "Tree Stump 01 (model)" by Rob Tuytel (CC0), https://polyhaven.com/a/tree_stump_01
+- "Vintage Cabinet 01 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/vintage_cabinet_01
+- "Vintage Grandfather Clock 01 (model)" by Yann Kervran, James Ray Cock (CC0), https://polyhaven.com/a/vintage_grandfather_clock_01
+- "Vintage Oil Lamp (model)" by Monsta3D (CC0), https://polyhaven.com/a/vintage_oil_lamp
+- "Wooden Bookshelf Worn (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/wooden_bookshelf_worn
+- "Wooden Bucket 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/wooden_bucket_01
+- "Wooden Candlestick (model)" by Josh Dean (CC0), https://polyhaven.com/a/wooden_candlestick
+- "Wooden Crate 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/wooden_crate_01
+- "Wooden Lantern 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/wooden_lantern_01
 - "Free Characters + Granny and Gramps (subset: Granny, John Doe, female and male office workers)" by Katcho (CC0 1.0), https://katcho.itch.io/free-characters
 - "Japanese street at night" by AFX/CGMotion 3DModel Maker (https://sketchfab.com/afx_cgmotion), CC BY 4.0
 - "Japan street" by abhayexe (https://sketchfab.com/abhayexe), CC BY 4.0

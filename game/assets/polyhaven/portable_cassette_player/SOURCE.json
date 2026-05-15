@@ -1,0 +1,54 @@
+{
+ "type": 2,
+ "name": "Portable Cassette Player",
+ "categories": [
+  "collection: project_lighthouse",
+  "props",
+  "electronics"
+ ],
+ "tags": [
+  "old",
+  "vintage",
+  "cassette tape",
+  "tape",
+  "retro",
+  "analog",
+  "walkman"
+ ],
+ "description": "Free 4K model of a weathered teal portable cassette player and scratched black cassette, detailed labels, radio dial, tactile buttons and scuffed plastic.",
+ "authors": {
+  "Mateusz Sadek": "All"
+ },
+ "donated": true,
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 13307,
+ "texel_density": 11278.620099859867,
+ "dimensions": [
+  172.25529998540878,
+  39.671553298830986,
+  130.30561804771423
+ ],
+ "date_published": 1774015552,
+ "staging": null,
+ "social_post_pending": false,
+ "category_id": "b35ed6a9-9da0-5515-9373-e5bc17cca6b5",
+ "category": "Electronics & Appliances/Audio & Video/Radios & Portable Audio",
+ "collections": [
+  "project_lighthouse"
+ ],
+ "attributes": {
+  "condition": [
+   "weathered"
+  ],
+  "material": [
+   "plastic"
+  ]
+ },
+ "img_version": "9fe23981",
+ "files_hash": "98526ee649d6292d35ccf60d622932c61bd0bae2",
+ "download_count": 3092,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/portable_cassette_player.png?width=256&height=256&format=webp&v=9fe23981"
+}

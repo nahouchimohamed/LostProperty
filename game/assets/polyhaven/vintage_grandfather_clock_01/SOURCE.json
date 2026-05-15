@@ -1,0 +1,59 @@
+{
+ "type": 2,
+ "tags": [
+  "vintage",
+  "antique",
+  "fancy",
+  "time",
+  "clock",
+  "old",
+  "wooden",
+  "ornate"
+ ],
+ "name": "Vintage Grandfather Clock 01",
+ "date_published": 1627430400,
+ "staging": null,
+ "sponsors": [
+  "26820710"
+ ],
+ "categories": [
+  "decorative",
+  "appliances",
+  "rigged"
+ ],
+ "authors": {
+  "Yann Kervran": "Rigging",
+  "James Ray Cock": "Modeling & Texturing"
+ },
+ "max_resolution": [
+  8192,
+  8192
+ ],
+ "polycount": 12604,
+ "dimensions": [
+  996.6365396976471,
+  795.2136099338531,
+  2190.5919313430786
+ ],
+ "description": "Free 8K model - ornate vintage wooden grandfather clock with antique brass dial and moonphase, fully rigged for animation; ideal for decorative or period sets.",
+ "category_id": "78e2cdf4-5d1e-5e5a-9396-933299fbe72b",
+ "category": "Electronics & Appliances/Clocks & Timepieces/Grandfather Clocks",
+ "img_version": "72714663",
+ "geonodes": true,
+ "texel_density": 3056.349470879425,
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "wood",
+   "brass",
+   "glass"
+  ],
+  "rigged": true,
+  "geonodes": true
+ },
+ "files_hash": "12fcf527dcce0b3c73e9e060a150cf900ed9b782",
+ "download_count": 30586,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_grandfather_clock_01.png?width=256&height=256&format=webp&v=72714663"
+}

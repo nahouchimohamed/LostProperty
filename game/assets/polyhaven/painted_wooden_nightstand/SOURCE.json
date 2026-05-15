@@ -1,0 +1,55 @@
+{
+ "name": "Painted Wooden Nightstand",
+ "categories": [
+  "furniture",
+  "table"
+ ],
+ "type": 2,
+ "tags": [
+  "old",
+  "wooden",
+  "worn",
+  "vintage",
+  "antique",
+  "aged",
+  "bedside",
+  "bedroom",
+  "night",
+  "table"
+ ],
+ "authors": {
+  "Kirill Sannikov": "All"
+ },
+ "info": null,
+ "date_published": 1711929600,
+ "staging": null,
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 470,
+ "texel_density": 2560.002994620382,
+ "dimensions": [
+  504.5645833015442,
+  508.71600210666656,
+  615.5209708555738
+ ],
+ "sponsors": [
+  "4714267"
+ ],
+ "files_hash": "b6f876f6bbeed892613bc8a43ef08d2008f72ec9",
+ "description": "Free 4K model of a painted wooden nightstand with worn blue paint, single drawer and tapered legs - vintage, aged bedside table for authentic bedroom scenes.",
+ "category_id": "7d0d2d4a-62ed-5630-b9aa-a300ea86c609",
+ "category": "Furniture/Tables/Side & End Tables",
+ "attributes": {
+  "condition": [
+   "worn"
+  ],
+  "material": [
+   "wood"
+  ]
+ },
+ "img_version": "4da1f7b8",
+ "download_count": 9138,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_nightstand.png?width=256&height=256&format=webp&v=4da1f7b8"
+}

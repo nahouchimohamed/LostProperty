@@ -5,4 +5,4 @@ Provenance: "All assets ... are the original work of Poly Haven staff, or artist
 donate/sell their work to Poly Haven."
 Author(s): Yann Kervran, James Ray Cock
 Published: 2021-08-13
-Downloaded: 2026-12-19 via the Poly Haven public API.
+Downloaded: 2026-12-26 via the Poly Haven public API.
