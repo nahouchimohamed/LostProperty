@@ -70,7 +70,41 @@ static func finish_dream(tree: SceneTree) -> void:
 	if d != null:
 		LPDreams.mark_seen(d)
 	LPDreams.clear_taken()
+	if Story.has(&"run_dream_replay"):
+		Story.new_game()
+		tree.change_scene_to_file(TITLE)
+		return
+	if Story.has(&"run_home_dream"):
+		# night 5: she dozed off at her desk before work; she wakes there and the night goes on
+		Story.clear_flag(&"run_home_dream")
+		Story.set_flag(&"run_home_dream_done", true)
+		var card := LPDayCard.new()
+		card.next_scene = APARTMENT
+		card.text = TranslationServer.translate(&"dream_home_wake")
+		card.seconds = 3.5
+		tree.root.add_child(card)
+		return
 	_day_card(tree, night())
+
+
+## Replay a dream from the title's Dreams list; it goes back to the title at the end.
+static func replay_dream(tree: SceneTree, d: LPDream) -> void:
+	Story.new_game()
+	Story.set_flag(&"run_night", 2)
+	Story.set_flag(&"run_dream_replay", true)
+	LPDreams.take(d)
+	tree.change_scene_to_file(d.scene)
+
+
+## Night 5 at home: Haru sits down with the last lost thing and falls asleep (LPHomeDream).
+static func home_dream(tree: SceneTree, d: LPDream) -> void:
+	LPDreams.take(d)
+	Story.set_flag(&"run_home_dream", true)
+	var sleep := LPDayCard.new()
+	sleep.next_scene = d.scene
+	sleep.text = TranslationServer.translate(d.intro_key)
+	sleep.seconds = 4.0
+	tree.root.add_child(sleep)
 
 
 static func _day_card(tree: SceneTree, n: int) -> void:

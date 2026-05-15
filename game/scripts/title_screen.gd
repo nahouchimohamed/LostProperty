@@ -11,7 +11,14 @@ func _ready() -> void:
 	var menus := get_node(menus_path) as JHMenus
 	menus.new_game_requested.connect(func() -> void: LPGame.new_game(get_tree()))
 	menus.chapter_requested.connect(func(i: int) -> void: LPGame.start_night(get_tree(), i + 1))
-	menus.show_title.call_deferred(chapter_keys, LPGame.nights_unlocked())
+	var dreams := LPDreams.all().filter(func(d: LPDream) -> bool: return LPDreams.playable(d))
+	var dream_keys: Array[StringName] = []
+	var dream_open: Array[bool] = []
+	for d: LPDream in dreams:
+		dream_keys.append(StringName("dream_%s_title" % d.id))
+		dream_open.append(LPDreams.ever_seen(d))
+	menus.extra_requested.connect(func(i: int) -> void: LPGame.replay_dream(get_tree(), dreams[i]))
+	menus.show_title.call_deferred(chapter_keys, LPGame.nights_unlocked(), dream_keys, dream_open)
 
 
 func _notification(what: int) -> void:

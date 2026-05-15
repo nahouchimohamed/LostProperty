@@ -7,20 +7,20 @@
 [ext_resource type="FontFile" path="res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf" id="5_l1ce2"]
 [ext_resource type="FontFile" path="res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf" id="6_7702m"]
 
-[node name="Title" type="Node" unique_id=134217162]
+[node name="Title" type="Node" unique_id=592826242]
 script = ExtResource("1_uahuw")
 menus_path = NodePath("Menus")
 
-[node name="Background" type="CanvasLayer" parent="." unique_id=2085493841]
+[node name="Background" type="CanvasLayer" parent="." unique_id=2066396839]
 layer = -1
 
-[node name="Black" type="ColorRect" parent="Background" unique_id=1540195702]
+[node name="Black" type="ColorRect" parent="Background" unique_id=2074003491]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 1)
 
-[node name="Still" type="TextureRect" parent="Background" unique_id=558879700]
+[node name="Still" type="TextureRect" parent="Background" unique_id=1011163656]
 modulate = Color(0.62, 0.62, 0.66, 1)
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,13 +29,14 @@ texture = ExtResource("2_omp01")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1567451503]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=19739238]
 stream = ExtResource("3_03sb0")
 volume_db = -26.0
 autoplay = true
 
-[node name="Menus" type="CanvasLayer" parent="." unique_id=1850426120]
+[node name="Menus" type="CanvasLayer" parent="." unique_id=2136877455]
 script = ExtResource("4_70ut1")
 ui_font = ExtResource("5_l1ce2")
 title_font = ExtResource("6_7702m")
 title_key = &"title_game"
+extras_title_key = &"menu_dreams"

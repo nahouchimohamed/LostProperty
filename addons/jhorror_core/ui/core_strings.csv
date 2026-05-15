@@ -60,3 +60,7 @@ cam_no_battery,NO POWER,電源なし,needs_native_review
 cam_battery_low,BATTERY LOW,バッテリー残量低下,needs_native_review
 cam_reloading,CHANGING BATTERY,バッテリー交換中,needs_native_review
 cam_no_spare,NO SPARE BATTERIES,予備バッテリーなし,needs_native_review
+lore_counter,Found: %d / %d,発見：%d / %d,needs_native_review
+lore_close_hint,[E] or [Esc] close,［E］か［Esc］で閉じる,needs_native_review
+menu_extras,Extras,おまけ,needs_native_review
+menu_extra_locked,? ? ?,？？？,

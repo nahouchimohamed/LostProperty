@@ -1692,6 +1692,10 @@ func _night_props() -> void:
 	use_body(card, "Read", Vector3.ZERO, Vector3(0.18, 0.14, 0.04))
 	interact(card.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"vet_card_tr", "thought_key": &"thought_vet_card",
 		"set_flags": PackedStringArray(["run_saw_vet_card"]), "hide_when_unavailable": false})
+	# night 5: the lost thing Haru never chose, on her desk (LPHomeDream lays it out and starts its dream)
+	var hd := scripted(Node3D.new(), "res://game/scripts/lp_home_dream.gd", {"sit_sound": sfx("res://game/assets/kenney/rpg_audio/Audio/cloth2.ogg")}) as Node3D
+	hd.position = Vector3(-9.1, 0.755, -0.2)
+	add(g, hd, "HomeDream")
 	# night 2: a letter on the step below the door slot
 	var n2 := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd", {"show_if_all": PackedStringArray(["night_2"])}) as Node3D
 	add(g, n2, "Night2")

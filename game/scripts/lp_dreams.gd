@@ -7,6 +7,9 @@ extends RefCounted
 const ALL: Array[String] = [
 	"res://game/data/dreams/dream_tape.tres",
 	"res://game/data/dreams/dream_radio.tres",
+	"res://game/data/dreams/dream_watch.tres",
+	"res://game/data/dreams/dream_cassette.tres",
+	"res://game/data/dreams/dream_binoculars.tres",
 ]
 ## How many lost things wait in the crate at most.
 const CRATE_SIZE := 3
@@ -31,9 +34,23 @@ static func in_crate(night: int) -> Array[LPDream]:
 	if night >= LPGame.LAST_NIGHT:
 		return out
 	for d: LPDream in all():
-		if not seen(d) and night >= d.first_night and out.size() < CRATE_SIZE:
+		if not seen(d) and playable(d) and night >= d.first_night and out.size() < CRATE_SIZE:
 			out.append(d)
 	return out
+
+
+## Its level exists (a dream still being made is left out).
+static func playable(d: LPDream) -> bool:
+	return d.scene != "" and ResourceLoader.exists(d.scene)
+
+
+## Night 5: the one lost thing never taken home waits on Haru's desk (so every run dreams all of them,
+## one a night). Null once dreamt or if none is left.
+static func leftover() -> LPDream:
+	for d: LPDream in all():
+		if not seen(d) and playable(d):
+			return d
+	return null
 
 
 static func take(d: LPDream) -> void:
@@ -53,3 +70,9 @@ static func clear_taken() -> void:
 
 static func mark_seen(d: LPDream) -> void:
 	Story.set_flag(StringName("run_dreamt_%s" % d.id), true)
+	SaveSystem.set_progress("dream_seen_%s" % d.id, true)
+
+
+## Seen in any playthrough (the title's Dreams list).
+static func ever_seen(d: LPDream) -> bool:
+	return bool(SaveSystem.get_progress("dream_seen_%s" % d.id, false))

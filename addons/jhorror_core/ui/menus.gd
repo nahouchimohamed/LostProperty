@@ -7,6 +7,8 @@ signal gallery_requested
 ## Title screen buttons (show_title()).
 signal new_game_requested
 signal chapter_requested(index: int)
+## An entry of the title's extras list (show_title extra_keys) was picked.
+signal extra_requested(index: int)
 
 @export var ui_font: Font
 @export var title_font: Font
@@ -30,6 +32,10 @@ var _title_screen: Control
 var _title_box: VBoxContainer
 var _chapters: Control
 var _chapter_box: VBoxContainer
+var _extras: Control
+var _extra_box: VBoxContainer
+## Title of the extras screen and of its button on the title screen.
+@export var extras_title_key: StringName = &"menu_extras"
 var _from_title: bool = false
 
 
@@ -46,7 +52,8 @@ func _ready() -> void:
 	_end = _build_end()
 	_title_screen = _build_title()
 	_chapters = _build_chapters()
-	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters]:
+	_extras = _build_extras()
+	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters, _extras]:
 		c.visible = false
 		_root.add_child(c)
 
@@ -146,13 +153,13 @@ func _show(c: Control) -> void:
 
 
 func _hide_all() -> void:
-	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters]:
+	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters, _extras]:
 		c.visible = false
 
 
 func is_open() -> bool:
 	return _pause.visible or _settings.visible or _credits.visible or _end.visible or _title_screen.visible \
-		or _chapters.visible
+		or _chapters.visible or _extras.visible
 
 
 ## Where "Back" goes from settings and credits.
@@ -166,7 +173,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause"):
 		return
 	get_viewport().set_input_as_handled()
-	if _settings.visible or _credits.visible or _chapters.visible:
+	if _settings.visible or _credits.visible or _chapters.visible or _extras.visible:
 		_show(_back())
 	elif _pause.visible:
 		close_pause()
@@ -333,8 +340,21 @@ func _build_chapters() -> Control:
 	return s
 
 
+func _build_extras() -> Control:
+	var s := _screen(0.85)
+	var v := _vbox(s)
+	_title(v, extras_title_key, 40)
+	_extra_box = VBoxContainer.new()
+	_extra_box.add_theme_constant_override(&"separation", 10)
+	v.add_child(_extra_box)
+	_button(v, &"menu_back", func() -> void: _show(_title_screen))
+	return s
+
+
 ## The title screen. chapter_keys: one label key per chapter; unlocked: how many can be picked.
-func show_title(chapter_keys: Array[StringName] = [], unlocked: int = 0) -> void:
+## extra_keys / extra_open: an optional extras list (e.g. scenes to replay) and which entries are open
+## (a closed one shows as a disabled button); the button appears once any entry is open.
+func show_title(chapter_keys: Array[StringName] = [], unlocked: int = 0, extra_keys: Array[StringName] = [], extra_open: Array[bool] = []) -> void:
 	_from_title = true
 	pause_allowed = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -349,6 +369,16 @@ func show_title(chapter_keys: Array[StringName] = [], unlocked: int = 0) -> void
 		new_game_requested.emit())
 	if not chapter_keys.is_empty() and unlocked > 1:
 		_button(_title_box, &"menu_chapters", func() -> void: _show(_chapters))
+	if extra_open.has(true):
+		_button(_title_box, extras_title_key, func() -> void: _show(_extras))
+	for c: Node in _extra_box.get_children():
+		c.queue_free()
+	for i: int in extra_keys.size():
+		var open := i < extra_open.size() and extra_open[i]
+		var eb := _button(_extra_box, extra_keys[i] if open else &"menu_extra_locked", func() -> void:
+			_hide_all()
+			extra_requested.emit(i))
+		eb.disabled = not open
 	_button(_title_box, &"menu_settings", func() -> void: _show(_settings))
 	_button(_title_box, &"menu_credits", func() -> void: _show(_credits))
 	_button(_title_box, &"menu_quit", func() -> void: get_tree().quit())

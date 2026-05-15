@@ -471,12 +471,14 @@ tape_line_ward,That's the ward. That's enough. Back door. Now.,大部屋、撮�
 dream_radio_name,A guard's radio (take it home),警備員の無線機（持ち帰る）,needs_native_review
 dream_radio_tag,"Tag: Two-way radio. Found switched on, in the bin outside. 9 Dec. It still crackles.",札：無線機　表のゴミ箱に電源が入ったまま　12/9　まだ鳴る,needs_native_review
 dream_radio_take,It's still warm. Who throws away a radio that's on?,まだ温かい。電源の入った無線機を誰が捨てるの？,needs_native_review
-dream_radio_intro,"Haru leaves the radio on the table.
-At 2 a.m. it starts to talk.","ハルは無線機をテーブルに置いて眠った。
-午前二時、それが喋りだす。",needs_native_review
-dream_radio_outro,"Nobody came to relieve Okabe at five.
-The radio was found in the bin, still on.","五時になっても、岡部の交代は来なかった。
-無線機はゴミ箱の中で、電源が入ったまま見つかった。",needs_native_review
+dream_radio_intro,"Haru leaves the radio on the table, still switched on.
+At 2 a.m. a man's voice asks for Okabe.","ハルは電源の入ったままの無線機をテーブルに置いて眠った。
+午前二時、男の声が岡部を呼ぶ。",needs_native_review
+dream_radio_outro,"Okabe walked up the ramp into the morning. Nobody saw him reach the street.
+His radio was found in the bin by the gate, still switched on.
+Still calling for the next one.","岡部は朝の光の中へスロープを上っていった。通りに出た彼を見た者はいない。
+無線機は門の横のゴミ箱で、電源が入ったまま見つかった。
+次の誰かを、まだ呼んでいる。",needs_native_review
 dream_radio_title,The Radio,無線,needs_native_review
 speaker_base,Base (radio),本部（無線）,needs_native_review
 obj_booth_watch,Watch the cameras until five,五時までカメラを見張る,needs_native_review
@@ -513,9 +515,222 @@ booth_radio_bay14b,...That's not a car. Leave it where it is.,……車じゃな
 booth_radio_behind,Okabe. Who's in the booth with you?,岡部。詰所に誰といる？,needs_native_review
 booth_radio_0400,"Four o'clock. One more hour, Okabe.",四時だ。あと一時間。,needs_native_review
 booth_radio_wrong,"Okabe, it's me. I came down to relieve you. Open the door, it's cold out here.",岡部、俺だ。交代に来た。扉を開けてくれ、外は寒い。,needs_native_review
-booth_radio_end,"Five o'clock, Okabe. Your shift is over. ...Okabe?",五時だ、岡部。勤務終了。……岡部？,needs_native_review
+booth_radio_end,"Five o'clock. Your shift is over. Shutter's going up. Go, Okabe. Look back. Keep looking back.",五時だ。勤務終了。シャッターが上がる。行け、岡部。振り返れ。振り返り続けろ。,needs_native_review
 booth_radio_window,She's at the glass. Lamp off. Don't move. Don't look at her.,ガラスのところにいる。灯りを消せ。動くな。見るな。,needs_native_review
 booth_radio_gone,"...She's gone. Breathe, Okabe.",……行った。息をしろ、岡部。,needs_native_review
 booth_radio_call0,"Base here. Stay in the booth, Okabe.",本部だ。詰所から出るなよ、岡部。,needs_native_review
 booth_radio_call1,Keep watching. It's quieter if you watch.,見張り続けろ。見ていれば静かだ。,needs_native_review
 booth_radio_call2,We hear you. Don't call unless you have to.,聞こえてる。用がなければ呼ぶな。,needs_native_review
+prompt_home_dream,Sit down with it for a moment,少しだけ座る,needs_native_review
+thought_home_dream,That's from the lost property desk. I never brought it home. ...Did I?,遺失物の机にあったやつだ。持って帰ってないはず。……だよね？,needs_native_review
+dream_home_wake,"Haru wakes at her desk.
+It is still night. Time for work.","ハルは机で目を覚ました。
+まだ夜だ。仕事の時間。",needs_native_review
+menu_dreams,Dreams,夢,needs_native_review
+booth_obj_torch,Power cut. Take the torch from the desk [F],停電。机の懐中電灯を取る［F］,needs_native_review
+booth_obj_breaker,Reset the breaker by the lift. Look back often.,エレベーター横のブレーカーを戻す。何度も振り返れ。,needs_native_review
+booth_obj_fuse,"Find a spare fuse: maintenance locker, east wall",予備のヒューズを探す：東の壁の保守ロッカー,needs_native_review
+booth_obj_fit,Fit the fuse in the breaker by the lift,エレベーター横のブレーカーにヒューズをはめる,needs_native_review
+booth_obj_return,Get back to the booth and shut the door,詰所に戻って扉を閉める,needs_native_review
+booth_obj_watch2,Watch until five. A dead camera can still be lit [F],五時まで見張る。映らないカメラにもライトは当たる［F］,needs_native_review
+booth_obj_exit,Walk up the ramp to the shutter. Keep looking back.,スロープを上ってシャッターへ。振り返り続けろ。,needs_native_review
+booth_prompt_rules,Read the night rules,夜間規則を読む,needs_native_review
+booth_prompt_log,Read the handover log,引き継ぎ日誌を読む,needs_native_review
+booth_prompt_locker,Open the locker,ロッカーを開ける,needs_native_review
+booth_prompt_torch,Take the torch,懐中電灯を取る,needs_native_review
+booth_prompt_torch_look,Torch,懐中電灯,needs_native_review
+booth_prompt_phone,Answer the phone,電話に出る,needs_native_review
+booth_prompt_phone_idle,Phone,電話,needs_native_review
+booth_prompt_mobile,Okabe's phone,岡部の携帯,needs_native_review
+booth_prompt_memo,Play the voice memo,ボイスメモを再生する,needs_native_review
+booth_prompt_breaker,Breaker,ブレーカー,needs_native_review
+booth_prompt_fit,Fit the fuse (hold),ヒューズをはめる（長押し）,needs_native_review
+booth_prompt_mlocker,Maintenance locker,保守ロッカー,needs_native_review
+booth_prompt_clipping,Read the clipping,切り抜きを読む,needs_native_review
+booth_prompt_notice,Read the notice,お知らせを読む,needs_native_review
+booth_prompt_slip,Read the slip,伝票を読む,needs_native_review
+booth_prompt_cassette,Play the cassette,カセットを再生する,needs_native_review
+booth_no_signal,NO SIGNAL,信号なし,needs_native_review
+booth_no_power,The screens are dead. No power.,画面が死んでいる。電気がない。,needs_native_review
+booth_speaker_her,??? (radio),？？？（無線）,needs_native_review
+booth_blood_1,LET ME IN,あけて,needs_native_review
+booth_blood_2,I WAITED IN 14,14ばんで まってた,needs_native_review
+booth_blood_3,COLD,さむい,needs_native_review
+booth_paper_news,"地下駐車場の警備員　行方不明
+九日未明から　詰所は内側から施錠","地下駐車場の警備員　行方不明
+九日未明から　詰所は内側から施錠",needs_native_review
+booth_paper_notice,"お知らせ
+本部無線室は閉鎖しました
+無線機は返却のこと","お知らせ
+本部無線室は閉鎖しました
+無線機は返却のこと",needs_native_review
+booth_line_read,"The last guard's things are still here. His rules, the log, his locker.",前の警備員の物がまだ残ってる。規則、日誌、ロッカー。,needs_native_review
+booth_line_breath,Hello? ...Someone's breathing. Just breathing.,もしもし？……息だけ。息をしてるだけ。,needs_native_review
+booth_line_phone_dead,The line's dead. Of course it is.,回線は死んでる。そりゃそうだ。,needs_native_review
+booth_line_knock,Knocking. The booth camera shows nobody at the door.,ノックの音。詰所のカメラには誰も映ってない。,needs_native_review
+booth_line_blood,That wasn't on the glass before.,あんなもの、ガラスになかった。,needs_native_review
+booth_line_headlights,Headlights. There's nobody in that car.,ヘッドライト。あの車には誰も乗ってない。,needs_native_review
+booth_line_cut,"The power's gone. The rules said: breaker by the lift, take the torch.",停電だ。規則にあった。ブレーカーはエレベーターの横、懐中電灯を持っていけ。,needs_native_review
+booth_line_torch_early,"The torch. For when the power goes. It does, down here.",懐中電灯。停電の時のため。ここではよくある。,needs_native_review
+booth_line_torch,Torch. [F] to switch it on.,懐中電灯。［F］でつける。,needs_native_review
+booth_line_door_cut,The lock's dead with the power. The door opens.,電気と一緒に錠も死んだ。扉が開く。,needs_native_review
+booth_line_nofuse,"The main fuse is burnt black. Spares are in the maintenance locker, by the east wall.",主ヒューズが黒焦げだ。予備は東の壁の保守ロッカーにある。,needs_native_review
+booth_line_fuse,A spare fuse. Back to the lift.,予備のヒューズ。エレベーターに戻る。,needs_native_review
+booth_line_power,Lights. Back to the booth. Now.,明かりが戻った。詰所へ。今すぐ。,needs_native_review
+booth_line_lift,The lift came down. Nobody pressed it.,エレベーターが降りてきた。誰も押してない。,needs_native_review
+booth_line_tape,Somebody's old tape player. It switched itself on.,誰かの古いラジカセ。勝手についた。,needs_native_review
+booth_line_memo,A new voice memo on my phone. 03:31. I don't remember recording anything.,携帯に新しいボイスメモ。三時三十一分。何も録った覚えはない。,needs_native_review
+booth_line_mobile,My phone. No signal down here.,携帯。ここは圏外だ。,needs_native_review
+booth_line_clock,The clock... is going backwards.,時計が……逆に進んでる。,needs_native_review
+booth_line_chair,That chair was in bay 14.,あの車椅子、14番にあったはず。,needs_native_review
+booth_line_steps,Footsteps. All the way round the booth.,足音。詰所のまわりを一周してる。,needs_native_review
+booth_line_exit,The shutter. That's daylight.,シャッター。朝の光だ。,needs_native_review
+booth_line_stay,Not yet. Not till five.,まだだ。五時までは。,needs_native_review
+booth_line_stare,"The torch... come on, come on.",懐中電灯が……頼む、頼む。,needs_native_review
+booth_radio_alarm,That's the wagon in nine. Nobody's been near it all night. Leave it.,九番のワゴンだ。一晩中誰も近づいてない。放っておけ。,needs_native_review
+booth_radio_three,"Three o'clock, Okabe. You're doing fine. Better than the last man.",三時だ、岡部。よくやってる。前の男よりずっと。,needs_native_review
+booth_radio_flood,Did you fire the ramp light? ...No. Neither did I.,スロープのライトを点けたか？……いや。俺でもない。,needs_native_review
+booth_radio_her1,Is the guard there? It's so cold down here.,警備員さん、いますか？ここ、とても寒いの。,needs_native_review
+booth_radio_cut,Okabe? Your signal's — (static) — breaker — lift —,岡部？電波が――（雑音）――ブレーカー――エレベーター――,needs_native_review
+booth_radio_back,There you are. Lights are back. Get inside and shut that door.,いたな。明かりが戻った。中に入って扉を閉めろ。,needs_native_review
+booth_radio_camdead,Camera one's gone. Something's at the cables. Light it blind if you have to.,一番カメラが死んだ。何かが配線をいじってる。見えなくてもライトは当てられる。,needs_native_review
+booth_radio_camdead2,"Another camera down. Watch the static: when it thickens, she's there.",またカメラが落ちた。砂嵐を見ろ。濃くなったら、そこにいる。,needs_native_review
+booth_radio_lift,The lift's come down by itself. Don't look in it.,エレベーターが勝手に降りてきた。中を見るな。,needs_native_review
+booth_radio_phone,"Don't answer that, Okabe. Nobody calls that phone.",出るな、岡部。その電話に掛けてくる奴はいない。,needs_native_review
+booth_radio_after_call,...So now you know. I'm not head office. I was the guard here. Sakamoto. I've kept you alive all night. Keep listening to me.,……これで分かったな。俺は本部じゃない。ここの警備員だった。坂本だ。一晩中お前を生かしてきた。俺の言うことを聞け。,needs_native_review
+booth_radio_her2,Sakamoto didn't open the door either. Will you?,坂本さんも開けてくれなかった。あなたは？,needs_native_review
+booth_radio_0445,"Fifteen minutes. When the shutter goes up, walk. Don't run till the ramp. And keep looking back.",あと十五分。シャッターが上がったら歩け。スロープまで走るな。そして振り返り続けろ。,needs_native_review
+booth_radio_final,"Leave the radio on, Okabe. In the bin by the gate. The next one will need someone to talk to.",無線は点けたままにしておけ、岡部。門の横のゴミ箱にな。次の奴にも、話し相手がいる。,needs_native_review
+booth_radio_call3,"Still here, Okabe. I'm always here.",まだいるぞ、岡部。俺はいつもここだ。,needs_native_review
+booth_lore_rules_t,Night rules (pinned on the booth wall),夜間規則（詰所の壁に貼ってある）,needs_native_review
+booth_lore_rules_b,"NIGHT RULES, B2 BOOTH
+1. The door stays shut until 5:00.
+2. Light anyone on the level. They leave.
+3. If she comes to the glass: lamp off, keep still, eyes down.
+4. Base never asks you to open the door.
+
+(Added in pencil, in a shakier hand:)
+If the power goes, the breaker is by the lift. Take the torch.
+Out there she only moves while you aren't looking at her. Look back often. Don't stare: the torch won't take it.
+- S.","夜間規則　B2詰所
+一、五時まで扉を開けない。
+二、場内に人がいたらライトを当てる。出ていく。
+三、ガラスまで来たら、灯りを消し、動かず、目を伏せる。
+四、本部が扉を開けろと言うことはない。
+
+（鉛筆の書き足し。震えた字で）
+停電したら、ブレーカーはエレベーターの横。懐中電灯を持っていけ。
+外では、見ていない間だけあれは動く。何度も振り返れ。見つめ続けるな。電灯がもたない。
+――坂",needs_native_review
+booth_lore_log_t,"Handover log, B2 booth",引き継ぎ日誌　B2詰所,needs_native_review
+booth_lore_log_b,"1 Dec. Took over nights from the agency man. He left in a hurry. Said: read the wall, don't ask.
+3 Dec. Base calls on the radio at two, every night. Friendly. Never gives a name.
+5 Dec. Rang head office in the day to thank whoever runs the radio desk. They put me on hold, then hung up.
+7 Dec. Wheelchair in bay 14 at 03:00. Gone by 03:10. Nobody on the ramp camera either way.
+8 Dec. Last night shift. They pull the place down on the 10th. Read the wall. Don't open the door.
+9 Dec, 02:00. All quiet. Like every night. - Okabe","12月1日　派遣の男から夜勤を引き継ぐ。急いで帰っていった。「壁を読め、何も聞くな」と。
+12月3日　毎晩二時に本部から無線。気さくな声。名前は言わない。
+12月5日　昼に本社へ電話、無線室の人に礼を言おうとした。保留にされ、切られた。
+12月7日　三時、14番に車椅子。三時十分には消えていた。スロープのカメラには何も映っていない。
+12月8日　最後の夜勤。十日に取り壊し。壁を読め。扉を開けるな。
+12月9日　二時。異常なし。毎晩と同じ。――岡部",needs_native_review
+booth_lore_letter_t,"A letter, folded in the locker",ロッカーに折りたたまれた手紙,needs_native_review
+booth_lore_letter_b,"To whoever has the nights after me,
+I wrote the rules on the wall. They are not company rules. They are mine.
+Ten years ago tonight a woman sat in bay 14 and knocked on this glass until four in the morning. The company said: after midnight the door stays shut, whoever it is. So I kept it shut. I watched her on camera three and told myself someone would come for her.
+In the morning she was still in her chair.
+She comes back every year on the ninth of December. She knocks. She has learned to sound like other people.
+If you ever hear me on the radio after I'm gone, believe me about the lights. Don't believe anyone about the door.
+- Sakamoto Isamu, Dec 2019","僕の後に夜勤に入る人へ
+壁の規則は僕が書いた。会社の規則じゃない。僕のだ。
+十年前の今夜、女の人が14番に座って、朝の四時までこのガラスを叩いていた。会社は言った。零時を過ぎたら、誰であっても扉は開けるな。だから開けなかった。三番カメラで彼女を見ながら、誰かが迎えに来ると自分に言い聞かせた。
+朝になっても、彼女は車椅子に座ったままだった。
+彼女は毎年十二月九日に戻ってくる。ノックする。他人の声を真似ることを覚えた。
+もし僕がいなくなった後で無線から僕の声が聞こえたら、ライトのことは信じていい。扉のことは誰の言うことも信じるな。
+――坂本勇　2019年12月",needs_native_review
+booth_lore_report_t,"Incident report (copy), 9 Dec 2009",事故報告書（写し）　2009年12月9日,needs_native_review
+booth_lore_report_b,"Site: B2 car park. Reported by: night guard I. Sakamoto.
+05:10 Woman found seated in a wheelchair in bay 14. Not breathing.
+Hospital patient, discharged 8 Dec at 23:40. The taxi driver left her at the car park entrance ""to wait for her son"". Son not traced.
+The guard heard knocking from 01:00 but did not leave the booth, per night rule 7 (door locked after midnight).
+Cause of death: hypothermia.
+Action: none. Rule 7 stays in force.
+
+(Pencil, at the bottom:) At the end she called me by my name. How did she know my name?","現場：B2駐車場。報告者：夜間警備員　坂本勇
+05:10　14番で車椅子に座った女性を発見。呼吸なし。
+12月8日23時40分に退院した患者。タクシー運転手は「息子を待つ」と言う彼女を駐車場の入口で降ろした。息子の行方は不明。
+警備員は一時頃からノックの音を聞いたが、夜間規則七（零時以降は施錠）に従い詰所を出なかった。
+死因：低体温症。
+対応：なし。規則七は継続。
+
+（下に鉛筆で）最後に、彼女は僕の名前を呼んだ。なぜ僕の名前を知っていた？",needs_native_review
+booth_lore_news_t,"Newspaper clipping, 11 Dec 2019",新聞の切り抜き　2019年12月11日,needs_native_review
+booth_lore_news_b,"CAR PARK GUARD MISSING
+A night guard at an underground car park has been missing since the early hours of 9 December. Isamu Sakamoto (61) last spoke to head office by radio at 04:52. When the day shift arrived at six, the guard booth was locked from the inside and empty. His radio has not been found.
+A colleague said Mr Sakamoto ""never left that booth before five. Not once in ten years.""","地下駐車場の警備員、行方不明
+地下駐車場の夜間警備員が、九日未明から行方不明になっている。坂本勇さん（61）が最後に本社と無線で話したのは午前4時52分。六時に日勤が着くと、詰所は内側から施錠され、中は無人だった。無線機は見つかっていない。
+同僚は「坂本さんは五時前に詰所を出たことがない。十年間、一度も」と話した。",needs_native_review
+booth_lore_notice_t,Notice by the lift,エレベーター横のお知らせ,needs_native_review
+booth_lore_notice_b,"NOTICE TO ALL NIGHT STAFF
+From 1 April 2020 the head office radio desk (""Base"") is closed.
+Night guards report by the booth telephone only.
+All radio sets are to be handed in.
+- Facilities Management","夜間職員各位
+2020年4月1日をもって、本社無線室（「本部」）を閉鎖します。
+夜間警備員の報告は詰所の電話のみとします。
+無線機はすべて返却してください。
+――施設管理課",needs_native_review
+booth_lore_slip_t,"Discharge slip, clipped to the wheelchair",車椅子に挟まれた退院伝票,needs_native_review
+booth_lore_slip_b,"DISCHARGE SLIP
+Ward 3. Discharged: 8 Dec, 23:40.
+Collected by: son (will meet her at the car park, level B2).
+Belongings: coat, slippers, handbag.
+
+(Faded pencil, on the back:) Tell the guard I'm waiting. Tell him I'm cold.","退院伝票
+三病棟。退院：12月8日　23時40分。
+お迎え：息子（B2駐車場で待ち合わせ）。
+所持品：コート、スリッパ、ハンドバッグ。
+
+（裏に、薄れた鉛筆で）警備員さんに、待ってるって伝えて。寒いって伝えて。",needs_native_review
+booth_lore_lastcall_t,"Cassette: ""B2 radio, 9 Dec 2019""",カセット：「B2無線　2019年12月9日」,needs_native_review
+booth_lore_lastcall_b,"(static)
+BASE: ...B2, report.
+SAKAMOTO: Sakamoto. She's at the glass. Lamp's off. I'm not moving.
+BASE: Understood. Under an hour to five.
+SAKAMOTO: Base... someone just asked me to open the door. In your voice.
+BASE: Nobody here asked you anything, Sakamoto.
+SAKAMOTO: Then I'll stay. I'll stay till five. And after. Somebody has to warn the next one.
+(04:52. The rest of the tape is static, and slow knocking.)","（雑音）
+本部：……B2、報告を。
+坂本：坂本です。ガラスのところにいます。灯りは消した。動いてません。
+本部：了解。五時まであと一時間弱。
+坂本：本部……今、扉を開けろと言われました。あなたの声で。
+本部：こっちは誰も何も言っていないぞ、坂本。
+坂本：じゃあ残ります。五時まで。その後も。次の人に、誰かが教えないと。
+（4時52分。テープの残りは雑音と、ゆっくりしたノックの音だけ。）",needs_native_review
+booth_lore_memo_t,"Voice memo on Okabe's phone, 03:31",岡部の携帯のボイスメモ　3時31分,needs_native_review
+booth_lore_memo_b,"(breathing, footsteps on concrete)
+OKABE: ...Note to self. I'm out by the lift. The power's gone. She's behind the pillars, I can hear her.
+If I get back to the booth, fine. If something comes back to the booth and it isn't me...
+(a long pause)
+Don't open the door for me. Not even for me.
+(the memo ends)","（息づかい、コンクリートの上の足音）
+岡部：……自分へのメモ。エレベーターの横にいる。停電した。柱の陰にあれがいる。音が聞こえる。
+詰所に戻れたら、それでいい。もし何かが詰所に戻ってきて、それが俺じゃなかったら……
+（長い沈黙）
+俺のためにも扉を開けるな。俺でも、だ。
+（メモはここで終わる）",needs_native_review
+booth_lore_call_t,"The booth telephone, 04:05",詰所の電話　4時05分,needs_native_review
+booth_lore_call_b,"(A tired woman's voice. An office, far away.)
+""Head office night line. We've had an alarm from the B2 booth. ...Hello? Who is this?
+...Okabe? We don't have an Okabe. That booth's been shut since the guard went missing.
+No. There's no radio desk. There hasn't been a Base for six years.
+Whoever's been talking to you on that radio, it isn't us.
+...Are you still there? Stay on the line. And don't open the...""
+(The line goes dead.)","（疲れた女性の声。遠くにオフィスの音。）
+「本社夜間窓口です。B2詰所から警報が入っています。……もしもし？どなたですか？
+……岡部さん？岡部という者はおりません。その詰所は、警備員が行方不明になってからずっと閉鎖されています。
+いいえ。無線室はありません。『本部』はもう六年前からありません。
+無線であなたと話している人がいるなら、それはこちらではありません。
+……まだそこにいますか？切らないで。それと、扉は絶対に……」
+（回線が切れる。）",needs_native_review

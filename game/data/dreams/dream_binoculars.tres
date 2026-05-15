@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LPDream" format=3]
+
+[ext_resource type="PackedScene" path="res://game/assets/polyhaven/binoculars/binoculars.gltf" id="1_yfp2a"]
+[ext_resource type="Script" path="res://game/scripts/lp_dream.gd" id="2_50gd2"]
+
+[resource]
+script = ExtResource("2_50gd2")
+id = &"binoculars"
+name_key = &"dream_binoculars_name"
+tag_key = &"dream_binoculars_tag"
+take_key = &"dream_binoculars_take"
+intro_key = &"dream_binoculars_intro"
+outro_key = &"dream_binoculars_outro"
+model = ExtResource("1_yfp2a")
+model_size = 0.18
+model_yaw_deg = 160.0
+scene = "res://game/levels/dreams/binoculars.tscn"
+first_night = 2

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LPDream" format=3]
+
+[ext_resource type="PackedScene" path="res://game/assets/polyhaven/portable_cassette_player/portable_cassette_player.gltf" id="1_18gut"]
+[ext_resource type="Script" path="res://game/scripts/lp_dream.gd" id="2_afaqd"]
+
+[resource]
+script = ExtResource("2_afaqd")
+id = &"cassette"
+name_key = &"dream_cassette_name"
+tag_key = &"dream_cassette_tag"
+take_key = &"dream_cassette_take"
+intro_key = &"dream_cassette_intro"
+outro_key = &"dream_cassette_outro"
+model = ExtResource("1_18gut")
+model_size = 0.16
+model_yaw_deg = 190.0
+scene = "res://game/levels/dreams/cassette.tscn"
+first_night = 2
