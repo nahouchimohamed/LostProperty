@@ -13,6 +13,7 @@ const KEYS: Dictionary = {
 	&"phone_light": [KEY_F],
 	&"camcorder": [KEY_C],
 	&"camcorder_reload": [KEY_R],
+	&"sprint": [KEY_SHIFT],
 	&"open_note": [KEY_TAB],
 	&"pause": [KEY_ESCAPE],
 }
@@ -29,6 +30,7 @@ const PAD_BUTTONS: Dictionary = {
 	&"phone_light": [JOY_BUTTON_Y],
 	&"camcorder": [JOY_BUTTON_LEFT_SHOULDER],
 	&"camcorder_reload": [JOY_BUTTON_X],
+	&"sprint": [JOY_BUTTON_LEFT_STICK],
 	&"open_note": [JOY_BUTTON_BACK],
 	&"pause": [JOY_BUTTON_START],
 }

@@ -6,6 +6,8 @@ extends CanvasLayer
 
 signal feed_shown(index: int)
 signal closed
+## The "act" key (F or Space) was pressed while a feed is on screen (a dream lights the camera's area).
+signal acted(index: int)
 
 @export var ui_font: Font
 ## Label keys shown in the corner for each feed ("CAM 1  入口").
@@ -20,6 +22,7 @@ var _rec: Label
 var _time: Label
 var _hint: Label
 var _noise: ColorRect
+var _status: Label
 
 
 func _ready() -> void:
@@ -59,6 +62,7 @@ void fragment() {
 	_rec.add_theme_color_override(&"font_color", Color(0.9, 0.15, 0.12))
 	_time = _text(bg, Vector2(1500, 36), 34)
 	_hint = _text(bg, Vector2(48, 990), 24)
+	_status = _text(bg, Vector2(48, 130), 26)
 	bg.gui_input.connect(_on_click)
 	bg.visible = false
 	set_meta(&"bg", bg)
@@ -112,6 +116,22 @@ func show_feed(i: int) -> void:
 	feed_shown.emit(index)
 
 
+## A line under REC (e.g. "LIGHT READY"), in `color`; empty hides it.
+func set_status(text: String, color: Color = Color(0.85, 0.95, 0.85)) -> void:
+	_status.text = text
+	_status.add_theme_color_override(&"font_color", color)
+
+
+## Replace the hint line at the bottom (open() sets the default one).
+func set_hint(text: String) -> void:
+	_hint.text = text
+
+
+## How hard the static is (0.12 is the resting level).
+func set_static(strength: float) -> void:
+	(_noise.material as ShaderMaterial).set_shader_parameter(&"strength", strength)
+
+
 ## A burst of heavy static (a cut, a scare).
 func burst(seconds: float = 0.4) -> void:
 	var m := _noise.material as ShaderMaterial
@@ -140,6 +160,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
 		get_viewport().set_input_as_handled()
 		show_feed(index - 1)
+	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in [KEY_F, KEY_SPACE]:
+		get_viewport().set_input_as_handled()
+		acted.emit(index)
 
 
 func _on_click(event: InputEvent) -> void:

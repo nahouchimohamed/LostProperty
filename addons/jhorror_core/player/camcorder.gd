@@ -72,6 +72,10 @@ var _spare_label: Label
 var _note: Label
 var _note_time: float = 0.0
 var _wobble_t: float = 0.0
+# a shot being lined up (JHFilmTarget): 0..1 progress and its label, shown for this frame only
+var _focus: float = -1.0
+var _focus_text: String = ""
+var _focus_age: int = 0
 
 
 func _ready() -> void:
@@ -95,6 +99,14 @@ func _ready() -> void:
 		_ir.light_cull_mask = 0xFFFFF
 		_ir.visible = false
 		player.camera.add_child(_ir)
+
+
+## Show a shot being lined up in the viewfinder this frame: brackets that close in round the centre and fill
+## as `progress` goes from 0 to 1, with `text` under them. Call it every frame while it applies.
+func show_focus(progress: float, text: String = "") -> void:
+	_focus = clampf(progress, 0.0, 1.0)
+	_focus_text = text
+	_focus_age = 0
 
 
 func can_raise() -> bool:
@@ -262,6 +274,9 @@ func _process(delta: float) -> void:
 	var sm := _screen.material as ShaderMaterial
 	sm.set_shader_parameter(&"glitch", maxf(_glitch, 0.9 if _reloading else 0.0))
 	sm.set_shader_parameter(&"boot", _boot)
+	_focus_age += 1
+	if _focus_age > 2:
+		_focus = -1.0
 	_frame.queue_redraw()
 
 
@@ -386,6 +401,24 @@ func _draw_frame() -> void:
 	var ctr := sz * 0.5
 	_frame.draw_line(ctr - Vector2(14, 0), ctr + Vector2(14, 0), Color(c, 0.5), 2.0)
 	_frame.draw_line(ctr - Vector2(0, 14), ctr + Vector2(0, 14), Color(c, 0.5), 2.0)
+	# a shot being lined up: brackets closing in on the centre, a bar filling under them
+	if _focus >= 0.0:
+		var fc := Color(1.0, 0.82, 0.3, 0.95) if _focus < 1.0 else Color(0.45, 1.0, 0.5, 0.95)
+		var half := lerpf(sz.y * 0.2, sz.y * 0.11, _focus)
+		var a2 := half * 0.35
+		for cx: float in [-1.0, 1.0]:
+			for cy: float in [-1.0, 1.0]:
+				var q := ctr + Vector2(cx * half, cy * half)
+				_frame.draw_line(q, q - Vector2(cx * a2, 0), fc, 3.0)
+				_frame.draw_line(q, q - Vector2(0, cy * a2), fc, 3.0)
+		var bw2 := half * 2.0
+		var by := ctr.y + half + 16
+		_frame.draw_rect(Rect2(Vector2(ctr.x - half, by), Vector2(bw2, 6)), Color(fc, 0.35))
+		_frame.draw_rect(Rect2(Vector2(ctr.x - half, by), Vector2(bw2 * _focus, 6)), fc)
+		if _focus_text != "":
+			var ff := _rec.get_theme_font(&"font")
+			var tw := ff.get_string_size(_focus_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+			_frame.draw_string(ff, Vector2(ctr.x - tw * 0.5, by + 30), _focus_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, fc)
 	# the red recording dot next to REC
 	if _rec.visible:
 		_frame.draw_circle(_rec.position + Vector2(-18, _rec.size.y * 0.5), 9.0, Color(1.0, 0.2, 0.18))

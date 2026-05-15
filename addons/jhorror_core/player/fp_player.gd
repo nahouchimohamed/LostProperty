@@ -8,6 +8,11 @@ extends CharacterBody3D
 @export var walk_speed: float = 1.45
 @export var acceleration: float = 9.0
 @export var deceleration: float = 12.0
+## Running (the "sprint" action, Shift): 0 = this level does not allow it. Running uses up breath
+## (`stamina_seconds` of it), which comes back while walking or standing.
+@export var sprint_speed: float = 0.0
+@export var stamina_seconds: float = 4.0
+@export var stamina_recover: float = 0.5
 
 @export_group("Look")
 @export var mouse_sensitivity: float = 0.0022
@@ -43,6 +48,9 @@ var _bob_phase: float = 0.0
 var _head_base_y: float = 0.0
 var _gravity: float = 9.8
 var _sfx: AudioStreamPlayer
+## 0..1: how much breath is left for running.
+var stamina: float = 1.0
+var _sprinting: bool = false
 
 
 func _ready() -> void:
@@ -139,7 +147,15 @@ func _physics_process(delta: float) -> void:
 		return
 	var wish := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y))
 	wish.y = 0.0
-	wish = wish.normalized() * walk_speed * minf(input_dir.length(), 1.0)
+	var speed := walk_speed
+	_sprinting = false
+	if sprint_speed > 0.0 and controls_enabled and input_dir.y < -0.3 and Input.is_action_pressed(&"sprint") and stamina > 0.0:
+		_sprinting = true
+		speed = sprint_speed
+		stamina = maxf(stamina - delta / maxf(stamina_seconds, 0.1), 0.0)
+	elif not Input.is_action_pressed(&"sprint") or input_dir == Vector2.ZERO:
+		stamina = minf(stamina + delta * stamina_recover / maxf(stamina_seconds, 0.1) * 2.0, 1.0)
+	wish = wish.normalized() * speed * minf(input_dir.length(), 1.0)
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var rate := acceleration if wish.length() > 0.01 else deceleration
 	horizontal = horizontal.move_toward(wish, rate * delta)
@@ -151,6 +167,19 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	move_and_slide()
 	_update_head_bob(delta, horizontal.length())
+
+
+## How much noise Haru is making right now, for things that listen: 0 standing still, about 0.45 walking,
+## 1 running.
+func noise_level() -> float:
+	var v := Vector2(velocity.x, velocity.z).length()
+	if v < 0.15:
+		return 0.0
+	return 1.0 if _sprinting else 0.45
+
+
+func is_sprinting() -> bool:
+	return _sprinting
 
 
 func _update_head_bob(delta: float, speed: float) -> void:
