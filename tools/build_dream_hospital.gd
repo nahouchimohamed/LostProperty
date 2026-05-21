@@ -1,9 +1,12 @@
 extends "res://tools/build_night_walk.gd"
-## Builds the dream "The tape" (game/levels/dreams/hospital.tscn): the last night of the urban explorer whose
-## camcorder Haru took home. An abandoned hospital, pitch dark; the explorer films three shots for a video
-## (the reception, Room 4, the ward) while the thing in the doctor's coat walks the corridors; then out
-## through the back door. Room shell (walls, floor, ceiling) from sourced textures; every prop is a sourced
-## model (Poly Haven CC0, Sketchfab metal locker, vinrax scientist as the doctor).
+## Builds the dream "The tape" (game/levels/dreams/hospital.tscn): the last night of Sora Ishida, the urban
+## explorer whose camcorder Haru took home. Shirasagi Hospital, closed in 1999, pitch dark. Sora films the
+## reception, Room 4 and the ward while the thing in the doctor's coat (Dr. Kagami) walks the corridors; the
+## back door is chained, and his friend Kenji, who had the bolt cutters, has gone down to a basement that is on
+## no plan. The prayer room's wall (only on tape), the director's clock, the B1 stairs, a dead basement with a
+## morgue, a boiler room and an operating theatre, the lift that brings the doctor down, Kenji's bag, and the
+## run back up through the fire door. Room shell (walls, floor, ceiling, stairs, trim) from sourced textures;
+## every prop is a sourced model (Poly Haven CC0, Sketchfab, Poly Pizza, vinrax and Katcho figures).
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_hospital.gd
 
 const OUT_H := "res://game/levels/dreams/hospital.tscn"
@@ -11,11 +14,22 @@ const DIR_H := "res://game/levels/dreams/hospital/"
 const DATA_H := "res://game/data/dreams/hospital/"
 const H := 2.9  # ceiling height
 const T := 0.2  # wall thickness
+const TP_BY := -3.2  # basement floor
+const TP_BH := 2.6  # basement ceiling height
+const TP_DOOR_M := "res://game/assets/sketchfab/house_entrance_door/scene.gltf"
+const TP_LEAF := "Object_12|Object_7|Object_14|Object_16"  # the door model's leaf and handles, without its frame
+const TP_VOC := "res://game/assets/itch/threshold/VOC/"
+const TP_OBJ_S := "res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/"
+const TP_INK := Color(0.42, 0.05, 0.04)
 
 var hm: Dictionary = {}  # materials
 var props: Node3D
 var hunt_points: Node3D
 var cps: Node3D
+var tp_below_points: Node3D
+var tp_scares: Node3D
+var tp_doors: Node3D
+var tp_lore: Dictionary = {}  # JHLoreReader entries
 
 
 func _build() -> void:
@@ -31,8 +45,12 @@ func _build() -> void:
 	it_root = node3d(lvl, "Interactables")
 	props = node3d(lvl, "Props")
 	hunt_points = node3d(lvl, "HuntPoints")
+	tp_below_points = node3d(lvl, "HuntPointsBelow")
 	cps = node3d(lvl, "Checkpoints")
+	tp_scares = node3d(lvl, "Scares")
+	tp_doors = node3d(lvl, "Doors")
 	_hmats()
+	tp_tape_mats()
 	_shell()
 	_lobby()
 	_rooms()
@@ -40,12 +58,23 @@ func _build() -> void:
 	_ward_and_records()
 	_back_corridor_exit()
 	_lockers()
+	tp_tape_central()
+	tp_tape_stairs()
+	tp_tape_basement()
+	tp_tape_doorways()
+	tp_tape_writings()
+	tp_tape_scare_props()
 	_lights_env()
+	tp_tape_lights()
 	_sounds_h()
 	_waypoints()
+	tp_tape_waypoints_below()
 	var doctor := _doctor()
+	var below := tp_make_doctor("DoctorBelow", Vector3(7.9, TP_BY, -30.2), -90.0, tp_below_points)
 	_zones_h()
+	tp_tape_zones()
 	_systems_h(doctor)
+	tp_tape_systems(doctor, below)
 
 	get_root().remove_child(lvl)
 	for e: Array in pending:
@@ -80,6 +109,20 @@ func _hmats() -> void:
 	mats["paper"] = flat2("m_h_paper", Color(0.82, 0.8, 0.72), 0.95)
 
 
+## The new wing's and the basement's finishes.
+func tp_tape_mats() -> void:
+	hm["stair"] = bloody_mat("m_h_stair_wall", PH + "concrete_wall_006/", "concrete_wall_006", 0.45, Color(0.6, 0.6, 0.56), TP_BY, 0.45)
+	hm["base_wall"] = bloody_mat("m_h_base_wall", PH + "concrete_wall_006/", "concrete_wall_006", 0.45, Color(0.5, 0.5, 0.47), TP_BY, 0.7)
+	hm["morgue"] = bloody_mat("m_h_morgue_wall", PH + "dirty_tiles/", "dirty_tiles", 0.6, Color(0.58, 0.64, 0.62), TP_BY, 0.6)
+	hm["theatre"] = bloody_mat("m_h_theatre_wall", PH + "long_white_tiles/", "long_white_tiles", 0.5, Color(0.6, 0.66, 0.64), TP_BY, 0.95)
+	hm["base_floor"] = pbr2("m_h_base_floor", PH + "concrete_floor_worn_001/", "concrete_floor_worn_001", 0.4, Color(0.5, 0.5, 0.48))
+	hm["base_ceiling"] = pbr2("m_h_base_ceiling", PH + "concrete_wall_006/", "concrete_wall_006", 0.4, Color(0.3, 0.3, 0.3))
+	hm["wood_floor"] = pbr2("m_h_wood_floor", PH + "old_wood_floor/", "old_wood_floor", 0.5, Color(0.5, 0.46, 0.42))
+	hm["lino"] = pbr2("m_h_lino", PH + "old_linoleum_flooring_01/", "old_linoleum_flooring_01", 0.5, Color(0.6, 0.62, 0.58))
+	hm["lift"] = pbr2("m_h_lift", PH + "rusty_metal_02/", "rusty_metal_02", 0.6, Color(0.62, 0.62, 0.6))
+	hm["debris"] = pbr2("m_h_debris", PH + "ceiling_interior/", "ceiling_interior", 0.9, Color(0.42, 0.43, 0.41))
+
+
 ## A wall from (x0, z0) to (x1, z1) (one of them equal), centred on that line, floor to ceiling, with a dark
 ## skirting strip along its foot on both sides.
 func hwall(nm: String, x0: float, z0: float, x1: float, z1: float, m: Material = null) -> void:
@@ -93,13 +136,51 @@ func hwall(nm: String, x0: float, z0: float, x1: float, z1: float, m: Material =
 		slab(p, nm + "Skirt", Vector3(x0 - T * 0.5 - 0.012, 0, minf(z0, z1) + 0.01), Vector3(x0 + T * 0.5 + 0.012, 0.12, maxf(z0, z1) - 0.01), hm["trim"], false)
 
 
+## A basement wall (the same as hwall, from the basement floor to its ceiling).
+func tp_bwall(nm: String, x0: float, z0: float, x1: float, z1: float, m: Material = null) -> void:
+	var mat: Material = m if m != null else hm["base_wall"]
+	var p := lvl.get_node("Shell") as Node3D
+	if is_equal_approx(z0, z1):
+		slab(p, nm, Vector3(minf(x0, x1), TP_BY, z0 - T * 0.5), Vector3(maxf(x0, x1), TP_BY + TP_BH, z0 + T * 0.5), mat)
+	else:
+		slab(p, nm, Vector3(x0 - T * 0.5, TP_BY, minf(z0, z1)), Vector3(x0 + T * 0.5, TP_BY + TP_BH, maxf(z0, z1)), mat)
+
+
+## The wall over a doorway gap (from `top` up to the ceiling) and a plain frame round the opening.
+func tp_lintel(nm: String, x0: float, z0: float, x1: float, z1: float, base: float = 0.0, ceil_h: float = H, top: float = 2.2, m: Material = null) -> void:
+	var mat: Material = m if m != null else (hm["wall"] if base >= 0.0 else hm["base_wall"])
+	var p := lvl.get_node("Shell") as Node3D
+	var d := T * 0.5 + 0.016
+	var w := 0.05
+	if is_equal_approx(z0, z1):
+		var a := minf(x0, x1)
+		var b := maxf(x0, x1)
+		slab(p, nm, Vector3(a, base + top, z0 - T * 0.5), Vector3(b, base + ceil_h, z0 + T * 0.5), mat)
+		slab(p, nm + "JambA", Vector3(a, base, z0 - d), Vector3(a + w, base + top, z0 + d), hm["trim"], false)
+		slab(p, nm + "JambB", Vector3(b - w, base, z0 - d), Vector3(b, base + top, z0 + d), hm["trim"], false)
+		slab(p, nm + "Head", Vector3(a + w, base + top - w, z0 - d), Vector3(b - w, base + top, z0 + d), hm["trim"], false)
+	else:
+		var a := minf(z0, z1)
+		var b := maxf(z0, z1)
+		slab(p, nm, Vector3(x0 - T * 0.5, base + top, a), Vector3(x0 + T * 0.5, base + ceil_h, b), mat)
+		slab(p, nm + "JambA", Vector3(x0 - d, base, a), Vector3(x0 + d, base + top, a + w), hm["trim"], false)
+		slab(p, nm + "JambB", Vector3(x0 - d, base, b - w), Vector3(x0 + d, base + top, b), hm["trim"], false)
+		slab(p, nm + "Head", Vector3(x0 - d, base + top - w, a + w), Vector3(x0 + d, base + top, b - w), hm["trim"], false)
+
+
 # Plan (metres; x east, z south; the explorer comes in at the south):
 #   lobby x -6..6, z 0..9 | corridor A x -15..18, z -3..0 | rooms 1-4 and the nurse station north of it
 #   (z -8.5..-3) | corridor B x 15..18, z -29..-3 | ward x 7..15, z -18..-10 | records x 7..15, z -26..-20
-#   | back corridor C x -6..18, z -29..-26, the back door at its west end.
+#   | back corridor C x -15..18, z -29..-26, the back door at its west end | corridor D x -15..15, z -20..-18
+#   (collapsed at x -1..1) with the director's office, the prayer room and the B1 stairwell north of it and the
+#   treatment room, the day room and the store room south of it | basement (y -3.2) under the north-west.
 func _shell() -> void:
 	var s := node3d(lvl, "Shell")
-	slab(s, "Floor", Vector3(-15.2, -0.1, -29.2), Vector3(18.2, 0.0, 9.2), hm["floor"])
+	# the floor, with the stairwell's hole (x -14.9..-12.9, z -25.9..-21) left open
+	slab(s, "Floor", Vector3(-15.2, -0.1, -21.0), Vector3(18.2, 0.0, 9.2), hm["floor"])
+	slab(s, "FloorN", Vector3(-12.9, -0.1, -29.2), Vector3(18.2, 0.0, -21.0), hm["floor"])
+	slab(s, "FloorNW", Vector3(-15.2, -0.1, -29.2), Vector3(-14.9, 0.0, -21.0), hm["floor"])
+	slab(s, "FloorNN", Vector3(-14.9, -0.1, -29.2), Vector3(-12.9, 0.0, -25.9), hm["floor"])
 	slab(s, "Ceiling", Vector3(-15.2, H, -29.2), Vector3(18.2, H + 0.15, 9.2), hm["ceiling"], false)
 	# lobby
 	hwall("LobbyS", -6, 9, 6, 9)
@@ -117,9 +198,10 @@ func _shell() -> void:
 	hwall("RoomsBack", -15, -8.5, 15, -8.5)
 	for x: float in [-10.1, -5.0, 5.0, 10.1]:
 		hwall("RoomDiv_%d" % int(x * 10), x, -8.5, x, -3)
-	# corridor B (doors to the ward and to records in its west wall)
+	# corridor B (tp_doors to the ward, corridor D and records in its west wall)
 	hwall("CorrBW1", 15, -11.5, 15, -3)
-	hwall("CorrBW2", 15, -22.5, 15, -13)
+	hwall("CorrBW2", 15, -18, 15, -13)
+	hwall("CorrBW2b", 15, -22.5, 15, -20)
 	hwall("CorrBW3", 15, -26, 15, -24)
 	hwall("CorrBE", 18, -29, 18, 0)
 	# ward
@@ -129,17 +211,19 @@ func _shell() -> void:
 	# records
 	hwall("RecN", 7, -20, 15, -20)
 	hwall("RecW", 7, -26, 7, -20)
-	# back corridor C
-	hwall("CorrCS", -6, -26, 15, -26)
-	hwall("CorrCN", -6, -29, 18, -29)
-	hwall("CorrCW", -6, -29, -6, -26)
+	# back corridor C: a fire door into the stairwell and a door into the director's office in its south wall
+	hwall("CorrCS1", -15, -26, -10.5, -26)
+	hwall("CorrCS2", -9.5, -26, 3.4, -26)
+	hwall("CorrCS3", 4.6, -26, 15, -26)
+	hwall("CorrCN", -15, -29, 18, -29)
+	hwall("CorrCW", -15, -29, -15, -26)
 
 
 func _lobby() -> void:
 	var p := node3d(props, "Lobby")
-	# the way in: the front doors, chained shut behind the explorer
-	against(p, SF + "house_entrance_door/scene.gltf", "FrontDoorL", Vector3(-0.55, 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false)
-	against(p, SF + "house_entrance_door/scene.gltf", "FrontDoorR", Vector3(0.55, 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false)
+	# the way in: the front tp_doors, chained shut behind the explorer
+	against(p, SF + "house_entrance_door/scene.gltf", "FrontDoorL", Vector3(-0.55, 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false, 90.0)
+	against(p, SF + "house_entrance_door/scene.gltf", "FrontDoorR", Vector3(0.55, 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false, 90.0)
 	# reception desk, a shelf of files behind it, papers left on it
 	var desk := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Reception", Vector3(-3.4, 0, 2.6), 0.76, 180.0, 1)
 	var top := aabb_of(desk).end.y
@@ -160,6 +244,9 @@ func _lobby() -> void:
 	standing(p, PH + "WetFloorSign_01/WetFloorSign_01.gltf", "WetSign", Vector3(-0.6, 0, 0.9), 0.6, 20.0, 1)
 	standing(p, PH + "potted_plant_02/potted_plant_02.gltf", "DeadPlant", Vector3(5.4, 0, 8.4), 1.0, 0.0, 1)
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(-5.5, 0, 8.4), 0.65, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+	# the closure notice by the reception, and Kenji's copy of the shot list on the east wall
+	tp_wall_lore(p, "closure", Vector3(-6 + T * 0.5, 1.45, 3.9), 90.0, Vector2(0.3, 0.4), -2.0)
+	tp_wall_lore(p, "shotlist", Vector3(6 - T * 0.5, 1.4, 2.2), -90.0, Vector2(0.22, 0.3), 5.0)
 	# the first shot: the reception, as it was left
 	_film(p, "reception", Vector3(-3.4, 1.05, 2.6), &"film_tape_reception", &"tape_filmed_reception", 7.0)
 	_marker(markers, "Start", Vector3(0, 0, 7.6), 180.0)
@@ -195,7 +282,7 @@ func _rooms() -> void:
 
 func _nurse_station() -> void:
 	var p := node3d(props, "NurseStation")
-	standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Counter1", Vector3(-1.2, 0, -3.9), 0.76, 0.0, 1)
+	var c1 := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Counter1", Vector3(-1.2, 0, -3.9), 0.76, 0.0, 1)
 	standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Counter2", Vector3(1.2, 0, -3.9), 0.76, 0.0, 1)
 	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(-2.5, 0, -8.5 + T * 0.5), Vector3(0, 0, 1), 1.8, 1)
 	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(2.6, 0, -8.5 + T * 0.5), Vector3(0, 0, 1), 0.8, 1)
@@ -205,6 +292,16 @@ func _nurse_station() -> void:
 	standing(p, PH + "metal_stool_01/metal_stool_01.gltf", "Stool", Vector3(-0.6, 0, -5.0), 0.55, 0.0, 1)
 	_battery(p, "Battery0", Vector3(-2.5, 0.92, -8.05))
 	_marker(cps, "Nurse", Vector3(0, 0, -1.5), 90.0)
+	# the night nurse's log on the counter
+	var top := aabb_of(c1).end.y
+	fit(p, PH + "clipboard/clipboard.gltf", "NightLog", Vector3(-1.7, top, -3.95), 0.32, 15.0)
+	tp_lore_use(Vector3(-1.7, top + 0.05, -3.95), Vector3(0.4, 0.15, 0.4), "nurselog", false)
+	# the wall phone behind the counter (it rings once the reception is filmed)
+	against(p, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "WallPhone", Vector3(0.8, 1.15, -8.5 + T * 0.5), Vector3(0, 0, 1), 0.5, 1, "", false)
+	var u := use_body(it_root, "WallPhoneUse", Vector3(0.8, 1.4, -8.25), Vector3(0.45, 0.6, 0.3))
+	interact(u, "Answer", {"prompt_key": &"tape_prompt_answer", "require_flags": PackedStringArray(["tape_phone_ringing"]),
+		"clear_flags": PackedStringArray(["tape_phone_ringing"]), "emit_event": &"tape_phone_answer"})
+	_marker(markers, "Shot_Nurse", Vector3(0, 0, -1.2), 0.0)
 
 
 func _ward_and_records() -> void:
@@ -217,27 +314,39 @@ func _ward_and_records() -> void:
 	standing(p, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", Vector3(8.0, 0, -14.0), 0.95, -60.0, 1)
 	_battery(p, "Battery1", Vector3(13.6, 1.05, -14.6))
 	_film(p, "ward", Vector3(10.8, 1.0, -14.0), &"film_tape_ward", &"tape_filmed_ward", 9.0)
+	# Kenji's recorder, left on the floor between the beds to catch voices
+	tp_recorder(p, "EVPRecorder", Vector3(9.7, 0.0, -15.6), 70.0, "evp")
 	var r := node3d(props, "Records")
 	for i in 3:
 		standing(r, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "RecShelf%d" % i, Vector3(8.6 + i * 2.0, 0, -24.6), 1.9, 0.0, 1)
 		fit(r, PH + "cardboard_box_01/cardboard_box_01.gltf", "RecBox%d" % i, Vector3(9.2 + i * 2.0, 0, -21.0), 0.42, 25.0 * i)
 	standing(r, PH + "metal_office_desk/metal_office_desk.gltf", "RecDesk", Vector3(13.2, 0, -21.4), 0.76, 90.0, 1)
 	fit(r, PH + "binder_notebook/binder_notebook.gltf", "File", Vector3(13.1, 0.76, -21.4), 0.3, 10.0)
-	var fu := use_body(it_root, "PatientFileUse", Vector3(13.1, 0.85, -21.4), Vector3(0.45, 0.2, 0.4))
-	interact(fu, "Read", {"prompt_key": &"prompt_read_file", "thought_key": &"thought_tape_file", "thought_seconds": 5.0,
-		"use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	# Room 4's file (a lore page)
+	tp_lore_use(Vector3(13.1, 0.85, -21.4), Vector3(0.45, 0.2, 0.4), "file", false, &"prompt_read_file")
 	_marker(cps, "CorridorB", Vector3(16.5, 0, -6.0), 180.0)
 
 
 func _back_corridor_exit() -> void:
 	var p := node3d(props, "Back")
-	# the back door at the west end, a green exit glow over it
-	against(p, SF + "house_entrance_door/scene.gltf", "BackDoor", Vector3(-6 + T * 0.5, 0, -27.5), Vector3(1, 0, 0), 2.1, 1, "", false)
-	omni2(p, "ExitGlow", Vector3(-5.6, 2.5, -27.5), Color(0.3, 1.0, 0.45), 0.5, 3.0)
+	# the back door at the west end, a green exit glow over it; chained from outside
+	against(p, SF + "house_entrance_door/scene.gltf", "BackDoor", Vector3(-15 + T * 0.5, 0, -27.5), Vector3(1, 0, 0), 2.1, 1, "", false, 90.0)
+	omni2(p, "ExitGlow", Vector3(-14.6, 2.5, -27.5), Color(0.3, 1.0, 0.45), 0.5, 3.0, true)
+	var bd := use_body(it_root, "BackDoorUse", Vector3(-14.82, 1.05, -27.5), Vector3(0.2, 2.0, 0.95))
+	interact(bd, "Try", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_bag"]), "emit_event": &"tape_door_try",
+		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	interact(bd, "Cut", {"prompt_key": &"tape_prompt_cut", "require_flags": PackedStringArray(["tape_bag"]), "mode": 1, "hold_time": 3.0,
+		"emit_event": &"tape_cut", "hold_loop_sound": sfx(KN + "rpg_audio/Audio/metalPot2.ogg"), "use_sound": sfx(KN + "rpg_audio/Audio/metalClick.ogg")})
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(2.0, 0, -28.4), 0.65, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	for i in 2:
 		fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(6.0 + i * 0.6, 0, -28.5), 0.45, 30.0 * i)
+	# Kenji's recorder on a box by the door: the message he left for Sora
+	var kb := standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "KenjiBox", Vector3(-14.2, 0, -28.4), 0.5, 10.0, -1)
+	tp_recorder(p, "KenjiRecorder", Vector3(-14.2, aabb_of(kb).end.y, -28.4), -20.0, "kenji")
+	# the fire door's plate on the corridor side
+	note(p, "Note_b1_plate_c", Vector3(-11.0, 1.75, -26 - T * 0.5 - 0.002), 180.0, Vector2(0.26, 0.14), &"tape_plate_b1", 60, 0.0)
 	_marker(cps, "Records", Vector3(16.5, 0, -24.0), 180.0)
+	_marker(markers, "Shot_Back", Vector3(-12.0, 0, -27.5), -90.0)
 
 
 ## Lockers to hide in (JHHideSpot): along corridor A and B and the back corridor.
@@ -246,41 +355,457 @@ func _lockers() -> void:
 	var spots := [[Vector3(-9.0, 0, -T * 0.5), Vector3(0, 0, -1)], [Vector3(9.5, 0, -T * 0.5), Vector3(0, 0, -1)],
 		[Vector3(18 - T * 0.5, 0, -15.5), Vector3(-1, 0, 0)], [Vector3(3.0, 0, -29 + T * 0.5), Vector3(0, 0, 1)]]
 	for i in spots.size():
-		var at: Vector3 = spots[i][0]
-		var nrm: Vector3 = spots[i][1]
-		var hs := node3d(p, "HideLocker%d" % i)
-		var lk := against(hs, SF + "metal_locker/scene.gltf", "Locker", at, nrm, 1.9, 1)
-		var b := aabb_of(lk)
-		var yaw := rad_to_deg(atan2(nrm.x, nrm.z))
-		# inside: in the locker, looking out through its door; out: just in front of it
-		var inside := b.get_center()
-		inside.y = 0.05
-		_marker(hs, "Inside", inside, yaw)
-		_marker(hs, "Out", inside + nrm * 0.9, yaw)
-		var u := use_body(hs, "Use", b.get_center() + nrm * 0.05, b.size + Vector3(0.06, 0, 0.06))
-		interact(u, "Hide", {"prompt_key": &"prompt_hide_locker"})
-		scripted(hs, "res://addons/jhorror_core/interaction/hide_spot.gd", {"enter_sound": load(CREEPY + "closing wood door.wav"),
-			"exit_sound": load(CREEPY + "open door.wav")})
-		# the locker's own collision would trap the player inside: keep only its use box
-		var col := hs.get_node_or_null("Locker_Body")
-		if col != null:
-			col.free()
+		tp_hide_locker(p, "HideLocker%d" % i, spots[i][0], spots[i][1])
 
 
-func _film(p: Node3D, id: String, at: Vector3, label: StringName, flag: StringName, dist: float) -> void:
+## One locker to hide in (JHHideSpot) standing with its back to the wall at `at`, facing `nrm`.
+func tp_hide_locker(p: Node3D, nm: String, at: Vector3, nrm: Vector3) -> Node3D:
+	var hs := node3d(p, nm)
+	var lk := against(hs, SF + "metal_locker/scene.gltf", "Locker", at, nrm, 1.9, 1)
+	var b := aabb_of(lk)
+	var yaw := rad_to_deg(atan2(nrm.x, nrm.z))
+	# inside: in the locker, looking out through its door; out: just in front of it
+	var inside := b.get_center()
+	inside.y = at.y + 0.05
+	_marker(hs, "Inside", inside, yaw)
+	_marker(hs, "Out", inside + nrm * 0.9, yaw)
+	var u := use_body(hs, "Use", b.get_center() + nrm * 0.05, b.size + Vector3(0.06, 0, 0.06))
+	interact(u, "Hide", {"prompt_key": &"prompt_hide_locker"})
+	scripted(hs, "res://addons/jhorror_core/interaction/hide_spot.gd", {"enter_sound": load(CREEPY + "closing wood door.wav"),
+		"exit_sound": load(CREEPY + "open door.wav")})
+	# the locker's own collision would trap the player inside: keep only its use box
+	var col := hs.get_node_or_null("Locker_Body")
+	if col != null:
+		col.free()
+	return hs
+
+
+func _film(p: Node3D, id: String, at: Vector3, label: StringName, flag: StringName, dist: float) -> Node3D:
 	var f := Node3D.new()
 	f.position = at
-	add(p, scripted(f, "res://addons/jhorror_core/player/film_target.gd", {"id": StringName(id), "label_key": label, "set_flag": flag,
-		"max_distance": dist, "hold_seconds": 2.2, "done_sound": sfx(KN + "interface_sounds/Audio/confirmation_002.ogg")}), "Film_" + id)
+	return add(p, scripted(f, "res://addons/jhorror_core/player/film_target.gd", {"id": StringName(id), "label_key": label, "set_flag": flag,
+		"max_distance": dist, "hold_seconds": 2.2, "done_sound": sfx(KN + "interface_sounds/Audio/confirmation_002.ogg")}), "Film_" + id) as Node3D
 
 
 func _battery(p: Node3D, nm: String, at: Vector3) -> void:
 	var g := gate(p, nm, [], ["tape_" + nm.to_lower()])
-	# no battery model exists: a small old torch (Poly Haven) lies there, its batteries are what she takes
-	fit(g, PH + "vintage_flashlight/vintage_flashlight.gltf", "Model", at, 0.16, 70.0, -1, null, "", Vector3(0, 0, 90))
+	fit(g, "res://game/assets/polypizza/aa_batteries/aa_batteries.glb", "Model", at, 0.09, 30.0, -1)
 	var u := use_body(it_root, nm + "Use", at + Vector3(0, 0.05, 0), Vector3(0.3, 0.2, 0.3))
 	interact(u, "Take", {"prompt_key": &"prompt_take_battery", "forbid_flags": PackedStringArray(["tape_" + nm.to_lower()]),
 		"set_flags": PackedStringArray(["tape_" + nm.to_lower()]), "emit_event": &"tape_battery", "use_sound": sfx(KN + "interface_sounds/Audio/switch_003.ogg")})
+
+
+# ------------------------------------------------------------------------------------------------ lore
+
+## A tp_lore page pinned to a wall (paper with its Japanese title on it); reading it opens lore entry tape_<id>.
+func tp_wall_lore(p: Node3D, id: String, at: Vector3, yaw: float, size: Vector2, tilt: float) -> void:
+	note(p, "Note_lore_" + id, at, yaw, size, StringName("tape_paper_" + id), 64, tilt)
+	var nrm := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 1)
+	tp_lore_use(at + nrm * 0.06, Vector3(size.x + 0.1, size.y + 0.1, size.x + 0.1), id, false)
+
+
+## The use box that opens lore entry tape_<id> (a page, or a recording on a cassette player).
+func tp_lore_use(at: Vector3, size: Vector3, id: String, recording: bool, prompt: StringName = &"") -> void:
+	var u := use_body(it_root, "Lore_" + id, at, size)
+	var key := prompt if prompt != &"" else (&"tape_prompt_play" if recording else &"prompt_read")
+	interact(u, "Read", {"prompt_key": key, "emit_event": StringName("lore:tape_" + id),
+		"use_sound": sfx(KN + ("interface_sounds/Audio/switch_006.ogg" if recording else "rpg_audio/Audio/bookFlip2.ogg"))})
+	var e := {"title": StringName("tape_lore_%s_t" % id), "body": StringName("tape_lore_%s_b" % id), "recording": recording}
+	tp_lore["tape_" + id] = e
+
+
+## A cassette player lying at `at` with a recording on it (lore entry tape_<id>).
+func tp_recorder(p: Node3D, nm: String, at: Vector3, yaw: float, id: String) -> void:
+	fit(p, PH + "portable_cassette_player/portable_cassette_player.gltf", nm, at, 0.17, yaw, -1)
+	tp_lore_use(at + Vector3(0, 0.06, 0), Vector3(0.35, 0.2, 0.35), id, true)
+
+
+# ------------------------------------------------------------------------------------------------ the new wing
+
+## A door leaf (the entrance door model's leaf only) hung in a 1 m doorway centred on (cx, cz) whose wall runs
+## along x (`along_x`) or z; its hinge is at the low end of the gap. Returns the hinge node: turn it to open
+## (+yaw swings a door in an x wall towards -z). Solid while shut (its body turns with it).
+func tp_swing_door(nm: String, cx: float, cz: float, along_x: bool, base: float = 0.0) -> Node3D:
+	var hinge := Vector3(cx - 0.45, base, cz) if along_x else Vector3(cx, base, cz - 0.45)
+	var pv := node3d(tp_doors, nm, hinge, 0.0)
+	var leaf := _fit_parts(pv, TP_DOOR_M, "Leaf", Vector3(cx, base + 0.01, cz), 2.02, 90.0 if along_x else 0.0, 1, TP_LEAF)
+	var b := aabb_of(leaf)
+	box_body(pv, "LeafBody", b.get_center() - hinge, b.size, L_WALL)
+	return pv
+
+
+## Corridor D and the six rooms off it.
+func tp_tape_central() -> void:
+	# corridor D: north side (stairwell door, prayer room, office), south side (store room, day room, treatment)
+	for seg: Array in [[-15, -11.0], [-10.0, -3.6], [-2.4, 3.4], [4.6, 7]]:
+		hwall("CorrDN_%d" % int(seg[0] * 10), seg[0], -20, seg[1], -20)
+	for seg: Array in [[-15, -11.6], [-10.4, -5.6], [-4.4, 3.4], [4.6, 7]]:
+		hwall("CorrDS_%d" % int(seg[0] * 10), seg[0], -18, seg[1], -18)
+	hwall("WestWall", -15, -26, -15, -11)
+	hwall("OfficeW", 1, -26, 1, -20)
+	hwall("ChapelW", -7, -26, -7, -20)
+	hwall("SouthBack", -15, -11, 7, -11)
+	hwall("TreatW1", 1, -18, 1, -15)
+	hwall("TreatW2", 1, -14, 1, -11)
+	hwall("DayW", -7, -18, -7, -11)
+	# wooden floors in the office and the prayer room, linoleum in the day room (a hair over the tiles)
+	var s := lvl.get_node("Shell") as Node3D
+	slab(s, "OfficeFloor", Vector3(1.1, 0.0, -25.9), Vector3(6.9, 0.01, -20.1), hm["wood_floor"], false)
+	slab(s, "ChapelFloor", Vector3(-6.9, 0.0, -25.9), Vector3(0.9, 0.01, -20.1), hm["wood_floor"], false)
+	slab(s, "DayFloor", Vector3(-6.9, 0.0, -17.9), Vector3(0.9, 0.01, -11.1), hm["lino"], false)
+	tp_collapse()
+	tp_office()
+	tp_chapel()
+	tp_treatment()
+	tp_day_room()
+	tp_store_room()
+	# the stairwell: its door from corridor D (locked: the director's key) and the fire door to corridor C
+	var sw := node3d(props, "Stairwell")
+	note(sw, "Note_b1_plate", Vector3(-11.6, 1.75, -20 + T * 0.5 + 0.002), 0.0, Vector2(0.26, 0.14), &"tape_plate_b1", 60, 0.0)
+	var sd := tp_swing_door("StairDoor", -10.5, -20, true)
+	var su := use_body(it_root, "StairDoorUse", Vector3(-10.5, 1.05, -19.8), Vector3(0.95, 2.0, 0.25))
+	interact(su, "Locked", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_key"]), "thought_key": &"tape_thought_stair_locked",
+		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	interact(su, "Unlock", {"prompt_key": &"tape_prompt_unlock", "require_flags": PackedStringArray(["tape_key"]), "forbid_flags": PackedStringArray(["tape_stairs_open"]),
+		"set_flags": PackedStringArray(["tape_stairs_open"]), "emit_event": &"tape_stairs_open", "use_sound": load(CREEPY + "door key.wav")})
+	var fd := tp_swing_door("FireDoor", -10.0, -26, true)
+	var fu := use_body(it_root, "FireDoorUse", Vector3(-10.0, 1.05, -25.75), Vector3(0.95, 2.0, 0.2))
+	interact(fu, "Push", {"prompt_key": &"tape_prompt_push", "forbid_flags": PackedStringArray(["tape_firedoor_open"]),
+		"set_flags": PackedStringArray(["tape_firedoor_open"]), "emit_event": &"tape_firedoor"})
+	var fc := use_body(it_root, "FireDoorBack", Vector3(-10.0, 1.05, -26.25), Vector3(0.95, 2.0, 0.2))
+	interact(fc, "NoHandle", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_firedoor_open"]), "thought_key": &"tape_thought_no_handle"})
+	level_cfg["stair_door_path"] = NodePath("Doors/" + sd.name)
+	level_cfg["fire_door_path"] = NodePath("Doors/" + fd.name)
+	_marker(cps, "Stairwell", Vector3(-9.0, 0, -22.5), 90.0)
+	_marker(markers, "Shot_Stairwell", Vector3(-8.0, 0, -21.0), 120.0)
+	_marker(markers, "Shot_CorrD", Vector3(12.0, 0, -19.0), 90.0)
+
+
+## Corridor D has come down at x -1..1: ceiling panels on the floor, a light hanging by its wires; the way
+## round is through the treatment room and the day room.
+func tp_collapse() -> void:
+	var p := node3d(props, "Collapse")
+	box_body(p, "Block", Vector3(0, H * 0.5, -19.0), Vector3(2.0, H, 2.0), L_WALL)
+	tp_tilted(p, "Panel0", Vector3(-0.3, 0.55, -19.2), Vector3(2.1, 0.07, 1.1), Vector3(0, 12, 31), hm["debris"])
+	tp_tilted(p, "Panel1", Vector3(0.45, 0.85, -18.7), Vector3(1.8, 0.07, 1.0), Vector3(-14, -20, -38), hm["debris"])
+	tp_tilted(p, "Panel2", Vector3(0.0, 0.2, -19.5), Vector3(1.6, 0.07, 1.2), Vector3(6, 40, 8), hm["debris"])
+	tp_tilted(p, "Beam", Vector3(0.1, 1.5, -19.0), Vector3(2.3, 0.18, 0.22), Vector3(0, 70, 34), hm["trim"])
+	fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box0", Vector3(-0.85, 0, -18.45), 0.45, 25.0)
+	fit(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(0.8, 0, -19.6), 0.8, 60.0, 1, null, "", Vector3(70, 0, 20))
+	fit(p, PH + "mounted_fluorescent_lights/mounted_fluorescent_lights.gltf", "FallenTube", Vector3(-0.5, 1.15, -19.1), 1.2, 75.0, -1, null, "", Vector3(0, 0, 38))
+
+
+## A plain box of the room shell turned in space (fallen ceiling panels).
+func tp_tilted(p: Node3D, nm: String, at: Vector3, size: Vector3, rot: Vector3, m: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = m
+	mi.position = at
+	mi.rotation_degrees = rot
+	add(p, mi, nm)
+
+
+## The director's office (x 1..7, z -26..-20): his desk, the lamp still on, the long-case clock with the B1 key.
+func tp_office() -> void:
+	var p := node3d(props, "Office")
+	var desk := standing(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Desk", Vector3(5.7, 0.01, -23.2), 1.8, 90.0, -1)
+	var top := aabb_of(desk).end.y
+	standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair", Vector3(6.5, 0.01, -23.0), 0.95, -90.0, 1)
+	fit(p, PH + "desk_lamp_arm_01/desk_lamp_arm_01.gltf", "Lamp", Vector3(5.6, top, -22.5), 0.5, 200.0, 1)
+	fit(p, PH + "office_notepads/office_notepads.gltf", "Letter", Vector3(5.5, top, -23.5), 0.3, 80.0)
+	fit(p, PH + "vintage_stapler/vintage_stapler.gltf", "Stapler", Vector3(5.8, top, -24.1), 0.16, 30.0)
+	tp_lore_use(Vector3(5.5, top + 0.05, -23.5), Vector3(0.4, 0.15, 0.4), "director", false)
+	against(p, PH + "vintage_grandfather_clock_01/vintage_grandfather_clock_01.gltf", "Clock", Vector3(1 + T * 0.5, 0.01, -24.6), Vector3(1, 0, 0), 2.1, 1)
+	var cu := use_body(it_root, "ClockUse", Vector3(1.45, 1.1, -24.6), Vector3(0.5, 1.4, 0.7))
+	interact(cu, "Look", {"prompt_key": &"tape_prompt_clock", "forbid_flags": PackedStringArray(["tape_filmed_writing"]), "thought_key": &"tape_thought_clock"})
+	interact(cu, "Open", {"prompt_key": &"tape_prompt_clock_open", "require_flags": PackedStringArray(["tape_filmed_writing"]), "forbid_flags": PackedStringArray(["tape_key"]),
+		"set_flags": PackedStringArray(["tape_key"]), "emit_event": &"tape_key", "use_sound": sfx(KN + "rpg_audio/Audio/metalClick.ogg")})
+	against(p, PH + "vintage_cabinet_01/vintage_cabinet_01.gltf", "Cabinet", Vector3(1 + T * 0.5, 0.01, -21.3), Vector3(1, 0, 0), 1.1, 1)
+	against(p, PH + "wooden_bookshelf_worn/wooden_bookshelf_worn.gltf", "Books", Vector3(6.0, 0.01, -26 + T * 0.5), Vector3(0, 0, 1), 1.9, 1)
+	_battery(p, "Battery2", Vector3(1.55, 1.12, -21.3))
+	_marker(cps, "Office", Vector3(4.0, 0, -22.0), 0.0)
+	_marker(markers, "Shot_Office", Vector3(3.0, 0, -21.0), -150.0)
+
+
+## The prayer room (x -7..1): rows of chairs, an altar table with candles someone has lit; the west wall is
+## covered in writing that only the camcorder sees (the fourth shot, in night vision).
+func tp_chapel() -> void:
+	var p := node3d(props, "Chapel")
+	var altar := standing(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Altar", Vector3(-3.0, 0.01, -25.3), 1.9, 0.0, -1)
+	var top := aabb_of(altar).end.y
+	fit(p, PH + "wooden_candlestick/wooden_candlestick.gltf", "CandleL", Vector3(-3.7, top, -25.3), 0.3, 0.0, 1)
+	fit(p, PH + "wooden_candlestick/wooden_candlestick.gltf", "CandleR", Vector3(-2.3, top, -25.3), 0.3, 40.0, 1)
+	fit(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "Vase", Vector3(-3.0, top, -25.45), 0.3, 0.0, 1)
+	fit(p, PH + "vintage_oil_lamp/vintage_oil_lamp.gltf", "OilLamp", Vector3(-3.6, top, -25.05), 0.28, 20.0, 1)
+	standing(p, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "ScreenL", Vector3(-6.2, 0.01, -25.2), 1.6, 40.0, 1)
+	standing(p, PH + "wooden_lantern_01/wooden_lantern_01.gltf", "Lantern", Vector3(0.3, 0.01, -25.4), 0.6, 0.0, 1)
+	for row in 2:
+		for i in 4:
+			var x: float = [-5.4, -4.5, -1.5, -0.6][i]
+			standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair%d_%d" % [row, i], Vector3(x, 0.01, -23.4 + row * 1.3), 0.9, (row * 2 - 1) * (i * 3.0), 1)
+	tp_wall_lore(p, "prayer", Vector3(-1.2, 1.4, -26 + T * 0.5), 0.0, Vector2(0.18, 0.26), 3.0)
+	# the shot: the writing on the west wall (on tape only), filmed in night vision
+	var f := _film(p, "writing", Vector3(-7 + T * 0.5 + 0.05, 1.5, -23.0), &"tape_film_writing", &"tape_filmed_writing", 7.0)
+	setp(f, "needs_night_vision", true)
+	setp(f, "aim_degrees", 14.0)
+	_marker(markers, "Shot_Chapel", Vector3(-3.0, 0, -20.6), 0.0)
+	_marker(markers, "Shot_ChapelWall", Vector3(-3.5, 0, -23.0), 90.0)
+
+
+## The treatment room (x 1..7, z -18..-11): an examination bed behind a folding screen, Kagami's rounds sheet.
+func tp_treatment() -> void:
+	var p := node3d(props, "Treatment")
+	standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Bed", Vector3(5.4, 0, -12.6), 2.0, 90.0, -1)
+	standing(p, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(3.6, 0, -12.9), 1.6, 70.0, 1)
+	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(7 - T * 0.5, 0, -16.6), Vector3(-1, 0, 0), 0.8, 1)
+	standing(p, PH + "metal_stool_02/metal_stool_02.gltf", "Stool", Vector3(4.5, 0, -14.4), 0.55, 20.0, 1)
+	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(6.2, 0, -14.6), 1.0, 85.0, 1)
+	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(6.2, 1.0, -14.6), 0.32, 15.0)
+	tp_wall_lore(p, "rounds", Vector3(7 - T * 0.5, 1.45, -13.2), -90.0, Vector2(0.24, 0.32), -4.0)
+	_marker(markers, "Shot_Treatment", Vector3(4.0, 0, -17.2), 180.0)
+
+
+## The day room (x -7..1): a table and chairs, a television that comes on by itself.
+func tp_day_room() -> void:
+	var p := node3d(props, "DayRoom")
+	standing(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Table", Vector3(-3.2, 0.01, -14.3), 1.8, 0.0, -1)
+	var chairs := [[-4.2, -15.2, 10.0], [-2.3, -15.3, -15.0], [-4.0, -13.3, 175.0], [-2.1, -13.2, 200.0]]
+	for i in chairs.size():
+		standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair%d" % i, Vector3(chairs[i][0], 0.01, chairs[i][1]), 0.8, chairs[i][2], 1)
+	var st := against(p, PH + "side_table_01/side_table_01.gltf", "TVTable", Vector3(-7 + T * 0.5, 0.01, -12.6), Vector3(1, 0, 0), 0.6, 1)
+	fit(p, PH + "television_02/television_02.gltf", "TV", Vector3(-6.62, aabb_of(st).end.y, -12.6), 0.42, 90.0, 1)
+	standing(p, PH + "potted_plant_02/potted_plant_02.gltf", "Plant", Vector3(0.3, 0.01, -11.7), 1.0, 30.0, 1)
+	standing(p, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", Vector3(-6.0, 0.01, -16.8), 0.95, 120.0, 1)
+	standing(p, PH + "SchoolChair_01/SchoolChair_01.gltf", "SchoolChair", Vector3(-0.4, 0.01, -16.9), 0.85, -30.0, 1)
+	_marker(markers, "Shot_DayRoom", Vector3(0.2, 0, -14.5), 90.0)
+
+
+## The store room (x -15..-7): shelves, boxes, a locker to hide in, a battery.
+func tp_store_room() -> void:
+	var p := node3d(props, "Store")
+	against(p, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf0", Vector3(-12.6, 0, -11 - T * 0.5), Vector3(0, 0, -1), 1.9, 1)
+	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf1", Vector3(-15 + T * 0.5, 0, -15.0), Vector3(1, 0, 0), 1.8, 1)
+	for i in 4:
+		fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(-9.0 + (i % 2) * 0.5, 0, -12.0 - (i / 2) * 0.55), 0.45, 20.0 * i)
+	standing(p, PH + "plastic_crate_02/plastic_crate_02.gltf", "Crate", Vector3(-8.0, 0, -16.8), 0.5, 15.0, 1)
+	standing(p, PH + "WetFloorSign_01/WetFloorSign_01.gltf", "Sign", Vector3(-13.8, 0, -17.2), 0.6, 60.0, 1)
+	tp_hide_locker(p, "HideLocker4", Vector3(-7 - T * 0.5, 0, -14.0), Vector3(-1, 0, 0))
+	_battery(p, "Battery3", Vector3(-12.6, 0.98, -11.45))
+	_marker(markers, "Shot_Store", Vector3(-11.0, 0, -17.4), 160.0)
+
+
+## The stairs down to B1 along the stairwell's west wall: 15 steps north from the landing to the basement.
+func tp_tape_stairs() -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	var x0 := -14.9
+	var x1 := -12.9
+	var zt := -21.0
+	var steps := 16
+	var run := 0.3
+	var rise := -TP_BY / steps
+	var edge := flat2("m_h_step_edge", Color(0.45, 0.38, 0.16), 0.8)
+	for i in steps - 1:
+		var z_s := zt - i * run
+		var sy := -rise * (i + 1)
+		slab(s, "Step%02d" % i, Vector3(x0, TP_BY, z_s - run), Vector3(x1, sy, z_s), hm["base_floor"], false)
+		slab(s, "Nosing%02d" % i, Vector3(x0 + 0.05, sy - 0.04, z_s - 0.04), Vector3(x1 - 0.05, sy + 0.008, z_s + 0.012), edge, false)
+	# one smooth slope under the steps to walk on
+	var top := Vector3((x0 + x1) * 0.5, 0.0, zt)
+	var bottom := Vector3((x0 + x1) * 0.5, TP_BY, zt - run * steps)
+	var rb := StaticBody3D.new()
+	rb.collision_layer = L_WALL
+	rb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(x1 - x0, 0.1, top.distance_to(bottom))
+	cs.shape = bs
+	cs.name = "Shape"
+	rb.add_child(cs)
+	rb.position = (top + bottom) * 0.5 + Vector3(0, -0.05, 0)
+	rb.look_at_from_position(rb.position, top + Vector3(0, -0.05, 0), Vector3.UP)
+	add(s, rb, "StairRamp")
+	# the shaft: its west face below the floor, the parapet on the east side, the header where it meets B1
+	slab(s, "ShaftW", Vector3(-15.1, TP_BY, -25.9), Vector3(-14.9, 0.0, -21.0), hm["stair"])
+	slab(s, "Parapet", Vector3(-12.9, TP_BY, -25.9), Vector3(-12.7, 1.0, -21.0), hm["stair"])
+	slab(s, "ParapetCap", Vector3(-12.94, 1.0, -25.9), Vector3(-12.66, 1.05, -21.0), hm["trim"], false)
+	slab(s, "ShaftHead", Vector3(-14.9, TP_BY + TP_BH, -26.0), Vector3(-12.9, 0.0, -25.9), hm["stair"])
+
+
+## B1 (y -3.2): the corridor from the stairs' foot to the lift; the morgue, the boiler room and the operating
+## theatre north of it.
+func tp_tape_basement() -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	slab(s, "BFloor", Vector3(-15.2, TP_BY - 0.1, -38.2), Vector3(9.2, TP_BY, -25.4), hm["base_floor"])
+	slab(s, "BCeiling", Vector3(-15.2, TP_BY + TP_BH, -38.2), Vector3(9.2, TP_BY + TP_BH + 0.15, -25.9), hm["base_ceiling"], false)
+	tp_bwall("BW", -15, -38, -15, -25.9, hm["stair"])
+	tp_bwall("BFootE", -12.8, -29, -12.8, -25.9, hm["stair"])
+	tp_bwall("BCorrS", -12.8, -29, 9, -29)
+	tp_bwall("BCorrN1", -15, -31.4, -9.6, -31.4)
+	tp_bwall("BCorrN2", -8.4, -31.4, -1.6, -31.4)
+	tp_bwall("BCorrN3", -0.4, -31.4, 3.1, -31.4)
+	tp_bwall("BCorrN4", 4.1, -31.4, 9, -31.4)
+	tp_bwall("BE", 9, -38, 9, -29)
+	tp_bwall("BBackM", -15, -38, -4, -38, hm["morgue"])
+	tp_bwall("BBackB", -4, -38, 2, -38)
+	tp_bwall("BBackT", 2, -38, 9, -38, hm["theatre"])
+	tp_bwall("BDiv1", -4, -38, -4, -31.4, hm["morgue"])
+	tp_bwall("BDiv2", 2, -38, 2, -31.4, hm["theatre"])
+	# the service lift at the corridor's east end: two steel tp_doors in a frame
+	slab(s, "LiftDoorL", Vector3(8.855, TP_BY, -30.95), Vector3(8.885, TP_BY + 2.1, -30.21), hm["lift"], false)
+	slab(s, "LiftDoorR", Vector3(8.855, TP_BY, -30.19), Vector3(8.885, TP_BY + 2.1, -29.45), hm["lift"], false)
+	slab(s, "LiftJambA", Vector3(8.82, TP_BY, -31.03), Vector3(8.9, TP_BY + 2.18, -30.95), hm["trim"], false)
+	slab(s, "LiftJambB", Vector3(8.82, TP_BY, -29.45), Vector3(8.9, TP_BY + 2.18, -29.37), hm["trim"], false)
+	slab(s, "LiftHead", Vector3(8.82, TP_BY + 2.1, -30.95), Vector3(8.9, TP_BY + 2.18, -29.45), hm["trim"], false)
+	var p := node3d(props, "Basement")
+	tp_morgue(p)
+	tp_boiler(p)
+	tp_theatre(p)
+	tp_hide_locker(p, "HideLocker5", Vector3(-6.5, TP_BY, -29 - T * 0.5), Vector3(0, 0, -1))
+	tp_hide_locker(p, "HideLocker6", Vector3(1.0, TP_BY, -29 - T * 0.5), Vector3(0, 0, -1))
+	standing(p, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", Vector3(-11.0, TP_BY, -29.8), 0.95, 80.0, 1)
+	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(6.4, TP_BY, -29.75), 1.0, 0.0, 1)
+	_marker(cps, "Basement", Vector3(-13.9, TP_BY, -28.6), 180.0)
+	_marker(markers, "Shot_BStairs", Vector3(-13.9, TP_BY, -29.8), 0.0)
+	_marker(markers, "Shot_BCorr", Vector3(-12.0, TP_BY, -30.2), -90.0)
+	_marker(markers, "Shot_BLift", Vector3(0.0, TP_BY, -30.2), -90.0)
+
+
+## The morgue (x -15..-4): steel trolleys, the cold lockers (one of them knocks), the register on the desk,
+## Kagami's tape, Kenji's torch on the floor, still on.
+func tp_morgue(b: Node3D) -> void:
+	var p := node3d(b, "Morgue")
+	for i in 3:
+		standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Trolley%d" % i, Vector3(-13.6 + i * 2.2, TP_BY, -35.6), 2.0, 0.0, -1)
+	for i in 4:
+		against(p, SF + "metal_locker/scene.gltf", "ColdLocker%d" % i, Vector3(-8.6 + i * 0.52, TP_BY, -38 + T * 0.5), Vector3(0, 0, 1), 1.9, 1)
+	var u := use_body(it_root, "ColdLockerUse", Vector3(-7.04, TP_BY + 1.0, -37.5), Vector3(0.5, 1.9, 0.3))
+	interact(u, "Open", {"prompt_key": &"tape_prompt_open", "require_flags": PackedStringArray(["tape_knocking"]), "clear_flags": PackedStringArray(["tape_knocking"]),
+		"emit_event": &"tape_locker_open", "use_sound": load(CREEPY + "open door.wav")})
+	var desk := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Desk", Vector3(-5.3, TP_BY, -33.0), 0.76, -90.0, 1)
+	var top := aabb_of(desk).end.y
+	fit(p, PH + "binder_notebook/binder_notebook.gltf", "Register", Vector3(-5.2, top, -33.4), 0.3, 100.0)
+	tp_lore_use(Vector3(-5.2, top + 0.05, -33.4), Vector3(0.4, 0.15, 0.4), "register", false)
+	tp_recorder(p, "KagamiRecorder", Vector3(-5.35, top, -32.5), 160.0, "kagami")
+	fit(p, PH + "desk_lamp_arm_01/desk_lamp_arm_01.gltf", "Lamp", Vector3(-5.1, top, -33.9), 0.5, 120.0, 1)
+	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(-15 + T * 0.5, TP_BY, -33.5), Vector3(1, 0, 0), 1.8, 1)
+	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(-11.4, TP_BY + 0.62, -35.6), 0.35, 30.0)
+	fit(p, PH + "small_plastic_torch/small_plastic_torch.gltf", "KenjiTorch", Vector3(-8.0, TP_BY, -34.6), 0.2, 160.0, -1, null, "", Vector3(0, 0, 90))
+	_battery(p, "Battery4", Vector3(-14.55, TP_BY + 0.98, -33.5))
+	_marker(markers, "Shot_Morgue", Vector3(-9.0, TP_BY, -32.0), 160.0)
+
+
+## The boiler room (x -4..2): pipes, drums, the fuse board that brings the power (and the lift) back.
+func tp_boiler(b: Node3D) -> void:
+	var p := node3d(b, "Boiler")
+	against(p, PH + "power_box_01/power_box_01.gltf", "FuseBoard", Vector3(2 - T * 0.5, TP_BY + 1.15, -34.6), Vector3(-1, 0, 0), 0.55, 1)
+	var u := use_body(it_root, "FuseUse", Vector3(1.6, TP_BY + 1.4, -34.6), Vector3(0.45, 0.6, 0.6))
+	interact(u, "Power", {"prompt_key": &"tape_prompt_power", "forbid_flags": PackedStringArray(["tape_power"]), "mode": 1, "hold_time": 2.5,
+		"set_flags": PackedStringArray(["tape_power"]), "emit_event": &"tape_power", "hold_loop_sound": sfx(KN + "rpg_audio/Audio/metalPot1.ogg"),
+		"use_sound": sfx(KN + "impact_sounds/Audio/impactMetal_heavy_000.ogg")})
+	for i in 2:
+		standing(p, PH + "barrel_03/barrel_03.gltf", "Drum%d" % i, Vector3(-3.3 + i * 0.75, TP_BY, -37.3), 0.95, 30.0 * i, 1)
+	against(p, PH + "utility_box_01/utility_box_01.gltf", "Utility", Vector3(-1.0, TP_BY + 0.8, -38 + T * 0.5), Vector3(0, 0, 1), 0.7, 1)
+	against(p, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf", Vector3(-4 + T * 0.5, TP_BY, -34.0), Vector3(1, 0, 0), 1.9, 1)
+	_marker(markers, "Shot_Boiler", Vector3(-1.0, TP_BY, -32.2), 180.0)
+
+
+## The operating theatre (x 2..9): its door is held by an electric lock; the table under a caged lamp, Room 4's
+## chair set beside it, Kenji's bag on the floor, and in the corner, only on tape, Kenji.
+func tp_theatre(b: Node3D) -> void:
+	var p := node3d(b, "Theatre")
+	standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Table", Vector3(5.8, TP_BY, -35.2), 2.0, 90.0, -1)
+	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(5.6, TP_BY, -33.4), 0.8, 180.0, 1)
+	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(8.2, TP_BY, -34.0), 1.0, 90.0, 1)
+	fit(p, PH + "chemistry_set/chemistry_set.gltf", "Bottles", Vector3(8.2, TP_BY + 1.0, -34.0), 0.4, 80.0)
+	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(4.0, TP_BY, -38 + T * 0.5), Vector3(0, 0, 1), 1.8, 1)
+	fit(p, PH + "medical_tape/medical_tape.gltf", "Tape", Vector3(6.6, TP_BY, -33.9), 0.12, 70.0)
+	tp_hide_locker(p, "HideLocker7", Vector3(2 + T * 0.5, TP_BY, -36.6), Vector3(1, 0, 0))
+	# Kenji's bag with the bolt cutters
+	var g := gate(p, "KenjiBag", [], ["tape_bag"])
+	fit(g, PP + "backpack/backpack.glb", "Model", Vector3(4.6, TP_BY, -35.6), 0.5, 120.0, -1)
+	var u := use_body(it_root, "BagUse", Vector3(4.6, TP_BY + 0.25, -35.6), Vector3(0.6, 0.5, 0.6))
+	interact(u, "Take", {"prompt_key": &"tape_prompt_bag", "forbid_flags": PackedStringArray(["tape_bag"]), "set_flags": PackedStringArray(["tape_bag"]),
+		"emit_event": &"tape_bag", "use_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")})
+	# a shot nobody asked for: the corner (night vision)
+	var f := _film(p, "corner", Vector3(8.2, TP_BY + 1.5, -37.3), &"tape_film_corner", &"tape_filmed_corner", 9.0)
+	setp(f, "needs_night_vision", true)
+	var td := tp_swing_door("TheatreDoor", 3.6, -31.4, true, TP_BY)
+	var tu := use_body(it_root, "TheatreDoorUse", Vector3(3.6, TP_BY + 1.05, -31.2), Vector3(0.95, 2.0, 0.25))
+	interact(tu, "Locked", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_power"]), "emit_event": &"tape_theatre_locked",
+		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	level_cfg["theatre_door_path"] = NodePath("Doors/" + td.name)
+	_marker(cps, "Theatre", Vector3(4.4, TP_BY, -33.0), 180.0)
+	_marker(markers, "Shot_Theatre", Vector3(3.6, TP_BY, -32.0), -140.0)
+
+
+## Lintels and frames over every doorway (old and new).
+func tp_tape_doorways() -> void:
+	for d: Array in [["LA1", -13, -3, -12, -3], ["LA2", -8, -3, -7, -3], ["LA3", 7, -3, 8, -3], ["LA4", 12, -3, 13, -3],
+			["LNurse", -4, -3, 4, -3], ["LLobby", -2, 0, 2, 0], ["LWard", 15, -13, 15, -11.5], ["LRec", 15, -24, 15, -22.5],
+			["LD", 15, -20, 15, -18], ["LStair", -11, -20, -10, -20], ["LChapel", -3.6, -20, -2.4, -20], ["LOffice", 3.4, -20, 4.6, -20],
+			["LStore", -11.6, -18, -10.4, -18], ["LDay", -5.6, -18, -4.4, -18], ["LTreat", 3.4, -18, 4.6, -18], ["LDetour", 1, -15, 1, -14],
+			["LFire", -10.5, -26, -9.5, -26], ["LOfficeC", 3.4, -26, 4.6, -26]]:
+		tp_lintel(d[0], d[1], d[2], d[3], d[4])
+	for d: Array in [["BLMorgue", -9.6, -31.4, -8.4, -31.4], ["BLBoiler", -1.6, -31.4, -0.4, -31.4], ["BLTheatre", 3.1, -31.4, 4.1, -31.4]]:
+		tp_lintel(d[0], d[1], d[2], d[3], d[4], TP_BY, TP_BH, 2.15)
+
+
+## Writing on the walls that only the camcorder's tape sees (render layer 16), in dried red.
+func tp_tape_writings() -> void:
+	var w := node3d(lvl, "TapeWritings")
+	tp_scrawl(w, "Chapel", &"tape_scrawl_clock", Vector3(-7 + T * 0.5 + 0.012, 1.55, -23.0), 90.0, 150)
+	tp_scrawl(w, "Chapel2", &"tape_scrawl_watch", Vector3(-7 + T * 0.5 + 0.012, 2.35, -24.6), 90.0, 90)
+	tp_scrawl(w, "Chapel3", &"tape_scrawl_sleep", Vector3(-7 + T * 0.5 + 0.012, 0.75, -21.5), 90.0, 80)
+	tp_scrawl(w, "CorrB", &"tape_scrawl_watch", Vector3(18 - T * 0.5 - 0.012, 1.6, -9.0), -90.0, 110)
+	tp_scrawl(w, "Ward", &"tape_scrawl_rounds", Vector3(11.0, 1.9, -18 + T * 0.5 + 0.012), 0.0, 110)
+	tp_scrawl(w, "Office", &"tape_scrawl_dontlook", Vector3(7 - T * 0.5 - 0.012, 1.6, -21.4), -90.0, 100)
+	tp_scrawl(w, "CorrD", &"tape_scrawl_sleep", Vector3(-6.0, 1.5, -20 + T * 0.5 + 0.012), 0.0, 100)
+	tp_scrawl(w, "Stairs", &"tape_scrawl_down", Vector3(-14.9 + 0.012, -1.0, -23.4), 90.0, 120)
+	tp_scrawl(w, "Morgue", &"tape_scrawl_kenji", Vector3(-12.0, TP_BY + 1.5, -38 + T * 0.5 + 0.012), 0.0, 120)
+	tp_scrawl(w, "Theatre", &"tape_scrawl_sleep", Vector3(9 - T * 0.5 - 0.012, TP_BY + 1.6, -35.5), -90.0, 110)
+
+
+func tp_scrawl(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int) -> void:
+	var lab := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
+	lab.font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
+	lab.font_size = px
+	lab.pixel_size = 0.004
+	lab.modulate = TP_INK
+	lab.outline_size = 0
+	lab.shaded = true
+	lab.double_sided = false
+	lab.layers = 1 << 15
+	lab.width = 900.0
+	lab.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	lab.position = at
+	lab.rotation_degrees = Vector3(0, yaw, randf_range(-6.0, 6.0))
+	add(p, lab, "Scrawl_" + nm)
+
+
+## The figures the tp_scares show and hide.
+func tp_tape_scare_props() -> void:
+	# the woman from Room 4 (Sayo), peeking from Room 1's door
+	var pk := node3d(tp_scares, "Peeker", Vector3(-12.32, 0, -3.45), 25.0)
+	vx_figure(pk, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), PALE_POSE, 1, true)
+	# the same woman at the far end of corridor D
+	var ef := node3d(tp_scares, "EndFigure", Vector3(-14.3, 0, -19.0), 90.0)
+	vx_figure(ef, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, 1, true)
+	# and lying in Room 4's bed, only on tape
+	var ts := node3d(tp_scares, "TapeSayo", Vector3(11.5, 0.62, -6.75), 0.0)
+	ts.rotation_degrees = Vector3(-90, 0, 0)
+	vx_figure(ts, "secretary_psx/scene.gltf", 1.6, Color(0.75, 0.78, 0.8), ARMS_DOWN, 1 << 15, true)
+	# at the end of the basement corridor when the lights come back
+	var lf := node3d(tp_scares, "LiftFigure", Vector3(7.6, TP_BY, -30.2), -90.0)
+	vx_figure(lf, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, 1, true)
+	# Kenji, in the theatre's corner, facing the wall: only on tape
+	var kj := node3d(tp_scares, "TapeKenji", Vector3(8.35, TP_BY, -37.45), 135.0 + 180.0)
+	var km := kc_person(kj, "john_doe/john_doe.glb", "john_doe/paintSkin.png", 1.74, [], Color(0.55, 0.6, 0.58))
+	for c: Node in km.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).layers = 1 << 15
+	# a wheelchair that rolls out of Room 3 by itself
+	fit(tp_scares, PH + "wheelchair_01/wheelchair_01.gltf", "RollChair", Vector3(7.5, 0, -4.1), 0.95, 10.0, 1)
 
 
 func _lights_env() -> void:
@@ -311,6 +836,48 @@ func _lights_env() -> void:
 	add(lvl, we, "Env")
 
 
+## Lights of the new wing and the basement.
+func tp_tape_lights() -> void:
+	var l := lvl.get_node("Lights") as Node3D
+	# corridor D: one bulb near corridor B; a dying tube at the far west end
+	fit(l, PH + "caged_hanging_light/caged_hanging_light.gltf", "CorrDBulb", Vector3(10.5, H - 0.6, -19.0), 0.6, 0.0, 1)
+	omni2(l, "CorrDLight", Vector3(10.5, H - 0.7, -19.0), Color(0.9, 0.85, 0.7), 0.35, 5.0, true)
+	var et := fit(l, PH + "mounted_fluorescent_lights/mounted_fluorescent_lights.gltf", "CorrDEndTube", Vector3(-12.8, H - 0.12, -19.0), 1.2, 0.0, -1)
+	et.position.y = H - aabb_of(et).size.y - 0.01
+	var el := omni2(l, "CorrDEnd", Vector3(-12.8, H - 0.35, -19.0), Color(0.8, 0.92, 0.88), 0.55, 4.5, true)
+	scripted(el, "res://addons/jhorror_core/visuals/flicker_light.gd", {"base_energy": 0.55, "blackout_chance": 0.1})
+	# the director's desk lamp, still on
+	omni2(l, "OfficeLamp", Vector3(5.55, 1.15, -22.6), Color(1.0, 0.78, 0.5), 0.45, 3.5, true)
+	# the prayer room's candles
+	for i in 2:
+		var c := omni2(l, "Candle%d" % i, Vector3(-3.7 + i * 1.4, 1.35, -25.15), Color(1.0, 0.62, 0.3), 0.32, 3.2, i == 0)
+		scripted(c, "res://addons/jhorror_core/visuals/flicker_light.gd", {"base_energy": 0.32, "gap_min": 0.2, "gap_max": 0.9, "blackout_chance": 0.0})
+	# the day room television's glow (off until it comes on)
+	omni2(l, "TVGlow", Vector3(-6.3, 1.0, -12.6), Color(0.6, 0.75, 1.0), 0.0, 3.0, true)
+	# B1: dead until the power is back; a red lamp by the lift and Kenji's torch on the morgue floor
+	omni2(l, "LiftRed", Vector3(8.4, TP_BY + 2.35, -30.2), Color(1.0, 0.15, 0.1), 0.35, 3.5)
+	fit(l, PH + "lightbulb_01/lightbulb_01.gltf", "LiftBulb", Vector3(8.75, TP_BY + 2.32, -30.2), 0.1, 0.0, 1)
+	var sp := SpotLight3D.new()
+	sp.light_color = Color(1.0, 0.92, 0.75)
+	sp.light_energy = 2.0
+	sp.spot_range = 7.0
+	sp.spot_angle = 22.0
+	sp.shadow_enabled = true
+	add(l, sp, "KenjiTorchLight")
+	sp.look_at_from_position(Vector3(-8.0, TP_BY + 0.06, -34.6), Vector3(-7.04, TP_BY + 1.0, -37.6), Vector3.UP)
+	var bl := node3d(l, "Below")
+	for i in 4:
+		var at := Vector3([-11.0, -4.5, 2.0, 7.0][i], TP_BY + TP_BH - 0.5, -30.2)
+		fit(bl, PH + "caged_hanging_light/caged_hanging_light.gltf", "BBulb%d" % i, at, 0.5, 0.0, 1)
+		omni2(bl, "BLight%d" % i, at + Vector3(0, -0.1, 0), Color(0.95, 0.8, 0.55), 0.0, 5.0, i % 2 == 0)
+	fit(bl, PH + "caged_hanging_light/caged_hanging_light.gltf", "OpBulb", Vector3(5.8, TP_BY + TP_BH - 0.6, -35.2), 0.55, 0.0, 1)
+	omni2(bl, "OpLight", Vector3(5.8, TP_BY + TP_BH - 0.7, -35.2), Color(0.85, 0.95, 0.9), 0.0, 5.0, true)
+	fit(bl, PH + "caged_hanging_light/caged_hanging_light.gltf", "MorgueBulb", Vector3(-9.5, TP_BY + TP_BH - 0.6, -35.0), 0.5, 0.0, 1)
+	omni2(bl, "MorgueLight", Vector3(-9.5, TP_BY + TP_BH - 0.7, -35.0), Color(0.8, 0.95, 0.9), 0.0, 6.0)
+	fit(bl, PH + "caged_hanging_light/caged_hanging_light.gltf", "BoilerBulb", Vector3(-1.0, TP_BY + TP_BH - 0.6, -35.0), 0.5, 0.0, 1)
+	omni2(bl, "BoilerLight", Vector3(-1.0, TP_BY + TP_BH - 0.7, -35.0), Color(1.0, 0.6, 0.35), 0.0, 5.0)
+
+
 func _sounds_h() -> void:
 	var s := node3d(lvl, "Sounds")
 	var amb := AudioStreamPlayer.new()
@@ -326,6 +893,28 @@ func _sounds_h() -> void:
 	drip.autoplay = true
 	drip.position = Vector3(10.8, 1.5, -14.0)
 	add(s, drip, "WardDrone")
+	# patients crying in the empty rooms (they stop when someone comes in)
+	for c: Array in [["CryRoom1", "VOC_03.wav", Vector3(-12.6, 1.0, -7.2), 0.72], ["CryRoom3", "VOC_04.wav", Vector3(7.6, 1.0, -7.0), 0.66],
+			["CryTreat", "VOC_06.wav", Vector3(5.4, 1.0, -12.6), 0.78]]:
+		var cp := AudioStreamPlayer3D.new()
+		cp.stream = load(TP_VOC + String(c[1]))
+		cp.volume_db = -9.0
+		cp.unit_size = 2.2
+		cp.max_distance = 16.0
+		cp.pitch_scale = c[3]
+		cp.position = c[2]
+		cp.bus = &"SFX"
+		add(s, cp, c[0])
+	# the basement's own hum
+	var bh := AudioStreamPlayer3D.new()
+	bh.stream = load("res://game/assets/itch/threshold/ATM/ATM_04.wav")
+	bh.volume_db = -10.0
+	bh.unit_size = 6.0
+	bh.max_distance = 22.0
+	bh.autoplay = true
+	bh.position = Vector3(-3.0, TP_BY + 1.5, -33.0)
+	bh.bus = &"SFX"
+	add(s, bh, "BasementDrone")
 
 
 func _waypoints() -> void:
@@ -335,20 +924,44 @@ func _waypoints() -> void:
 		"R1": Vector3(-12.5, 0, -5.5), "R2": Vector3(-7.5, 0, -5.5), "R3": Vector3(7.5, 0, -5.5), "R4": Vector3(12.5, 0, -5.5),
 		"N1": Vector3(0, 0, -6.0), "L1": Vector3(0, 0, 3.0), "L2": Vector3(-3.0, 0, 5.5), "L3": Vector3(3.0, 0, 6.5),
 		"B1": Vector3(16.5, 0, -8.0), "B2": Vector3(16.5, 0, -12.25), "B3": Vector3(16.5, 0, -17.5), "B4": Vector3(16.5, 0, -23.25),
-		"B5": Vector3(16.5, 0, -27.5),
+		"B5": Vector3(16.5, 0, -27.5), "BD": Vector3(16.5, 0, -19.0),
 		"W1": Vector3(13.4, 0, -12.25), "W2": Vector3(10.8, 0, -14.0), "W3": Vector3(8.2, 0, -14.0),
 		"D1": Vector3(13.4, 0, -23.25), "D2": Vector3(10.6, 0, -22.4),
 		"C1": Vector3(10.0, 0, -27.5), "C2": Vector3(3.0, 0, -27.5), "C3": Vector3(-4.0, 0, -27.5),
+		# the new wing
+		"C25": Vector3(4.0, 0, -27.5), "C4": Vector3(-9.0, 0, -27.5), "C5": Vector3(-13.4, 0, -27.5),
+		"O1": Vector3(4.0, 0, -23.0), "E1": Vector3(12.5, 0, -19.0), "E2": Vector3(8.0, 0, -19.0), "E3": Vector3(4.0, 0, -19.0),
+		"T1": Vector3(4.0, 0, -15.5), "T2": Vector3(2.2, 0, -14.5), "Y1": Vector3(-0.2, 0, -14.5), "Y2": Vector3(-5.0, 0, -14.5),
+		"E4": Vector3(-5.0, 0, -19.0), "E5": Vector3(-3.0, 0, -19.0), "P1": Vector3(-3.0, 0, -22.2), "E6": Vector3(-10.5, 0, -19.0),
+		"E7": Vector3(-13.6, 0, -19.0), "S1": Vector3(-11.0, 0, -14.5),
 	}
 	for k: String in pts:
 		_marker(hunt_points, k, pts[k], 0.0)
 
 
+## The doctor's rounds in B1 (he has no way onto the stairs: he comes and goes by the lift).
+func tp_tape_waypoints_below() -> void:
+	var pts := {
+		"L0": Vector3(7.9, TP_BY, -30.2), "M1": Vector3(5.5, TP_BY, -30.2), "M2": Vector3(3.6, TP_BY, -30.2), "M3": Vector3(-1.0, TP_BY, -30.2),
+		"M4": Vector3(-5.0, TP_BY, -30.2), "M5": Vector3(-9.0, TP_BY, -30.2), "M6": Vector3(-11.8, TP_BY, -30.2),
+		"G1": Vector3(-9.0, TP_BY, -33.2), "G2": Vector3(-12.4, TP_BY, -33.6), "G3": Vector3(-7.0, TP_BY, -34.4),
+		"K1": Vector3(-1.0, TP_BY, -33.2), "K2": Vector3(0.0, TP_BY, -35.6),
+	}
+	for k: String in pts:
+		_marker(tp_below_points, k, pts[k], 0.0)
+
+
 ## The thing in the doctor's coat: too tall, its neck broken over, arms too long. It is not there until
 ## Room 4 has been filmed; then it walks the corridors (core JHNoiseHunter, JHWalkCycle).
 func _doctor() -> Node3D:
-	var ppl := node3d(lvl, "People")
-	var d := node3d(ppl, "Doctor", Vector3(16.5, 0, -20.0), 180.0)
+	return tp_make_doctor("Doctor", Vector3(16.5, 0, -20.0), 180.0, hunt_points)
+
+
+func tp_make_doctor(nm: String, at: Vector3, yaw: float, points: Node3D) -> Node3D:
+	var ppl := lvl.get_node_or_null("People") as Node3D
+	if ppl == null:
+		ppl = node3d(lvl, "People")
+	var d := node3d(ppl, nm, at, yaw)
 	var model := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, 1, false, "", CUSTODIAN_STRETCH)
 	var sk := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var wc := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/walk_cycle.gd", {"thigh_l": "thigh_l", "thigh_r": "thigh_r",
@@ -359,7 +972,7 @@ func _doctor() -> Node3D:
 	var steps: Array[AudioStream] = []
 	for i in 5:
 		steps.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
-	scripted(d, "res://addons/jhorror_core/npc/noise_hunter.gd", {"waypoints_root": d.get_path_to(hunt_points), "step_sounds": steps,
+	scripted(d, "res://addons/jhorror_core/npc/noise_hunter.gd", {"waypoints_root": d.get_path_to(points), "step_sounds": steps,
 		"step_interval": 0.7, "chase_sound": load("res://game/assets/itch/threshold/STING/STING_08.wav"),
 		"breath_loop": load(CREEPY + "demon breathing.wav"), "alert_sound": load(CREEPY + "strong breathe person.wav"),
 		"eye_height": 2.0, "patrol_speed": 0.8, "investigate_speed": 1.3, "chase_speed": 2.35})
@@ -371,8 +984,33 @@ func _zones_h() -> void:
 	zone2(z, "cp_Nurse", Vector3(-4, 0, -3), Vector3(4, 2.5, 0))
 	zone2(z, "cp_CorridorB", Vector3(15, 0, -9), Vector3(18, 2.5, -3))
 	zone2(z, "cp_Records", Vector3(15, 0, -26), Vector3(18, 2.5, -21))
-	zone2(z, "tape_exit", Vector3(-6, 0, -29), Vector3(-4.6, 2.5, -26))
-	zone2(z, "tape_corridor_c", Vector3(-6, 0, -29), Vector3(14, 2.5, -26))
+	zone2(z, "tape_exit", Vector3(-15, 0, -29), Vector3(-12.6, 2.5, -26))
+
+
+func tp_tape_zones() -> void:
+	var z := lvl.get_node("Zones") as Node3D
+	zone2(z, "tape_corrA_w", Vector3(-11.0, 0, -3), Vector3(-5.0, 2.5, 0))
+	zone2(z, "tape_corrA_e", Vector3(4.5, 0, -3), Vector3(9.5, 2.5, 0))
+	zone2(z, "tape_room1", Vector3(-15, 0, -8.5), Vector3(-10.1, 2.5, -3.2))
+	zone2(z, "tape_room3", Vector3(5, 0, -8.5), Vector3(10.1, 2.5, -3.2))
+	zone2(z, "tape_room4", Vector3(10.1, 0, -8.5), Vector3(15, 2.5, -3.2))
+	zone2(z, "tape_records", Vector3(7, 0, -26), Vector3(15, 2.5, -20))
+	zone2(z, "tape_ward", Vector3(7, 0, -18), Vector3(15, 2.5, -10))
+	zone2(z, "tape_corrD", Vector3(1.2, 0, -20), Vector3(15, 2.5, -18))
+	zone2(z, "tape_corrD_w", Vector3(-15, 0, -20), Vector3(-1.2, 2.5, -18))
+	zone2(z, "tape_collapse", Vector3(1.0, 0, -20), Vector3(3.0, 2.5, -18))
+	zone2(z, "tape_treat", Vector3(1.1, 0, -18), Vector3(7, 2.5, -11))
+	zone2(z, "tape_dayroom", Vector3(-7, 0, -18), Vector3(1, 2.5, -11))
+	zone2(z, "tape_tv", Vector3(-7, 0, -13.8), Vector3(-5.2, 2.5, -11.4))
+	zone2(z, "tape_chapel", Vector3(-7, 0, -26), Vector3(1, 2.5, -20))
+	zone2(z, "cp_Office", Vector3(1, 0, -26), Vector3(7, 2.5, -20))
+	zone2(z, "cp_Stairwell", Vector3(-12.6, 0, -26), Vector3(-7, 2.5, -20))
+	zone2(z, "tape_above", Vector3(-15, 0, -26), Vector3(-7, 2.5, -20))
+	zone2(z, "tape_shaft", Vector3(-14.9, TP_BY - 0.2, -25.6), Vector3(-12.9, 1.2, -21.4))
+	zone2(z, "cp_Basement", Vector3(-14.9, TP_BY, -29.0), Vector3(-12.9, TP_BY + 2.4, -27.2))
+	zone2(z, "tape_below", Vector3(-15, TP_BY, -38), Vector3(9, TP_BY + 2.4, -27.2))
+	zone2(z, "tape_morgue", Vector3(-15, TP_BY, -38), Vector3(-4, TP_BY + 2.4, -31.5))
+	zone2(z, "cp_Theatre", Vector3(2, TP_BY, -38), Vector3(9, TP_BY + 2.4, -31.5))
 
 
 func _systems_h(doctor: Node3D) -> void:
@@ -380,7 +1018,7 @@ func _systems_h(doctor: Node3D) -> void:
 	var player := instance(lvl, "res://addons/jhorror_core/player/fp_player.tscn", "Player", start.position, 0.0)
 	player.rotation = start.rotation
 	lvl.set_editable_instance(player, true)
-	player_cfg = {"phone_light_flag": &"tape_no_phone"}
+	player_cfg = {"phone_light_flag": &"tape_no_phone", "stamina_seconds": 5.5, "stamina_recover": 0.6}
 	# the explorer's own camcorder, always in hand here (no owned flag), more battery than Haru's
 	add(player, scripted(Node.new(), "res://addons/jhorror_core/player/camcorder.gd", {"owned_flag": &"", "tape_layer": 16, "battery_seconds": 200.0,
 		"raise_sound": sfx(KN + "interface_sounds/Audio/switch_003.ogg"), "lower_sound": sfx(KN + "interface_sounds/Audio/switch_006.ogg"),
@@ -398,6 +1036,18 @@ func _systems_h(doctor: Node3D) -> void:
 		beat2("tape_reception", {"trigger_event": &"filmed:reception", "lines": [_line(0, "tape_line_reception", "", false, 0.6, null, 4.0)]}),
 		beat2("tape_room4", {"trigger_event": &"filmed:room4", "lines": [_line(0, "tape_line_room4", "", false, 1.6, null, 3.5)]}),
 		beat2("tape_ward", {"trigger_event": &"filmed:ward", "lines": [_line(0, "tape_line_ward", "", false, 0.6, null, 4.0)]}),
+		beat2("tape_chained", {"trigger_event": &"tape_chained", "lines": [_line(0, "tape_line_chained", "", false, 0.2, null, 3.5), _line(0, "tape_line_chained2", "", false, 0.3, null, 4.0)]}),
+		beat2("tape_kenji_heard", {"trigger_event": &"tape_kenji_heard", "lines": [_line(0, "tape_line_kenji", "", false, 0.4, null, 4.0)]}),
+		beat2("tape_collapse", {"trigger_event": &"zone_enter:tape_collapse", "lines": [_line(0, "tape_line_collapse", "", false, 0.0, null, 3.5)]}),
+		beat2("tape_writing", {"trigger_event": &"filmed:writing", "lines": [_line(0, "tape_line_writing", "", false, 0.8, null, 4.5), _line(0, "tape_line_writing2", "", false, 0.3, null, 3.5)]}),
+		beat2("tape_key", {"trigger_event": &"tape_key", "lines": [_line(0, "tape_line_key", "", false, 0.3, null, 4.0)]}),
+		beat2("tape_below", {"trigger_event": &"zone_enter:cp_Basement", "lines": [_line(0, "tape_line_below", "", false, 0.6, null, 3.0), _line(0, "tape_line_below2", "", false, 1.4, null, 3.5)]}),
+		beat2("tape_theatre_locked", {"trigger_event": &"tape_theatre_locked", "lines": [_line(0, "tape_line_locked", "", false, 0.2, null, 3.5)]}),
+		beat2("tape_power", {"trigger_event": &"tape_power", "lines": [_line(0, "tape_line_power", "", false, 1.0, null, 3.0), _line(0, "tape_line_lift", "", false, 2.5, null, 3.5)]}),
+		beat2("tape_chair", {"trigger_event": &"zone_enter:cp_Theatre", "require_flags": PackedStringArray(["tape_power"]), "lines": [_line(0, "tape_line_chair", "", false, 0.8, null, 4.0)]}),
+		beat2("tape_corner", {"trigger_event": &"filmed:corner", "lines": [_line(0, "tape_line_corner", "", false, 0.5, null, 3.5)]}),
+		beat2("tape_bag", {"trigger_event": &"tape_bag", "lines": [_line(0, "tape_line_bag", "", false, 0.2, null, 3.0), _line(0, "tape_line_run", "", false, 1.2, null, 2.0)]}),
+		beat2("tape_up", {"trigger_event": &"tape_up_with_bag", "lines": [_line(0, "tape_line_up", "", false, 0.2, null, 3.0)]}),
 	]
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/story/story_director.gd", {"beats": beats}), "StoryDirector")
 	var ui_font: Font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
@@ -421,3 +1071,17 @@ func _systems_h(doctor: Node3D) -> void:
 		load("res://game/assets/itch/threshold/STING/STING_08.wav")] as Array[AudioStream]
 	level_cfg["doctor_path"] = lvl.get_path_to(doctor)
 	level_cfg["wake_sound"] = load("res://game/assets/itch/threshold/STING/STING_03.wav")
+
+
+## The lore reader, the second doctor, and the sounds the dream's scares play.
+func tp_tape_systems(doctor: Node3D, below: Node3D) -> void:
+	var ui_font: Font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
+	var voice_m := load("res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_03.wav") as AudioStream
+	(tp_lore["tape_evp"] as Dictionary)["sound"] = load(CREEPY + "sleeping breathe.wav")
+	(tp_lore["tape_kenji"] as Dictionary)["sound"] = voice_m
+	(tp_lore["tape_kagami"] as Dictionary)["sound"] = load(CREEPY + "strong breathe person.wav")
+	add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": tp_lore, "ui_font": ui_font,
+		"hand_font": load("res://game/assets/googlefonts/caveat/Caveat-wght.ttf"), "page_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg"),
+		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")}), "LoreReader")
+	level_cfg["hunters"] = [lvl.get_path_to(doctor), lvl.get_path_to(below)] as Array[NodePath]
+	level_cfg["doctor_below_path"] = lvl.get_path_to(below)
