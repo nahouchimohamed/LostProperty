@@ -64,3 +64,22 @@ lore_counter,Found: %d / %d,発見：%d / %d,needs_native_review
 lore_close_hint,[E] or [Esc] close,［E］か［Esc］で閉じる,needs_native_review
 menu_extras,Extras,おまけ,needs_native_review
 menu_extra_locked,? ? ?,？？？,
+menu_controls,Controls,操作方法,needs_native_review
+ctl_k_move,W A S D,W A S D,
+ctl_move,Walk,歩く,needs_native_review
+ctl_k_look,Mouse,マウス,needs_native_review
+ctl_look,Look around,見回す,needs_native_review
+ctl_k_use,E / Left click,E ／ 左クリック,needs_native_review
+ctl_use,"Use, pick up, read (some things: hold)",使う・拾う・読む（長押しのものもある）,needs_native_review
+ctl_k_sprint,Shift,Shift,
+ctl_sprint,Run (when you can; it is loud),走る（走れる時だけ。音が出る）,needs_native_review
+ctl_k_light,F,F,
+ctl_light,Phone light / night vision,スマホのライト／暗視,needs_native_review
+ctl_k_cam,C / Right click,C ／ 右クリック,needs_native_review
+ctl_cam,"Camcorder (once you have it), put things down",ビデオカメラ（持っている時）、物を置く,needs_native_review
+ctl_k_reload,R,R,
+ctl_reload,Change the camcorder battery,カメラの電池を替える,needs_native_review
+ctl_k_note,Tab,Tab,
+ctl_note,Tonight's jobs,今夜の仕事,needs_native_review
+ctl_k_pause,Esc,Esc,
+ctl_pause,"Pause, settings, save",一時停止・設定・セーブ,needs_native_review

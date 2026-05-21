@@ -7,8 +7,9 @@ extends Node
 ##   Ctrl+M             night 5: at the top of the stairs down into the maze (also: -- --dev-maze)
 ##   Shift+1 .. Shift+5 the back alley on that night, at its mouth (nights 4-5 with the camcorder
 ##                      waiting or already taken); also: -- --dev-alley=N
-##   Ctrl+D / Ctrl+B    the dreams: the hospital tape / the guard booth radio, as if that thing was taken
-##                      home on night 1 (also: -- --dev-dream=tape / radio)
+##   Ctrl+D / B / H / K / J   the dreams: hospital tape / guard booth radio / old house watch / school
+##                      cassette / forest binoculars, as if that thing was taken home on night 1
+##                      (also: -- --dev-dream=tape|radio|watch|cassette|binoculars)
 
 
 func _ready() -> void:
@@ -23,6 +24,9 @@ func _ready() -> void:
 		DevTools.add_command((KEY_0 + n) as Key, "the back alley on night %d" % n, func() -> void: _alley_now(n), false, true)
 	DevTools.add_command(KEY_D, "dream: the hospital (the camcorder's owner)", func() -> void: _dream_now(&"tape"), true)
 	DevTools.add_command(KEY_B, "dream: the guard booth (the radio's owner)", func() -> void: _dream_now(&"radio"), true)
+	DevTools.add_command(KEY_H, "dream: the old house (the pocket watch's owner)", func() -> void: _dream_now(&"watch"), true)
+	DevTools.add_command(KEY_K, "dream: the school (the cassette player's owner)", func() -> void: _dream_now(&"cassette"), true)
+	DevTools.add_command(KEY_J, "dream: the forest (the binoculars' owner)", func() -> void: _dream_now(&"binoculars"), true)
 	for a: String in OS.get_cmdline_user_args():
 		if DevTools.enabled() and a.begins_with("--dev-alley="):
 			_alley_now.call_deferred(int(a.trim_prefix("--dev-alley=")))

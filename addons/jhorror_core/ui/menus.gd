@@ -33,6 +33,12 @@ var _title_box: VBoxContainer
 var _chapters: Control
 var _chapter_box: VBoxContainer
 var _extras: Control
+var _controls: Control
+## Lines of the Controls screen: pairs of string keys [key name, what it does, key name, ...].
+## Empty = no Controls button.
+@export var control_keys: Array[StringName] = [&"ctl_k_move", &"ctl_move", &"ctl_k_look", &"ctl_look", &"ctl_k_use", &"ctl_use",
+	&"ctl_k_sprint", &"ctl_sprint", &"ctl_k_light", &"ctl_light", &"ctl_k_cam", &"ctl_cam", &"ctl_k_reload", &"ctl_reload",
+	&"ctl_k_note", &"ctl_note", &"ctl_k_pause", &"ctl_pause"]
 var _extra_box: VBoxContainer
 ## Title of the extras screen and of its button on the title screen.
 @export var extras_title_key: StringName = &"menu_extras"
@@ -53,7 +59,8 @@ func _ready() -> void:
 	_title_screen = _build_title()
 	_chapters = _build_chapters()
 	_extras = _build_extras()
-	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters, _extras]:
+	_controls = _build_controls()
+	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters, _extras, _controls]:
 		c.visible = false
 		_root.add_child(c)
 
@@ -119,6 +126,8 @@ func _build_pause() -> Control:
 		else:
 			_status.text = tr(&"menu_no_save"))
 	_button(v, &"menu_settings", func() -> void: _show(_settings))
+	if not control_keys.is_empty():
+		_button(v, &"menu_controls", func() -> void: _show(_controls))
 	_button(v, &"menu_quit", func() -> void: get_tree().quit())
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -153,13 +162,13 @@ func _show(c: Control) -> void:
 
 
 func _hide_all() -> void:
-	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters, _extras]:
+	for c: Control in [_pause, _settings, _credits, _end, _title_screen, _chapters, _extras, _controls]:
 		c.visible = false
 
 
 func is_open() -> bool:
 	return _pause.visible or _settings.visible or _credits.visible or _end.visible or _title_screen.visible \
-		or _chapters.visible or _extras.visible
+		or _chapters.visible or _extras.visible or _controls.visible
 
 
 ## Where "Back" goes from settings and credits.
@@ -173,7 +182,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause"):
 		return
 	get_viewport().set_input_as_handled()
-	if _settings.visible or _credits.visible or _chapters.visible or _extras.visible:
+	if _settings.visible or _credits.visible or _chapters.visible or _extras.visible or _controls.visible:
 		_show(_back())
 	elif _pause.visible:
 		close_pause()
@@ -271,6 +280,30 @@ func _build_credits() -> Control:
 	return s
 
 
+func _build_controls() -> Control:
+	var s := _screen(0.9)
+	var v := _vbox(s)
+	_title(v, &"menu_controls", 40)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override(&"h_separation", 40)
+	grid.add_theme_constant_override(&"v_separation", 8)
+	v.add_child(grid)
+	for i: int in range(0, control_keys.size() - 1, 2):
+		var k := Label.new()
+		k.text = control_keys[i]
+		k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_theme_label(k, 22)
+		k.add_theme_color_override(&"font_color", Color(0.95, 0.85, 0.55))
+		grid.add_child(k)
+		var d := Label.new()
+		d.text = control_keys[i + 1]
+		_theme_label(d, 22)
+		grid.add_child(d)
+	_button(v, &"menu_back", func() -> void: _show(_back()))
+	return s
+
+
 # --- end screen --------------------------------------------------------------
 
 func _build_end() -> Control:
@@ -286,10 +319,10 @@ func _build_end() -> Control:
 	_button(_end_buttons, &"menu_restart", func() -> void:
 		get_tree().paused = false
 		restart_requested.emit())
-	_button(_end_buttons, &"menu_gallery", func() -> void:
-		get_tree().paused = false
-		gallery_requested.emit()
-		if gallery_scene != "":
+	if gallery_scene != "" and ResourceLoader.exists(gallery_scene):  # a release build may leave the gallery out
+		_button(_end_buttons, &"menu_gallery", func() -> void:
+			get_tree().paused = false
+			gallery_requested.emit()
 			get_tree().change_scene_to_file(gallery_scene))
 	_button(_end_buttons, &"menu_credits", func() -> void: _show(_credits))
 	_button(_end_buttons, &"menu_quit", func() -> void: get_tree().quit())
@@ -380,6 +413,8 @@ func show_title(chapter_keys: Array[StringName] = [], unlocked: int = 0, extra_k
 			extra_requested.emit(i))
 		eb.disabled = not open
 	_button(_title_box, &"menu_settings", func() -> void: _show(_settings))
+	if not control_keys.is_empty():
+		_button(_title_box, &"menu_controls", func() -> void: _show(_controls))
 	_button(_title_box, &"menu_credits", func() -> void: _show(_credits))
 	_button(_title_box, &"menu_quit", func() -> void: get_tree().quit())
 	for c: Node in _chapter_box.get_children():
