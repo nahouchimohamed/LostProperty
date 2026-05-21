@@ -289,6 +289,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 ## Made for this game
 
 - "Konbini store sign, aisle signs, window posters, door plates, the Lost Property door notice" by This project (tools/make_signs.py) (Own work; fonts OFL (Noto Sans JP, Klee One))
+- "Car alarm whoop (the guard-booth dream)" by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres) (Own work, no third-party rights)
 - "Voice recordings of the spoken lines (one WAV per line key)" by The developer, recorded with tools/voice_studio.py (Own work, no third-party rights)
 
 ## AI-made or possibly AI-made assets
@@ -305,6 +306,7 @@ could not confirm that they were not:
 - YORU MART Free Sampler (PSX konbini props) by Moira: AI: yes (treated as possibly AI-assisted): the files carry no statement that they are human-made, and a "no AI training" clause is not proof
 - Murmur voices (wordless mumbles, one set per character) by This project (tools/make_murmurs.py): AI: yes
 - Konbini store sign, aisle signs, window posters, door plates, the Lost Property door notice by This project (tools/make_signs.py): AI: yes
+- Car alarm whoop (the guard-booth dream) by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres): AI: yes
 
 ## Voices
 
