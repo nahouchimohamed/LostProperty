@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rollershutter_door/textures/rollershutter_door_diff_1k.jpg" id="1_3e3cl"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rollershutter_door/textures/rollershutter_door_nor_gl_1k.jpg" id="2_nlj4f"]
+
+[resource]
+resource_name = "m_c_shutter"
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.78, 1)
+albedo_texture = ExtResource("1_3e3cl")
+metallic = 0.25
+roughness = 0.6
+normal_enabled = true
+normal_texture = ExtResource("2_nlj4f")
