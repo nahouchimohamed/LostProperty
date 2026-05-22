@@ -208,7 +208,6 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Painted Wooden Shelves (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/painted_wooden_shelves
 - "Painted Wooden Table (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/painted_wooden_table
 - "Pine Sapling Medium (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/pine_sapling_medium
-- "Pine Tree 01 (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/pine_tree_01
 - "Plastered Wall 02 (texture)" by Charlotte Baglioni (CC0), https://polyhaven.com/a/plastered_wall_02
 - "Portable Cassette Player (model)" by Mateusz Sadek (CC0), https://polyhaven.com/a/portable_cassette_player
 - "Rock Moss Set 01 (model)" by Kless Gyzen (CC0), https://polyhaven.com/a/rock_moss_set_01
