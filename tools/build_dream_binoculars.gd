@@ -1,0 +1,1236 @@
+extends "res://tools/build_dream_hospital.gd"
+## Builds the dream "The Binoculars" (game/levels/dreams/binoculars.tscn): the last night of Kaito Mori, a
+## hiker and bird-watcher who took the old shrine path up the mountain behind the town to look for owls.
+## Night in a forest of dead cedars. His lantern dims and is filled again at the waymark lanterns along the
+## path; something walks behind him and comes closer each time he looks back; through the binoculars he
+## finds the red paper charms that mark the old path. Trailhead -> lower path (a dead end) -> a fallen tree,
+## the stream and the log bridge -> the old camp (and the loop back to it) -> the grove where only the
+## charms show the way -> the keeper's hut -> the shrine (put back what was taken, pray) -> the run down.
+## The "room shell" here is the ground (forest-floor textures), invisible walls that keep him on the paths,
+## the stream bed, the shrine platform, steps and a plain shrine shell. Every prop is a sourced model
+## (Poly Haven CC0, Sketchfab PSX house, itch "The Wrapped", vinrax secretary as the girl).
+## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_binoculars.gd
+
+const OUT_K := "res://game/levels/dreams/binoculars.tscn"
+const DIR_K := "res://game/levels/dreams/binoculars/"
+const DATA_K := "res://game/data/dreams/binoculars/"
+const GX0 := -40
+const GX1 := 50
+const GZ0 := -285
+const GZ1 := 24
+const PLAT_Y := 1.6
+const STREAM_Z0 := -124.0  # the stream: a pit across the whole map from z -124 to -117
+const STREAM_Z1 := -117.0
+const STREAM_BED := -0.6
+const WATER_Y := -0.36
+const L_GLASS := 19  # render layer seen only through the binoculars
+const TRUNK := PH + "dead_tree_trunk/dead_tree_trunk.gltf"
+const TRUNK2 := PH + "dead_tree_trunk_02/dead_tree_trunk_02.gltf"
+const LANTERN := PH + "wooden_lantern_01/wooden_lantern_01.gltf"
+const STUMP := PH + "tree_stump_01/tree_stump_01.gltf"
+const FERN := PH + "fern_02/fern_02.gltf"
+const SHRUB := PH + "shrub_02/shrub_02.gltf"
+const ROCKS1 := PH + "rock_moss_set_01/rock_moss_set_01.gltf"
+const ROCKS2 := PH + "rock_moss_set_02/rock_moss_set_02.gltf"
+const BOULDER := PH + "boulder_01/boulder_01.gltf"
+const BRANCHES := PH + "dry_branches_medium_01/dry_branches_medium_01.gltf"
+const ROOTS := PH + "root_cluster_01/root_cluster_01.gltf"
+const CASSETTE := PH + "portable_cassette_player/portable_cassette_player.gltf"
+const THRESH := "res://game/assets/itch/threshold/"
+
+## The paths: [points (x, z), half width, ground strip?]
+var paths: Array = []
+## Open areas: circles [centre, radius] and rectangles.
+var circles: Array = []
+var rects: Array[Rect2] = []
+## Kept closed even if a path runs there (the fallen tree, the stream, the hut).
+var closed: Array[Rect2] = []
+var walk: PackedByteArray = PackedByteArray()
+var gw: int = 0
+var gh: int = 0
+var near_d: PackedInt32Array = PackedInt32Array()  # grid distance (cells) to the nearest open cell
+var rng := RandomNumberGenerator.new()
+var taken: Array[Vector3] = []  # where trees/props already stand (x, z, radius)
+var waymarks: Node3D
+var charms_root: Node3D
+var lore_cfg: Dictionary = {}
+var events: Dictionary = {}  # paths of nodes the script needs
+var grove_line: PackedVector2Array = PackedVector2Array()
+var _tree_n: int = 0
+var _fern_n: int = 0
+var _sp_mats: Dictionary = {}
+
+
+func _build() -> void:
+	mat_dir = DIR_K
+	data_dir = DATA_K
+	for d: String in [DIR_K + "materials", DATA_K]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(d))
+	rng.seed = 7311972
+	_ensure_text()
+	lvl = Node3D.new()
+	lvl.name = "DreamBinoculars"
+	get_root().add_child(lvl)
+	placeholder_mat = load(DIR + "materials/m_placeholder.tres")
+	markers = node3d(lvl, "Markers")
+	it_root = node3d(lvl, "Interactables")
+	props = node3d(lvl, "Props")
+	cps = node3d(lvl, "Checkpoints")
+	waymarks = node3d(lvl, "Waymarks")
+	charms_root = node3d(lvl, "Charms")
+	_kmats()
+	_layout()
+	_grid()
+	_ground()
+	_walls()
+	_trailhead()
+	_lower_path()
+	_stream()
+	_camp()
+	_grove()
+	_upper_and_hut()
+	_shrine()
+	_chase_path()
+	_waymarks_all()
+	_charms_all()
+	_forest()
+	_lights_k()
+	_sounds_k()
+	var follower := _follower()
+	var girl := _girl()
+	_zones_k()
+	_systems_k(follower, girl)
+
+	get_root().remove_child(lvl)
+	for e: Array in pending:
+		var n: Node = e[0]
+		n.set_script(load(e[1]))
+		for k: String in e[2]:
+			typed_assign(n, k, e[2][k])
+	lvl.set_script(load("res://game/scripts/dream_binoculars.gd"))
+	for k: String in level_cfg:
+		typed_assign(lvl, k, level_cfg[k])
+	var pl := lvl.get_node("Player")
+	for k: String in player_cfg:
+		pl.set(k, player_cfg[k])
+	pl.get_node("Footsteps").set("footstep_set", player_steps)
+	var ps := PackedScene.new()
+	var err := ps.pack(lvl)
+	if err != OK:
+		push_error("pack failed %d" % err)
+	err = ResourceSaver.save(ps, OUT_K)
+	print("saved ", OUT_K, " err=", err, " trees=", _tree_n, " ferns=", _fern_n)
+	print("placeholders: ", ", ".join(made_placeholders))
+	lvl.free()
+	quit()
+
+
+## The notes are sized to their Japanese text: if strings.csv was changed since the last import, read the
+## new lines straight from the file so this build already sees them.
+func _ensure_text() -> void:
+	if TranslationServer.translate(&"binoculars_ema_7") != &"binoculars_ema_7":
+		return
+	var f := FileAccess.open("res://game/data/text/strings.csv", FileAccess.READ)
+	if f == null:
+		return
+	var en := Translation.new()
+	en.locale = "en"
+	var ja := Translation.new()
+	ja.locale = "ja"
+	f.get_csv_line()
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() >= 3 and row[0].begins_with("binoculars_"):
+			en.add_message(StringName(row[0]), row[1])
+			ja.add_message(StringName(row[0]), row[2])
+	TranslationServer.add_translation(en)
+	TranslationServer.add_translation(ja)
+
+
+func _kmats() -> void:
+	hm["leaves"] = pbr2("m_k_leaves", PH + "forest_leaves_02/", "forest_leaves_02", 0.42, Color(0.55, 0.52, 0.46))
+	hm["path"] = pbr2("m_k_path", PH + "forest_ground_04/", "forest_ground_04", 0.5, Color(0.6, 0.56, 0.5))
+	hm["rock"] = pbr2("m_k_rock", PH + "mossy_rock/", "mossy_rock", 0.5, Color(0.6, 0.62, 0.58))
+	hm["stone"] = pbr2("m_k_stone", PH + "granite_tile_02/", "granite_tile_02", 0.6, Color(0.55, 0.56, 0.54))
+	hm["road"] = pbr2("m_k_road", PH + "asphalt_02/", "asphalt_02", 0.3, Color(0.55, 0.55, 0.55))
+	hm["wood"] = pbr2("m_k_wood", PH + "japanese_wooden_wall/", "japanese_wooden_wall", 0.6, Color(0.5, 0.42, 0.36))
+	hm["planks"] = pbr2("m_k_planks", PH + "hinoki_planks/", "hinoki_planks", 0.8, Color(0.62, 0.55, 0.46))
+	hm["roof"] = pbr2("m_k_roof", PH + "old_wood_floor/", "old_wood_floor", 0.5, Color(0.28, 0.25, 0.23))
+	var w := StandardMaterial3D.new()
+	w.albedo_color = Color(0.13, 0.16, 0.18)
+	w.roughness = 0.22
+	w.metallic = 0.3
+	hm["water"] = mat2("m_k_water", w)
+	mats["paper"] = flat2("m_k_paper", Color(0.78, 0.76, 0.68), 0.95)
+	var aged := flat2("m_k_paper_old", Color(0.62, 0.55, 0.4), 0.95)
+	hm["paper_old"] = aged
+	# the charms: white paper with a little glow, so the binoculars pick them out far away
+	var ch := StandardMaterial3D.new()
+	ch.albedo_color = Color(0.86, 0.84, 0.78)
+	ch.emission_enabled = true
+	ch.emission = Color(0.9, 0.85, 0.75)
+	ch.emission_energy_multiplier = 0.12
+	ch.roughness = 0.9
+	hm["charm"] = mat2("m_k_charm", ch)
+	var rb := StandardMaterial3D.new()
+	rb.albedo_color = Color(0.62, 0.05, 0.04)
+	rb.emission_enabled = true
+	rb.emission = Color(0.8, 0.05, 0.03)
+	rb.emission_energy_multiplier = 0.18
+	rb.roughness = 0.8
+	hm["ribbon"] = mat2("m_k_ribbon", rb)
+
+
+# ------------------------------------------------------------------------------------------------ layout
+# Plan (metres; x east, z south; up the mountain = north = -z):
+#   road end and bus stop z -2..22 | lower path to the first junction (3, -62) | west: dead end at (-20, -92)
+#   | on: to (3, -96), the fallen tree north of it | detour east to the stream, the log bridge at x 18
+#   (z -117..-124), a dead end west along the south bank | the camp (4, -154), a loop off its north-west
+#   | the grove x -4..24, z -212..-172 (open; only the charms show the line) | the keeper's hut west of
+#   (10, -222) | the shrine steps (z -245..-253) and platform (x -9..9, z -275..-253, 1.6 m up)
+#   | the way down east (opens after the prayer): (14, -262) .. (34, -160).
+func _layout() -> void:
+	var P := func(pts: Array, hw: float, strip: bool = true) -> void:
+		var a := PackedVector2Array()
+		for p: Vector2 in pts:
+			a.append(p)
+		paths.append([a, hw, strip])
+	P.call([Vector2(0, -1), Vector2(0, -16), Vector2(-5, -32), Vector2(-4, -48), Vector2(3, -62)], 1.5)  # lower
+	P.call([Vector2(3, -62), Vector2(-8, -72), Vector2(-16, -84), Vector2(-20, -92)], 1.3)  # dead end 1
+	P.call([Vector2(3, -62), Vector2(8, -80), Vector2(3, -96)], 1.5)  # mid
+	P.call([Vector2(3, -96), Vector2(2, -105)], 1.5)  # up to the fallen tree
+	P.call([Vector2(3, -96), Vector2(12, -102), Vector2(18, -112), Vector2(18, -116.2)], 1.4)  # detour
+	P.call([Vector2(18, -113.5), Vector2(6, -114.2), Vector2(-8, -114.5)], 1.3)  # south bank (dead end)
+	P.call([Vector2(18, -124.8), Vector2(18, -129), Vector2(14, -134), Vector2(5, -143)], 1.4)  # north bank
+	P.call([Vector2(5, -143), Vector2(2, -131), Vector2(2, -126)], 1.3)  # the old path to the broken bridge
+	circles.append([Vector2(4, -154), 8.5])  # the camp
+	P.call([Vector2(-1, -161), Vector2(-10, -176), Vector2(-22, -174), Vector2(-24, -160), Vector2(-4, -154)], 1.3)  # the loop
+	P.call([Vector2(8, -161), Vector2(12, -172)], 1.5)  # to the grove
+	rects.append(Rect2(-4, -212, 28, 40))  # the grove
+	grove_line = PackedVector2Array([Vector2(12, -172), Vector2(18, -182), Vector2(6, -192), Vector2(15, -202), Vector2(10, -212)])
+	P.call([Vector2(10, -211), Vector2(10, -222), Vector2(5, -236), Vector2(0, -244.5)], 1.5)  # upper path
+	P.call([Vector2(10, -222), Vector2(-2, -226), Vector2(-10, -229)], 1.3)  # to the hut
+	rects.append(Rect2(-2, -253, 4, 9))  # the shrine steps
+	rects.append(Rect2(-9, -275, 18, 22))  # the platform
+	rects.append(Rect2(9, -264, 5, 4))  # the east steps (closed until the prayer: a body in the way)
+	P.call([Vector2(14, -262), Vector2(26, -252), Vector2(34, -232), Vector2(36, -205), Vector2(35, -180), Vector2(34, -158)], 1.6)  # the way down
+	rects.append(Rect2(-3.5, -2, 11, 24))  # road end and bus stop
+	closed.append(Rect2(-40, STREAM_Z0, 90, STREAM_Z1 - STREAM_Z0))  # the stream (the bridge is opened below)
+	closed.append(Rect2(-1, -108.5, 6, 3))  # the fallen tree
+
+
+func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+func _path_dist(p: Vector2) -> float:
+	var best := 1e9
+	for e: Array in paths:
+		var pts: PackedVector2Array = e[0]
+		for i in pts.size() - 1:
+			best = minf(best, _seg_dist(p, pts[i], pts[i + 1]) - float(e[1]))
+	return best
+
+
+func _open_at(p: Vector2) -> bool:
+	for r: Rect2 in closed:
+		if r.has_point(p):
+			# the log bridge: a narrow way over the stream
+			return absf(p.x - 18.0) < 0.6 and p.y > STREAM_Z0 - 0.5 and p.y < STREAM_Z1 + 0.5 and r.size.x > 50
+	for r: Rect2 in rects:
+		if r.has_point(p):
+			return true
+	for c: Array in circles:
+		if p.distance_to(c[0]) < float(c[1]):
+			return true
+	return _path_dist(p) < 0.3
+
+
+func _grid() -> void:
+	gw = GX1 - GX0
+	gh = GZ1 - GZ0
+	walk.resize(gw * gh)
+	for j in gh:
+		for i in gw:
+			walk[j * gw + i] = 1 if _open_at(Vector2(GX0 + i + 0.5, GZ0 + j + 0.5)) else 0
+	# distance (in cells, chessboard) from every closed cell to the nearest open one
+	near_d.resize(gw * gh)
+	var q: Array[int] = []
+	for k in gw * gh:
+		near_d[k] = 0 if walk[k] == 1 else 9999
+		if walk[k] == 1:
+			q.append(k)
+	var head := 0
+	while head < q.size():
+		var k := q[head]
+		head += 1
+		var i := k % gw
+		var j := k / gw
+		for dj in [-1, 0, 1]:
+			for di in [-1, 0, 1]:
+				var ni: int = i + di
+				var nj: int = j + dj
+				if ni < 0 or nj < 0 or ni >= gw or nj >= gh:
+					continue
+				var nk := nj * gw + ni
+				if near_d[nk] > near_d[k] + 1:
+					near_d[nk] = near_d[k] + 1
+					q.append(nk)
+
+
+func _cell_d(p: Vector2) -> int:
+	var i := int(floor(p.x - GX0))
+	var j := int(floor(p.y - GZ0))
+	if i < 0 or j < 0 or i >= gw or j >= gh:
+		return 9999
+	return near_d[j * gw + i]
+
+
+# ------------------------------------------------------------------------------------------------ shell
+
+func _ground() -> void:
+	var s := node3d(lvl, "Shell")
+	slab(s, "GroundSouth", Vector3(GX0, -0.1, STREAM_Z1), Vector3(GX1, 0.0, GZ1), hm["leaves"])
+	slab(s, "GroundNorth", Vector3(GX0, -0.1, GZ0), Vector3(GX1, 0.0, STREAM_Z0), hm["leaves"])
+	# the stream: a bed, two rock banks, dark water
+	slab(s, "StreamBed", Vector3(GX0, STREAM_BED - 0.1, STREAM_Z0), Vector3(GX1, STREAM_BED, STREAM_Z1), hm["rock"])
+	slab(s, "BankS", Vector3(GX0, STREAM_BED, STREAM_Z1 - 0.15), Vector3(GX1, -0.004, STREAM_Z1), hm["rock"], false)
+	slab(s, "BankN", Vector3(GX0, STREAM_BED, STREAM_Z0), Vector3(GX1, -0.004, STREAM_Z0 + 0.15), hm["rock"], false)
+	slab(s, "Water", Vector3(GX0, WATER_Y - 0.02, STREAM_Z0 + 0.15), Vector3(GX1, WATER_Y, STREAM_Z1 - 0.15), hm["water"], false)
+	# the road end
+	slab(s, "Road", Vector3(-3.0, 0.0, -1.0), Vector3(3.0, 0.03, 24.0), hm["road"], false)
+	var rb := box_body(s, "RoadCol", Vector3(0, -0.05, 11.5), Vector3(6.0, 0.16, 25.0), L_WALL)
+	rb.set_meta(&"surface", "concrete")
+	# worn earth along the paths (alternating heights where strips overlap: no flicker)
+	var strips := node3d(s, "PathStrips")
+	var n := 0
+	for e: Array in paths:
+		if not bool(e[2]):
+			continue
+		var pts: PackedVector2Array = e[0]
+		var hw: float = e[1]
+		for i in pts.size() - 1:
+			var a := pts[i]
+			var b := pts[i + 1]
+			# not over the stream
+			if (a.y < STREAM_Z1 and a.y > STREAM_Z0) or (b.y < STREAM_Z1 and b.y > STREAM_Z0):
+				continue
+			if (a.y > STREAM_Z1) != (b.y > STREAM_Z1) or (a.y < STREAM_Z0) != (b.y < STREAM_Z0):
+				continue
+			_strip(strips, "Strip%d" % n, a, b, hw * 1.7, 0.006 + 0.004 * (n % 3), hm["path"])
+			n += 1
+	# the bridge approaches
+	_strip(strips, "BridgeS", Vector2(18, -112), Vector2(18, -117.1), 2.2, 0.009, hm["path"])
+	_strip(strips, "BridgeN", Vector2(18, -123.9), Vector2(18, -129), 2.2, 0.009, hm["path"])
+
+
+## A flat strip of ground from a to b (a rotated thin box, top at y).
+func _strip(parent: Node3D, nm: String, a: Vector2, b: Vector2, w: float, y: float, m: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	var len := a.distance_to(b) + w * 0.6
+	bm.size = Vector3(w, 0.01, len)
+	mi.mesh = bm
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mid := (a + b) * 0.5
+	mi.position = Vector3(mid.x, y - 0.005, mid.y)
+	mi.rotation.y = atan2(b.x - a.x, b.y - a.y)
+	add(parent, mi, nm)
+
+
+## A box at any angle (shell): pitch x, yaw y, roll z in degrees. Optional collision of the same box.
+func rbox(parent: Node3D, nm: String, centre: Vector3, size: Vector3, rot: Vector3, m: Material, collide: bool = true) -> MeshInstance3D:
+	var mi: MeshInstance3D = null
+	if m != null:
+		mi = MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
+		mi.material_override = m
+		mi.position = centre
+		mi.rotation_degrees = rot
+		add(parent, mi, nm)
+	if collide:
+		var b := StaticBody3D.new()
+		b.collision_layer = L_WALL
+		b.collision_mask = 0
+		b.position = centre
+		b.rotation_degrees = rot
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = size
+		cs.shape = bs
+		cs.name = "Shape"
+		b.add_child(cs)
+		add(parent, b, nm + "_Col")
+	return mi
+
+
+## An invisible slope to walk up steps: from `lo` (bottom, top surface point) to `hi`, `w` wide.
+func ramp(parent: Node3D, nm: String, lo: Vector3, hi: Vector3, w: float) -> void:
+	var d := hi - lo
+	var run := Vector2(d.x, d.z).length()
+	var pitch := atan2(d.y, run)
+	var yaw := atan2(d.x, d.z)
+	var th := 0.3
+	var basis := Basis.from_euler(Vector3(-pitch, yaw, 0))
+	var centre := (lo + hi) * 0.5 - basis.y * th * 0.5
+	var b := StaticBody3D.new()
+	b.collision_layer = L_WALL
+	b.collision_mask = 0
+	b.transform = Transform3D(basis, centre)
+	b.set_meta(&"surface", "concrete")
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(w, th, Vector2(run, d.y).length() + 0.2)
+	cs.shape = bs
+	cs.name = "Shape"
+	b.add_child(cs)
+	add(parent, b, nm)
+
+
+## Invisible walls: every run of closed cells in each grid row is one box.
+func _walls() -> void:
+	var w := node3d(lvl, "Walls")
+	var n := 0
+	for j in gh:
+		var i := 0
+		while i < gw:
+			if walk[j * gw + i] == 1 or near_d[j * gw + i] > 3:
+				i += 1
+				continue
+			var i0 := i
+			while i < gw and walk[j * gw + i] == 0 and near_d[j * gw + i] <= 3:
+				i += 1
+			var x0 := GX0 + i0
+			var x1 := GX0 + i
+			box_body(w, "W%d" % n, Vector3((x0 + x1) * 0.5, 2.5, GZ0 + j + 0.5), Vector3(x1 - x0, 7.0, 1.0), L_WALL)
+			n += 1
+	# the bridge: a narrow walk on the log, walls either side of it
+	box_body(w, "BridgeWallW", Vector3(17.55, 1.5, -120.5), Vector3(0.1, 5.0, 8.4), L_WALL)
+	box_body(w, "BridgeWallE", Vector3(18.45, 1.5, -120.5), Vector3(0.1, 5.0, 8.4), L_WALL)
+	print("walls: ", n)
+
+
+# ------------------------------------------------------------------------------------------------ places
+
+func _trailhead() -> void:
+	var p := node3d(props, "Trailhead")
+	# the utility pole at the road end, its lamp the last light; the notices pinned to it
+	var pole := _fit_parts(p, PH + "modular_electricity_poles/modular_electricity_poles.gltf", "Pole", Vector3(-3.6, 0.0, 0.4), 8.5, 90.0, 1, "preset_03_*")
+	box_body(p, "Pole_Body", Vector3(-3.6, 2.0, 0.4), Vector3(0.36, 4.0, 0.36), L_WALL)
+	var pr := 0.17
+	# the pole's trunk is the lowest part of its box: find its middle there
+	var px := -3.6
+	var pz := 0.4
+	var lamp := fit(p, PH + "security_light/security_light.gltf", "PoleLamp", Vector3(px + pr + 0.02, 4.2, pz), 0.5, 90.0, -1)
+	events["pole_lamp_model"] = lamp
+	var face := Vector3(px + pr + 0.004, 0, pz)
+	note(p, "Note_trail", face + Vector3(0, 2.05, 0), 90.0, Vector2(0.3, 0.2), &"binoculars_sign_trail", 56, 0.0)
+	note(p, "Note_warning", face + Vector3(0, 1.55, 0), 90.0, Vector2(0.32, 0.42), &"binoculars_lore_warning_body", 40, -2.0)
+	var poster := note(p, "Note_poster", face + Vector3(0, 1.0, 0.0), 90.0, Vector2(0.3, 0.4), &"binoculars_poster_ja", 44, 3.0)
+	events["poster_label"] = poster.get_node("Writing")
+	_lore_use("warning", face + Vector3(0.05, 1.55, 0), Vector3(0.12, 0.45, 0.36))
+	_lore_use("poster", face + Vector3(0.05, 1.0, 0), Vector3(0.12, 0.42, 0.34))
+	# the bus stop: a few old chairs left by the road, as country bus stops have
+	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair1", Vector3(5.2, 0, 8.6), 0.8, -90.0, 1)
+	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair2", Vector3(5.3, 0, 9.5), 0.8, -96.0, 1)
+	var bench := standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "BusChair3", Vector3(5.3, 0, 10.6), 0.9, -80.0, 1)
+	# where the binoculars will be lying at the very end (hidden until then)
+	var bt := aabb_of(bench)
+	var bin := fit(p, PH + "binoculars/binoculars.gltf", "BenchBinoculars", Vector3(bt.get_center().x, 0.0, bt.get_center().z), 0.2, 40.0, -1)
+	# on the seat: the seat is at about 0.47 of the chair's height
+	bin.global_position.y = bt.position.y + bt.size.y * 0.5 - 0.03
+	events["bench_binoculars"] = bin
+	var bu := use_body(it_root, "BenchUse", Vector3(bt.get_center().x, bt.position.y + 0.5, bt.get_center().z), Vector3(0.6, 0.5, 0.6))
+	interact(bu, "Take", {"prompt_key": &"binoculars_prompt_bench", "emit_event": &"bino_bench", "require_flags": PackedStringArray(["bino_at_bus"]),
+		"use_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")})
+	# a few things at the road side
+	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(5.6, 0, 12.4), 0.65, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+	_fit_parts(p, SHRUB, "RoadShrub1", Vector3(-4.6, 0.0, 6.0), 1.6, 0.0, 1, "shrub_02_a")
+	_fit_parts(p, SHRUB, "RoadShrub2", Vector3(7.8, 0.0, 4.0), 1.4, 80.0, 1, "shrub_02_c")
+	_marker(markers, "Start", Vector3(0.6, 0, 4.5), 0.0)
+	_marker(cps, "Start", Vector3(0.6, 0, 4.5), 0.0)
+	_marker(markers, "Shot_Trailhead", Vector3(1.5, 0, 6.5), 20.0)
+	_marker(markers, "Shot_Pole", Vector3(-1.6, 0, 1.2), 75.0)
+	_marker(markers, "Shot_BusStop", Vector3(2.2, 0, 9.5), -90.0)
+	_marker(markers, "BusArrive", Vector3(1.0, 0, 2.0), 180.0)
+
+
+## A lore interactable box (reading opens JHLoreReader entry `id`).
+func _lore_use(id: String, at: Vector3, size: Vector3, recording: bool = false) -> void:
+	var u := use_body(it_root, "Lore_" + id, at, size)
+	interact(u, "Read", {"prompt_key": &"binoculars_prompt_listen" if recording else &"binoculars_prompt_read", "emit_event": StringName("lore:" + id),
+		"use_sound": sfx(KN + ("interface_sounds/Audio/switch_003.ogg" if recording else "rpg_audio/Audio/bookFlip2.ogg"))})
+
+
+## A sheet lying flat on something (top surface at `at`), turned `yaw`.
+func flat_note(parent: Node3D, nm: String, at: Vector3, yaw: float, size: Vector2, key: StringName, px: int, m: Material = null) -> Node3D:
+	var paper := note(parent, nm, at, 0.0, size, key, px, 0.0)
+	paper.rotation_degrees = Vector3(-90, yaw, 0)
+	paper.position = at + Vector3(0, 0.003, 0)
+	if m != null:
+		(paper as MeshInstance3D).material_override = m
+	return paper
+
+
+func _lower_path() -> void:
+	var p := node3d(props, "Lower")
+	# Kaito's notebook page on a stump by the path, before the first junction
+	var st := standing(p, STUMP, "NoteStump", Vector3(-6.4, 0, -44.0), 1.0, 30.0, -1)
+	var top := aabb_of(st).end.y
+	flat_note(p, "Note_notebook1", Vector3(-6.4, top - 0.02, -44.0), 70.0, Vector2(0.15, 0.21), &"binoculars_lore_notebook1_body", 30)
+	_lore_use("notebook1", Vector3(-6.4, top + 0.05, -44.0), Vector3(0.4, 0.2, 0.4))
+	# the dead end west: a log, a bucket, and the note of someone who came before
+	var log := standing(p, TRUNK2, "DeadEndLog", Vector3(-20.6, 0, -93.6), 3.6, 30.0, -1)
+	var lt := aabb_of(log)
+	flat_note(p, "Note_hiker", Vector3(lt.get_center().x, lt.end.y - 0.03, lt.get_center().z), 20.0, Vector2(0.17, 0.22), &"binoculars_lore_hiker_body", 30, hm["paper_old"])
+	_lore_use("hiker", Vector3(lt.get_center().x, lt.end.y + 0.05, lt.get_center().z), Vector3(0.45, 0.25, 0.45))
+	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "DeadEndBucket", Vector3(-18.6, 0, -92.4), 0.42, 40.0, 1)
+	fit(p, BRANCHES, "DeadEndBranches", Vector3(-19.4, 0.0, -90.6), 1.2, 10.0)
+	# the girl's ribbon, tied low on a trunk at the dead end (placed with the charms)
+	# the fallen tree across the old path
+	var ft := standing(p, TRUNK2, "FallenTree", Vector3(2.2, 0, -107.4), 6.5, 80.0, -1)
+	ft.rotation_degrees.z = 4.0
+	fit(p, ROOTS, "FallenRoots", Vector3(-1.8, 0.0, -108.4), 2.6, 100.0)
+	fit(p, BRANCHES, "FallenBranches1", Vector3(3.8, 0.0, -106.2), 1.4, 0.0)
+	fit(p, BRANCHES, "FallenBranches2", Vector3(0.6, 0.0, -105.8), 1.2, 140.0)
+	_marker(markers, "Shot_Lower", Vector3(-1.0, 0, -20.0), 20.0)
+	_marker(markers, "Shot_J1", Vector3(1.0, 0, -56.0), 10.0)
+	_marker(markers, "Shot_DeadEnd", Vector3(-17.0, 0, -87.0), 30.0)
+	_marker(markers, "Shot_Fallen", Vector3(3.0, 0, -98.0), 0.0)
+
+
+func _stream() -> void:
+	var p := node3d(props, "Stream")
+	# the log bridge at x 18
+	var lg := fit(p, TRUNK, "BridgeLog", Vector3(18.0, 0.0, -120.5), 8.6, 90.0, -1)
+	var b := aabb_of(lg)
+	lg.global_position.y += -0.03 - b.end.y  # its top just at the ground
+	var walk_box := box_body(p, "BridgeWalk", Vector3(18.0, -0.15, -120.5), Vector3(0.8, 0.3, 8.6), L_WALL)
+	walk_box.set_meta(&"surface", "wood")
+	# rocks along both banks, in the water and on the bed
+	var rocks := [["rock_moss_set_01_rock01", Vector3(14.5, -0.5, -118.0)], ["rock_moss_set_01_rock03", Vector3(21.5, -0.5, -123.0)],
+		["rock_moss_set_02_rock08", Vector3(9.0, -0.5, -121.5)], ["rock_moss_set_01_rock05", Vector3(26.0, -0.5, -118.6)],
+		["rock_moss_set_02_rock11", Vector3(3.0, -0.5, -123.2)], ["rock_moss_set_02_rock10", Vector3(-4.0, -0.5, -118.2)],
+		["rock_moss_set_01_rock02", Vector3(31.0, -0.5, -122.4)], ["rock_moss_set_02_rock13", Vector3(-12.0, -0.5, -121.0)]]
+	for i in rocks.size():
+		var e: Array = rocks[i]
+		var path := ROCKS1 if String(e[0]).begins_with("rock_moss_set_01") else ROCKS2
+		_fit_parts(p, path, "StreamRock%d" % i, e[1], 1.6, rng.randf_range(0, 360), -1, e[0])
+	# the broken old bridge: two posts' worth of rocks where the old path met the water
+	fit(p, BOULDER, "OldBridgeRock1", Vector3(0.6, 0.0, -125.6), 1.1, 20.0)
+	fit(p, BOULDER, "OldBridgeRock2", Vector3(3.6, 0.0, -125.4), 0.9, 140.0)
+	# the first recording, on a stump on the far bank
+	var st := standing(p, STUMP, "TapeStump", Vector3(20.6, 0, -128.2), 0.9, 10.0, -1)
+	var top := aabb_of(st).end.y
+	fit(p, CASSETTE, "Tape1", Vector3(20.6, top - 0.01, -128.2), 0.17, 200.0)
+	_lore_use("rec1", Vector3(20.6, top + 0.07, -128.2), Vector3(0.35, 0.2, 0.35), true)
+	# the south bank dead end: a torn charm on a rock, the water close by
+	fit(p, BOULDER, "BankRock", Vector3(-8.8, 0.0, -115.6), 1.3, 60.0)
+	_marker(markers, "Shot_Bridge", Vector3(18.0, 0, -112.0), 0.0)
+	_marker(markers, "Shot_Bank", Vector3(-3.0, 0, -114.4), 90.0)
+	_marker(markers, "Shot_Stream", Vector3(2.0, 0, -127.0), 160.0)
+
+
+func _camp() -> void:
+	var p := node3d(props, "Camp")
+	var c := Vector3(4, 0, -154)
+	# a cold fire ring of stones with dead branches in it
+	for i in 7:
+		var a := TAU * i / 7.0
+		_fit_parts(p, ROCKS2, "FireStone%d" % i, c + Vector3(cos(a) * 0.75, 0.0, sin(a) * 0.75), 0.35, rng.randf_range(0, 360), -1,
+			["rock_moss_set_02_rock08", "rock_moss_set_02_rock09", "rock_moss_set_02_rock12", "rock_moss_set_02_rock13"][i % 4])
+	fit(p, BRANCHES, "FireWood", c + Vector3(0, 0.0, 0), 0.9, 30.0)
+	box_body(p, "FireCol", c + Vector3(0, 0.3, 0), Vector3(1.8, 0.6, 1.8), L_WALL)
+	# crates and a barrel: someone camped here long ago
+	var cr1 := standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "Crate1", c + Vector3(-3.6, 0, -2.2), 0.82, 70.0, -1)
+	var cr2 := standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "Crate2", c + Vector3(-3.4, 0, -0.9), 0.82, 95.0, -1)
+	standing(p, PH + "barrel_03/barrel_03.gltf", "Barrel", c + Vector3(-4.6, 0, 1.0), 0.9, 0.0, 1)
+	var t1 := aabb_of(cr1).end.y
+	var t2 := aabb_of(cr2).end.y
+	var lamp := fit(p, PH + "vintage_oil_lamp/vintage_oil_lamp.gltf", "OldLamp", c + Vector3(-3.4, t2, -0.9), 0.34, 0.0, 1)
+	events["camp_lamp"] = lamp
+	var ll := omni2(p, "OldLampLight", c + Vector3(-3.4, t2 + 0.22, -0.9), Color(1.0, 0.6, 0.3), 0.0, 5.0)
+	events["camp_lamp_light"] = ll
+	fit(p, PH + "plastic_thermos/plastic_thermos.gltf", "Thermos", c + Vector3(-3.75, t1, -2.1), 0.3, 20.0, 1)
+	var hat := fit(p, PH + "fishermans_hat/fishermans_hat.gltf", "Hat", c + Vector3(2.6, 0.0, 2.2), 0.33, 40.0)
+	events["camp_hat"] = hat
+	flat_note(p, "Note_notebook2", c + Vector3(-3.5, t1 + 0.002, -2.45), 100.0, Vector2(0.15, 0.21), &"binoculars_lore_notebook2_body", 30, hm["paper_old"])
+	_lore_use("notebook2", c + Vector3(-3.5, t1 + 0.05, -2.4), Vector3(0.35, 0.2, 0.35))
+	# the second recording on a stump by the fire
+	var st := standing(p, STUMP, "TapeStump", c + Vector3(2.2, 0, -1.6), 0.95, 60.0, -1)
+	var top := aabb_of(st).end.y
+	fit(p, CASSETTE, "Tape2", c + Vector3(2.2, top - 0.01, -1.6), 0.17, 120.0)
+	_lore_use("rec2", c + Vector3(2.2, top + 0.07, -1.6), Vector3(0.35, 0.2, 0.35), true)
+	# what is waiting when he comes back round the loop: a note that was not there before (hidden)
+	var back := flat_note(p, "Note_back", c + Vector3(2.2, top + 0.002, -1.3), 160.0, Vector2(0.1, 0.14), &"binoculars_camp_back_ja", 36)
+	back.visible = false
+	events["camp_back_note"] = back
+	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", c + Vector3(5.2, 0, 1.6), 0.42, 0.0, 1)
+	_fit_parts(p, ROCKS1, "CampRock", c + Vector3(6.6, 0.0, -4.0), 2.0, 30.0, -1, "rock_moss_set_01_rock02")
+	fit(p, ROOTS, "CampRoots", c + Vector3(-7.4, 0.0, 4.6), 3.0, 60.0)
+	_marker(markers, "Shot_Camp", c + Vector3(1.0, 0, 6.5), 10.0)
+	_marker(markers, "Shot_Loop", Vector3(-20.0, 0, -168.0), 0.0)
+
+
+func _grove() -> void:
+	_marker(markers, "Shot_Grove", Vector3(12.0, 0, -174.0), -30.0)
+	_marker(markers, "Shot_GroveMid", Vector3(8.0, 0, -192.0), 0.0)
+
+
+func _upper_and_hut() -> void:
+	var p := node3d(props, "Hut")
+	# the shrine keeper's hut, long empty, west of the junction
+	var hut := _fit_parts(p, SF + "psx_japanese_house/scene.gltf", "Hut", Vector3(-17.5, 0.0, -229.0), 9.0, 90.0, -1, "PSX Japanese House_Material_008_0")
+	var hb := aabb_of(hut)
+	box_body(p, "Hut_Body", hb.get_center(), hb.size, L_WALL)
+	events["hut"] = hut
+	# the diary page pinned by the door side, facing the path (east wall)
+	var wall_x := hb.end.x + 0.004
+	note(p, "Note_diary", Vector3(wall_x, 1.45, -228.0), 90.0, Vector2(0.24, 0.32), &"binoculars_lore_diary_body", 34, 1.5)
+	_lore_use("diary", Vector3(wall_x + 0.05, 1.45, -228.0), Vector3(0.12, 0.36, 0.3))
+	standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "HutCrate", Vector3(wall_x + 0.5, 0, -226.2), 0.8, 0.0, -1)
+	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "HutBucket", Vector3(wall_x + 0.4, 0, -230.6), 0.42, 0.0, 1)
+	_marker(markers, "Shot_Hut", Vector3(-6.0, 0, -228.0), 95.0)
+	_marker(markers, "Shot_Upper", Vector3(10.0, 0, -214.0), 0.0)
+
+
+func _shrine() -> void:
+	var s := node3d(lvl, "Shrine")
+	# the stone steps (z -245 .. -253) and the platform
+	var steps := 8
+	for i in steps:
+		var z0 := -245.0 - i * 1.0
+		slab(s, "Step%d" % i, Vector3(-2.0, 0.0, z0 - 1.0), Vector3(2.0, (i + 1) * PLAT_Y / steps, z0), hm["rock"], false)
+	ramp(s, "StepsRamp", Vector3(0, 0.0, -244.6), Vector3(0, PLAT_Y, -253.0), 4.0)
+	slab(s, "Platform", Vector3(-9.0, 0.0, -275.0), Vector3(9.0, PLAT_Y - 0.02, -253.0), hm["rock"])
+	slab(s, "Paving", Vector3(-9.0, PLAT_Y - 0.02, -275.0), Vector3(9.0, PLAT_Y, -253.0), hm["stone"], false)
+	(s.get_node("Platform_Col") as StaticBody3D).set_meta(&"surface", "concrete")
+	# the east steps down (the way out at the end)
+	for i in 5:
+		var x0 := 9.0 + i * 1.0
+		slab(s, "EStep%d" % i, Vector3(x0, 0.0, -264.0), Vector3(x0 + 1.0, PLAT_Y - (i + 1) * PLAT_Y / 6.0, -260.0), hm["rock"], false)
+	ramp(s, "EastRamp", Vector3(9.0, PLAT_Y, -262.0), Vector3(14.4, 0.0, -262.0), 4.0)
+	# branches piled across the east steps, and a wall that keeps them shut until the prayer
+	var block := node3d(s, "EastBlock")
+	fit(block, BRANCHES, "Branches1", Vector3(10.2, 1.33, -262.6), 1.6, 20.0)
+	fit(block, BRANCHES, "Branches2", Vector3(10.6, 1.07, -261.2), 1.4, 120.0)
+	fit(block, ROOTS, "BlockRoots", Vector3(11.8, 0.53, -262.0), 2.0, 90.0)
+	box_body(block, "BlockWall", Vector3(10.4, 2.5, -262.0), Vector3(0.6, 5.0, 4.2), L_WALL)
+	events["east_block"] = block
+	# the shrine itself: a plain shell of old boards (no shrine model yet), roof of two slopes
+	var x0 := -3.0
+	var x1 := 3.0
+	var z0 := -273.0
+	var z1 := -266.0
+	var y0 := PLAT_Y
+	var hgt := 2.4
+	slab(s, "ShrineBase", Vector3(x0 - 0.3, y0, z0 - 0.3), Vector3(x1 + 0.3, y0 + 0.35, z1 + 0.3), hm["rock"])
+	var yb := y0 + 0.35
+	slab(s, "ShrineBack", Vector3(x0, yb, z0), Vector3(x1, yb + hgt, z0 + 0.15), hm["wood"])
+	slab(s, "ShrineW", Vector3(x0, yb, z0), Vector3(x0 + 0.15, yb + hgt, z1), hm["wood"])
+	slab(s, "ShrineE", Vector3(x1 - 0.15, yb, z0), Vector3(x1, yb + hgt, z1), hm["wood"])
+	slab(s, "ShrineFrontL", Vector3(x0, yb, z1 - 0.15), Vector3(-1.1, yb + hgt, z1), hm["wood"])
+	slab(s, "ShrineFrontR", Vector3(1.1, yb, z1 - 0.15), Vector3(x1, yb + hgt, z1), hm["wood"])
+	slab(s, "ShrineFrontTop", Vector3(-1.1, yb + 1.95, z1 - 0.15), Vector3(1.1, yb + hgt, z1), hm["wood"])
+	# the doors, shut: a darker board set back in the opening
+	slab(s, "ShrineDoors", Vector3(-1.1, yb, z1 - 0.12), Vector3(1.1, yb + 1.95, z1 - 0.08), hm["roof"])
+	# roof: two slopes meeting over the middle, overhanging
+	var ridge_y := yb + hgt + 1.1
+	var half_w := (x1 - x0) * 0.5 + 0.8
+	var ang := rad_to_deg(atan2(1.1, half_w))
+	var slope_len := Vector2(half_w, 1.1).length() + 0.1
+	rbox(s, "RoofW", Vector3(-half_w * 0.5, ridge_y - 0.55 + 0.04, (z0 + z1) * 0.5), Vector3(slope_len, 0.12, (z1 - z0) + 1.6), Vector3(0, 0, ang), hm["roof"], false)
+	rbox(s, "RoofE", Vector3(half_w * 0.5, ridge_y - 0.55 + 0.1, (z0 + z1) * 0.5), Vector3(slope_len, 0.12, (z1 - z0) + 1.6), Vector3(0, 0, -ang), hm["roof"], false)
+	# the gables under the roof (front and back)
+	for side: Array in [["GableF", z1 - 0.15, z1], ["GableB", z0, z0 + 0.15]]:
+		for k in 4:
+			var w := (x1 - x0) * (1.0 - k / 4.0) * 0.5
+			slab(s, side[0] + str(k), Vector3(-w, yb + hgt + k * 0.25, side[1]), Vector3(w, yb + hgt + (k + 1) * 0.25, side[2]), hm["wood"], false)
+	# in front: the table (altar) with candles, vases and bowls, the offering box below it
+	var p := node3d(props, "ShrineProps")
+	var tbl := standing(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Altar", Vector3(0, PLAT_Y, -264.6), 1.3, 0.0, 0)
+	var tt := aabb_of(tbl).end.y
+	events["altar_top"] = tt
+	fit(p, PH + "wooden_candlestick/wooden_candlestick.gltf", "CandleL", Vector3(-0.5, tt, -264.7), 0.22, 0.0, 1)
+	fit(p, PH + "wooden_candlestick/wooden_candlestick.gltf", "CandleR", Vector3(0.5, tt, -264.7), 0.22, 0.0, 1)
+	var cl := omni2(p, "CandleLight", Vector3(0, tt + 0.35, -264.6), Color(1.0, 0.62, 0.3), 0.5, 4.0)
+	events["candle_light"] = cl
+	fit(p, PH + "wooden_bowl_02/wooden_bowl_02.gltf", "Bowl", Vector3(-0.15, tt, -264.45), 0.12, 0.0)
+	fit(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "VaseL", Vector3(-0.85, PLAT_Y, -265.5), 0.4, 0.0, 1)
+	fit(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "VaseR", Vector3(0.85, PLAT_Y, -265.5), 0.4, 0.0, 1)
+	var bx := standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "OfferingBox", Vector3(0, PLAT_Y, -263.3), 0.85, 0.0, -1)
+	var bxb := aabb_of(bx)
+	# the third recording, left on the altar
+	fit(p, CASSETTE, "Tape3", Vector3(0.25, tt, -264.45), 0.17, 160.0)
+	_lore_use("rec3", Vector3(0.3, tt + 0.07, -264.45), Vector3(0.3, 0.2, 0.3), true)
+	# the binoculars, once put back (hidden until then)
+	var bin := fit(p, PH + "binoculars/binoculars.gltf", "AltarBinoculars", Vector3(-0.2, tt, -264.85), 0.22, 20.0)
+	bin.visible = false
+	events["altar_binoculars"] = bin
+	var ru := use_body(it_root, "ReturnUse", Vector3(-0.2, tt + 0.1, -264.7), Vector3(0.7, 0.3, 0.5))
+	interact(ru, "Return", {"prompt_key": &"binoculars_prompt_return", "mode": 1, "hold_time": 2.0, "emit_event": &"bino_return",
+		"forbid_flags": PackedStringArray(["bino_returned"]), "set_flags": PackedStringArray(["bino_returned"]),
+		"use_sound": sfx(KN + "rpg_audio/Audio/cloth3.ogg")})
+	var pu := use_body(it_root, "PrayUse", bxb.get_center() + Vector3(0, 0.2, 0), bxb.size + Vector3(0.1, 0.3, 0.1))
+	interact(pu, "Pray", {"prompt_key": &"binoculars_prompt_pray", "mode": 1, "hold_time": 3.0, "emit_event": &"bino_pray",
+		"require_flags": PackedStringArray(["bino_returned"]), "forbid_flags": PackedStringArray(["bino_prayed"]), "set_flags": PackedStringArray(["bino_prayed"]),
+		"unavailable_thought_key": &"binoculars_thought_pray_first", "hide_when_unavailable": false,
+		"use_sound": sfx(KN + "impact_sounds/Audio/impactBell_heavy_001.ogg")})
+	# the ema: wooden plaques pinned along the shrine's west wall (written as notes)
+	var ema := node3d(s, "Ema")
+	for i in 8:
+		var col := i % 4
+		var row := i / 4
+		note(ema, "Ema%d" % i, Vector3(x0 - 0.004, yb + 1.55 - row * 0.3, -267.2 - col * 1.45), -90.0, Vector2(0.26, 0.17),
+			StringName("binoculars_ema_%d" % i), 30, rng.randf_range(-6.0, 6.0))
+	events["ema"] = ema
+	_lore_use("ema", Vector3(x0 - 0.1, yb + 1.4, -269.5), Vector3(0.2, 0.8, 5.6))
+	# stones at the platform's corners, moss
+	for e: Array in [[Vector3(-8.2, PLAT_Y, -254.0), "rock_moss_set_01_rock04"], [Vector3(8.2, PLAT_Y, -274.0), "rock_moss_set_01_rock06"],
+			[Vector3(-8.2, PLAT_Y, -274.0), "rock_moss_set_02_rock07"]]:
+		_fit_parts(p, ROCKS1 if String(e[1]).begins_with("rock_moss_set_01") else ROCKS2, "Corner" + String(e[1]).right(2), e[0], 1.2, rng.randf_range(0, 360), -1, e[1])
+	_marker(markers, "Shot_Steps", Vector3(0.5, 0, -238.0), 0.0)
+	_marker(markers, "Shot_Shrine", Vector3(1.5, PLAT_Y, -256.0), 10.0)
+	_marker(markers, "Shot_Ema", Vector3(-6.5, PLAT_Y, -266.0), -110.0)
+	_marker(cps, "Chase", Vector3(6.0, PLAT_Y, -262.0), -90.0)
+	_marker(markers, "FollowerShrine", Vector3(0.0, PLAT_Y, -254.2), 180.0)
+
+
+func _chase_path() -> void:
+	var p := node3d(props, "Chase")
+	# a few things along the way down; it is the same forest
+	fit(p, BRANCHES, "ChaseBranches1", Vector3(28.0, 0.0, -246.0), 1.2, 20.0)
+	fit(p, BOULDER, "ChaseRock1", Vector3(37.8, 0.0, -214.0), 1.4, 60.0)
+	_marker(markers, "Shot_Chase", Vector3(20.0, 0, -257.0), -120.0)
+
+
+# ------------------------------------------------------------------------------------------------ lanterns and charms
+
+## The waymark lanterns: a wooden lantern on a stump, lit by Kaito (refill his own, a checkpoint).
+func _waymarks_all() -> void:
+	var list := [
+		[Vector3(-6.4, 0, -50.5), ""], [Vector3(10.4, 0, -82.0), ""], [Vector3(13.8, 0, -130.6), "Bridge"],
+		[Vector3(6.6, 0, -147.6), "Camp"], [Vector3(16.4, 0, -197.0), ""], [Vector3(12.6, 0, -220.6), "Upper"],
+		[Vector3(-2.9, 0, -244.0), "Shrine"]]
+	var paths_out: Array[NodePath] = []
+	for i in list.size():
+		var at: Vector3 = list[i][0]
+		var w := node3d(waymarks, "Waymark%d" % i)
+		var st := standing(w, STUMP, "Stump", at, 0.85, rng.randf_range(0, 360), -1)
+		var top := aabb_of(st).end.y
+		var ln := fit(w, LANTERN, "Lantern", Vector3(at.x, top - 0.01, at.z), 0.42, rng.randf_range(0, 360), 1)
+		var lb := aabb_of(ln)
+		var light := omni2(w, "Light", lb.get_center() + Vector3(0, 0.05, 0), Color(1.0, 0.62, 0.3), 0.0, 7.5)
+		light.light_energy = 0.0
+		var u := use_body(w, "Use", lb.get_center(), lb.size + Vector3(0.3, 0.2, 0.3))
+		interact(u, "Light", {"prompt_key": &"binoculars_prompt_lantern", "mode": 1, "hold_time": 1.2, "emit_event": StringName("bino_lantern:%d" % i),
+			"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+		var cp: String = list[i][1]
+		taken.append(Vector3(at.x, at.z, 0.9))
+		if cp != "":
+			var stand := _nearest_open(Vector2(at.x, at.z))
+			var d := Vector2(at.x, at.z) - stand
+			_marker(cps, cp, Vector3(stand.x, 0, stand.y), rad_to_deg(atan2(-d.x, -d.y)))
+			w.set_meta(&"checkpoint", cp)
+		paths_out.append(NodePath("Waymarks/Waymark%d" % i))
+	level_cfg["waymark_paths"] = paths_out
+
+
+## A red paper charm on a trunk (or a post): white strip with red writing and a red ribbon above it.
+func charm(at: Vector3, facing: Vector3, nm: String) -> Node3D:
+	var c := node3d(charms_root, nm)
+	var yaw := rad_to_deg(atan2(facing.x, facing.z))
+	var paper := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.09, 0.3, 0.004)
+	paper.mesh = bm
+	paper.material_override = hm["charm"]
+	paper.position = at
+	paper.rotation_degrees = Vector3(0, yaw, rng.randf_range(-4.0, 4.0))
+	add(c, paper, "Paper")
+	var lab := Label3D.new()
+	lab.text = "御\n道\n守"
+	lab.font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
+	lab.font_size = 48
+	lab.pixel_size = 0.0016
+	lab.modulate = Color(0.75, 0.06, 0.04)
+	lab.outline_size = 0
+	lab.double_sided = false
+	lab.line_spacing = -8.0
+	lab.position = Vector3(0, 0, 0.0035)
+	add(paper, lab, "Ink")
+	var rb := MeshInstance3D.new()
+	var rm := BoxMesh.new()
+	rm.size = Vector3(0.035, 0.42, 0.004)
+	rb.mesh = rm
+	rb.material_override = hm["ribbon"]
+	rb.position = at + Vector3(0, 0.33, 0) + Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0.05, 0, 0.002)
+	rb.rotation_degrees = Vector3(0, yaw, 6.0)
+	add(c, rb, "Ribbon")
+	return c
+
+
+## A charm on its own trunk, set `off` metres beside the path point p (facing back down the path).
+func charm_tree(p: Vector2, side: Vector2, toward: Vector2, nm: String, y: float = 1.7) -> void:
+	var r := rng.randf_range(0.36, 0.46)
+	var trunk_at := p + side
+	var len := rng.randf_range(8.0, 11.0)
+	_trunk(lvl.get_node("Forest"), nm + "Trunk", trunk_at, r, len, true)
+	var face := (toward - trunk_at).normalized()
+	charm(Vector3(trunk_at.x + face.x * (r + 0.006), y, trunk_at.y + face.y * (r + 0.006)), Vector3(face.x, 0, face.y), nm)
+
+
+func _charms_all() -> void:
+	node3d(lvl, "Forest")
+	var specs := [
+		# [path point, side offset, look-from point]
+		[Vector2(-1.5, -24), Vector2(-2.4, 0), Vector2(0, -16)],
+		[Vector2(-4.5, -40), Vector2(2.4, 0), Vector2(-5, -32)],
+		[Vector2(6.5, -72), Vector2(2.6, 0), Vector2(3, -62)],  # the right way at the first junction
+		[Vector2(7.0, -88), Vector2(2.6, 0), Vector2(8, -80)],
+		[Vector2(14, -106), Vector2(2.4, 0.5), Vector2(8.5, -99)],  # the detour
+		[Vector2(18, -128.5), Vector2(-2.2, -0.5), Vector2(18, -124)],
+		[Vector2(9.5, -138.5), Vector2(1.8, -1.6), Vector2(14, -134)],
+		[Vector2(10, -167), Vector2(2.2, 0), Vector2(8, -161)],  # the camp's right exit
+		[Vector2(18, -182), Vector2(1.2, -1.2), Vector2(12, -172)],  # the grove line
+		[Vector2(12, -187), Vector2(0.4, 1.4), Vector2(18, -182)],
+		[Vector2(6, -192), Vector2(-1.4, -0.8), Vector2(18, -182)],
+		[Vector2(10.5, -197), Vector2(-0.9, 1.3), Vector2(6, -192)],
+		[Vector2(15, -202), Vector2(1.4, -0.6), Vector2(6, -192)],
+		[Vector2(10, -212), Vector2(1.7, 0.4), Vector2(15, -202)],
+		[Vector2(7.5, -229), Vector2(2.2, 0.6), Vector2(10, -222)],
+		[Vector2(2.6, -240), Vector2(2.3, 0.8), Vector2(5, -236)],
+	]
+	var cp: Array[NodePath] = []
+	for i in specs.size():
+		var e: Array = specs[i]
+		charm_tree(e[0], e[1], e[2], "Charm%d" % i)
+		cp.append(NodePath("Charms/Charm%d" % i))
+	level_cfg["charm_paths"] = cp
+	# the girl's red ribbon at the dead end, low on a trunk (a child's height)
+	var r := 0.4
+	var t := Vector2(-22.6, -92.0)
+	_trunk(lvl.get_node("Forest"), "RibbonTrunk", t, r, 9.0, true)
+	var face := (Vector2(-18, -89) - t).normalized()
+	var rbn := MeshInstance3D.new()
+	var rm := BoxMesh.new()
+	rm.size = Vector3(0.05, 0.36, 0.004)
+	rbn.mesh = rm
+	rbn.material_override = hm["ribbon"]
+	rbn.position = Vector3(t.x + face.x * (r + 0.006), 1.05, t.y + face.y * (r + 0.006))
+	rbn.rotation_degrees = Vector3(0, rad_to_deg(atan2(face.x, face.y)), -8.0)
+	add(charms_root, rbn, "GirlRibbon")
+
+
+# ------------------------------------------------------------------------------------------------ the forest
+
+## One dead cedar: a sourced dead trunk stood upright, `r` metres thick (radius), `len` long.
+func _trunk(parent: Node3D, nm: String, at: Vector2, r: float, len: float, solid: bool, big: bool = false) -> Node3D:
+	var path := TRUNK2 if big else TRUNK
+	var n := instance(parent, path, nm, Vector3.ZERO, 0.0, 1.0)
+	n.rotation_degrees = Vector3(0, rng.randf_range(0, 360), 90.0)
+	var b := aabb_of(n)
+	# scale the length to `len` and the girth to r (unevenly: the log's own girth is fixed by its model)
+	var s_len := len / maxf(b.size.y, 0.01)
+	var s_r := (r * 2.0) / maxf(maxf(b.size.x, b.size.z), 0.01)
+	# the log lies along its own x: after the roll its x is up
+	n.scale = Vector3(s_len, s_r, s_r)
+	b = aabb_of(n)
+	n.global_position += Vector3(at.x - b.get_center().x, -0.25 - b.position.y, at.y - b.get_center().z)
+	lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		mi.visibility_range_end = 52.0
+		mi.visibility_range_end_margin = 6.0
+	if solid:
+		box_body(parent, nm + "_Body", Vector3(at.x, 2.0, at.y), Vector3(r * 1.5, 4.0, r * 1.5), L_WALL)
+	taken.append(Vector3(at.x, at.y, r + 0.6))
+	_tree_n += 1
+	return n
+
+
+## The middle of the nearest open cell (a place to stand), two cells in from the edge where possible.
+func _nearest_open(p: Vector2) -> Vector2:
+	var best := p
+	var bd := 1e9
+	for j in range(-6, 7):
+		for i in range(-6, 7):
+			var c := Vector2(floor(p.x) + i + 0.5, floor(p.y) + j + 0.5)
+			if not _open_at(c):
+				continue
+			var inner := _open_at(c + Vector2(1, 0)) and _open_at(c - Vector2(1, 0)) and _open_at(c + Vector2(0, 1)) and _open_at(c - Vector2(0, 1))
+			var d := c.distance_to(p) + (0.0 if inner else 1.5)
+			if d < bd:
+				bd = d
+				best = c
+	return best
+
+
+func _free_at(p: Vector2, gap: float) -> bool:
+	for t: Vector3 in taken:
+		if p.distance_to(Vector2(t.x, t.y)) < t.z + gap:
+			return false
+	return true
+
+
+func _forest() -> void:
+	var f := lvl.get_node("Forest") as Node3D
+	var under := node3d(lvl, "Undergrowth")
+	# keep the places with props clear
+	for c: Vector3 in [Vector3(4, -154, 9.0), Vector3(-17.5, -229, 6.0), Vector3(0, -264, 13.0), Vector3(2, 8, 7.0)]:
+		taken.append(c)
+	for group: Node in props.get_children():
+		for n: Node in group.get_children():
+			if n is Node3D and not (n is StaticBody3D) and (n as Node3D).visible:
+				var b := aabb_of(n)
+				if b.size.length() > 0.01 and b.size.length() < 12.0:
+					taken.append(Vector3(b.get_center().x, b.get_center().z, maxf(b.size.x, b.size.z) * 0.5 + 0.3))
+	# the trunks: along every path, thick near it, thinning into the dark
+	var tries := 0
+	var placed := 0
+	while tries < 26000 and placed < 330:
+		tries += 1
+		var p := Vector2(rng.randf_range(GX0 + 1, GX1 - 1), rng.randf_range(GZ0 + 1, GZ1 - 1))
+		var cd := _cell_d(p)
+		if cd < 1 or cd > 9:
+			continue
+		if p.y > STREAM_Z0 - 1.5 and p.y < STREAM_Z1 + 1.5:
+			continue
+		if p.y > -2.0 and p.x > -6 and p.x < 10:
+			continue  # the road end stays open to the sky
+		var gap := 1.6 if cd <= 3 else 3.0
+		if not _free_at(p, gap):
+			continue
+		var big := rng.randf() < 0.14
+		_trunk(f, "T%d" % placed, p, rng.randf_range(0.6, 0.95) if big else rng.randf_range(0.3, 0.48), rng.randf_range(8.0, 12.0), cd <= 1, big)
+		placed += 1
+	# the grove: trunks among which he walks (solid), never on the charm line itself
+	var gp := 0
+	tries = 0
+	while tries < 6000 and gp < 70:
+		tries += 1
+		var p := Vector2(rng.randf_range(-3.0, 23.0), rng.randf_range(-211.0, -173.0))
+		var dl := 1e9
+		for i in grove_line.size() - 1:
+			dl = minf(dl, _seg_dist(p, grove_line[i], grove_line[i + 1]))
+		if dl < 1.6:
+			continue
+		if not _free_at(p, 1.7):
+			continue
+		var big := rng.randf() < 0.18
+		_trunk(f, "G%d" % gp, p, rng.randf_range(0.55, 0.85) if big else rng.randf_range(0.3, 0.46), rng.randf_range(8.0, 12.0), true, big)
+		gp += 1
+	# ferns and bushes at the edges of the paths, dead branches, stumps, rocks
+	var fern_parts := ["fern_02_a", "fern_02_b", "fern_02_c", "fern_02_d"]
+	var shrub_parts := ["shrub_02_a", "shrub_02_b", "shrub_02_c", "shrub_02_d"]
+	tries = 0
+	while tries < 20000 and _fern_n < 260:
+		tries += 1
+		var p := Vector2(rng.randf_range(GX0 + 1, GX1 - 1), rng.randf_range(GZ0 + 1, GZ1 - 1))
+		var cd := _cell_d(p)
+		var pd := _path_dist(p)
+		if p.y > STREAM_Z0 - 0.6 and p.y < STREAM_Z1 + 0.6:
+			continue
+		if not (cd >= 1 and cd <= 3) and not (pd > 0.1 and pd < 0.9):
+			continue
+		if not _free_at(p, 0.4):
+			continue
+		var roll := rng.randf()
+		var n: Node3D
+		if roll < 0.62:
+			n = _fit_parts(under, FERN, "Fern%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(0.8, 1.4), rng.randf_range(0, 360), -1, fern_parts[rng.randi() % 4])
+		elif roll < 0.8 and cd >= 1:
+			n = _fit_parts(under, SHRUB, "Bush%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(1.0, 1.8), rng.randf_range(0, 360), 1, shrub_parts[rng.randi() % 4])
+		elif roll < 0.9:
+			n = fit(under, BRANCHES, "Twigs%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(0.7, 1.2), rng.randf_range(0, 360))
+		elif cd >= 1:
+			var parts := ["rock_moss_set_01_rock01", "rock_moss_set_01_rock02", "rock_moss_set_01_rock03", "rock_moss_set_02_rock09", "rock_moss_set_02_rock12"]
+			var part: String = parts[rng.randi() % parts.size()]
+			n = _fit_parts(under, ROCKS1 if part.begins_with("rock_moss_set_01") else ROCKS2, "Rock%d" % _fern_n, Vector3(p.x, -0.05, p.y), rng.randf_range(0.6, 1.3), rng.randf_range(0, 360), -1, part)
+		else:
+			continue
+		lvl.set_editable_instance(n, true)
+		for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+			(c as MeshInstance3D).visibility_range_end = 30.0
+			(c as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		taken.append(Vector3(p.x, p.y, 0.35))
+		_fern_n += 1
+	# a few fallen trunks lying in the dark beside the paths
+	for i in 14:
+		for k in 200:
+			var p := Vector2(rng.randf_range(GX0 + 4, GX1 - 4), rng.randf_range(GZ0 + 4, GZ1 - 8))
+			var cd := _cell_d(p)
+			if cd < 3 or cd > 6 or not _free_at(p, 2.5):
+				continue
+			if p.y > STREAM_Z0 - 4 and p.y < STREAM_Z1 + 4:
+				continue
+			var lg := fit(f, TRUNK2 if i % 2 == 0 else TRUNK, "Fallen%d" % i, Vector3(p.x, -0.08, p.y), rng.randf_range(4.0, 7.0), rng.randf_range(0, 360))
+			lvl.set_editable_instance(lg, true)
+			for c: Node in lg.find_children("*", "MeshInstance3D", true, false):
+				(c as MeshInstance3D).visibility_range_end = 40.0
+			taken.append(Vector3(p.x, p.y, 3.0))
+			break
+
+
+# ------------------------------------------------------------------------------------------------ light, sound
+
+func _lights_k() -> void:
+	var l := node3d(lvl, "Lights")
+	# the pole lamp at the road end (it dies when he steps onto the path)
+	var pl := omni2(l, "PoleLight", Vector3(-3.0, 4.0, 0.4), Color(0.85, 0.9, 1.0), 1.4, 14.0, true)
+	events["pole_light"] = pl
+	var sp := SpotLight3D.new()
+	sp.light_color = Color(0.85, 0.9, 1.0)
+	sp.light_energy = 2.0
+	sp.spot_range = 12.0
+	sp.spot_angle = 50.0
+	sp.shadow_enabled = false
+	add(l, sp, "PoleSpot")
+	sp.look_at_from_position(Vector3(-3.0, 4.1, 0.4), Vector3(0.5, 0, 2.5), Vector3.UP)
+	events["pole_spot"] = sp
+	# moonlight on the stream where the trees open over it (cold, weak)
+	for e: Array in [["StreamMoon1", Vector3(18.0, 3.0, -120.5)], ["StreamMoon2", Vector3(2.0, 3.0, -120.5)], ["StreamMoon3", Vector3(-10.0, 3.0, -120.5)]]:
+		omni2(l, e[0], e[1], Color(0.5, 0.6, 0.85), 0.9, 9.0)
+	# the moon: very weak, cold
+	var moon := DirectionalLight3D.new()
+	moon.light_color = Color(0.55, 0.62, 0.85)
+	moon.light_energy = 0.06
+	moon.shadow_enabled = false
+	add(l, moon, "Moon")
+	moon.rotation_degrees = Vector3(-38, 150, 0)
+	var we := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0, 0, 0)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.3, 0.35, 0.48)
+	env.ambient_light_energy = 0.07
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.012, 0.016, 0.024)
+	env.fog_density = 0.055
+	we.environment = env
+	add(lvl, we, "Env")
+
+
+func _snd(parent: Node3D, nm: String, path: String, at: Vector3, db: float, unit: float, auto: bool = true) -> AudioStreamPlayer3D:
+	var a := AudioStreamPlayer3D.new()
+	a.stream = load(path)
+	a.volume_db = db
+	a.unit_size = unit
+	a.autoplay = auto
+	a.bus = &"SFX"
+	a.position = at
+	return add(parent, a, nm) as AudioStreamPlayer3D
+
+
+func _sounds_k() -> void:
+	var s := node3d(lvl, "Sounds")
+	var amb := AudioStreamPlayer.new()
+	amb.stream = load(PSX_AMB + "AMBIENCE WIND.wav")
+	amb.volume_db = -13.0
+	amb.autoplay = true
+	amb.bus = &"SFX"
+	add(s, amb, "Wind")
+	var drone := AudioStreamPlayer.new()
+	drone.stream = load(THRESH + "ATM/ATM_01.wav")
+	drone.volume_db = -18.0
+	drone.autoplay = true
+	drone.bus = &"SFX"
+	add(s, drone, "Drone")
+	# the stream (placeholder: water through pipes, until a proper stream recording is found)
+	for x: float in [-10.0, 8.0, 26.0]:
+		_snd(s, "Stream%d" % int(x + 50), FS + "219372_water_in_pipes/" + _first_file(FS + "219372_water_in_pipes"), Vector3(x, -0.3, -120.5), -10.0, 4.0)
+	_snd(s, "ShrineDrone", THRESH + "ATM/ATM_05.wav", Vector3(0, 2.5, -266.0), -10.0, 8.0)
+
+
+# ------------------------------------------------------------------------------------------------ the things
+
+## The one who walks behind: The Wrapped, a little smaller than the Custodian (child-sized, hunched).
+func _follower() -> Node3D:
+	var ppl := node3d(lvl, "People")
+	var f := node3d(ppl, "Follower", Vector3(0, 0, 30.0), 0.0)
+	var m := instance(f, "res://game/assets/itch/the_wrapped/the_wrapped.glb", "Model", Vector3.ZERO)
+	lvl.set_editable_instance(m, true)
+	m.scale = Vector3(0.86, 0.96, 0.86)
+	var nm := StandardMaterial3D.new()
+	nm.albedo_texture = load("res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png")
+	nm.albedo_color = Color(0.74, 0.7, 0.62)
+	nm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	nm.roughness = 1.0
+	nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	var mm := mat2("m_bino_wrapped", nm)
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).material_override = mm
+	add(f, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": &"Idle_Watchful", "walk_clip": &"Walk_Nervous", "run_clip": &"Run_Frantic", "run_speed": 1.6}), "Animator")
+	return f
+
+
+## The girl (1972), seen only through the binoculars: small, pale, standing between the trunks.
+func _girl() -> Node3D:
+	var g := node3d(lvl.get_node("People"), "Girl", Vector3(0, 0, 40.0), 0.0)
+	vx_figure(g, "secretary_psx/scene.gltf", 1.28, Color(0.82, 0.84, 0.88), PALE_POSE, 1 << (L_GLASS - 1), true)
+	# where she stands: far off the path, seen from where the zones fire
+	var spots := node3d(lvl, "GirlSpots")
+	for e: Array in [["J1", Vector3(14.0, 0, -86.0)], ["Bank", Vector3(-14.0, 0, -112.4)], ["Grove", Vector3(4.0, 0, -205.0)],
+			["GroveNear", Vector3(9.0, 0, -190.0)], ["Hut", Vector3(-19.5, 0, -224.5)], ["Shrine", Vector3(6.5, PLAT_Y, -272.5)]]:
+		_marker(spots, e[0], e[1], 0.0)
+	# the thing standing ahead in the grove, seen only through the glass
+	var ahead := node3d(lvl.get_node("People"), "AheadFigure", Vector3(15.6, 0, -203.4), 200.0)
+	var am := instance(ahead, "res://game/assets/itch/the_wrapped/the_wrapped.glb", "Model", Vector3.ZERO)
+	lvl.set_editable_instance(am, true)
+	am.scale = Vector3(0.86, 0.96, 0.86)
+	for c: Node in am.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		mi.material_override = load(DIR_K + "materials/m_bino_wrapped.tres")
+		mi.layers = 1 << (L_GLASS - 1)
+	return g
+
+
+func _zones_k() -> void:
+	var z := node3d(lvl, "Zones")
+	zone2(z, "bino_forest", Vector3(-3, 0, -9), Vector3(3, 3, -5))
+	zone2(z, "bino_j1", Vector3(-1, 0, -64), Vector3(7, 3, -57))
+	zone2(z, "bino_branch", Vector3(-6, 0, -36), Vector3(-1, 3, -28))
+	zone2(z, "bino_d1", Vector3(-23, 0, -95), Vector3(-15, 3, -86))
+	zone2(z, "bino_fallen", Vector3(-1, 0, -105), Vector3(6, 3, -99))
+	zone2(z, "bino_detour", Vector3(9, 0, -106), Vector3(16, 3, -99))
+	zone2(z, "bino_bank", Vector3(-10, 0, -116), Vector3(-2, 3, -112))
+	zone2(z, "bino_bridge", Vector3(17, 0, -123), Vector3(19, 3, -119))
+	zone2(z, "bino_l2_view", Vector3(13, 0, -131), Vector3(21, 3, -126))
+	zone2(z, "bino_camp", Vector3(-1, 0, -149), Vector3(9, 3, -145))
+	zone2(z, "bino_loop_far", Vector3(-25, 0, -177), Vector3(-19, 3, -170))
+	zone2(z, "bino_loop_back", Vector3(-12, 0, -157), Vector3(-6, 3, -151))
+	zone2(z, "bino_grove", Vector3(8, 0, -175), Vector3(16, 3, -168))
+	zone2(z, "bino_grove_mid", Vector3(2, 0, -196), Vector3(12, 3, -188))
+	zone2(z, "bino_upper", Vector3(7, 0, -224), Vector3(13, 3, -214))
+	zone2(z, "bino_hut", Vector3(-12, 0, -232), Vector3(-4, 3, -224))
+	zone2(z, "bino_steps", Vector3(-2, 0, -246), Vector3(2, 3, -241))
+	zone2(z, "bino_platform", Vector3(-9, 1.5, -262), Vector3(9, 4.5, -253))
+	zone2(z, "bino_chase_mid", Vector3(32, 0, -212), Vector3(39, 3, -200))
+	zone2(z, "bino_chase_end", Vector3(30, 0, -166), Vector3(39, 3, -158))
+
+
+func _systems_k(follower: Node3D, girl: Node3D) -> void:
+	var start := markers.get_node("Start") as Node3D
+	var player := instance(lvl, "res://addons/jhorror_core/player/fp_player.tscn", "Player", start.position, 0.0)
+	player.rotation = start.rotation
+	lvl.set_editable_instance(player, true)
+	player_cfg = {"phone_light_flag": &"bino_no_phone", "stamina_seconds": 5.0}
+	# his lantern in his left hand, low at the edge of the view; its light (dims as the oil goes)
+	var cam := player.get_node("Head/Camera3D") as Node3D
+	var hand := node3d(cam, "HandLantern", Vector3(-0.24, -0.34, -0.5), 0.0)
+	var hl := fit(hand, LANTERN, "Model", Vector3.ZERO, 0.24, 25.0, 1)
+	var hb := aabb_of(hl)
+	hl.global_position -= Vector3(hb.get_center().x - hand.global_position.x, hb.get_center().y - hand.global_position.y, hb.get_center().z - hand.global_position.z)
+	lvl.set_editable_instance(hl, true)
+	for c: Node in hl.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(c as MeshInstance3D).layers = 1 << 9  # its own light does not burn it white: a soft glow lights it instead
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.6, 0.3)
+	glow.light_energy = 0.5
+	glow.omni_range = 0.9
+	glow.light_cull_mask = 1 << 9
+	add(hand, glow, "Glow")
+	glow.position = Vector3(0.25, 0.2, 0.15)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.64, 0.34)
+	light.light_energy = 2.0
+	light.omni_range = 10.5
+	light.light_cull_mask = 0xFFFFF & ~(1 << 9)
+	light.omni_attenuation = 1.3
+	light.shadow_enabled = true
+	add(hand, light, "Light")
+	light.position = Vector3(0.12, 0.16, -0.05)
+	# the binoculars (core JHBinoculars: right mouse held)
+	add(player, scripted(Node.new(), "res://addons/jhorror_core/player/binoculars.gd", {"glass_layer": L_GLASS,
+		"owned_flag": &"", "raise_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg"), "lower_sound": sfx(KN + "rpg_audio/Audio/cloth4.ogg"),
+		"zoom_sound": sfx(KN + "interface_sounds/Audio/tick_001.ogg")}), "Binoculars")
+	var st := res_new("res://addons/jhorror_core/audio/footstep_set.gd")
+	var forest: Array[AudioStream] = []
+	for i in 4:
+		forest.append(load(THRESH + "STEP/STEP_Forest_0%d.wav" % (i + 1)))
+	var wood: Array[AudioStream] = []
+	var stone: Array[AudioStream] = []
+	for i in 5:
+		wood.append(sfx(KN + "impact_sounds/Audio/footstep_wood_00%d.ogg" % i))
+		stone.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
+	st.set("surfaces", {&"forest": forest, &"wood": wood, &"concrete": stone})
+	st.set("default_surface", &"forest")
+	st.set("volume_db", -10.0)
+	player_steps = save_res(st, DATA_K + "footsteps.tres")
+	var ui_font: Font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
+	var hud := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/hud.gd", {"ui_font": ui_font, "jp_font": ui_font,
+		"hand_font": load("res://game/assets/googlefonts/caveat/Caveat-wght.ttf"), "hint_search_root": NodePath("../Interactables")}), "HUD")
+	var menus := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/menus.gd", {"ui_font": ui_font, "title_font": load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf"),
+		"title_key": &"dream_binoculars_title", "gallery_scene": "res://game/levels/gallery/asset_gallery.tscn"}), "Menus")
+	# the notes and the tapes
+	var vo := THRESH + "VOC/"
+	var entries := {
+		"warning": {"title": &"binoculars_lore_warning_title", "body": &"binoculars_lore_warning_text"},
+		"poster": {"title": &"binoculars_lore_poster_title", "body": &"binoculars_lore_poster_text"},
+		"notebook1": {"title": &"binoculars_lore_notebook1_title", "body": &"binoculars_lore_notebook1_text"},
+		"hiker": {"title": &"binoculars_lore_hiker_title", "body": &"binoculars_lore_hiker_text"},
+		"rec1": {"title": &"binoculars_lore_rec1_title", "body": &"binoculars_lore_rec1_text", "recording": true, "sound": load(PSX_AMB + "AMBIENCE WIND.wav")},
+		"notebook2": {"title": &"binoculars_lore_notebook2_title", "body": &"binoculars_lore_notebook2_text"},
+		"rec2": {"title": &"binoculars_lore_rec2_title", "body": &"binoculars_lore_rec2_text", "recording": true, "sound": load(vo + "VOC_02.wav")},
+		"diary": {"title": &"binoculars_lore_diary_title", "body": &"binoculars_lore_diary_text"},
+		"ema": {"title": &"binoculars_lore_ema_title", "body": &"binoculars_lore_ema_text"},
+		"rec3": {"title": &"binoculars_lore_rec3_title", "body": &"binoculars_lore_rec3_text", "recording": true, "sound": load(vo + "VOC_05.wav")},
+	}
+	add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": entries, "ui_font": ui_font,
+		"hand_font": load("res://game/assets/googlefonts/caveat/Caveat-wght.ttf"), "page_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg"),
+		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")}), "LoreReader")
+	var presets: Array = []
+	for nm: String in ["clean", "retro", "heavy_vhs"]:
+		presets.append(load(DATA + "retro_%s.tres" % nm))
+	add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/visuals/retro_filter.gd", {"presets": presets}), "RetroFilter")
+	add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/debug/debug_overlay.gd"), "DebugOverlay")
+	level_cfg["player_path"] = lvl.get_path_to(player)
+	level_cfg["hud_path"] = lvl.get_path_to(hud)
+	level_cfg["menus_path"] = lvl.get_path_to(menus)
+	level_cfg["start_marker"] = lvl.get_path_to(start)
+	level_cfg["checkpoints_root"] = lvl.get_path_to(cps)
+	level_cfg["first_objective"] = &"binoculars_obj_path"
+	level_cfg["sprint_speed"] = 2.9
+	level_cfg["catch_sounds"] = [load(CREEPY + "scary impact.wav"), load(THRESH + "HIT/HIT_06.wav"), load(THRESH + "STING/STING_08.wav")] as Array[AudioStream]
+	level_cfg["follower_path"] = lvl.get_path_to(follower)
+	level_cfg["girl_path"] = lvl.get_path_to(girl)
+	level_cfg["ahead_path"] = NodePath("People/AheadFigure")
+	level_cfg["girl_spots"] = NodePath("GirlSpots")
+	level_cfg["lantern_light_path"] = lvl.get_path_to(light)
+	level_cfg["grove_line"] = grove_line
+	for k: String in events:
+		var v: Variant = events[k]
+		if v is Node:
+			level_cfg[k + "_path"] = lvl.get_path_to(v as Node)
+		else:
+			level_cfg[k] = v
+	var fsteps: Array[AudioStream] = []
+	fsteps.append_array(forest)
+	level_cfg["follower_steps"] = fsteps
+	level_cfg["wood_steps"] = wood
+	level_cfg["breath_sound"] = load(CREEPY + "demon breathing.wav")
+	level_cfg["whisper_sound"] = load(vo + "VOC_03.wav")
+	level_cfg["giggle_sound"] = load(vo + "VOC_01.wav")
+	level_cfg["cry_sound"] = load(vo + "VOC_04.wav")
+	level_cfg["chant_sound"] = load(vo + "VOC_06.wav")
+	level_cfg["snap_sound"] = sfx(KN + "impact_sounds/Audio/impactWood_heavy_002.ogg")
+	level_cfg["clatter_sound"] = sfx(KN + "impact_sounds/Audio/impactWood_light_003.ogg")
+	level_cfg["knock_sound"] = load(CREEPY + "knock door.wav")
+	level_cfg["slam_sound"] = load(CREEPY + "slamming door.wav")
+	level_cfg["sting_soft"] = load(THRESH + "STING/STING_03.wav")
+	level_cfg["sting_hard"] = load(THRESH + "STING/STING_08.wav")
+	level_cfg["hit_sound"] = load(THRESH + "HIT/HIT_02.wav")
+	level_cfg["lamp_off_sound"] = fs("484157_fluorescent_flicker")
+	level_cfg["ignite_sound"] = sfx(KN + "rpg_audio/Audio/metalLatch.ogg")
+	level_cfg["heart_sound"] = load(CREEPY + "strong breathe person.wav")
+	level_cfg["scream_sound"] = load(CREEPY + "EVENT SOUNDS 3.wav")

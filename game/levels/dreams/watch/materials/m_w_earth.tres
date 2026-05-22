@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/grey_plaster/grey_plaster_diffuse_1k.jpg" id="1_weqjf"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/grey_plaster/grey_plaster_nor_gl_1k.jpg" id="2_yvncl"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/grey_plaster/grey_plaster_rough_1k.jpg" id="3_l6ugm"]
+
+[resource]
+resource_name = "m_w_earth"
+cull_mode = 2
+albedo_color = Color(0.5, 0.48, 0.44, 1)
+albedo_texture = ExtResource("1_weqjf")
+roughness_texture = ExtResource("3_l6ugm")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_yvncl")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true

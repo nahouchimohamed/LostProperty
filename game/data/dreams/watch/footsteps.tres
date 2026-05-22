@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JHFootstepSet" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_1y07h"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_000.ogg" id="2_ak3dj"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_001.ogg" id="3_qwfj6"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_002.ogg" id="4_accd1"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_003.ogg" id="5_jjogj"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_004.ogg" id="6_mpxsu"]
+
+[resource]
+script = ExtResource("1_1y07h")
+surfaces = {
+&"wood": Array[AudioStream]([ExtResource("2_ak3dj"), ExtResource("3_qwfj6"), ExtResource("4_accd1"), ExtResource("5_jjogj"), ExtResource("6_mpxsu")])
+}
+volume_db = -14.0

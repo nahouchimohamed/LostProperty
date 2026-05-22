@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_bx371"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_ope8c"]
+
+[sub_resource type="Resource" id="Resource_cpynn"]
+script = ExtResource("1_bx371")
+text_key = &"tape_line_below"
+duration = 3.0
+delay_before = 0.6
+
+[sub_resource type="Resource" id="Resource_a5e8m"]
+script = ExtResource("1_bx371")
+text_key = &"tape_line_below2"
+delay_before = 1.4
+
+[resource]
+script = ExtResource("2_ope8c")
+id = &"tape_below"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"zone_enter:cp_Basement"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_cpynn"), SubResource("Resource_a5e8m")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

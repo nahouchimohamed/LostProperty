@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/itch/katcho_free_characters/granny/granny.png" id="1_oxn1c"]
+
+[resource]
+resource_name = "m_kc_granny_dim"
+cull_mode = 2
+albedo_color = Color(0.7, 0.72, 0.78, 1)
+albedo_texture = ExtResource("1_oxn1c")
+roughness = 0.9
+texture_filter = 2

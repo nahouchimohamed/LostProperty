@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_diffuse_1k.jpg" id="1_kepdc"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_nor_gl_1k.jpg" id="2_v0ikl"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_rough_1k.jpg" id="3_vq2bj"]
+
+[resource]
+resource_name = "m_w_ceiling"
+cull_mode = 2
+albedo_color = Color(0.36, 0.28, 0.22, 1)
+albedo_texture = ExtResource("1_kepdc")
+roughness_texture = ExtResource("3_vq2bj")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_v0ikl")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true

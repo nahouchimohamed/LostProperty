@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/itch/katcho_free_characters/granny/granny.png" id="1_kuasu"]
+
+[resource]
+resource_name = "m_w_fumiko_25"
+cull_mode = 2
+albedo_color = Color(0.84, 0.88, 0.96, 1)
+albedo_texture = ExtResource("1_kuasu")
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.6, 0.66, 0.78, 1)
+emission_energy_multiplier = 0.25
+emission_texture = ExtResource("1_kuasu")
+texture_filter = 2

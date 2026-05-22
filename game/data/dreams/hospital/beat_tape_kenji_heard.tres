@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_3fdf4"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_bnott"]
+
+[sub_resource type="Resource" id="Resource_htxhm"]
+script = ExtResource("1_3fdf4")
+text_key = &"tape_line_kenji"
+duration = 4.0
+delay_before = 0.4
+
+[resource]
+script = ExtResource("2_bnott")
+id = &"tape_kenji_heard"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"tape_kenji_heard"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_htxhm")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

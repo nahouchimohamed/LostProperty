@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_4f1vf"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_hrmn3"]
+
+[sub_resource type="Resource" id="Resource_748sn"]
+script = ExtResource("1_4f1vf")
+text_key = &"tape_line_locked"
+delay_before = 0.2
+
+[resource]
+script = ExtResource("2_hrmn3")
+id = &"tape_theatre_locked"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"tape_theatre_locked"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_748sn")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()
