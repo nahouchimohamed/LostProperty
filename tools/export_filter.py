@@ -8,7 +8,7 @@ import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_EXCLUDE = ["build/*", "tests/*", "tools/*", "docs/*", "screenshots/*", "_inbox/*", "README.md", "CLAUDE.md",
-                "PROMPT.md", "examples/*", "game/levels/gallery/*", "*.blend", "*.blend1"]
+                "PROMPT.md", "game/levels/gallery/*", "*.blend", "*.blend1"]
 PAT = re.compile(r"res://game/assets/([^/\"']+)/([^/\"']+)/")
 
 
