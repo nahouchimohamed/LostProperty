@@ -33,3 +33,34 @@ where one is missing the game leaves the thing out, or uses a stand-in listed be
 
 - Voice clips: characters murmur with sounds made in code, and you can record real lines with
   `tools/voice_studio.cmd`.
+
+## For the dreams (27 Dec 2026)
+
+The five dreams work without these; each one would replace a stand-in. Free with a commercial licence
+only (CC0 / CC BY), checked for brands. Sketchfab and Freesound need a login: download and drop the files
+into `_inbox/`, and I will sort, check and register them.
+
+**Sounds (Freesound, CC0 preferred): the biggest gain**
+1. A real **grandfather clock tick and chime** (the house: now generic clock sounds).
+2. **An old woman humming** and **a woman/girl crying** (the house, the school, the hospital: now
+   murmurs and a horror-pack chant).
+3. **Piano notes or a music box** (the school music room: now a bell at different pitches).
+4. **A night forest**: owls, wind in trees, a small stream (the forest: now a water-in-pipes loop).
+5. **A car alarm, a phone ring (old landline), a lift chime** (the guard booth: the alarm is a tone made
+   in code).
+6. A **school PA chime** (the school broadcast room).
+
+**Models (Sketchfab / Poly Haven / itch, CC0 or CC BY)**
+7. A **small Shinto shrine**, a **torii gate** and **stone lanterns (tōrō)** (the forest: the shrine is a
+   plain textured shell now).
+8. **Conifers that are light enough** (cedar / pine, low-poly or PSX). The Poly Haven fir is reduced
+   in Blender and kept out of the forest, which is dead trunks for now.
+9. A **child / small girl** model (the forest girl is a scaled-down adult PSX model).
+10. **Fusuma / shoji sliding doors** and a **butsudan** (home altar) (the house).
+11. **Handprint / blood smear decals** (booth glass, hospital walls: the writing is plain text now).
+12. A **chain and padlock** (the hospital back door), **morgue drawer cabinets**, an **operating table
+    and surgical lamp** (the hospital basement).
+13. A **wall blackboard**, **sliding classroom door** and a **full-width rolling fire shutter** (the
+    school).
+14. A **car-park roller shutter** and a **lift door** (the booth).
+15. A **cassette tape**, a **key** and **photo frames** (lore props in several dreams).

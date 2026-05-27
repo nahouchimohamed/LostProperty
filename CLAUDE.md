@@ -116,14 +116,23 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   crate + woman only on tape, N5 blackout + Custodian that moves while unseen). Core `JHCamcorder`
   (addons/jhorror_core/player/camcorder.gd): right mouse / C, night vision, battery, tape-only render layer 16;
   owned via run flag `run_camcorder`; 3 battery pickups in the maze. Tests: `tests/test_alley.gd`. Dev: Shift+1-5.
-- Dreams (user, 26 Dec 2026): each shift nights 1-4 a desk of new lost things waits in the back corridor
-  (`_lost_crate` in build_night_walk.gd, game/scripts/lp_lost_crate.gd); Haru takes one home and its owner's dream
-  plays after clocking out (`LPGame.finish_night` -> dream scene -> `LPGame.finish_dream` -> day card). List:
-  game/scripts/lp_dreams.gd + game/data/dreams/*.tres (tools/build_dream_data.gd). Frame: LPDreamLevel
-  (checkpoints "cp_*", catch = retry). "The tape" = abandoned hospital, camcorder, film 3 shots, the doctor hunts by
-  sound (core JHNoiseHunter, lockers = JHHideSpot, Shift = run): tools/build_dream_hospital.gd, game/scripts/dream_hospital.gd.
-  "The radio" = car park guard booth 02:00-05:00, 6 CCTV feeds, woman moves while unwatched, F floodlight, lamp off
-  at the glass: tools/build_dream_booth.gd, game/scripts/dream_booth.gd. Dev: Ctrl+D / Ctrl+B, `-- --dev-dream=tape|radio`.
+- Dreams (user, 26-27 Dec 2026; the main gameplay): five dreams, one a night. Nights 1-4 a desk of lost
+  things waits in the back corridor (`_lost_crate` in build_night_walk.gd, game/scripts/lp_lost_crate.gd); Haru
+  takes one home and its owner's dream plays after clocking out (`LPGame.finish_night` -> dream ->
+  `LPGame.finish_dream` -> day card). Night 5: the one never chosen sits on her desk at home
+  (game/scripts/lp_home_dream.gd, `LPGame.home_dream`); she wakes and the night goes on. Title "Dreams" list
+  replays any dream seen in any run (progress `dream_seen_<id>`). List: game/scripts/lp_dreams.gd +
+  game/data/dreams/*.tres (tools/build_dream_data.gd; a dream whose scene is missing is left out). Frame:
+  LPDreamLevel (checkpoints "cp_*", catch = retry). Lore: core JHLoreReader (notes + tapes). Each dream:
+  tools/build_dream_<id>.gd -> game/levels/dreams/<id>.tscn, game/scripts/dream_<id>.gd:
+  tape (hospital, camcorder, doctor hunts by sound, basement), radio (car-park booth, CCTV, power cut walk),
+  watch (minka time loop, P.T.-like), cassette (school, torch; "It" moves only unlit), binoculars (forest
+  shrine path, lantern, don't look back; core JHBinoculars). Dev: Ctrl+D/B/H/K/J, `-- --dev-dream=<id>`.
+  Tests: tests/test_dreams.gd. Wanted assets: docs/DOWNLOADS_NEEDED.md.
+- Release: `python -I tools/export_filter.py` (leaves unused packs, gallery, examples out) then the export
+  command below; playtester readme docs/PLAYTEST_README.txt. Trailer: tools/record_trailer.gd (window, movie
+  maker) + `python -I tools/make_trailer.py` -> build/trailer/LostProperty_trailer.mp4. Huge models (over
+  100 MB) must never be committed: GitHub refuses them (reduce in Blender, as with fir_tree_01_lite.glb).
 - Dev keys (debug runs, or a release build with `-- --dev-tools`): core autoload DevTools
   (`addons/jhorror_core/debug/dev_tools.gd`: F1 list, F6 finish target/mini-game, F7 next job, F8 speed, F10 fast
   walk, F11 fly, PgUp/PgDn clock) + game keys in `game/scripts/lp_dev_commands.gd` (Ctrl+1-5 nights, F12 shop).
