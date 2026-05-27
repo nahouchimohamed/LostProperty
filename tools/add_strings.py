@@ -8,13 +8,37 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import sys
+import time
 from pathlib import Path
 
 CSV = Path(__file__).resolve().parent.parent / "game" / "data" / "text" / "strings.csv"
 
 
+def _lock() -> Path:
+    """Several helpers may add text at once: one writer at a time (a lock file next to the csv)."""
+    lock = CSV.with_suffix(".lock")
+    for _ in range(600):
+        try:
+            os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            return lock
+        except FileExistsError:
+            if time.time() - lock.stat().st_mtime > 60:  # left behind by a crashed run
+                lock.unlink(missing_ok=True)
+            time.sleep(0.1)
+    raise SystemExit("strings.csv is locked (strings.lock); try again")
+
+
 def main() -> None:
+    lock = _lock()
+    try:
+        _add()
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _add() -> None:
     rows = list(csv.reader(io.StringIO(CSV.read_text(encoding="utf-8"))))
     index = {r[0]: i for i, r in enumerate(rows) if r}
     added = updated = 0
