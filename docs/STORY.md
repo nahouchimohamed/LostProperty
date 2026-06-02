@@ -80,3 +80,30 @@ Ren mentions. Players who paid attention can win.
 | Intercom chimes, corridor empty | Mrs. Sonoda / something checking on Haru |
 | Closet a hand's width wider than before | Things move in a home that isn't only Haru's |
 | (Planned) vet card under a magnet, envelope in the letter slot | Ending answers: "Komugi", "Tachibana Aoi" |
+
+## The dreams (added 27 Dec 2026)
+
+Each shift a few new lost things wait on a desk in the back corridor. Haru takes one home and dreams its
+owner's last night. **Every owner was kept by the Custodian**; their belongings are what turned up at Yoake
+Mart. Each dream is its own short horror story with its own monster; the Custodian is the quiet figure behind
+all of them (a glimpse or two, and at the end it keeps the owner and ties a tag to the belonging).
+
+| Dream | Belonging | Owner (the answer) | Where |
+|---|---|---|---|
+| The Tape | camcorder | 石田 空 Ishida Sora (friend Abe Kenji) | Shirasagi Hospital, closed 1999 |
+| The Radio | radio | 岡部 哲夫 Okabe Tetsuo (before him: Sakamoto) | car park under Kagehara General |
+| The Pocket Watch | pocket watch | 田辺 勲 Tanabe Isao (wife Fumiko, daughter Michiko) | his minka in the hills |
+| The Cassette | cassette player | 神崎 澪 Kanzaki Mio (friend Fujimura Yui; Inoue Sachiko, lost 1987) | Minami High at night |
+| The Binoculars | binoculars | 森 海斗 Mori Kaito | the shrine path on Mt. Kagehara |
+
+- Nights 1-4: choose one thing from the desk; night 5: the one never chosen waits on Haru's desk at home.
+- Each dream hides its owner's full name in its lore and on a **kept tag** (預かり札) off the main path.
+  Finding it (and most of the lore) unlocks the dream's **true ending**.
+- **Night 5:** the dreamt belongings are in the Lost Property room with blank tags. Naming their owners
+  correctly frees them (optional; it does not replace the three names the room asks for). Freed people are
+  remembered in the Clocked Out ending.
+- The dreams leak into Haru's nights: Kuroda's calls, a local newspaper at the shop, Mrs. Sonoda's diary,
+  small traces at home.
+- Cross-links between dreams reward players who see several: the car park is under the hospital that
+  replaced Shirasagi; Sora planned to film the old school next; Isao's newspaper reports the missing hiker;
+  Kaito's bus line passes Minami High; Mio's school lost-and-found holds an old pocket watch.
