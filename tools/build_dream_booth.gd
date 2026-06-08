@@ -26,6 +26,19 @@ const SHUTTER_Z := -36.0
 const LIFT_Z := -4.0
 const FONT_JP := "res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf"
 const FONT_HAND := "res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf"
+const B3Y := -3.2  # the floor of B3, the store under the car park
+const B3C := -0.45  # its ceiling
+const L_B3 := 11  # render layer of everything down there (the car park lights leave it alone)
+const STAIR_X := 16.75  # the stair door in the south wall (1 m wide)
+const RD_DOOR_M := "res://game/assets/sketchfab/house_entrance_door/scene.gltf"
+const RD_LEAF := "Object_12|Object_7|Object_14|Object_16"  # the door model's leaf and handles, without its frame
+## Facings of the models down in B3 (degrees of yaw; checked in screenshots).
+const CHAIR_W := -90.0  # a wheelchair facing west (the model faces +Z)
+const CHAIR_N := 180.0  # facing north
+const BED_YAW := 90.0  # head against the west wall
+const DESK_YAW := 0.0
+const KEEPER_FACE_S := 0.0  # the Custodian facing south
+const KEEPER_FACE_N := 180.0
 
 var feeds_b: Array[SubViewport] = []
 var floods: Array[Node3D] = []
@@ -33,6 +46,7 @@ var stages: Node3D
 
 
 func _build() -> void:
+	rd_load_strings()
 	mat_dir = DIR_B
 	data_dir = DATA_B
 	for d: String in [DIR_B + "materials", DIR_B + "sfx", DATA_B]:
@@ -56,12 +70,16 @@ func _build() -> void:
 	_far_side()
 	_park_lights()
 	_cams()
+	rd_stairs()
+	rd_b3()
+	rd_keeper()
 	var woman := _woman()
 	var behind := _behind_figure()
 	var other := _other_figure()
 	_sounds_b()
 	_zones_b()
 	_systems_b(woman, behind, other)
+	rd_light_masks()
 
 	get_root().remove_child(lvl)
 	for e: Array in pending:
@@ -119,12 +137,14 @@ func _park_shell() -> void:
 	var s := node3d(lvl, "Shell")
 	slab(s, "Floor", Vector3(-20.2, -0.1, RAMP_END - 0.2), Vector3(20.2, 0.0, 10.2), hm["floor"])
 	slab(s, "Ceiling", Vector3(-20.2, HB, RAMP_END - 0.2), Vector3(20.2, HB + 0.2, 10.2), hm["ceiling"], false)
-	slab(s, "WallS", Vector3(-20.2, 0, 10.0), Vector3(20.2, HB, 10.2), hm["wall"])
+	slab(s, "WallS", Vector3(-20.2, 0, 10.0), Vector3(STAIR_X - 0.5, HB, 10.2), hm["wall"])
+	slab(s, "WallS2", Vector3(STAIR_X + 0.5, 0, 10.0), Vector3(20.2, HB, 10.2), hm["wall"])
+	slab(s, "WallSHead", Vector3(STAIR_X - 0.5, 2.1, 10.0), Vector3(STAIR_X + 0.5, HB, 10.2), hm["wall"])
 	slab(s, "WallE", Vector3(20.0, 0, -30.0), Vector3(20.2, HB, 10.0), hm["wall"])
 	slab(s, "WallN1", Vector3(-20.2, 0, -30.2), Vector3(-18.0, HB, -30.0), hm["wall"])
 	slab(s, "WallN2", Vector3(-14.0, 0, -30.2), Vector3(20.2, HB, -30.0), hm["wall"])
 	# yellow band along the walls at knee height (the west one is split round the lift in _lift)
-	for w: Array in [["BandS", Vector3(-20, 0.55, 9.98), Vector3(20, 0.75, 10.0)],
+	for w: Array in [["BandS", Vector3(-20, 0.55, 9.98), Vector3(STAIR_X - 0.56, 0.75, 10.0)], ["BandS2", Vector3(STAIR_X + 0.56, 0.55, 9.98), Vector3(20, 0.75, 10.0)],
 			["BandE", Vector3(19.98, 0.55, -30), Vector3(20.0, 0.75, 10)], ["BandN", Vector3(-14, 0.55, -30.0), Vector3(20, 0.75, -29.98)]]:
 		slab(s, w[0], w[1], w[2], hm["trim"], false)
 	# pillars, each with a yellow band and its grid name painted on
@@ -138,6 +158,9 @@ func _park_shell() -> void:
 			_paint(s, nm + "NameN", tag, Vector3(x, 1.7, z - 0.305), 180.0, 90)
 	_paint(s, "RampSign", "↑ EXIT  出口", Vector3(-16.0, 2.2, -29.98), 0.0, 70)
 	_paint(s, "LevelSign", "B2", Vector3(19.98, 1.7, -2.0), -90.0, 160)
+	_paint(s, "HospitalSign", "影原総合病院　地下駐車場", Vector3(19.98, 2.25, -2.0), -90.0, 44)
+	_paint(s, "HospitalSignN", "影原総合病院　地下駐車場　B2", Vector3(-1.0, 2.3, -29.98), 0.0, 52)
+	_paint(s, "StairSign", "非常階段　B3 ↓", Vector3(STAIR_X, 2.3, 9.98), 180.0, 46)
 
 
 ## Paint on a wall or pillar (stencilled letters: a Label3D, not a prop).
@@ -254,13 +277,19 @@ func _bays_and_cars() -> void:
 	var n6 := _car(p, "CarN6", SFC + "generic_car_pack/scene.gltf", "Sedan Body", Vector3(2.3, 0, -27.4), 0.0)
 	var n9 := _car(p, "CarN9", SFC + "generic_car_pack/scene.gltf", "Wagon Body", Vector3(10.1, 0, -27.4), 180.0)
 	_car(p, "CarE12", SFC + "generic_car_pack/scene.gltf", "Compact Body", Vector3(17.4, 0, -20.1), 90.0)
+	# bay 7: the Yoake Mart staff bay, and the manager's little car that has not moved in a year
+	var kc := _car(p, "CarN7", SFC + "generic_kei_car/scene.gltf", "", Vector3(4.9, 0, -27.6), 180.0)
+	var kb := aabb_of(kc)
+	var ku := use_body(it_root, "KurodaCarUse", kb.get_center(), kb.size + Vector3(0.3, 0.2, 0.3))
+	interact(ku, "Look", {"prompt_key": &"radio_prompt_car", "emit_event": &"rd_car"})
+	rd_label(p, "StaffSign", &"radio_staff_sign", Vector3(4.9, 1.95, -29.97), 0.0, 64, Color(0.9, 0.62, 0.2, 0.9))
 	# bay 14: empty, until a wheelchair is standing in it (the script shows it), a slip clipped to it
 	var wc := standing(p, PH + "wheelchair_01/wheelchair_01.gltf", "Bay14Chair", Vector3(17.3, 0, -14.9), 0.95, -90.0, 1)
 	var wb := aabb_of(wc)
 	var slip := node3d(p, "Bay14Slip")
 	var cb := fit(slip, PH + "clipboard/clipboard.gltf", "Clipboard", Vector3(wb.get_center().x + 0.05, wb.position.y + wb.size.y * 0.5, wb.get_center().z), 0.26, 80.0, -1, null, "", Vector3(-12, 0, 0))
 	var su := use_body(it_root, "SlipUse", aabb_of(cb).get_center(), Vector3(0.5, 0.4, 0.5))
-	interact(su, "Slip", {"prompt_key": &"booth_prompt_slip", "emit_event": &"lore:slip", "require_flags": PackedStringArray(["booth_bay14"])})
+	interact(su, "Slip", {"prompt_key": &"booth_prompt_slip", "emit_event": &"lore:radio_slip", "require_flags": PackedStringArray(["booth_bay14"])})
 	_car(p, "CarE16", SFC + "generic_car_pack/scene.gltf", "SUV Body", Vector3(17.3, 0, -9.7), -90.0)
 	# the empty car whose headlights come on: two spots at its south end, aimed down the aisle at the booth
 	var hb := aabb_of(n6)
@@ -352,11 +381,26 @@ func _booth() -> void:
 	var radio := fit(b, PH + "vintage_radio_transceiver/vintage_radio_transceiver.gltf", "Radio", Vector3(dr - 0.14, top, z0 + 0.3), 0.26, 200.0, -1)
 	var rb := aabb_of(radio)
 	var ru := use_body(it_root, "RadioUse", rb.get_center(), rb.size + Vector3(0.1, 0.1, 0.1))
-	interact(ru, "Radio", {"prompt_key": &"prompt_booth_radio", "emit_event": &"booth_radio_call"})
+	interact(ru, "Radio", {"prompt_key": &"radio_prompt_radio", "emit_event": &"rd_tuner"})
+	# the tag tied to it at the very end (true ending): hidden till then
+	var rt := rd_tag(b, "RadioTag", &"radio_tag_face", Vector3(rb.get_center().x - 0.02, rb.end.y + 0.005, rb.position.z - 0.01), 180.0, 0.12)
+	rt.visible = false
+	level_cfg["radio_tag"] = "Booth/RadioTag"
+	# the channel card taped on the back wall by the phone
+	note(b, "Note_card", Vector3(1.62, 1.32, z1 - 0.002), 180.0, Vector2(0.2, 0.16), &"radio_card", 40, 2.0)
+	var cu := use_body(it_root, "CardUse", Vector3(1.62, 1.32, z1 - 0.05), Vector3(0.28, 0.24, 0.1))
+	interact(cu, "Read", {"prompt_key": &"radio_prompt_card", "thought_key": &"radio_line_card", "thought_seconds": 5.0})
+	# the lost property book on a little table in the corner
+	var st := standing(b, PH + "side_table_01/side_table_01.gltf", "SideTable", Vector3(-1.62, 0.04, 4.6), 0.5, 0.0, 1)
+	var stb := aabb_of(st)
+	var bk := fit(b, PH + "binder_notebook/binder_notebook.gltf", "Ledger", Vector3(stb.get_center().x, stb.end.y, stb.get_center().z), 0.26, 75.0, -1)
+	var bkb := aabb_of(bk)
+	var bku := use_body(it_root, "LedgerUse", bkb.get_center(), bkb.size + Vector3(0.12, 0.12, 0.12))
+	interact(bku, "Read", {"prompt_key": &"radio_prompt_ledger", "emit_event": &"lore:radio_ledger", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
 	# the handover log (a lore note)
 	var lg := fit(b, PH + "office_notepads/office_notepads.gltf", "Log", Vector3(lerpf(dl, dr, 0.84), top, z0 + 0.5), 0.25, 170.0)
 	var lgu := use_body(it_root, "LogUse", aabb_of(lg).get_center(), aabb_of(lg).size + Vector3(0.08, 0.1, 0.08))
-	interact(lgu, "Log", {"prompt_key": &"booth_prompt_log", "emit_event": &"lore:log", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	interact(lgu, "Log", {"prompt_key": &"booth_prompt_log", "emit_event": &"lore:radio_log", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	# the torch: taken when the power goes (before that it is only looked at)
 	var tg := gate(b, "TorchGate", [], ["booth_torch"])
 	var torch := fit(tg, PH + "vintage_flashlight/vintage_flashlight.gltf", "Torch", Vector3(lerpf(dl, dr, 0.16), top, z0 + 0.55), 0.22, 70.0, -1, null, "", Vector3(0, 0, 90))
@@ -372,7 +416,7 @@ func _booth() -> void:
 	var mob_b := aabb_of(mob)
 	mob.global_position.y += top - mob_b.position.y
 	var mobu := use_body(it_root, "MobileUse", aabb_of(mob).get_center(), Vector3(0.22, 0.12, 0.22))
-	interact(mobu, "Memo", {"prompt_key": &"booth_prompt_memo", "require_flags": PackedStringArray(["booth_memo"]), "emit_event": &"lore:memo"})
+	interact(mobu, "Memo", {"prompt_key": &"booth_prompt_memo", "require_flags": PackedStringArray(["booth_memo"]), "emit_event": &"lore:radio_memo"})
 	interact(mobu, "Look", {"prompt_key": &"booth_prompt_mobile", "forbid_flags": PackedStringArray(["booth_memo"]), "thought_key": &"booth_line_mobile"})
 	standing(b, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(0.1, 0.04, z0 + 1.35), 0.8, 190.0, 1)
 	# the back wall: clock high on the right, the wall phone under it, the rules on the left
@@ -389,11 +433,11 @@ func _booth() -> void:
 	var lk := against(b, SF + "metal_locker/scene.gltf", "Locker", Vector3(x1, 0.04, z1 - 0.45), Vector3(-1, 0, 0), 1.8, 1)
 	var lkb := aabb_of(lk)
 	var lku := use_body(it_root, "LockerUse", lkb.get_center() + Vector3(-0.04, 0, 0), lkb.size + Vector3(0.06, 0, 0.04))
-	interact(lku, "Open", {"prompt_key": &"booth_prompt_locker", "emit_event": &"lore:letter", "use_sound": load(CREEPY + "open door.wav")})
+	interact(lku, "Open", {"prompt_key": &"booth_prompt_locker", "emit_event": &"lore:radio_letter", "use_sound": load(CREEPY + "open door.wav")})
 	standing(b, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(-1.6, 0.04, z1 - 0.4), 0.5, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	note(b, "Note_booth_rules", Vector3(-1.2, 1.55, z1 - 0.002), 180.0, Vector2(0.3, 0.38), &"booth_rules", 44, 1.5)
 	var nu := use_body(it_root, "RulesUse", Vector3(-1.2, 1.55, z1 - 0.06), Vector3(0.4, 0.48, 0.12))
-	interact(nu, "Read", {"prompt_key": &"booth_prompt_rules", "emit_event": &"lore:rules", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
+	interact(nu, "Read", {"prompt_key": &"booth_prompt_rules", "emit_event": &"lore:radio_rules", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
 	# what she writes on the glass, from the inside (hidden until the script shows it)
 	_blood(b, "Blood1", &"booth_blood_1", Vector3(-0.55, 1.95, z0 - 0.04), 0.0, 150)
 	_blood(b, "Blood2", &"booth_blood_2", Vector3(1.05, 1.5, z0 - 0.04), 0.0, 90)
@@ -437,7 +481,7 @@ func _park_props() -> void:
 	var bx := fit(p, PH + "boombox/boombox.gltf", "TapePlayer", Vector3(cb.get_center().x, cb.end.y, cb.get_center().z), 0.42, 90.0, 0)
 	var bxb := aabb_of(bx)
 	var bu := use_body(it_root, "TapeUse", bxb.get_center(), bxb.size + Vector3(0.1, 0.1, 0.1))
-	interact(bu, "Play", {"prompt_key": &"booth_prompt_cassette", "emit_event": &"lore:lastcall", "use_sound": sfx(KN + "interface_sounds/Audio/click_004.ogg")})
+	interact(bu, "Play", {"prompt_key": &"booth_prompt_cassette", "emit_event": &"lore:radio_lastcall", "use_sound": sfx(KN + "interface_sounds/Audio/click_004.ogg")})
 	level_cfg["tape_player"] = "Props/Clutter/TapePlayer"
 	# the breaker box on the west wall north of the lift, the clipping taped beside it, a notice by the lift
 	var pb := against(p, PH + "power_box_01/power_box_01.gltf", "Breaker", Vector3(-20.0, 1.0, -9.0), Vector3(1, 0, 0), 0.7, 1)
@@ -450,10 +494,10 @@ func _park_props() -> void:
 	level_cfg["breaker_path"] = "Props/Clutter/Breaker"
 	note(p, "Note_clipping", Vector3(-20.0, 1.45, -10.1), 90.0, Vector2(0.26, 0.32), &"booth_paper_news", 40, -3.0)
 	var cu := use_body(it_root, "ClippingUse", Vector3(-19.95, 1.45, -10.1), Vector3(0.12, 0.42, 0.36))
-	interact(cu, "Read", {"prompt_key": &"booth_prompt_clipping", "emit_event": &"lore:news", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")})
+	interact(cu, "Read", {"prompt_key": &"booth_prompt_clipping", "emit_event": &"lore:radio_news", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")})
 	note(p, "Note_notice", Vector3(-20.0, 1.5, -1.9), 90.0, Vector2(0.3, 0.4), &"booth_paper_notice", 44, 0.0)
 	var ncu := use_body(it_root, "NoticeUse", Vector3(-19.95, 1.5, -1.9), Vector3(0.12, 0.5, 0.4))
-	interact(ncu, "Read", {"prompt_key": &"booth_prompt_notice", "emit_event": &"lore:notice", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
+	interact(ncu, "Read", {"prompt_key": &"booth_prompt_notice", "emit_event": &"lore:radio_notice", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
 	_marker(markers, "Shot_Lift", Vector3(-15.5, 0.05, -6.0), 90.0)
 
 
@@ -464,6 +508,7 @@ func _far_side() -> void:
 	var lb := aabb_of(lk)
 	var u := use_body(it_root, "MLockerUse", lb.get_center() + Vector3(-0.05, 0, 0), lb.size + Vector3(0.08, 0, 0.04))
 	interact(u, "Open", {"prompt_key": &"booth_prompt_mlocker", "emit_event": &"booth_mlocker", "use_sound": load(CREEPY + "open door.wav")})
+	# the notice board by the lift is the tenants' list too (Kuroda's name on it); B3's door is in the corner
 	standing(p, PH + "plastic_crate_02/plastic_crate_02.gltf", "Crate", Vector3(19.4, 0, 3.6), 0.5, 15.0, 1)
 	_marker(markers, "Shot_Maint", Vector3(16.5, 0.05, 2.4), -90.0)
 
@@ -588,8 +633,11 @@ func _woman() -> Node3D:
 
 ## Someone standing in the booth behind him: only the booth camera sees them (render layer 20).
 func _behind_figure() -> Node3D:
-	var f := node3d(lvl.get_node("People"), "Behind", Vector3(1.3, 0.04, 5.9), 200.0)
-	vx_figure(f, "scientist_psx/scene.gltf", 1.95, Color(0.78, 0.78, 0.74), ARMS_DOWN, 1 << (L_CAM_ONLY - 1), false)
+	var f := node3d(lvl.get_node("People"), "Behind", Vector3(1.25, 0.04, 6.1), 200.0)
+	var m := _custodian_body(f)
+	m.scale *= 0.88  # stooped under the booth's ceiling
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).layers = 1 << (L_CAM_ONLY - 1)
 	return f
 
 
@@ -625,7 +673,7 @@ func _sounds_b() -> void:
 
 
 func _zones_b() -> void:
-	var z := node3d(lvl, "Zones")
+	var z := lvl.get_node("Zones") if lvl.has_node("Zones") else node3d(lvl, "Zones")
 	zone2(z, "booth_inside", Vector3(BOOTH_X0, 0, BOOTH_Z0), Vector3(BOOTH_X1, 2.4, BOOTH_Z1 - 0.15))
 	zone2(z, "booth_daylight", Vector3(-18.0, 0, RAMP_END), Vector3(-14.0, 2.6, SHUTTER_Z - 1.2))
 	zone2(z, "booth_near_lift", Vector3(-20.0, 0, -12.0), Vector3(-11.0, 2.6, 4.0))
@@ -681,20 +729,28 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	var cams := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/camera_console.gd", {"ui_font": ui_font, "label_keys": keys}), "CameraConsole")
 	# the papers and tapes (core JHLoreReader): notes on paper, recordings typed out over static
 	var MM := "res://game/assets/made_here/murmurs/"
+	# 14 entries: 9 papers, 4 recordings (one of them a radio station), the kept tag
 	var entries := {
-		&"rules": {"title": "booth_lore_rules_t", "body": "booth_lore_rules_b"},
-		&"log": {"title": "booth_lore_log_t", "body": "booth_lore_log_b"},
-		&"letter": {"title": "booth_lore_letter_t", "body": "booth_lore_letter_b"},
-		&"notice": {"title": "booth_lore_notice_t", "body": "booth_lore_notice_b"},
-		&"news": {"title": "booth_lore_news_t", "body": "booth_lore_news_b"},
-		&"report": {"title": "booth_lore_report_t", "body": "booth_lore_report_b"},
-		&"slip": {"title": "booth_lore_slip_t", "body": "booth_lore_slip_b"},
-		&"lastcall": {"title": "booth_lore_lastcall_t", "body": "booth_lore_lastcall_b", "recording": true, "sound": load(MM + "customer_m/customer_m_mumble_03.wav")},
-		&"memo": {"title": "booth_lore_memo_t", "body": "booth_lore_memo_b", "recording": true, "sound": load(MM + "customer_m/customer_m_mumble_06.wav")},
-		&"call": {"title": "booth_lore_call_t", "body": "booth_lore_call_b", "recording": true, "sound": load(MM + "customer_f/customer_f_mumble_02.wav")},
+		&"radio_rules": {"title": "booth_lore_rules_t", "body": "booth_lore_rules_b"},
+		&"radio_log": {"title": "booth_lore_log_t", "body": "booth_lore_log_b"},
+		&"radio_letter": {"title": "booth_lore_letter_t", "body": "booth_lore_letter_b"},
+		&"radio_ledger": {"title": "booth_lore_ledger_t", "body": "booth_lore_ledger_b"},
+		&"radio_notice": {"title": "booth_lore_notice_t", "body": "booth_lore_notice_b"},
+		&"radio_news": {"title": "booth_lore_news_t", "body": "booth_lore_news_b"},
+		&"radio_report": {"title": "booth_lore_report_t", "body": "booth_lore_report_b"},
+		&"radio_slip": {"title": "booth_lore_slip_t", "body": "booth_lore_slip_b"},
+		&"radio_manifest": {"title": "booth_lore_manifest_t", "body": "booth_lore_manifest_b"},
+		&"radio_kept": {"title": "booth_lore_kept_t", "body": "booth_lore_kept_b"},
+		&"radio_lastcall": {"title": "booth_lore_lastcall_t", "body": "booth_lore_lastcall_b", "recording": true, "sound": load(MM + "customer_m/customer_m_mumble_03.wav")},
+		&"radio_memo": {"title": "booth_lore_memo_t", "body": "booth_lore_memo_b", "recording": true, "sound": load(MM + "customer_m/customer_m_mumble_06.wav")},
+		&"radio_call": {"title": "booth_lore_call_t", "body": "booth_lore_call_b", "recording": true, "sound": load(MM + "customer_f/customer_f_mumble_02.wav")},
+		&"radio_rollcall": {"title": "booth_lore_rollcall_t", "body": "booth_lore_rollcall_b", "recording": true, "sound": load(MM + "kuroda/kuroda_hum_01.wav")},
 	}
-	var lr := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": entries, "ui_font": ui_font,
+	var lr := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": entries, "ui_font": ui_font, "counter_key": &"radio_lore_counter",
 		"hand_font": load(FONT_HAND), "page_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg"), "static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")}), "LoreReader")
+	var tuner := add(lvl, scripted(CanvasLayer.new(), "res://game/scripts/dream_booth_radio.gd", {"ui_font": ui_font,
+		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "click_sound": sfx(KN + "interface_sounds/Audio/click_002.ogg")}), "Tuner")
+	level_cfg["tuner_path"] = lvl.get_path_to(tuner)
 	var presets: Array = []
 	for nm: String in ["clean", "retro", "heavy_vhs"]:
 		presets.append(load(DATA + "retro_%s.tres" % nm))
@@ -728,9 +784,10 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	level_cfg["slip_path"] = lvl.get_path_to(lvl.get_node("Props/Cars/Bay14Slip"))
 	# string paths collected above become NodePaths here
 	for k: String in ["lift_pivot", "lift_light", "shutter_path", "shutter_col", "morning_light", "door_pivot", "phone_path", "tape_player",
-			"breaker_path", "alarm_car", "power_hum"]:
+			"breaker_path", "alarm_car", "power_hum", "radio_tag", "stair_pivot", "keeper_path", "keeper_light", "rush_chair", "glimpse_path",
+			"tags_root", "nook_light", "chair49"]:
 		level_cfg[k] = NodePath(level_cfg[k])
-	for k: String in ["headlights", "flashers", "park_lights", "emergency_lights"]:
+	for k: String in ["headlights", "flashers", "park_lights", "emergency_lights", "b3_lights"]:
 		var a: Array[NodePath] = []
 		for s: String in level_cfg[k]:
 			a.append(NodePath(s))
@@ -757,3 +814,343 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	level_cfg["her_voice"] = load("res://game/assets/itch/threshold/VOC/VOC_01.wav")
 	level_cfg["tape_voice"] = load(MM + "customer_m/customer_m_mumble_01.wav")
 	level_cfg["glass_sound"] = sfx(KN + "impact_sounds/Audio/impactGlass_light_002.ogg")
+	level_cfg["creak_sounds"] = [sfx(KN + "rpg_audio/Audio/creak1.ogg"), sfx(KN + "rpg_audio/Audio/creak2.ogg"), sfx(KN + "rpg_audio/Audio/creak3.ogg")] as Array[AudioStream]
+	level_cfg["cat_sound"] = load(FS + "110011_cat_meow/110011__tuberatanka__cat-meow.wav")
+	level_cfg["kuroda_voice"] = load(MM + "kuroda/kuroda_mumble_02.wav")
+	level_cfg["porter_voice"] = load(MM + "customer_m/customer_m_mumble_04.wav")
+	level_cfg["shop_voice"] = load(MM + "customer_f/customer_f_mumble_05.wav")
+	level_cfg["pound_sound"] = load("res://game/assets/itch/threshold/HIT/HIT_04.wav")
+	level_cfg["big_scare"] = [load(CREEPY + "scary impact.wav"), load("res://game/assets/itch/threshold/STING/STING_01.wav")] as Array[AudioStream]
+	level_cfg["cloth_sound"] = sfx(KN + "rpg_audio/Audio/cloth2.ogg")
+
+
+# ------------------------------------------------------------------------------------------------ round 2 (rd_*)
+
+## Stencilled text from strings.csv (always the Japanese, as painted) on a wall: a Label3D, not a prop.
+func rd_label(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, col: Color) -> Label3D:
+	var l := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
+	l.font = load(FONT_JP)
+	l.font_size = px
+	l.pixel_size = 0.004
+	l.modulate = col
+	l.outline_size = 0
+	l.double_sided = false
+	l.shaded = true
+	l.position = at
+	l.rotation_degrees = Vector3(0, yaw, 0)
+	add(parent, l, nm)
+	return l
+
+
+## A paper luggage tag (預かり札) hanging on a short string from `top`: the paper is the note() quad with
+## its Japanese writing; the string a thin strip. `yaw` turns its face; returns the holder (at the origin).
+func rd_tag(parent: Node3D, nm: String, key: StringName, top: Vector3, yaw: float, string_len: float, size: Vector2 = Vector2(0.075, 0.14)) -> Node3D:
+	if not hm.has("string"):
+		hm["string"] = flat2("m_b_string", Color(0.72, 0.66, 0.55), 0.95)
+	var h := node3d(parent, nm)
+	var face := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 1)
+	var st := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.004, string_len, 0.004)
+	st.mesh = bm
+	st.material_override = hm["string"]
+	st.position = top + Vector3(0, -string_len * 0.5, 0) + face * 0.002
+	add(h, st, "String")
+	var centre := top + Vector3(0, -string_len - size.y * 0.5, 0)
+	note(h, "Paper", centre, yaw, size, key, 30, 0.0)
+	return h
+
+
+## A door leaf (the entrance door model's leaf and handles, no frame) in a 1 m gap centred on (cx, cz) of a
+## wall along x; the returned hinge node turns it. Solid while shut.
+func rd_swing_door(parent: Node3D, nm: String, cx: float, cz: float, base: float) -> Node3D:
+	var hinge := Vector3(cx - 0.47, base, cz)  # positive yaw swings it towards -z
+	var pv := node3d(parent, nm, hinge, 0.0)
+	var leaf := _fit_parts(pv, RD_DOOR_M, "Leaf", Vector3(cx, base + 0.01, cz), 2.02, 90.0, 1, RD_LEAF)
+	var b := aabb_of(leaf)
+	box_body(pv, "LeafBody", b.get_center() - hinge, b.size, L_WALL)
+	return pv
+
+
+## One straight flight of steps from (z_a, y_a) to (z_b, y_b) between x0 and x1 (solid steps down to
+## `base`), a yellow nosing on each, and one smooth slope under them to walk on.
+func rd_flight(s: Node3D, nm: String, x0: float, x1: float, z_a: float, y_a: float, z_b: float, y_b: float, steps: int, base: float) -> void:
+	var run := (z_b - z_a) / steps
+	var rise := (y_b - y_a) / steps
+	for i in steps:
+		var za := z_a + run * i
+		var zb := za + run
+		var top := y_a + rise * (i + 1) if rise < 0.0 else y_a + rise * i
+		var lo := minf(za, zb)
+		var hi := maxf(za, zb)
+		slab(s, "%sStep%02d" % [nm, i], Vector3(x0, base, lo), Vector3(x1, top, hi), hm["pillar"], false)
+		# a yellow strip along the edge you step down from
+		var e0 := zb - signf(run) * 0.05
+		slab(s, "%sNose%02d" % [nm, i], Vector3(x0 + 0.04, top - 0.03, minf(e0, zb)), Vector3(x1 - 0.04, top + 0.006, maxf(e0, zb)), hm["trim"], false)
+	var a := Vector3((x0 + x1) * 0.5, y_a, z_a)
+	var c := Vector3((x0 + x1) * 0.5, y_b, z_b)
+	var rb := StaticBody3D.new()
+	rb.collision_layer = L_WALL
+	rb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(x1 - x0, 0.1, a.distance_to(c))
+	cs.shape = bs
+	cs.name = "Shape"
+	rb.add_child(cs)
+	rb.position = (a + c) * 0.5 + Vector3(0, -0.05, 0)
+	rb.look_at_from_position(rb.position, c + Vector3(0, -0.05, 0), Vector3.UP)
+	add(s, rb, nm + "Ramp")
+
+
+## The stair door in the south wall (locked: the key is in the maintenance locker) and the stairwell down to
+## B3: a landing, ten steps south, a half landing, ten steps north, under the car park into B3.
+func rd_stairs() -> void:
+	var s := node3d(lvl, "Stairs")
+	var w: Material = hm["wall"]
+	slab(s, "WellW", Vector3(14.2, B3Y, 10.2), Vector3(14.4, HB, 15.0), w)
+	slab(s, "WellE", Vector3(17.6, B3Y, 10.2), Vector3(17.8, HB, 15.0), w)
+	slab(s, "WellS", Vector3(14.2, B3Y, 14.8), Vector3(17.8, HB, 15.0), w)
+	slab(s, "WellCeil", Vector3(14.2, HB, 10.2), Vector3(17.8, HB + 0.2, 15.0), hm["ceiling"], false)
+	slab(s, "WellDivide", Vector3(15.9, B3Y, 10.2), Vector3(16.1, HB, 13.55), w)
+	# the top landing (car park level) and the half landing
+	slab(s, "LandTop", Vector3(16.1, -0.2, 10.2), Vector3(17.6, 0.0, 10.65), hm["floor"])
+	slab(s, "LandMid", Vector3(14.4, B3Y, 13.55), Vector3(17.6, -1.6, 14.8), hm["floor"])
+	rd_flight(s, "FlightA", 16.1, 17.6, 10.65, 0.0, 13.55, -1.6, 10, -1.6 - 0.02)
+	rd_flight(s, "FlightB", 14.4, 15.9, 13.55, -1.6, 10.65, B3Y, 10, B3Y)
+	slab(s, "LandLow", Vector3(14.4, B3Y - 0.1, 10.2), Vector3(15.9, B3Y, 10.65), hm["floor"])
+	# under the top landing down to B3's ceiling, and the header over the way into B3
+	slab(s, "UnderLand", Vector3(15.9, B3C, 10.2), Vector3(17.8, -0.2, 10.4), w)
+	slab(s, "B3Header", Vector3(14.2, B3Y + 2.2, 10.2), Vector3(15.9, 0.0, 10.4), w)
+	_paint(s, "WellSign", "B3", Vector3(16.85, -0.9, 14.78), 180.0, 120)
+	_paint(s, "WellSign2", "B2 ↑", Vector3(15.15, -0.4, 14.78), 180.0, 70)
+	# the door: a leaf hung in the 1 m gap, a plain frame round it
+	var p := node3d(props, "StairDoor")
+	var pv := rd_swing_door(p, "Pivot", STAIR_X, 10.1, 0.0)
+	var t := 0.116
+	slab(s, "JambA", Vector3(STAIR_X - 0.5, 0, 10.1 - t), Vector3(STAIR_X - 0.45, 2.1, 10.1 + t), hm["trim"], false)
+	slab(s, "JambB", Vector3(STAIR_X + 0.45, 0, 10.1 - t), Vector3(STAIR_X + 0.5, 2.1, 10.1 + t), hm["trim"], false)
+	slab(s, "JambHead", Vector3(STAIR_X - 0.45, 2.05, 10.1 - t), Vector3(STAIR_X + 0.45, 2.1, 10.1 + t), hm["trim"], false)
+	var u := use_body(it_root, "StairDoorUse", Vector3(STAIR_X, 1.0, 9.92), Vector3(0.9, 1.9, 0.2))
+	interact(u, "Open", {"prompt_key": &"radio_prompt_stairdoor", "emit_event": &"rd_stairdoor", "use_sound": load(CREEPY + "door key.wav")})
+	level_cfg["stair_pivot"] = lvl.get_path_to(pv)
+	var o1 := omni2(s, "WellLight", Vector3(16.0, 2.2, 14.2), Color(1.0, 0.2, 0.12), 0.35, 5.0)
+	o1.omni_attenuation = 1.2
+	var o2 := omni2(s, "WellLightLow", Vector3(15.2, -1.0, 14.2), Color(1.0, 0.2, 0.12), 0.35, 5.0)
+	o2.omni_attenuation = 1.2
+	_marker(cps, "StairTop", Vector3(STAIR_X, 0.05, 9.2), 0.0)
+	_marker(markers, "Shot_StairDoor", Vector3(STAIR_X - 1.2, 0.05, 6.0), 160.0)
+	_marker(markers, "Shot_Well", Vector3(16.85, 0.05, 10.4), 180.0)
+	_marker(markers, "Shot_WellLow", Vector3(15.15, -1.6 + 0.05, 13.9), 0.0)
+
+
+## B3: the store under the car park where the old Shirasagi Hospital stock went (rows of wheelchairs, the ward
+## beds and screens, the nurses' desk), the electrical room with the spare fuses and an old house phone, and
+## behind the shelves a corner nobody should have: a counter, paper tags on a string, and chair No. 49.
+func rd_b3() -> void:
+	var b3 := node3d(lvl, "B3")
+	var s := node3d(b3, "Shell")
+	var w: Material = hm["wall"]
+	slab(s, "Floor", Vector3(3.8, B3Y - 0.1, -14.2), Vector3(20.2, B3Y, 10.2), hm["floor"])
+	slab(s, "Ceiling", Vector3(3.8, B3C, -14.2), Vector3(20.2, B3C + 0.15, 10.2), hm["ceiling"], false)
+	slab(s, "WallW", Vector3(3.8, B3Y, -14.2), Vector3(4.0, B3C, 10.4), w)
+	slab(s, "WallE", Vector3(20.0, B3Y, -14.2), Vector3(20.2, B3C, 10.4), w)
+	slab(s, "WallN", Vector3(4.0, B3Y, -14.2), Vector3(20.0, B3C, -14.0), w)
+	slab(s, "WallS1", Vector3(4.0, B3Y, 10.2), Vector3(14.4, B3C, 10.4), w)
+	slab(s, "WallS2", Vector3(15.9, B3Y, 10.2), Vector3(20.0, B3C, 10.4), w)
+	for e: Array in [["BandW", Vector3(4.0, B3Y + 0.55, -14.0), Vector3(4.02, B3Y + 0.75, 4.4)], ["BandN", Vector3(4.0, B3Y + 0.55, -14.0), Vector3(14.9, B3Y + 0.75, -13.98)],
+			["BandE", Vector3(19.98, B3Y + 0.55, -7.9), Vector3(20.0, B3Y + 0.75, 10.2)], ["BandS", Vector3(8.1, B3Y + 0.55, 10.18), Vector3(14.4, B3Y + 0.75, 10.2)]]:
+		slab(s, e[0], e[1], e[2], hm["trim"], false)
+	for z: float in [-6.0, 2.0]:
+		var nm := "Pillar_%d" % int(z)
+		slab(s, nm, Vector3(11.7, B3Y, z - 0.3), Vector3(12.3, B3C, z + 0.3), hm["pillar"])
+		slab(s, nm + "Band", Vector3(11.69, B3Y + 0.9, z - 0.31), Vector3(12.31, B3Y + 1.25, z + 0.31), hm["trim"], false)
+		_paint(s, nm + "Name", "B3", Vector3(12.0, B3Y + 1.7, z + 0.305), 0.0, 90)
+	# the electrical room (north-east): a doorway in its west wall
+	slab(s, "ElecW1", Vector3(14.9, B3Y, -14.0), Vector3(15.1, B3C, -11.0), w)
+	slab(s, "ElecW2", Vector3(14.9, B3Y, -10.0), Vector3(15.1, B3C, -7.9), w)
+	slab(s, "ElecHead", Vector3(14.9, B3Y + 2.1, -11.0), Vector3(15.1, B3C, -10.0), w)
+	slab(s, "ElecS", Vector3(15.1, B3Y, -8.1), Vector3(20.0, B3C, -7.9), w)
+	for e: Array in [["ElecJA", Vector3(14.884, B3Y, -11.0), Vector3(15.116, B3Y + 2.1, -10.95)], ["ElecJB", Vector3(14.884, B3Y, -10.05), Vector3(15.116, B3Y + 2.1, -10.0)],
+			["ElecJH", Vector3(14.884, B3Y + 2.05, -10.95), Vector3(15.116, B3Y + 2.1, -10.05)]]:
+		slab(s, e[0], e[1], e[2], hm["trim"], false)
+	_paint(s, "ElecSign", "電気室", Vector3(14.88, B3Y + 2.3, -10.5), -90.0, 50)
+	# the corner behind the shelves (south-west): walls with one narrow gap
+	slab(s, "NookN", Vector3(4.0, B3Y, 4.4), Vector3(8.1, B3C, 4.6), w)
+	slab(s, "NookE1", Vector3(7.9, B3Y, 4.6), Vector3(8.1, B3C, 8.9), w)
+	slab(s, "NookE2", Vector3(7.9, B3Y, 9.7), Vector3(8.1, B3C, 10.2), w)
+	slab(s, "NookHead", Vector3(7.9, B3Y + 2.0, 8.9), Vector3(8.1, B3C, 9.7), w)
+	rd_label(s, "StoreSign", &"radio_sign_store", Vector3(11.0, B3Y + 2.05, -13.98), 0.0, 70, Color(0.85, 0.85, 0.8, 0.85))
+	rd_label(s, "KeepOut", &"radio_sign_b3", Vector3(11.5, B3Y + 2.0, 10.18), 180.0, 50, Color(0.9, 0.3, 0.2, 0.85))
+	var p := node3d(b3, "Stock")
+	var WC := PH + "wheelchair_01/wheelchair_01.gltf"
+	# two rows of wheelchairs, all facing the same way (west, at the corner behind the shelves)
+	var k := 0
+	for z: float in [-5.4, -4.2, -3.0, -1.8, -0.6, 0.6, 3.0, 4.2, 5.4]:
+		standing(p, WC, "Chair%02d" % k, Vector3(10.0, B3Y, z), 0.95, CHAIR_W + randf_range(-5.0, 5.0), 1)
+		k += 1
+	for z: float in [-4.8, -3.6, -2.4, -0.0, 3.6, 4.8]:
+		standing(p, WC, "Chair%02d" % k, Vector3(13.6, B3Y, z), 0.95, CHAIR_W + randf_range(-5.0, 5.0), 1)
+		k += 1
+	# shelves along the east wall, boxes on the floor
+	var zs := [-5.6, -3.2, -0.8, 1.6, 4.0]
+	for i in zs.size():
+		var file := "steel_frame_shelves_01/steel_frame_shelves_01.gltf" if i % 2 == 0 else "steel_frame_shelves_02/steel_frame_shelves_02.gltf"
+		against(p, PH + file, "Shelf%d" % i, Vector3(20.0, B3Y, zs[i]), Vector3(-1, 0, 0), 1.9, 1)
+	for e: Array in [[Vector3(18.5, B3Y, -4.4), 0.5, 10.0], [Vector3(18.6, B3Y, -2.0), 0.45, -20.0], [Vector3(18.4, B3Y, 2.8), 0.55, 35.0],
+			[Vector3(17.9, B3Y, 7.6), 0.5, 5.0], [Vector3(18.6, B3Y, 7.9), 0.45, 60.0], [Vector3(9.0, B3Y, -1.2), 0.45, 15.0]]:
+		standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % k, e[0], e[1], e[2], -1)
+		k += 1
+	standing(p, PH + "barrel_03/barrel_03.gltf", "Barrel", Vector3(19.3, B3Y, 9.4), 0.9, 0.0, 1)
+	standing(p, PH + "trashbag/trashbag.gltf", "Bag", Vector3(4.6, B3Y, 0.8), 0.6, 30.0, -1)
+	standing(p, PH + "vintage_crutches_01/vintage_crutches_01.gltf", "Crutches", Vector3(12.0, B3Y, 2.55), 1.3, 0.0, 1)
+	# the shelf in front of the gap into the corner (the manifest says the chair is "behind the shelves")
+	standing(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "ShelfGap", Vector3(9.3, B3Y, 7.4), 1.9, 90.0, 1)
+	# the manifest, clipped to a crate by the foot of the stairs
+	var c1 := standing(p, PH + "plastic_crate_02/plastic_crate_02.gltf", "Crate1", Vector3(16.6, B3Y, 7.2), 0.55, 10.0, -1)
+	var c1b := aabb_of(c1)
+	var c2 := fit(p, PH + "plastic_crate_02/plastic_crate_02.gltf", "Crate2", Vector3(c1b.get_center().x, c1b.end.y, c1b.get_center().z), 0.55, -5.0, -1)
+	var c2b := aabb_of(c2)
+	var cb := fit(p, PH + "clipboard/clipboard.gltf", "Manifest", Vector3(c2b.get_center().x, c2b.end.y, c2b.get_center().z), 0.3, 200.0, -1)
+	var mu := use_body(it_root, "ManifestUse", aabb_of(cb).get_center(), Vector3(0.45, 0.3, 0.45))
+	interact(mu, "Read", {"prompt_key": &"radio_prompt_manifest", "emit_event": &"lore:radio_manifest", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	# the ward: four beds against the west wall, screens between, the nurses' desk at the north end
+	for i in 4:
+		standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Bed%d" % i, Vector3(5.2, B3Y, -12.0 + i * 2.6), 2.0, BED_YAW, -1)
+	for i in 3:
+		standing(p, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen%d" % i, Vector3(5.5, B3Y, -10.7 + i * 2.6), 1.65, 0.0, 1)
+	var nd := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "NurseDesk", Vector3(8.2, B3Y, -12.3), 0.76, DESK_YAW, 1)
+	var ndb := aabb_of(nd)
+	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(ndb.get_center().x - 0.35, ndb.end.y, ndb.get_center().z), 0.3, 20.0, -1)
+	fit(p, PH + "office_notepads/office_notepads.gltf", "DeskPads", Vector3(ndb.get_center().x + 0.3, ndb.end.y, ndb.get_center().z + 0.05), 0.22, -10.0, -1)
+	# who stands behind that desk for a moment (the Custodian, hands folded like a clerk)
+	var gl := node3d(p, "Glimpse", Vector3(8.2, B3Y, -13.45), KEEPER_FACE_S)
+	_custodian_body(gl)
+	level_cfg["glimpse_path"] = lvl.get_path_to(gl)
+	# the chair that comes for him (no body: it rolls)
+	var rc := fit(p, WC, "RushChair", Vector3(9.0, B3Y + 0.01, -10.2), 0.95, CHAIR_W + 60.0, 1)
+	level_cfg["rush_chair"] = lvl.get_path_to(rc)
+	# the electrical room: the fuse cabinet, a junction box, the old house phone
+	var fb := against(p, PH + "power_box_01/power_box_01.gltf", "FuseBox", Vector3(20.0, B3Y + 1.0, -11.2), Vector3(-1, 0, 0), 0.75, 1)
+	var fbb := aabb_of(fb)
+	var fu := use_body(it_root, "FuseUse", fbb.get_center() + Vector3(-0.05, 0, 0), fbb.size + Vector3(0.12, 0.1, 0.1))
+	interact(fu, "Take", {"prompt_key": &"radio_prompt_fusebox", "require_flags": PackedStringArray(["booth_power_out"]), "forbid_flags": PackedStringArray(["booth_fuse"]),
+		"mode": 1, "hold_time": 2.0, "set_flags": PackedStringArray(["booth_fuse"]), "emit_event": &"rd_fuse", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	against(p, PH + "utility_box_01/utility_box_01.gltf", "Junction", Vector3(20.0, B3Y + 0.9, -13.0), Vector3(-1, 0, 0), 0.55, 1)
+	var ph := against(p, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "HousePhone", Vector3(17.6, B3Y + 1.05, -14.0), Vector3(0, 0, 1), 0.5, 1, "", false)
+	var phb := aabb_of(ph)
+	var phu := use_body(it_root, "HousePhoneUse", phb.get_center(), phb.size + Vector3(0.12, 0.1, 0.12))
+	interact(phu, "Answer", {"prompt_key": &"radio_prompt_b3phone", "require_flags": PackedStringArray(["rd_b3_ring"]), "emit_event": &"rd_b3_phone",
+		"use_sound": sfx(KN + "interface_sounds/Audio/click_002.ogg")})
+	interact(phu, "Idle", {"prompt_key": &"radio_prompt_b3phone_idle", "forbid_flags": PackedStringArray(["rd_b3_ring"]), "thought_key": &"radio_line_b3phone_idle"})
+	level_cfg["house_phone"] = lvl.get_path_to(ph)
+	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "ElecBin", Vector3(15.6, B3Y, -13.4), 0.6, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+	# the corner: a counter, paper tags on a string, chair No. 49 waiting in front of it, one bulb
+	var n := node3d(p, "Nook")
+	var desk := against(n, PH + "metal_office_desk/metal_office_desk.gltf", "Counter", Vector3(6.0, B3Y, 4.6), Vector3(0, 0, 1), 0.76, 1)
+	var dkb := aabb_of(desk)
+	fit(n, PH + "office_notepads/office_notepads.gltf", "CounterPads", Vector3(dkb.get_center().x - 0.2, dkb.end.y, dkb.get_center().z), 0.22, 5.0, -1)
+	fit(n, PH + "vintage_stapler/vintage_stapler.gltf", "CounterStapler", Vector3(dkb.get_center().x + 0.3, dkb.end.y, dkb.get_center().z + 0.05), 0.16, 30.0, -1)
+	var cu := use_body(it_root, "CounterUse", dkb.get_center(), dkb.size + Vector3(0.1, 0.1, 0.1))
+	interact(cu, "Look", {"prompt_key": &"radio_prompt_counter", "thought_key": &"radio_line_counter"})
+	slab(n, "TagString", Vector3(4.5, B3Y + 1.948, 4.604), Vector3(7.5, B3Y + 1.954, 4.61), hm["paint"], false)
+	var tags := node3d(n, "Tags")
+	for i in 5:
+		rd_tag(tags, "Tag%d" % (i + 1), StringName("radio_tags_%d" % (i + 1)), Vector3(4.9 + i * 0.58, B3Y + 1.948, 4.62), 0.0, 0.05 + 0.03 * (i % 2), Vector2(0.09, 0.17))
+	var tu := use_body(it_root, "TagsUse", Vector3(6.05, B3Y + 1.75, 4.75), Vector3(3.0, 0.4, 0.25))
+	interact(tu, "Look", {"prompt_key": &"radio_prompt_tags", "emit_event": &"rd_tags"})
+	level_cfg["tags_root"] = lvl.get_path_to(tags)
+	var c49 := standing(n, WC, "Chair49", Vector3(6.0, B3Y, 6.0), 0.95, CHAIR_N, 1)
+	level_cfg["chair49"] = lvl.get_path_to(c49)
+	var c49b := aabb_of(c49)
+	# the kept tag on its push handle (the handles are the chair's back, top)
+	var hp := Vector3(c49b.get_center().x + 0.18, c49b.end.y - 0.02, c49b.end.z - 0.03)
+	rd_tag(n, "KeptTag", &"radio_tag_face", hp, 0.0, 0.06)
+	var ku := use_body(it_root, "KeptTagUse", hp + Vector3(0, -0.12, 0.02), Vector3(0.3, 0.32, 0.3))
+	interact(ku, "Read", {"prompt_key": &"radio_prompt_tag", "emit_event": &"lore:radio_kept", "set_flags": PackedStringArray(["run_kept_radio"]),
+		"use_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg")})
+	fit(n, PH + "lightbulb_01/lightbulb_01.gltf", "Bulb", Vector3(6.0, B3C - 0.13, 6.4), 0.12, 0.0, 1)
+	var nl := omni2(n, "BulbLight", Vector3(6.0, B3C - 0.25, 6.4), Color(1.0, 0.72, 0.42), 0.55, 4.5, true)
+	level_cfg["nook_light"] = lvl.get_path_to(nl)
+	# battery lamps (dim red) on the walls: they die when the fuse comes out
+	var lights: Array = []
+	for e: Array in [["Stair", Vector3(15.15, B3Y + 2.3, 10.2), Vector3(0, 0, -1)], ["West", Vector3(4.0, B3Y + 2.3, -2.0), Vector3(1, 0, 0)],
+			["East", Vector3(20.0, B3Y + 2.3, 7.4), Vector3(-1, 0, 0)], ["Ward", Vector3(10.6, B3Y + 2.3, -14.0), Vector3(0, 0, 1)],
+			["Elec", Vector3(17.6, B3Y + 2.3, -8.1), Vector3(0, 0, -1)]]:
+		var nrm: Vector3 = e[2]
+		against(p, PH + "security_light/security_light.gltf", "Lamp" + e[0], e[1], nrm, 0.3, -1, "", false)
+		var o := omni2(p, "B3Light" + e[0], e[1] + nrm * 0.4 + Vector3(0, -0.15, 0), Color(1.0, 0.18, 0.1), 0.5, 7.5)
+		o.omni_attenuation = 1.1
+		lights.append(lvl.get_path_to(o))
+	level_cfg["b3_lights"] = lights
+	# zones and the checkpoint at the foot of the stairs
+	var z := lvl.get_node("Zones") if lvl.has_node("Zones") else node3d(lvl, "Zones")
+	zone2(z, "rd_b3", Vector3(3.8, B3Y - 0.2, -14.2), Vector3(20.2, B3C, 10.6))
+	zone2(z, "cp_B3", Vector3(14.4, B3Y - 0.2, 8.6), Vector3(15.9, B3Y + 1.6, 10.6))
+	zone2(z, "cp_StairTop", Vector3(16.1, -0.3, 10.2), Vector3(17.6, 2.2, 10.65))
+	zone2(z, "rd_elec", Vector3(15.1, B3Y - 0.2, -14.0), Vector3(20.0, B3C, -8.1))
+	zone2(z, "rd_elec_out", Vector3(11.0, B3Y - 0.2, -13.6), Vector3(14.9, B3C, -7.0))
+	zone2(z, "rd_nook", Vector3(4.0, B3Y - 0.2, 4.6), Vector3(7.9, B3C, 10.2))
+	zone2(z, "rd_nook_gap", Vector3(8.1, B3Y - 0.2, 8.4), Vector3(9.0, B3C, 10.2))
+	_marker(cps, "B3", Vector3(15.15, B3Y + 0.05, 9.4), 0.0)
+	for e: Array in [["Shot_B3Arrive", Vector3(15.15, B3Y + 0.05, 9.6), 0.0], ["Shot_B3Hall", Vector3(16.5, B3Y + 0.05, 0.0), 60.0],
+			["Shot_B3Ward", Vector3(11.0, B3Y + 0.05, -6.0), 50.0], ["Shot_B3Desk", Vector3(9.5, B3Y + 0.05, -9.0), 20.0],
+			["Shot_B3Elec", Vector3(15.8, B3Y + 0.05, -9.0), -60.0], ["Shot_B3Nook", Vector3(7.3, B3Y + 0.05, 9.2), 30.0],
+			["Shot_B3Chair", Vector3(6.4, B3Y + 0.05, 8.2), 0.0], ["Shot_B3Rows", Vector3(16.0, B3Y + 0.05, 6.0), 70.0]]:
+		_marker(markers, e[0], e[1], e[2])
+
+
+## The Custodian at the booth door at five (true ending only): hands folded, paper tags hanging from them.
+func rd_keeper() -> void:
+	var k := node3d(lvl, "Keeper", Vector3(0.15, 0.0, 8.35), KEEPER_FACE_N)
+	var m := _custodian_body(k)
+	# (its watchful idle already holds its hands together in front, like a clerk)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	for side: String in ["L", "R"]:
+		var ba := BoneAttachment3D.new()
+		ba.bone_name = "hand." + side
+		add(sk, ba, "TagHand" + side)
+		for i in 2:
+			rd_tag(ba, "Tag%d" % i, &"radio_tags_5", Vector3((i - 0.5) * 0.05, -0.02, 0.03), 0.0, 0.08 + i * 0.05, Vector2(0.07, 0.13))
+	var kl := omni2(lvl, "KeeperLight", Vector3(0.0, 2.25, 7.55), Color(0.7, 0.76, 0.9), 0.0, 4.0)
+	kl.shadow_enabled = true
+	level_cfg["keeper_path"] = "Keeper"
+	level_cfg["keeper_light"] = "KeeperLight"
+
+
+## Light layers: B3's lamps light only B3 (render layer L_B3); the car park's lamps leave B3 alone.
+func rd_light_masks() -> void:
+	var bit := 1 << (L_B3 - 1)
+	var b3 := lvl.get_node("B3")
+	for g: Node in b3.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).layers = bit
+	var pl := lvl.get_node("Player")
+	for l: Node in lvl.find_children("*", "Light3D", true, false):
+		var li := l as Light3D
+		if pl.is_ancestor_of(li):
+			continue  # the torch lights everything
+		if b3.is_ancestor_of(li):
+			li.light_cull_mask = bit
+		else:
+			li.light_cull_mask = li.light_cull_mask & ~bit
+
+
+## The notes size their writing to the Japanese text; read strings.csv straight away so lines added since the
+## last import are measured too.
+func rd_load_strings() -> void:
+	var f := FileAccess.open("res://game/data/text/strings.csv", FileAccess.READ)
+	if f == null:
+		return
+	var ja := Translation.new()
+	ja.locale = "ja"
+	var en := Translation.new()
+	en.locale = "en"
+	f.get_csv_line()
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() < 3 or row[0] == "":
+			continue
+		en.add_message(StringName(row[0]), row[1])
+		ja.add_message(StringName(row[0]), row[2])
+	TranslationServer.add_translation(en)
+	TranslationServer.add_translation(ja)

@@ -11,8 +11,16 @@ extends LPDreamLevel
 ## its light still works). 04:05 the booth phone. 04:30 the voice at the door. 05:00 the shutter goes up and he
 ## walks out with her following whenever he looks away. Small scares are timed by the dream clock below.
 ## All text in strings.csv; the papers are JHLoreReader entries ("lore:<id>" events from the interactables).
+## Round 2: the power cut is a whole act. No spare fuse by the lift: the stair key from the maintenance locker,
+## down to B3 (the old Shirasagi Hospital stock: rows of wheelchairs, the ward beds, the nurses' desk where
+## the Custodian stands for a moment), the fuse from the electrical room (where Kuroda rings the house phone),
+## then the lamps die, a wheelchair rolls at him and she hunts him back up the stairs. The radio is a dial
+## (LPBoothRadio): Base, the taxi of 2009, the porters, an unlisted station on 49.0 that reads out the names of
+## the kept, and at 03:33 a shop. 04:51 everything shakes, then her face at the glass. Five o'clock: with the
+## kept tag (in the corner behind the shelves) and most of the papers, someone knocks and he opens the door
+## after all: the Custodian stands there with its hands folded (the true ending, flag run_true_radio).
 
-enum Phase { WATCH1, CUT, WATCH2, EXIT }
+enum Phase { WATCH1, CUT, WATCH2, EXIT, TRUE_END }
 
 @export var console_path: NodePath
 @export var lore_path: NodePath
@@ -36,6 +44,26 @@ enum Phase { WATCH1, CUT, WATCH2, EXIT }
 @export var breaker_path: NodePath
 @export var alarm_car: NodePath
 @export var power_hum: NodePath
+@export var tuner_path: NodePath
+@export var radio_tag: NodePath
+@export var stair_pivot: NodePath
+@export var keeper_path: NodePath
+@export var keeper_light: NodePath
+@export var rush_chair: NodePath
+@export var glimpse_path: NodePath
+@export var tags_root: NodePath
+@export var nook_light: NodePath
+@export var chair49: NodePath
+@export var house_phone: NodePath
+@export var b3_lights: Array[NodePath] = []
+@export var creak_sounds: Array[AudioStream] = []
+@export var cat_sound: AudioStream
+@export var kuroda_voice: AudioStream
+@export var porter_voice: AudioStream
+@export var shop_voice: AudioStream
+@export var pound_sound: AudioStream
+@export var big_scare: Array[AudioStream] = []
+@export var cloth_sound: AudioStream
 @export var headlights: Array[NodePath] = []
 @export var flashers: Array[NodePath] = []
 @export var park_lights: Array[NodePath] = []
@@ -77,6 +105,14 @@ const CAM_DEATHS := {0: 225.0, 3: 248.0, 1: 255.0, 4: 275.0}
 ## When each writing appears on the glass (armed at that minute, shown when he next looks up from the screens).
 const BLOOD_AT := {"Blood1": 176.0, "Blood3": 218.0, "Blood2": 265.0}
 const BOOTH_RECT := Rect2(-2.5, 2.5, 5.0, 5.1)  # x, z (no hops inside the booth)
+const B3Y := -3.2
+## The dial: station id -> MHz (the shop is added at 03:33), and what the set shows once one is locked.
+const STATIONS := {&"base": 46.5, &"taxi": 42.0, &"porters": 44.4, &"roll": 49.0}
+const LABELS := {&"base": "radio_st_base", &"taxi": "radio_st_taxi", &"porters": "radio_st_porters", &"roll": "", &"shop": "radio_st_shop"}
+## The true ending needs the kept tag and this many of the 14 papers and tapes.
+const TRUE_LORE := 10
+## The wheelchair model's front, as a yaw offset from its +Z.
+const CHAIR_FRONT := 0.0
 
 var console: JHCameraConsole
 var lore: JHLoreReader
@@ -132,6 +168,21 @@ var st_wait_exit: bool = false
 var _grid: Array[Vector3] = []
 var _exclude: Array[RID] = []
 var _torch_was_on: bool = false
+# round 2
+var tuner: LPBoothRadio
+var keeper: Node3D
+var glimpse: Node3D
+var _level: int = 0  # 0 the car park, 1 B3
+var _b3_dark: bool = false
+var _rush_done: bool = false
+var _glimpse_seen: float = 0.0
+var _glimpse_away: float = 0.0
+var _glimpse_said: bool = false
+var _pound_pending: bool = false
+var _face_armed: float = 0.0
+var _phone_ring: AudioStreamPlayer3D
+var _rush_home: Transform3D
+var _station_until: float = 0.0
 
 
 func _ready() -> void:
@@ -189,9 +240,10 @@ func _ready() -> void:
 		if st_on and woman.visible:
 			_near.play())
 	EventBus.event.connect(_on_event)
-	for f: String in ["booth_torch", "booth_fuse", "booth_power_out", "booth_ringing", "booth_memo", "booth_bay14"]:
+	for f: String in ["booth_torch", "booth_fuse", "booth_power_out", "booth_ringing", "booth_memo", "booth_bay14", "booth_stairkey", "rd_b3_ring"]:
 		Story.clear_flag(StringName(f))
 	_set_clock()
+	_ready_round2()
 
 
 func _player3d(parent: Node3D, s: AudioStream, db: float) -> AudioStreamPlayer3D:
@@ -272,7 +324,8 @@ func _process(delta: float) -> void:
 			_tick_window(delta)
 		if wrong_left > 0.0:
 			wrong_left -= delta
-	elif phase == Phase.CUT and not _fired.has(&"tape_scare"):
+	_tick_round2(delta)
+	if phase == Phase.CUT and not _fired.has(&"tape_scare"):
 		var tp := get_node_or_null(tape_player) as Node3D
 		if tp != null and player.global_position.distance_to(tp.global_position) < 6.0:
 			_fired[&"tape_scare"] = true
@@ -366,8 +419,15 @@ func _marks(a: float, b: float) -> void:
 		_play_at(her_voice, player.global_position + Vector3(0, 1.0, -0.6), -12.0)
 	if hit.call(285.0):
 		_radio(&"booth_radio_0445", 6.0)
+	if hit.call(213.0):  # 03:33: a shop, on a channel nobody listed
+		_shop_broadcast()
+	if hit.call(291.0):  # 04:51: everything shakes, then her face at the glass
+		_pound_pending = true
 	if hit.call(float(END_MIN)):
-		_start_exit()
+		if _true_ok():
+			_start_true()
+		else:
+			_start_exit()
 
 
 func _checkpoint(nm: StringName, m: float) -> void:
@@ -574,6 +634,7 @@ func _set_power(on: bool) -> void:
 
 
 func _power_cut() -> void:
+	_tuner_close()
 	phase = Phase.CUT
 	_checkpoint(&"Cut", float(CUT_MIN))
 	minutes = CUT_MIN
@@ -593,6 +654,7 @@ func _power_cut() -> void:
 	_radio(&"booth_radio_cut", 4.0)
 	_say(&"booth_line_cut", 5.0)
 	hud.show_objective(&"booth_obj_breaker" if Story.has(&"booth_torch") else &"booth_obj_torch")
+	_set_b3(Story.has(&"booth_fuse"))
 	# she is somewhere on the level, far side; she starts closing in after a while
 	_stalk_start(Vector3(17.5, 0, -27.0), 5.5, 3.0, 5.0, 16.0)
 
@@ -620,6 +682,8 @@ func _power_back() -> void:
 
 
 func _start_watch2() -> void:
+	for m: Node in woman.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).layers = 1
 	phase = Phase.WATCH2
 	_door(false, true)
 	_stalk_stop()
@@ -691,6 +755,21 @@ func _build_grid() -> void:
 						break
 			if ok:
 				_grid.append(Vector3(x, 0, z))
+			z += 1.5
+		x += 1.5
+	# B3 (the store under the car park)
+	x = 4.6
+	while x <= 19.5:
+		var z := -13.4
+		while z <= 9.9:
+			var ok := true
+			for y: float in [0.35, 1.1]:
+				q.position = Vector3(x, B3Y + y, z)
+				if not space.intersect_point(q, 1).is_empty():
+					ok = false
+					break
+			if ok:
+				_grid.append(Vector3(x, B3Y, z))
 			z += 1.5
 		x += 1.5
 
@@ -769,12 +848,15 @@ func _dark_end() -> void:
 func _hop() -> void:
 	var wp := woman.global_position
 	var pp := player.global_position
-	pp.y = 0.0
+	var lv := _level_y()
+	pp.y = lv
+	if absf(wp.y - lv) > 1.0:
+		return  # not on his level (the dream moves her when he changes level)
 	var cur := Vector2(wp.x - pp.x, wp.z - pp.z).length()
 	var best := Vector3.INF
 	var bd := INF
 	for c: Vector3 in _grid:
-		if c.distance_to(wp) > st_hop + 0.6:
+		if absf(c.y - lv) > 1.0 or c.distance_to(wp) > st_hop + 0.6:
 			continue
 		if phase != Phase.EXIT and c.z < -30.0 and pp.z > -30.0:
 			continue  # in the dark she does not wait in the ramp mouth
@@ -791,8 +873,8 @@ func _hop() -> void:
 	_face(woman, pp)
 	if bd < 16.0:
 		_play_at(step_sounds[randi() % step_sounds.size()] if not step_sounds.is_empty() else whisper, best + Vector3(0, 0.1, 0), -8.0 + clampf(10.0 - bd, 0.0, 8.0))
-	var in_booth := BOOTH_RECT.has_point(Vector2(pp.x, pp.z))
-	if bd < 1.9 or (in_booth and bd < 4.2):
+	var in_booth := BOOTH_RECT.has_point(Vector2(pp.x, pp.z)) and lv > -1.0
+	if absf(player.global_position.y - lv) < 1.2 and (bd < 1.9 or (in_booth and bd < 4.2)):
 		catch_at(best + Vector3(0, 1.5, 0))
 
 
@@ -805,6 +887,7 @@ func _face(n: Node3D, at: Vector3) -> void:
 # ------------------------------------------------------------------------------------------------ the end
 
 func _start_exit(retry: bool = false) -> void:
+	_tuner_close()
 	phase = Phase.EXIT
 	minutes = END_MIN
 	_set_clock()
@@ -1033,13 +1116,11 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			lamp_on = lamp.light_energy <= 0.05
 			lamp.light_energy = 0.75 if lamp_on else 0.0
 		&"booth_radio_call":
-			if wrong_left > 0.0 or phase == Phase.CUT:
-				_play_at(static_sound, player.global_position, -10.0, 2.0)
-				return
-			_radio(StringName("booth_radio_call%d" % (calls % 4)), 3.5)
-			calls += 1
+			_call_base()
 		&"booth_door_try":
-			if wrong_left > 0.0:
+			if phase == Phase.TRUE_END:
+				_true_open()
+			elif wrong_left > 0.0:
 				# he opens it for the voice: whatever is outside is not the voice on the radio
 				wrong_left = 0.0
 				_door(true, false)
@@ -1057,16 +1138,20 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			if phase == Phase.CUT and not power_on:
 				hud.show_objective(&"booth_obj_fit" if Story.has(&"booth_fuse") else &"booth_obj_breaker")
 		&"booth_breaker_look":
-			_say(&"booth_line_nofuse", 4.5)
-			hud.show_objective(&"booth_obj_fuse")
+			if Story.has(&"booth_stairkey"):
+				_say(&"radio_line_have_key", 4.0)
+				hud.show_objective(&"radio_obj_stairs")
+			else:
+				_say(&"booth_line_nofuse", 4.5)
+				hud.show_objective(&"booth_obj_fuse")
 		&"booth_mlocker":
 			if lore != null:
-				lore.open(&"report")
-			if not Story.has(&"booth_fuse"):
-				Story.set_flag(&"booth_fuse", true)
-				_say(&"booth_line_fuse", 3.0)
-				if not power_on:
-					hud.show_objective(&"booth_obj_fit")
+				lore.open(&"radio_report")
+			if not Story.has(&"booth_stairkey"):
+				Story.set_flag(&"booth_stairkey", true)
+				_say(&"radio_line_locker_key", 6.0)
+				if not power_on and not Story.has(&"booth_fuse"):
+					hud.show_objective(&"radio_obj_stairs")
 				_steps_behind()
 		&"booth_breaker_fit":
 			_power_back()
@@ -1077,7 +1162,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 				_play_at(breath_sound, (get_node(phone_path) as Node3D).global_position, -6.0)
 				_say(&"booth_line_breath", 4.0)
 			elif kind == "call" and lore != null:
-				lore.open(&"call")
+				lore.open(&"radio_call")
 		&"booth_phone_idle":
 			_say(&"booth_line_phone_dead", 2.5)
 		&"zone_enter:booth_inside":
@@ -1094,10 +1179,12 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		&"zone_enter:booth_daylight":
 			if phase == Phase.EXIT:
 				_finale()
+		_:
+			_on_event_round2(id)
 
 
 func _on_lore_closed(id: StringName) -> void:
-	if id == &"call" and _emit_once(&"after_call"):
+	if id == &"radio_call" and _emit_once(&"after_call"):
 		_delayed_radio(&"booth_radio_after_call", 1.5)
 
 
@@ -1208,6 +1295,8 @@ func _set_solid(n: Node, on: bool) -> void:
 # ------------------------------------------------------------------------------------------------ retry
 
 func on_retry() -> void:
+	_tuner_close()
+	_retry_round2()
 	at_window = false
 	wrong_left = 0.0
 	_stop_ring()
@@ -1247,11 +1336,16 @@ func on_retry() -> void:
 			power_on = true
 			_door(false, true)
 			_power_cut()
+		"B3", "StairTop":
+			_cut_state(nm)
 		"H5":
 			_set_power(true)
 			Story.clear_flag(&"booth_power_out")
 			_door_open = false
-			_start_exit(true)
+			if _true_ok():
+				_start_true(true)
+			else:
+				_start_exit(true)
 		_:
 			phase = Phase.WATCH1 if minutes < CUT_MIN else Phase.WATCH2
 			_set_power(true)
@@ -1261,3 +1355,551 @@ func on_retry() -> void:
 			if minutes >= 135.0:
 				_place(0)
 				move_in = _interval() + 6.0
+
+
+# ------------------------------------------------------------------------------------------------ round 2
+
+func _ready_round2() -> void:
+	tuner = get_node_or_null(tuner_path) as LPBoothRadio
+	if tuner != null:
+		tuner.stations = STATIONS.duplicate()
+		tuner.labels = LABELS.duplicate()
+		tuner.tuned.connect(_on_tuned)
+		tuner.acted.connect(_on_tuner_acted)
+		tuner.closed.connect(_on_tuner_closed)
+	keeper = get_node_or_null(keeper_path) as Node3D
+	if keeper != null:
+		keeper.visible = false
+	glimpse = get_node_or_null(glimpse_path) as Node3D
+	var kl := get_node_or_null(keeper_light) as OmniLight3D
+	if kl != null:
+		kl.light_energy = 0.0
+	var rt := get_node_or_null(radio_tag) as Node3D
+	if rt != null:
+		rt.visible = false
+	var rc := get_node_or_null(rush_chair) as Node3D
+	if rc != null:
+		_rush_home = rc.global_transform
+	var hp := get_node_or_null(house_phone) as Node3D
+	if hp != null:
+		_phone_ring = _player3d(hp, ring_sound, -4.0)
+		_phone_ring.finished.connect(func() -> void:
+			if Story.has(&"rd_b3_ring"):
+				_phone_ring.play())
+
+
+## Which floor he is on (the y of its floor).
+func _level_y() -> float:
+	return B3Y if player.global_position.y < -1.7 else 0.0
+
+
+func _tick_round2(delta: float) -> void:
+	var lv := 1 if player.global_position.y < -1.7 else 0
+	if lv != _level:
+		_level = lv
+		_on_level_changed()
+	# the figure behind the nurses' desk: there while the battery lamps last, gone once he has looked away
+	if glimpse != null and glimpse.visible and _level == 1:
+		var head := glimpse.global_position + Vector3(0, 2.0, 0)
+		if _sees(head):
+			_glimpse_seen += delta
+			_glimpse_away = 0.0
+			if _glimpse_seen > 0.45 and not _glimpse_said:
+				_glimpse_said = true
+				_play_at(soft_sting, player.global_position + Vector3(0, 1.6, 0), -6.0)
+				_say(&"radio_line_custodian", 4.0)
+		elif _glimpse_said:
+			_glimpse_away += delta
+			if _glimpse_away > 1.8:
+				glimpse.visible = false
+				_delayed_say(&"radio_line_custodian_gone", 6.0)
+	# 04:51: wait for a quiet moment (not while she is at the glass), then shake the booth
+	if _pound_pending and not at_window and phase == Phase.WATCH2 and BOOTH_RECT.has_point(Vector2(player.global_position.x, player.global_position.z)):
+		_pound_pending = false
+		_pound()
+	if _face_armed > 0.0:
+		_face_armed -= delta
+		var glass := Vector3(0.2, 1.6, 3.0)
+		if not console.is_open() and (tuner == null or not tuner.is_open()) and not at_window and _looking_at(glass):
+			_face_armed = 0.0
+			_face_scare()
+
+
+func _on_level_changed() -> void:
+	if phase != Phase.CUT or power_on:
+		return
+	if _level == 1 and not Story.has(&"booth_fuse"):
+		# B3 is quiet until the fuse comes out
+		_stalk_stop()
+		woman.visible = false
+		return
+	if not st_on:
+		st_on = true
+		st_t = -4.0
+		st_seen = 0.0
+	_stalk_relocate()
+	if _level == 0 and Story.has(&"booth_fuse") and _emit_once(&"stair_top"):
+		await get_tree().create_timer(1.5).timeout
+		if _ended or _busy:
+			return
+		for i in 3:
+			_play_at(step_sounds[i % step_sounds.size()], Vector3(16.85, -0.9 + i * 0.3, 12.5 - i * 0.8), -6.0)
+			await get_tree().create_timer(0.55).timeout
+		_say(&"radio_line_stair_top", 3.5)
+
+
+## Put her somewhere on his level he cannot see: 10 to 16 m away, behind him if possible.
+func _stalk_relocate() -> void:
+	var lv := _level_y()
+	var pp := player.global_position
+	var back := player.camera.global_basis.z
+	var best := Vector3.INF
+	var score := -INF
+	for c: Vector3 in _grid:
+		if absf(c.y - lv) > 1.0:
+			continue
+		var d := Vector2(c.x - pp.x, c.z - pp.z).length()
+		if d < 8.0 or d > 18.0 or _sees(c + Vector3(0, 1.4, 0)):
+			continue
+		var sc := back.dot((c - pp).normalized()) * 4.0 - absf(d - 12.0) * 0.3 + randf() * 0.5
+		if sc > score:
+			score = sc
+			best = c
+	if best == Vector3.INF:
+		return
+	woman.global_position = best
+	woman.visible = true
+	_face(woman, pp)
+	var mask := (1 << 10) if lv < -1.0 else 1
+	for m: Node in woman.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).layers = mask
+
+
+func _on_event_round2(id: StringName) -> void:
+	match id:
+		&"rd_tuner":
+			_tuner_open()
+		&"rd_car":
+			_say(&"radio_line_car1", 5.5)
+			_say(&"radio_line_car2", 4.5)
+		&"rd_stairdoor":
+			if phase != Phase.CUT:
+				hud.show_thought(&"radio_line_stair_shut", 3.0)
+			elif not Story.has(&"booth_stairkey"):
+				hud.show_thought(&"radio_line_stair_locked", 3.5)
+			else:
+				_stair_door(true)
+		&"rd_fuse":
+			_fuse_taken()
+		&"rd_b3_phone":
+			Story.clear_flag(&"rd_b3_ring")
+			if _phone_ring != null:
+				_phone_ring.stop()
+			_station([[&"radio_kuroda_0", &"speaker_kuroda", 5.5, kuroda_voice], [&"radio_kuroda_1", &"speaker_kuroda", 4.5, kuroda_voice],
+				[&"radio_kuroda_2", &"speaker_kuroda", 5.0, kuroda_voice]])
+			_delayed_say(&"radio_line_kuroda", 16.0)
+		&"rd_tags":
+			_say(&"radio_line_tags", 6.0)
+			_say(&"radio_line_tags2", 3.5)
+		&"zone_enter:rd_b3":
+			if _emit_once(&"b3_first"):
+				_say(&"radio_line_b3", 4.0)
+				_delayed_say(&"radio_line_chairs", 9.0)
+				_chair_turns()
+			if phase == Phase.CUT and not Story.has(&"booth_fuse"):
+				hud.show_objective(&"radio_obj_b3_fuse")
+		&"zone_enter:rd_elec":
+			if phase == Phase.CUT and not Story.has(&"booth_fuse") and _emit_once(&"b3_ring"):
+				Story.set_flag(&"rd_b3_ring", true)
+				if _phone_ring != null:
+					_phone_ring.play()
+				get_tree().create_timer(22.0).timeout.connect(func() -> void:
+					if Story.has(&"rd_b3_ring"):
+						Story.clear_flag(&"rd_b3_ring")
+						if _phone_ring != null:
+							_phone_ring.stop())
+		&"zone_enter:rd_elec_out":
+			if Story.has(&"booth_fuse") and _b3_dark and not _rush_done and phase == Phase.CUT:
+				_rush()
+		&"zone_enter:rd_nook_gap":
+			if _emit_once(&"nook_gap"):
+				_say(&"radio_line_nook", 4.0)
+		&"zone_enter:rd_nook":
+			if _emit_once(&"nook_in"):
+				_nook_moment()
+
+
+# --- the radio dial
+
+func _tuner_open() -> void:
+	if tuner == null or tuner.is_open() or console.is_open() or phase == Phase.EXIT or phase == Phase.TRUE_END:
+		return
+	player.controls_enabled = false
+	tuner.open()
+
+
+func _tuner_close() -> void:
+	if tuner != null and tuner.is_open():
+		tuner.close()
+
+
+func _on_tuner_closed() -> void:
+	if not _busy and not _ended and not console.is_open() and (lore == null or not lore.is_open()):
+		player.controls_enabled = true
+
+
+func _on_tuned(id: StringName) -> void:
+	if hud.is_busy() and id != &"roll":
+		return
+	match id:
+		&"taxi":
+			_station([[&"radio_taxi_0", &"radio_speaker_dispatch", 3.0, porter_voice], [&"radio_taxi_1", &"radio_speaker_car7", 5.0, tape_voice],
+				[&"radio_taxi_2", &"radio_speaker_dispatch", 3.0, porter_voice], [&"radio_taxi_3", &"radio_speaker_car7", 5.5, tape_voice],
+				[&"radio_taxi_4", &"radio_speaker_dispatch", 6.0, porter_voice]])
+		&"porters":
+			_station([[&"radio_porters_0", &"radio_speaker_porter_a", 5.0, porter_voice], [&"radio_porters_1", &"radio_speaker_porter_b", 4.0, tape_voice],
+				[&"radio_porters_2", &"radio_speaker_porter_a", 4.5, porter_voice]])
+		&"roll":
+			# no static at all on 49: the reader writes it down for him
+			tuner.close()
+			if lore != null:
+				lore.open(&"radio_rollcall")
+		&"shop":
+			_station([[&"radio_shop_after", &"radio_speaker_shop", 3.5, null]])
+			_play_at(cat_sound, player.global_position + Vector3(0.6, 1.0, -1.0), -26.0)
+		&"base":
+			if _emit_once(&"tuner_base_hint"):
+				_say(&"booth_line_start", 3.0)
+
+
+func _on_tuner_acted(id: StringName) -> void:
+	if id == &"base":
+		_call_base()
+	else:
+		_play_at(static_sound, player.global_position, -16.0, 1.0)
+
+
+func _call_base() -> void:
+	if wrong_left > 0.0 or phase == Phase.CUT:
+		_play_at(static_sound, player.global_position, -10.0, 2.0)
+		return
+	_radio(StringName("booth_radio_call%d" % (calls % 4)), 3.5)
+	calls += 1
+
+
+## Several voices on the air, one after another: [text key, speaker key, seconds, murmur sound].
+func _station(lines: Array) -> void:
+	for e: Array in lines:
+		var l := JHDialogueLine.new()
+		l.style = JHDialogueLine.Style.PHONE
+		l.text_key = e[0]
+		l.speaker_key = e[1]
+		l.duration = e[2]
+		l.sound = e[3] if e[3] != null else radio_sound
+		hud.queue_line(l)
+
+
+func _shop_broadcast() -> void:
+	if not _emit_once(&"shop"):
+		return
+	if tuner != null:
+		tuner.stations[&"shop"] = 43.3
+	_play_at(static_sound, player.global_position + Vector3(0.6, 1.0, -1.0), -12.0, 1.5)
+	_station([[&"radio_shop_0", &"radio_speaker_shop", 9.0, shop_voice]])
+	await get_tree().create_timer(4.0).timeout
+	_play_at(cat_sound, player.global_position + Vector3(0.6, 1.0, -1.0), -18.0)
+	await get_tree().create_timer(6.0).timeout
+	if not _ended and not _busy:
+		_say(&"radio_line_shop", 4.5)
+
+
+# --- B3
+
+func _stair_door(open: bool) -> void:
+	var pv := get_node_or_null(stair_pivot) as Node3D
+	if pv == null:
+		return
+	var target := 100.0 if open else 0.0
+	if is_equal_approx(pv.rotation_degrees.y, target):
+		return
+	if open:
+		_play_at(door_sound, pv.global_position + Vector3(0.5, 1.2, 0), -4.0)
+		create_tween().tween_property(pv, "rotation_degrees:y", target, 1.4).set_trans(Tween.TRANS_SINE)
+		if _emit_once(&"stairs_open"):
+			hud.show_objective(&"radio_obj_stairs")
+	else:
+		pv.rotation_degrees.y = 0.0
+
+
+## The battery lamps down in B3: lit, or dead (once the fuse is out).
+func _set_b3(dark: bool) -> void:
+	_b3_dark = dark
+	for p: NodePath in b3_lights:
+		var l := get_node_or_null(p) as OmniLight3D
+		if l != null:
+			l.light_energy = 0.0 if dark else 0.5
+	if dark and glimpse != null:
+		glimpse.visible = false
+
+
+func _fuse_taken() -> void:
+	_say(&"radio_line_fuse", 3.0)
+	hud.show_objective(&"radio_obj_up")
+	await get_tree().create_timer(1.6).timeout
+	# the lamps go one by one
+	_play_at(power_down_sound, player.global_position + Vector3(0, 2.0, 0), -6.0)
+	for p: NodePath in b3_lights:
+		var l := get_node_or_null(p) as OmniLight3D
+		if l != null:
+			l.light_energy = 0.0
+		await get_tree().create_timer(0.35).timeout
+	_set_b3(true)
+	var nl := get_node_or_null(nook_light) as OmniLight3D
+	if nl != null:
+		nl.light_energy = 0.0
+	_say(&"radio_line_b3_dark", 3.0)
+
+
+## A wheelchair rolls out of the dark at him, fast, and stops just short. Then she is down here too.
+func _rush() -> void:
+	_rush_done = true
+	var rc := get_node_or_null(rush_chair) as Node3D
+	if rc == null:
+		return
+	var pp := player.global_position
+	var from := rc.global_position
+	var dir := Vector3(pp.x - from.x, 0, pp.z - from.z)
+	var stop := Vector3(pp.x, from.y, pp.z) - dir.normalized() * 1.25
+	rc.global_rotation.y = atan2(dir.x, dir.z) + deg_to_rad(CHAIR_FRONT)
+	for i in 4:
+		if not creak_sounds.is_empty():
+			_play_at(creak_sounds[i % creak_sounds.size()], from.lerp(stop, i / 4.0) + Vector3(0, 0.5, 0), -2.0)
+	var tw := create_tween()
+	tw.tween_property(rc, "global_position", stop, 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await get_tree().create_timer(0.6).timeout
+	player.look_toward(stop + Vector3(0, 0.7, 0), 0.25)
+	await get_tree().create_timer(0.65).timeout
+	_play_at(sting, stop + Vector3(0, 0.8, 0), 0.0)
+	if not creak_sounds.is_empty():
+		_play_at(creak_sounds[0], stop + Vector3(0, 0.4, 0), 2.0)
+	_say(&"radio_line_rush", 3.0)
+	await get_tree().create_timer(2.5).timeout
+	if _ended or _busy or phase != Phase.CUT:
+		return
+	_stalk_start(woman.global_position, 4.2, 3.0, 4.5, 3.0)
+	_stalk_relocate()
+
+
+func _nook_moment() -> void:
+	var nl := get_node_or_null(nook_light) as OmniLight3D
+	if nl == null or _b3_dark:
+		return
+	_play_at(whisper, nl.global_position + Vector3(0, -1.2, 0), -14.0)
+	for i in 4:
+		nl.light_energy = 0.05
+		await get_tree().create_timer(0.08 + 0.05 * i).timeout
+		nl.light_energy = 0.55
+		await get_tree().create_timer(0.12).timeout
+
+
+## Retry from the foot of the stairs or the top of them: the power is out, the doors are open.
+func _cut_state(nm: String) -> void:
+	phase = Phase.CUT
+	minutes = CUT_MIN
+	_set_clock()
+	_set_power(false)
+	Story.set_flag(&"booth_power_out", true)
+	Story.set_flag(&"booth_stairkey", true)
+	_door_open = false
+	_door(true, false)
+	_stair_door(true)
+	var fuse := Story.has(&"booth_fuse")
+	_set_b3(fuse)
+	hud.show_objective(&"radio_obj_up" if fuse else &"radio_obj_b3_fuse")
+	_relocate_after_teleport(nm == "StairTop" or fuse)
+
+
+func _relocate_after_teleport(hunt: bool) -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_level = 1 if player.global_position.y < -1.7 else 0
+	if hunt:
+		_stalk_start(woman.global_position, 4.2 if Story.has(&"booth_fuse") else 5.5, 3.0, 4.5, 6.0)
+		_stalk_relocate()
+
+
+func _retry_round2() -> void:
+	_pound_pending = false
+	_face_armed = 0.0
+	Story.clear_flag(&"rd_b3_ring")
+	if _phone_ring != null:
+		_phone_ring.stop()
+	if keeper != null:
+		keeper.visible = false
+	var rc := get_node_or_null(rush_chair) as Node3D
+	if rc != null and not _rush_done:
+		rc.global_transform = _rush_home
+	if minutes < 291.0:
+		_fired.erase(&"pound")
+
+
+# --- 04:51: the booth shakes, then her face at the glass
+
+func _pound() -> void:
+	if not _emit_once(&"pound"):
+		return
+	if console.is_open():
+		console.burst(0.4)
+		console.close()
+	_tuner_close()
+	_radio(&"radio_radio_pound", 4.0)
+	var dp := get_node_or_null(door_pivot) as Node3D
+	var spots := [Vector3(-2.1, 1.6, 4.0), Vector3(2.1, 1.6, 5.5), Vector3(0.0, 1.4, 7.2), Vector3(-1.0, 1.8, 2.9), Vector3(2.1, 1.5, 3.6),
+		Vector3(-2.1, 1.4, 6.2), Vector3(1.0, 1.7, 2.9), Vector3(0.0, 1.2, 7.2)]
+	for i in spots.size():
+		_play_at(pound_sound if pound_sound != null else knock_sound, spots[i], -2.0)
+		_play_at(glass_sound, spots[i], -8.0)
+		if dp != null and not _door_open:
+			var tw := create_tween()
+			tw.tween_property(dp, "rotation_degrees:y", -2.5, 0.05)
+			tw.tween_property(dp, "rotation_degrees:y", 0.0, 0.08)
+		if lamp_on:
+			lamp.light_energy = 0.1 if i % 2 == 0 else 0.75
+		await get_tree().create_timer(0.42 if i < 5 else 0.28).timeout
+		if _ended or _busy:
+			return
+	if lamp_on:
+		lamp.light_energy = 0.75
+	_say(&"radio_line_pound", 4.0)
+	await get_tree().create_timer(5.0).timeout
+	if _ended or _busy:
+		return
+	_say(&"radio_line_quiet", 2.5)
+	_face_armed = 25.0
+
+
+func _face_scare() -> void:
+	other.global_position = Vector3(0.15, 0.0, 2.72)
+	_face(other, player.global_position)
+	other.visible = true
+	JHJumpscare.hit(self, big_scare, 3.0)
+	await get_tree().create_timer(0.55).timeout
+	other.visible = false
+
+
+# --- five o'clock, the true ending
+
+func _true_ok() -> bool:
+	return Story.has(&"run_kept_radio") and lore != null and lore.found_count() >= TRUE_LORE
+
+
+func _start_true(retry: bool = false) -> void:
+	_tuner_close()
+	phase = Phase.TRUE_END
+	minutes = END_MIN
+	_set_clock()
+	_checkpoint(&"H5", float(END_MIN))
+	if console.is_open():
+		console.close()
+	_stop_ring()
+	at_window = false
+	wrong_left = 0.0
+	stage = -1
+	woman.visible = false
+	behind.visible = false
+	_stalk_stop()
+	if not retry:
+		_radio(&"radio_radio_end_true", 6.0)
+	hud.show_objective(&"radio_obj_true")
+	_shutter_up(retry)
+	await get_tree().create_timer(6.0 if not retry else 2.0).timeout
+	if phase != Phase.TRUE_END or _ended:
+		return
+	_knock(3, 2.2)
+	await get_tree().create_timer(3.0).timeout
+	var l := JHDialogueLine.new()
+	l.style = JHDialogueLine.Style.SPEECH
+	l.speaker_key = &"radio_speaker_door"
+	l.text_key = &"radio_her_true_0"
+	l.duration = 5.0
+	l.sound = her_voice
+	hud.queue_line(l)
+	var l2 := l.duplicate() as JHDialogueLine
+	l2.text_key = &"radio_her_true_1"
+	hud.queue_line(l2)
+	await get_tree().create_timer(10.0).timeout
+	if phase == Phase.TRUE_END and not _ended:
+		_say(&"radio_line_true", 5.0)
+
+
+func _true_open() -> void:
+	if _ended or _busy or _door_open:
+		return
+	_busy = true
+	Story.set_flag(&"run_true_radio", true)
+	player.controls_enabled = false
+	var pv := get_node_or_null(door_pivot) as Node3D
+	_door_open = true
+	if pv != null:
+		_play_at(door_sound, pv.global_position + Vector3(0.5, 1.2, 0), -2.0)
+		create_tween().tween_property(pv, "rotation_degrees:y", -95.0, 2.4).set_trans(Tween.TRANS_SINE)
+	if keeper != null:
+		keeper.visible = true
+	var kl := get_node_or_null(keeper_light) as OmniLight3D
+	if kl != null:
+		create_tween().tween_property(kl, "light_energy", 0.9, 2.0)
+	await get_tree().create_timer(0.8).timeout
+	var head := keeper.global_position + Vector3(0, 2.0, 0) if keeper != null else player.global_position
+	player.look_toward(head, 1.4)
+	await get_tree().create_timer(1.6).timeout
+	_play_at(soft_sting, player.global_position + Vector3(0, 1.6, 0), -2.0)
+	_play_at(cloth_sound, head + Vector3(0, -0.8, 0), -2.0)
+	await get_tree().create_timer(2.0).timeout
+	_say(&"radio_line_kept", 2.5)
+	await get_tree().create_timer(2.6).timeout
+	# the radio on the desk: a paper tag tied to it now, and Base's voice, thanking him
+	var rt := get_node_or_null(radio_tag) as Node3D
+	if rt != null:
+		rt.visible = true
+		player.look_toward(rt.global_position + Vector3(0, -0.1, 0), 1.2)
+	_radio(&"radio_radio_kept", 6.0, &"radio_speaker_kept")
+	await get_tree().create_timer(6.5).timeout
+	if keeper != null:
+		keeper.global_position = Vector3(0.12, 0.04, 6.95)
+		player.look_toward(keeper.global_position + Vector3(0, 1.9, 0), 0.6)
+	_play_at(cloth_sound, player.global_position + Vector3(0, 1.4, 0.8), 0.0)
+	await get_tree().create_timer(1.2).timeout
+	_busy = false
+	end_dream(&"dream_radio_outro_true")
+
+
+## One of the wheelchairs in the row has turned to face him the next time he looks (only while unseen).
+func _chair_turns() -> void:
+	await get_tree().create_timer(14.0).timeout
+	var c := get_node_or_null("B3/Stock/Chair04") as Node3D
+	if c == null:
+		return
+	for i in 60:
+		if _ended or phase != Phase.CUT or _level != 1:
+			return
+		var at := c.global_position + Vector3(0, 0.6, 0)
+		var d := Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length()
+		if d > 3.0 and d < 12.0 and not _sees(at):
+			var to := player.global_position - c.global_position
+			c.global_rotation.y = atan2(to.x, to.z) + deg_to_rad(CHAIR_FRONT)
+			if not creak_sounds.is_empty():
+				_play_at(creak_sounds[2 % creak_sounds.size()], at, -6.0)
+			_await_seen_chair(c)
+			return
+		await get_tree().create_timer(0.5).timeout
+
+
+func _await_seen_chair(c: Node3D) -> void:
+	for i in 80:
+		await get_tree().create_timer(0.25).timeout
+		if _ended or _level != 1:
+			return
+		if _sees(c.global_position + Vector3(0, 0.6, 0)):
+			_play_at(soft_sting, player.global_position + Vector3(0, 1.6, 0), -12.0)
+			_say(&"radio_line_turned", 3.0)
+			return
