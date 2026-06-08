@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="JHVoice" format=3]
+
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_hum_00.wav" id="1_i6yyb"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_hum_01.wav" id="2_p8l3f"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_hum_02.wav" id="3_mrcmt"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_00.wav" id="4_e4axx"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_01.wav" id="5_1wuei"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_02.wav" id="6_ba5vn"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_03.wav" id="7_j2s17"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_04.wav" id="8_gwc78"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_05.wav" id="9_ke8g8"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_06.wav" id="10_c1wgs"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_07.wav" id="11_8qabo"]
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/voice.gd" id="12_lcuor"]
+
+[resource]
+script = ExtResource("12_lcuor")
+speaker_key = &"tape_speaker_phone_man"
+clips = Array[AudioStream]([ExtResource("1_i6yyb"), ExtResource("2_p8l3f"), ExtResource("3_mrcmt"), ExtResource("4_e4axx"), ExtResource("5_1wuei"), ExtResource("6_ba5vn"), ExtResource("7_j2s17"), ExtResource("8_gwc78"), ExtResource("9_ke8g8"), ExtResource("10_c1wgs"), ExtResource("11_8qabo")])
+pitch_min = 0.97
+pitch_max = 1.03
+gap = 0.06
+phone = true

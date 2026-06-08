@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_f3fnv"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_kedvs"]
+
+[sub_resource type="Resource" id="Resource_nf3oa"]
+script = ExtResource("1_f3fnv")
+text_key = &"tape_line_playback"
+duration = 4.0
+delay_before = 1.6
+
+[sub_resource type="Resource" id="Resource_a3v5l"]
+script = ExtResource("1_f3fnv")
+text_key = &"tape_line_playback2"
+duration = 4.0
+delay_before = 0.4
+
+[resource]
+script = ExtResource("2_kedvs")
+id = &"tape_playback_done"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"tape_playback_done"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_nf3oa"), SubResource("Resource_a3v5l")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

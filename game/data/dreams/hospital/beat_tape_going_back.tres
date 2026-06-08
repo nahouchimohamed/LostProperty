@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_ut8on"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_4kbtv"]
+
+[sub_resource type="Resource" id="Resource_sex12"]
+script = ExtResource("1_ut8on")
+text_key = &"tape_line_goback1"
+delay_before = 1.0
+
+[sub_resource type="Resource" id="Resource_b3leb"]
+script = ExtResource("1_ut8on")
+text_key = &"tape_line_goback2"
+delay_before = 0.5
+
+[sub_resource type="Resource" id="Resource_brfpf"]
+script = ExtResource("1_ut8on")
+text_key = &"tape_line_goback3"
+delay_before = 0.4
+
+[resource]
+script = ExtResource("2_4kbtv")
+id = &"tape_going_back"
+require_flags = PackedStringArray()
+forbid_flags = PackedStringArray()
+trigger_event = &"tape_going_back"
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_sex12"), SubResource("Resource_b3leb"), SubResource("Resource_brfpf")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

@@ -11,6 +11,15 @@ extends LPDreamLevel
 ## wheelchair rolling out by itself, steps overhead, a door slamming far off, the nurse light dying, Room 4's
 ## chair turned to face you, whispers in records, a figure at the end of corridor D, the day room television,
 ## knocking inside a morgue locker, a figure by the lift when the power comes back.
+## Round 2 (27 Dec 2026): three acts. Act 1, Sora arrives (the three shots, his bag by the doors). Act 2, the
+## hospital wakes (the chain, Kenji's tape, the playback in the security office: the clips show what the
+## camera saw and Sora did not, one clip timed 03:12 that he never filmed, and the office itself, now; the
+## door slams, the office phone rings with a polite man's voice; the prayer room, the clock). Act 3, the
+## basement truth (the doctor behind you at the cold locker, the fuse board, the bag, the run). A tape-only
+## arrow in the morgue leads through a locker into the room behind it: the kept things with their tags, and
+## Sora's own tag, already written (the kept tag, run flag "run_kept_tape"). With that tag and most of the
+## notes read, cutting the chain is not the end: Sora remembers Kenji and goes back down for him, and the
+## thing behind the counter keeps him (run flag "run_true_tape", outro "dream_tape_outro_true").
 
 @export var doctor_path: NodePath
 @export var doctor_below_path: NodePath
@@ -19,6 +28,13 @@ extends LPDreamLevel
 @export var stair_door_path: NodePath
 @export var fire_door_path: NodePath
 @export var theatre_door_path: NodePath
+@export var sec_door_path: NodePath
+@export var sec_tv_point: Vector3 = Vector3(11.05, 1.0, 3.0)
+@export var sec_phone_point: Vector3 = Vector3(7.6, 1.4, 0.3)
+@export var arrow_point: Vector3 = Vector3(-8.6, -0.98, -37.88)
+@export var playback_path: NodePath
+## How many of the dream's notes and tapes (the kept tag among them) open the true ending.
+@export var true_lore_needed: int = 10
 
 const CREEPY := "res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/"
 const S_RING := preload("res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/CALLING PHONE SFX.wav")
@@ -44,8 +60,17 @@ const S_STEPS: Array[AudioStream] = [
 	preload("res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_003.ogg"),
 ]
 
+const S_MEOW := preload("res://game/assets/freesound/110011_cat_meow/110011__tuberatanka__cat-meow.wav")
+const S_LATCH := preload("res://game/assets/kenney/rpg_audio/Audio/metalLatch.ogg")
+const S_CHAIN := preload("res://game/assets/kenney/rpg_audio/Audio/metalPot2.ogg")
+const S_CLOTH := preload("res://game/assets/kenney/rpg_audio/Audio/cloth3.ogg")
+const S_PAPER := preload("res://game/assets/kenney/rpg_audio/Audio/bookFlip3.ogg")
+const S_STING_TAPE := preload("res://game/assets/itch/threshold/STING/STING_04.wav")
+const Playback := preload("res://game/scripts/dream_tape_playback.gd")
+
 const BACK_DOOR := Vector3(-14.6, 0.0, -27.5)
 const LOCKER_AT := Vector3(-7.04, -2.0, -37.6)
+const CLIMB_LOCKER_AT := Vector3(-8.6, -2.6, -37.6)
 
 var doctor: JHNoiseHunter
 var below: JHNoiseHunter
@@ -68,6 +93,12 @@ var _chair: Node3D
 var _chair_centre: Vector3
 var _chair_state: int = 0  # 0 as left, 1 turned (not seen yet), 2 seen
 var _below_lights: Dictionary = {}  # OmniLight3D -> energy when the power is on
+var playback: Playback
+var _knock_at: Vector3 = LOCKER_AT
+var _arrow_seen: float = 0.0
+var _ld_t: float = -1.0  # the doctor behind you at the cold locker: seconds left
+var _ld_hit: bool = false
+var _tv_glow: bool = false
 
 
 func _ready() -> void:
@@ -89,13 +120,16 @@ func _ready() -> void:
 	if Story.has(&"tape_filmed_corner"):
 		_show("Scares/TapeKenji", false)
 	# Kenji stands in his idle clip (the model rests in a T-pose)
-	var kj := get_node_or_null("Scares/TapeKenji")
-	if kj != null:
-		for ap: Node in kj.find_children("*", "AnimationPlayer", true, false):
-			for a: StringName in (ap as AnimationPlayer).get_animation_list():
-				if String(a).to_lower().contains("idle"):
-					(ap as AnimationPlayer).play(a)
-					break
+	_idle(get_node_or_null("Scares/TapeKenji"))
+	for n: String in ["Scares/KeptKenji", "Playback/Figs/Kenji"]:
+		_idle(get_node_or_null(n))
+	for n: String in ["Scares/LockerDoctor", "Scares/KeptKenji"]:
+		_show(n, false)
+	playback = get_node_or_null(playback_path) as Playback
+	# what only the tape's playback shows (render layer 17) is never seen through the eyes or the camcorder
+	player.camera.set_cull_mask_value(17, false)
+	if Story.has(&"tape_secdoor_shut"):
+		_swing(sec_door_path, 0.0, 0.0)
 	_chair = get_node_or_null("Props/Rooms/Room4/WatchChair") as Node3D
 	if _chair != null:
 		_chair_centre = _centre_of(_chair)
@@ -159,10 +193,12 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		&"tape_door_try", &"zone_enter:tape_exit":
 			_at_back_door(id == &"tape_door_try")
 		&"tape_cut":
-			if Story.has(&"tape_filmed_ward"):
-				end_dream(&"dream_tape_outro")
-			else:
+			if not Story.has(&"tape_filmed_ward"):
 				hud.show_thought(&"thought_tape_not_yet", 3.5)
+			elif _true_ready():
+				_go_back()
+			else:
+				end_dream(&"dream_tape_outro")
 		&"tape_key", &"tape_theatre_locked":
 			if id == &"tape_theatre_locked":
 				Story.set_flag(&"tape_saw_lock", true)
@@ -179,6 +215,23 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		&"tape_locker_open":
 			_play_at(S_BREATH, LOCKER_AT, -4.0)
 			hud.show_thought(&"tape_thought_locker", 4.0)
+			_once(&"locker_doctor", _locker_doctor)
+		&"tape_playback":
+			_start_playback()
+		&"tape_secdoor_open":
+			_swing(sec_door_path, 95.0, 1.0)
+		&"tape_secphone_answer":
+			_answer_secphone()
+		&"tape_kept_enter":
+			_enter_kept()
+		&"tape_kept_exit":
+			_exit_kept()
+		&"zone_enter:tape_lobby":
+			if Story.has(&"lore_tape_kenji") and not Story.has(&"tape_played_back"):
+				_once(&"rattle", _rattle_front)
+		&"zone_enter:tape_keptroom":
+			if not Story.has(&"tape_going_back"):
+				_once(&"kept_first", _kept_first)
 		&"tape_power":
 			_power_on()
 		&"tape_bag":
@@ -226,6 +279,10 @@ func _on_lore_closed(id: StringName) -> void:
 	if id == &"tape_kenji" and not _done.has(&"kenji_heard"):
 		_done[&"kenji_heard"] = true
 		EventBus.event.emit(&"tape_kenji_heard", {})
+	if id == &"tape_kept":
+		_once(&"kept_read", func() -> void: hud.show_thought(&"tape_thought_kept", 5.0))
+	elif id == &"tape_visitors":
+		_once(&"visitors_read", func() -> void: hud.show_thought(&"tape_thought_visitors", 4.0))
 	_objective_later()
 
 
@@ -254,8 +311,12 @@ func _objective() -> StringName:
 		return &"obj_tape_ward"
 	if not Story.has(&"tape_chained_seen"):
 		return &"obj_tape_exit"
+	if Story.has(&"tape_going_back"):
+		return &"tape_obj_goback"
 	if not Story.has(&"lore_tape_kenji"):
 		return &"tape_obj_tape"
+	if not Story.has(&"tape_played_back"):
+		return &"tape_obj_playback"
 	if not Story.has(&"tape_filmed_writing"):
 		return &"tape_obj_chapel"
 	if not Story.has(&"tape_key"):
@@ -325,6 +386,8 @@ func _arrive_up() -> void:
 	var g := _gen
 	_set_hunter(below, false)
 	_objective_later()
+	if Story.has(&"tape_going_back"):
+		return
 	if _climax >= 1:
 		_climax = 2
 		EventBus.event.emit(&"tape_up_with_bag", {})
@@ -420,7 +483,7 @@ func _knock_loop(g: int) -> void:
 	await get_tree().create_timer(2.0).timeout
 	while g == _gen and Story.has(&"tape_knocking") and _where == 2 and not _ended:
 		for i in 3:
-			_play_at(S_KNOCK, LOCKER_AT, -2.0, 4.0)
+			_play_at(S_KNOCK, _knock_at, -2.0, 4.0)
 			await get_tree().create_timer(0.45).timeout
 		await get_tree().create_timer(randf_range(4.0, 7.0)).timeout
 
@@ -625,6 +688,12 @@ func _process(delta: float) -> void:
 		if g != null and Engine.get_process_frames() % 3 == 0:
 			g.light_energy = randf_range(0.15, 0.55)
 	_tick_chair()
+	_tick_arrow(delta)
+	_tick_locker_doctor(delta)
+	if _tv_glow and Engine.get_process_frames() % 3 == 0:
+		var sg := get_node_or_null("Lights/SecTVGlow") as OmniLight3D
+		if sg != null:
+			sg.light_energy = randf_range(0.25, 0.7)
 
 
 func _end_flicker(ef: Node3D) -> void:
@@ -776,3 +845,305 @@ func _reset_after_catch() -> void:
 		doctor.active = false
 		_doctor_at_back(g, 3.0)
 	_objective_later()
+
+
+# ------------------------------------------------------------------------------------------------ round 2
+
+## Play an AnimationPlayer's idle clip under `n` (the Katcho people rest in a T-pose).
+func _idle(n: Node) -> void:
+	if n == null:
+		return
+	for ap: Node in n.find_children("*", "AnimationPlayer", true, false):
+		for a: StringName in (ap as AnimationPlayer).get_animation_list():
+			if String(a).to_lower().contains("idle"):
+				(ap as AnimationPlayer).play(a)
+				break
+
+
+func _hunters_paused(on: bool) -> void:
+	for h: JHNoiseHunter in [doctor, below]:
+		if h != null:
+			h.active = false if on else h.visible
+
+
+## The front doors rattle: someone outside is trying them.
+func _rattle_front() -> void:
+	await get_tree().create_timer(1.2).timeout
+	for i in 4:
+		if _ended:
+			return
+		_play_at(S_LATCH, Vector3(randf_range(-0.6, 0.6), 1.1, 8.9), 2.0, 6.0, randf_range(0.85, 1.05))
+		if i % 2 == 1:
+			_play_at(S_CHAIN, Vector3(0, 1.2, 8.9), -2.0, 6.0, 0.8)
+		await get_tree().create_timer(randf_range(0.25, 0.5)).timeout
+	hud.show_thought(&"tape_thought_rattle", 3.5)
+
+
+## The playback: the camcorder into the old monitor, the clips on the full screen, then the door, the light,
+## and the phone.
+func _start_playback() -> void:
+	if playback == null or playback.playing or _busy or _ended:
+		return
+	_busy = true
+	_hunters_paused(true)
+	if cam != null:
+		cam.lower()
+	player.controls_enabled = false
+	player.look_toward(sec_tv_point, 0.6)
+	await get_tree().create_timer(0.8).timeout
+	_tv_glow = true
+	await playback.play(hud)
+	_tv_glow = false
+	var sg := get_node_or_null("Lights/SecTVGlow") as OmniLight3D
+	if sg != null:
+		sg.light_energy = 0.0
+	# back in the room: the door shuts by itself, hard, and the tube dies
+	Story.set_flag(&"tape_secdoor_shut", true)
+	_swing(sec_door_path, 0.0, 0.22)
+	_play_at(S_SLAM, Vector3(6.2, 1.2, 4.5), 4.0, 8.0)
+	var sl := get_node_or_null("Lights/SecLight") as OmniLight3D
+	if sl != null:
+		sl.set_process(false)
+		_play_at(S_POP, sl.global_position, -4.0)
+		var tw := create_tween()
+		tw.tween_property(sl, "light_energy", 1.2, 0.05)
+		tw.tween_property(sl, "light_energy", 0.0, 0.08)
+		tw.tween_interval(2.2)
+		tw.tween_property(sl, "light_energy", 0.3, 0.1)
+		tw.tween_callback(func() -> void: sl.set_process(true))
+	Story.set_flag(&"tape_played_back", true)
+	EventBus.event.emit(&"noise", {"position": Vector3(5.0, 0, 4.5), "radius": 16.0})
+	await get_tree().create_timer(0.6).timeout
+	player.controls_enabled = true
+	_busy = false
+	_hunters_paused(false)
+	EventBus.event.emit(&"tape_playback_done", {})
+	_objective_later()
+	await get_tree().create_timer(9.0).timeout
+	_ring_secphone()
+
+
+func _ring_secphone() -> void:
+	if _ended:
+		return
+	Story.set_flag(&"tape_secphone_ringing", true)
+	var p := _player3d(sec_phone_point, -2.0, 5.0)
+	for i in 7:
+		if not Story.has(&"tape_secphone_ringing") or _ended:
+			break
+		p.stream = S_RING
+		p.play()
+		await get_tree().create_timer(3.0).timeout
+	Story.clear_flag(&"tape_secphone_ringing")
+	p.queue_free()
+
+
+## A polite man on the line: the voice of the one the Custodian kept before (the store manager's calls).
+func _answer_secphone() -> void:
+	for k: StringName in [&"tape_kphone_1", &"tape_kphone_2", &"tape_kphone_3", &"tape_kphone_4"]:
+		var l := JHDialogueLine.new()
+		l.style = JHDialogueLine.Style.PHONE
+		l.speaker_key = &"tape_speaker_phone_man"
+		l.text_key = k
+		l.duration = 3.8
+		hud.queue_line(l)
+	await get_tree().create_timer(16.5).timeout
+	_play_at(S_DIAL, sec_phone_point, -8.0, 3.0)
+	Story.set_flag(&"tape_phone_man", true)
+
+
+## The tape-only arrow over the cold lockers: seen through the raised camcorder for a moment, the bottom of the
+## locker under it can be climbed through.
+func _tick_arrow(delta: float) -> void:
+	if _where != 2 or Story.has(&"tape_saw_arrow") or cam == null or not cam.is_raised():
+		return
+	if _looked_at(arrow_point, 16.0, 8.0):
+		_arrow_seen += delta
+		if _arrow_seen > 0.6:
+			Story.set_flag(&"tape_saw_arrow", true)
+			_play_at(S_STING_SOFT, arrow_point, -8.0)
+			hud.show_thought(&"tape_thought_arrow", 4.0)
+	else:
+		_arrow_seen = maxf(_arrow_seen - delta, 0.0)
+
+
+func _enter_kept() -> void:
+	if _busy or _ended:
+		return
+	_busy = true
+	player.controls_enabled = false
+	if cam != null:
+		cam.lower()
+	hud.fade_to(1.0, 0.35)
+	_play_at(S_CLOTH, player.global_position + Vector3(0, 0.6, 0), -2.0, 3.0)
+	await get_tree().create_timer(0.5).timeout
+	_play_at(S_CREAK, player.global_position + Vector3(0, 0.4, 0), -6.0, 3.0, 0.8)
+	await get_tree().create_timer(0.7).timeout
+	var m := get_node_or_null("Markers/KeptIn") as Node3D
+	if m != null:
+		player.teleport_to(m.global_transform)
+	hud.fade_to(0.0, 0.8)
+	await get_tree().create_timer(0.6).timeout
+	_busy = false
+	if Story.has(&"tape_going_back"):
+		_keep_sora()
+	else:
+		player.controls_enabled = true
+
+
+func _exit_kept() -> void:
+	if _busy or _ended:
+		return
+	_busy = true
+	player.controls_enabled = false
+	hud.fade_to(1.0, 0.35)
+	_play_at(S_CLOTH, player.global_position + Vector3(0, 0.6, 0), -2.0, 3.0)
+	await get_tree().create_timer(1.0).timeout
+	var m := get_node_or_null("Markers/KeptOut") as Node3D
+	if m != null:
+		player.teleport_to(m.global_transform)
+	hud.fade_to(0.0, 0.8)
+	await get_tree().create_timer(0.5).timeout
+	player.controls_enabled = true
+	_busy = false
+
+
+## The first time in the room behind the morgue: a cat, somewhere behind the boxes.
+func _kept_first() -> void:
+	EventBus.event.emit(&"tape_kept_first", {})
+	await get_tree().create_timer(3.5).timeout
+	_play_at(S_MEOW, Vector3(-5.6, -2.9, -42.0), -10.0, 3.0, 0.92)
+
+
+## The cold locker was empty. Turn round.
+func _locker_doctor() -> void:
+	await get_tree().create_timer(1.4).timeout
+	if _ended or _where != 2:
+		return
+	var ld := get_node_or_null("Scares/LockerDoctor") as Node3D
+	if ld == null:
+		return
+	var back := player.global_basis.z
+	back.y = 0.0
+	var at := player.global_position + back.normalized() * 1.05
+	ld.global_position = Vector3(at.x, player.global_position.y, at.z)
+	var to := player.global_position - ld.global_position
+	ld.global_basis = Basis(Vector3.UP, atan2(to.x, to.z))
+	ld.visible = true
+	_ld_t = 7.0
+	_ld_hit = false
+	_play_at(S_BREATH, ld.global_position + Vector3(0, 1.9, 0), -10.0, 2.0)
+
+
+func _tick_locker_doctor(delta: float) -> void:
+	if _ld_t <= 0.0:
+		return
+	var ld := get_node("Scares/LockerDoctor") as Node3D
+	_ld_t -= delta
+	var face := ld.global_position + Vector3(0, 1.85, 0)
+	if not _ld_hit and _in_view(face, 5.0) and _looked_at(face, 32.0, 5.0):
+		_ld_hit = true
+		_ld_t = 0.35
+		JHJumpscare.hit(self, [S_IMPACT, S_HIT] as Array[AudioStream], 2.0, 0.85)
+		if cam != null:
+			cam.interference(1.0, 0.6)
+	if _ld_t <= 0.0:
+		ld.visible = false
+		if not _ld_hit:
+			_play_at(S_WHISPER, player.global_position + player.global_basis.z * 0.6 + Vector3(0, 1.6, 0), -6.0, 2.0, 0.9)
+
+
+# ------------------------------------------------------------------------------------------------ the true ending
+
+func _true_ready() -> bool:
+	return Story.has(&"lore_tape_kept") and lore_reader != null and lore_reader.found_count() >= true_lore_needed
+
+
+## The chain is cut; the car is right there. Whose bag is this? Sora goes back down.
+func _go_back() -> void:
+	if Story.has(&"tape_going_back"):
+		return
+	_busy = true
+	Story.set_flag(&"tape_going_back", true)
+	_gen += 1
+	_climax = 3
+	_where = 0
+	_set_hunter(doctor, false)
+	_set_hunter(below, false)
+	player.controls_enabled = false
+	_play_at(S_CHAIN, BACK_DOOR + Vector3(0, 1.0, 0), 0.0, 5.0, 0.7)
+	await get_tree().create_timer(0.4).timeout
+	_play_at(S_OPEN, BACK_DOOR + Vector3(0, 1.0, 0), -2.0, 6.0)
+	hud.fade_to(1.0, 1.2)
+	await get_tree().create_timer(1.6).timeout
+	var m := get_node_or_null("Markers/GoBack") as Node3D
+	if m != null:
+		player.teleport_to(m.global_transform)
+	# the building has gone quiet: nobody on his rounds, the basement lamps low, the way open
+	for nm: String in _cries.keys():
+		_hush(nm)
+	Story.set_flag(&"tape_firedoor_open", true)
+	_swing(fire_door_path, 95.0, 0.0)
+	_lights_below(true, false)
+	for l: OmniLight3D in _below_lights:
+		l.light_energy *= 0.45
+		l.light_color = Color(1.0, 0.55, 0.45)
+	var glow := get_node_or_null("Props/Back/ExitGlow") as OmniLight3D
+	if glow != null:
+		glow.light_energy = 0.0
+	_show("Scares/TapeKenji", false)
+	_show("Scares/KeptKenji", true)
+	Story.set_flag(&"tape_knocking", true)
+	_knock_at = CLIMB_LOCKER_AT
+	hud.fade_to(0.0, 2.0)
+	await get_tree().create_timer(1.2).timeout
+	player.controls_enabled = true
+	_busy = false
+	EventBus.event.emit(&"tape_going_back", {})
+	_objective_later()
+
+
+## The room behind the morgue, the last time: Kenji in the corner, and behind the counter, plain to the eye now,
+## the one who keeps. It speaks with the voice of the one it kept before.
+func _keep_sora() -> void:
+	player.controls_enabled = false
+	Story.clear_flag(&"tape_knocking")
+	var kc := get_node_or_null("Scares/KeptCustodian") as Node3D
+	if kc != null:
+		for c: Node in kc.find_children("*", "MeshInstance3D", true, false):
+			(c as MeshInstance3D).layers = 1 | (1 << 15)
+	var kenji := get_node_or_null("Scares/KeptKenji") as Node3D
+	if kenji != null:
+		player.look_toward(kenji.global_position + Vector3(0, 1.5, 0), 1.2)
+	_say(JHDialogueLine.Style.SPEECH, &"tape_speaker_sora", &"tape_end_1", 3.4, 0.8)
+	_say(JHDialogueLine.Style.SPEECH, &"tape_speaker_sora", &"tape_end_2", 3.0, 0.6)
+	await get_tree().create_timer(8.0).timeout
+	if kc != null:
+		_play_at(S_BREATH, kc.global_position + Vector3(0, 2.0, 0), -8.0, 3.0, 0.7)
+		var fl := kc.get_node_or_null("FaceLight") as OmniLight3D
+		if fl != null:
+			create_tween().tween_property(fl, "light_energy", 0.45, 1.5)
+		player.look_toward(kc.global_position + Vector3(0, 2.0, 0), 1.6)
+	_play_at(S_STING_TAPE, player.global_position + Vector3(0, 1.6, -1.0), -6.0, 4.0)
+	await get_tree().create_timer(2.0).timeout
+	_say(JHDialogueLine.Style.PHONE, &"tape_speaker_kenji", &"tape_end_3", 3.4, 0.0)
+	_say(JHDialogueLine.Style.PHONE, &"tape_speaker_kenji", &"tape_end_4", 2.6, 0.5)
+	await get_tree().create_timer(7.0).timeout
+	_play_at(S_PAPER, player.global_position + Vector3(0, 1.0, -0.4), 0.0, 3.0)
+	var kl := get_node_or_null("Lights/KeptLight") as OmniLight3D
+	if kl != null:
+		kl.set_process(false)
+		kl.light_energy = 0.0
+	_play_at(S_POP, player.global_position + Vector3(0, 2.0, 0), -6.0)
+	Story.set_flag(&"run_true_tape", true)
+	end_dream(&"dream_tape_outro_true")
+
+
+func _say(style: JHDialogueLine.Style, speaker: StringName, key: StringName, dur: float, delay: float) -> void:
+	var l := JHDialogueLine.new()
+	l.style = style
+	l.speaker_key = speaker
+	l.text_key = key
+	l.duration = dur
+	l.delay_before = delay
+	hud.queue_line(l)
