@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_rvt01"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_ypf0n"]
+
+[sub_resource type="Resource" id="Resource_qbw7j"]
+script = ExtResource("1_rvt01")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"link_call_tape"
+show_japanese = true
+duration = 6.5
+delay_before = 0.6
+
+[resource]
+script = ExtResource("2_ypf0n")
+id = &"link_call_n5_tape"
+require_flags = PackedStringArray("night_5", "run_lastdream_tape")
+forbid_flags = PackedStringArray()
+trigger_event = &"phone_answered:n5"
+delay_seconds = 0.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_qbw7j")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_myo2k"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_ayse6"]
+
+[sub_resource type="Resource" id="Resource_5rt4y"]
+script = ExtResource("1_myo2k")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"link_call_radio"
+show_japanese = true
+duration = 6.5
+delay_before = 0.6
+
+[resource]
+script = ExtResource("2_ayse6")
+id = &"link_call_n2_radio"
+require_flags = PackedStringArray("night_2", "run_lastdream_radio")
+forbid_flags = PackedStringArray()
+trigger_event = &"phone_answered:n2"
+delay_seconds = 0.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_5rt4y")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

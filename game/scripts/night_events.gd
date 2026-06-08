@@ -6,6 +6,8 @@ extends Node
 ## three tags and the endings (night 5). The lines, choices and timing are story beats (data); they
 ## emit the EventBus events this script reacts to.
 
+const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
+
 @export var player_path: NodePath
 @export var hud_path: NodePath
 @export var menus_path: NodePath
@@ -51,6 +53,8 @@ extends Node
 ## The jump scares' layers: a loud sting and a heavy impact, on top of scare_hit.
 @export var shriek: AudioStream
 @export var scare_impact: AudioStream
+## A soft bell when a kept person's name is written right on their tag in the maze.
+@export var free_sound: AudioStream
 
 ## The three names the room asks for: tag id -> accepted answers.
 const ANSWERS := {
@@ -69,6 +73,8 @@ var _busy: bool = false
 var stalker: JHMazeStalker
 var _phone_light: SpotLight3D
 var _phone_energy: float = 1.0
+## Until this time (Story.now()) the maze's light holds steady: someone was just freed.
+var _steady_until: float = -1.0
 
 
 func _ready() -> void:
@@ -120,6 +126,9 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		return
 	if s.begins_with("name_tag:"):
 		_write_name_tag(s.trim_prefix("name_tag:"))
+		return
+	if s.begins_with("kept_tag:"):
+		_write_kept_tag(s.trim_prefix("kept_tag:"))
 		return
 	match id:
 		&"pale_arrive":
@@ -508,6 +517,9 @@ func _hold_up_phone() -> void:
 func _flicker_phone() -> void:
 	if _phone_light == null or not _phone_light.visible:
 		return
+	if Story.now() < _steady_until:
+		_phone_light.light_energy = _phone_energy
+		return
 	var close := stalker != null and stalker.near
 	_phone_light.light_energy = _phone_energy * (randf_range(0.0, 0.8) if close and randf() < 0.5 else 1.0)
 
@@ -518,6 +530,9 @@ func _caught() -> void:
 		return
 	player.controls_enabled = false
 	var c := _node(custodian_path)
+	if Story.has(&"kept_list_read") and not Story.has(&"kept_spared"):
+		await _spared(c)
+		return
 	Story.add_count(&"maze_caught")
 	if c != null:
 		player.look_toward(c.global_position + Vector3(0, 2.0, 0), 0.14)
@@ -540,6 +555,30 @@ func _caught() -> void:
 	EventBus.thought_requested.emit(StringName("thought_caught_%d" % mini(Story.count(&"maze_caught"), 2)), 4.0)
 	await _wait(1.0)
 	player.controls_enabled = true
+
+
+## The secret of a run that found all five kept tags: Haru read the list of their names at the foot of
+## the stairs, and the first time it reaches her, it stops, as if reading it too, and lets her go.
+func _spared(c: Node3D) -> void:
+	Story.set_flag(&"kept_spared", true)
+	if stalker != null:
+		stalker.paused = true
+	if c != null:
+		player.look_toward(c.global_position + Vector3(0, 2.0, 0), 0.5)
+	_play(sting, -10.0)
+	await _wait(1.2)
+	EventBus.thought_requested.emit(&"link_thought_spared", 4.5)
+	await _wait(3.0)
+	await _flicker(0.6)
+	if Story.has(&"ending"):
+		return
+	if stalker != null:
+		stalker.reset()
+		stalker.paused = true
+	player.controls_enabled = true
+	await _wait(8.0)
+	if stalker != null and not Story.has(&"ending"):
+		stalker.paused = false
 
 
 func _flicker(seconds: float) -> void:
@@ -581,6 +620,68 @@ func _write_name_tag(tag_id: String) -> void:
 	if done >= 3 or Story.has(&"wrote_own_name"):
 		await _wait(1.5)
 		_judge()
+
+
+## Night 5: the belonging of someone Haru dreamt about, with a blank tag. These are not the room's three
+## names (they do not count and do not end the night), but the right name frees its owner; her own name
+## counts as her own name anywhere in here.
+func _write_kept_tag(id: String) -> void:
+	if tags == null or _busy or Story.has(&"ending"):
+		return
+	_busy = true
+	player.controls_enabled = false
+	var text := await tags.ask(&"link_tag_title_kept", &"link_tag_field_kept", StringName("link_kept_item_%s" % id))
+	_play(pen_sound, -6.0)
+	player.controls_enabled = true
+	_busy = false
+	if text == "":
+		return
+	if is_own_name(text):
+		Story.set_flag(StringName("kept_name_%s" % id), text)
+		Story.set_flag(&"wrote_own_name", true)
+		await _wait(1.5)
+		_judge()
+		return
+	if not LPDreamLinks.is_owner_name(id, text):
+		EventBus.thought_requested.emit(&"link_thought_wrong", 3.5)
+		_flicker(0.4)
+		if stalker != null and Story.has(&"maze_hunt"):
+			stalker.rush(1)
+		return
+	Story.set_flag(StringName("kept_name_%s" % id), text)
+	Story.set_flag(StringName("freed_%s" % id), true)
+	Story.add_count(&"freed_count")
+	SaveSystem.set_progress("freed_%s" % id, true)
+	_play(free_sound, -4.0)
+	EventBus.thought_requested.emit(&"link_thought_freed", 4.0)
+	# the light holds steady for a little while, and the thing in the maze stands still
+	_steady_until = Story.now() + 8.0
+	var lights: Array[Light3D] = []
+	for l: Node in get_tree().get_nodes_in_group(&"maze_light"):
+		if l is Light3D:
+			lights.append(l as Light3D)
+	var was: Array[float] = []
+	for l: Light3D in lights:
+		was.append(l.light_energy)
+		l.light_energy *= 1.6
+	var held := stalker != null and not stalker.paused
+	if held:
+		stalker.paused = true
+	await _wait(8.0)
+	for i in lights.size():
+		if is_instance_valid(lights[i]):
+			lights[i].light_energy = was[i]
+	if held and stalker != null and not Story.has(&"ending"):
+		stalker.paused = false
+
+
+## The dreamt owners still unfreed (their things stood in the maze with blank tags).
+func _unfreed() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in LPDreamLinks.IDS:
+		if Story.has(StringName("run_dreamt_%s" % id)) and not Story.has(StringName("freed_%s" % id)):
+			out.append(id)
+	return out
 
 
 func _judge() -> void:
@@ -634,6 +735,9 @@ func _end_clocked_out() -> void:
 	await hud.show_card(tr(&"end_co_card1"), 3.5, 40)
 	await hud.show_card(tr(&"end_co_card2"), 3.5, 40)
 	await hud.show_card(tr(&"end_co_card3"), 3.5, 40)
+	for id: String in LPDreamLinks.IDS:
+		if Story.has(StringName("freed_%s" % id)):
+			await hud.show_card(tr(StringName("link_end_freed_%s" % id)), 4.0, 36)
 
 
 func _end_handover() -> void:
@@ -677,6 +781,8 @@ func _end_handover() -> void:
 		l.delay_before = 0.6
 		EventBus.line_requested.emit(l)
 	await _wait(4.0 * 4 + 3.5)
+	if not _unfreed().is_empty():
+		await hud.show_card(tr(&"link_end_ho_unfreed"), 4.0, 36)
 
 
 func _end_nobody() -> void:

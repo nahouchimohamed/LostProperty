@@ -3,6 +3,8 @@ extends Node
 ## The title screen: a still of Yoake Mart at night behind the menu (New game / Continue / Nights /
 ## Settings / Credits / Quit). Nights reached before can be picked again.
 
+const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
+
 @export var menus_path: NodePath
 @export var chapter_keys: Array[StringName] = [&"chapter_1", &"chapter_2", &"chapter_3", &"chapter_4", &"chapter_5"]
 
@@ -15,7 +17,7 @@ func _ready() -> void:
 	var dream_keys: Array[StringName] = []
 	var dream_open: Array[bool] = []
 	for d: LPDream in dreams:
-		dream_keys.append(StringName("dream_%s_title" % d.id))
+		dream_keys.append(LPDreamLinks.title_key(d))  # a mark once its true ending was seen
 		dream_open.append(LPDreams.ever_seen(d))
 	menus.extra_requested.connect(func(i: int) -> void: LPGame.replay_dream(get_tree(), dreams[i]))
 	menus.show_title.call_deferred(chapter_keys, LPGame.nights_unlocked(), dream_keys, dream_open)

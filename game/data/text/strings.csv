@@ -440,15 +440,15 @@ dream_tape_name,An old camcorder (take it home),古いビデオカメラ（持�
 dream_tape_tag,Tag: Video camera. Bench at the No. 9 bus stop. 3 Dec. Nobody came for it.,札：ビデオカメラ　9番バス停のベンチ　12/3　引き取り手なし,needs_native_review
 dream_tape_take,Just for tonight. Someone should look after it.,今夜だけ。誰かが預かってあげないと。,needs_native_review
 dream_tape_intro,"Haru falls asleep with the camcorder on her chest.
-The tape is still turning.","ハルはビデオカメラを胸に抱いたまま眠った。
-テープはまだ回っている。",needs_native_review
+The tape is still turning. The label says: SHIRASAGI 2.","ハルはビデオカメラを胸にのせたまま眠りに落ちる。
+テープはまだ回っている。ラベルには「白鷺　2」。",needs_native_review
 dream_tape_outro,"The tape stops there.
 Sora got out alone. He never posted the video.
-There is a second bag in his car. He can't say whose it is.
-The last four minutes are black. Two people are breathing.","テープはそこで終わっている。
+There was a second bag in his car. He couldn't say whose it was.
+The next night he drove back to Shirasagi with it, and could not have told you why.","テープはそこで終わっている。
 ソラはひとりで外に出た。動画は投稿されなかった。
-車には二つ目のバッグがある。誰のものか、彼には思い出せない。
-最後の四分間は真っ暗で、ふたり分の息が聞こえる。",needs_native_review
+車には二つ目のバッグがあった。誰のものか、彼には言えなかった。
+次の夜、彼はそのバッグを持って白鷺へ戻った。なぜなのか、自分でもわからないまま。",needs_native_review
 dream_tape_title,The Tape,テープ,needs_native_review
 hint_tape_camcorder,[Right mouse] camcorder · [F] night vision · [Shift] run · [E] on a locker: hide,［右クリック］カメラ・［F］暗視・［Shift］走る・ロッカーで［E］隠れる,needs_native_review
 obj_tape_reception,Film the reception,受付を撮る,needs_native_review
@@ -476,12 +476,12 @@ dream_radio_name,A guard's radio (take it home),警備員の無線機（持ち�
 dream_radio_tag,"Tag: Two-way radio. Found switched on, in the bin outside. 9 Dec. It still crackles.",札：無線機　表のゴミ箱に電源が入ったまま　12/9　まだ鳴る,needs_native_review
 dream_radio_take,It's still warm. Who throws away a radio that's on?,まだ温かい。電源の入った無線機を誰が捨てるの？,needs_native_review
 dream_radio_intro,"Haru leaves the radio on the table, still switched on.
-At 2 a.m. a man's voice asks for Okabe.","ハルは電源の入ったままの無線機をテーブルに置いて眠った。
-午前二時、男の声が岡部を呼ぶ。",needs_native_review
+At 2 a.m., in a car park under Kagehara General, a man's voice asks for Okabe.","ハルは電源の入ったままの無線機をテーブルに置いて眠った。
+午前二時、影原総合病院の地下駐車場で、男の声が岡部を呼ぶ。",needs_native_review
 dream_radio_outro,"Okabe walked up the ramp into the morning. Nobody saw him reach the street.
-His radio was found in the bin by the gate, still switched on.
+His radio was found in a bin, still switched on.
 Still calling for the next one.","岡部は朝の光の中へスロープを上っていった。通りに出た彼を見た者はいない。
-無線機は門の横のゴミ箱で、電源が入ったまま見つかった。
+無線機はゴミ箱で、電源が入ったまま見つかった。
 次の誰かを、まだ呼んでいる。",needs_native_review
 dream_radio_title,The Radio,無線,needs_native_review
 speaker_base,Base (radio),本部（無線）,needs_native_review
@@ -564,10 +564,12 @@ booth_paper_news,"地下駐車場の警備員　行方不明
 九日未明から　詰所は内側から施錠","地下駐車場の警備員　行方不明
 九日未明から　詰所は内側から施錠",needs_native_review
 booth_paper_notice,"お知らせ
-本部無線室は閉鎖しました
-無線機は返却のこと","お知らせ
-本部無線室は閉鎖しました
-無線機は返却のこと",needs_native_review
+本部無線室は閉鎖
+月極　7番：夜明けマート
+（黒田）","お知らせ
+本部無線室は閉鎖
+月極　7番：夜明けマート
+（黒田）",needs_native_review
 booth_line_read,"The last guard's things are still here. His rules, the log, his locker.",前の警備員の物がまだ残ってる。規則、日誌、ロッカー。,needs_native_review
 booth_line_breath,Hello? ...Someone's breathing. Just breathing.,もしもし？……息だけ。息をしてるだけ。,needs_native_review
 booth_line_phone_dead,The line's dead. Of course it is.,回線は死んでる。そりゃそうだ。,needs_native_review
@@ -630,14 +632,18 @@ booth_lore_log_t,"Handover log, B2 booth",引き継ぎ日誌　B2詰所,needs_na
 booth_lore_log_b,"1 Dec. Took over nights from the agency man. He left in a hurry. Said: read the wall, don't ask.
 3 Dec. Base calls on the radio at two, every night. Friendly. Never gives a name.
 5 Dec. Rang head office in the day to thank whoever runs the radio desk. They put me on hold, then hung up.
+6 Dec. Porters brought the last of the old Shirasagi Hospital stock down to B3. Wheelchairs, beds, a nurses' desk. One chair has a name taped to it. They wouldn't touch that one.
 7 Dec. Wheelchair in bay 14 at 03:00. Gone by 03:10. Nobody on the ramp camera either way.
 8 Dec. Last night shift. They pull the place down on the 10th. Read the wall. Don't open the door.
-9 Dec, 02:00. All quiet. Like every night. - Okabe","12月1日　派遣の男から夜勤を引き継ぐ。急いで帰っていった。「壁を読め、何も聞くな」と。
+9 Dec, 02:00. All quiet. Like every night.
+- Okabe Tetsuo","12月1日　派遣の男から夜勤を引き継ぐ。急いで帰っていった。「壁を読め、何も聞くな」と。
 12月3日　毎晩二時に本部から無線。気さくな声。名前は言わない。
 12月5日　昼に本社へ電話、無線室の人に礼を言おうとした。保留にされ、切られた。
+12月6日　ポーターが旧白鷺病院の在庫の残りをB3に下ろした。車椅子、ベッド、ナースステーションの机。一台の車椅子に名前が貼ってある。あれだけは誰も触ろうとしなかった。
 12月7日　三時、14番に車椅子。三時十分には消えていた。スロープのカメラには何も映っていない。
 12月8日　最後の夜勤。十日に取り壊し。壁を読め。扉を開けるな。
-12月9日　二時。異常なし。毎晩と同じ。――岡部",needs_native_review
+12月9日　二時。異常なし。毎晩と同じ。
+――岡部哲夫",needs_native_review
 booth_lore_letter_t,"A letter, folded in the locker",ロッカーに折りたたまれた手紙,needs_native_review
 booth_lore_letter_b,"To whoever has the nights after me,
 I wrote the rules on the wall. They are not company rules. They are mine.
@@ -645,23 +651,27 @@ Ten years ago tonight a woman sat in bay 14 and knocked on this glass until four
 In the morning she was still in her chair.
 She comes back every year on the ninth of December. She knocks. She has learned to sound like other people.
 If you ever hear me on the radio after I'm gone, believe me about the lights. Don't believe anyone about the door.
-- Sakamoto Isamu, Dec 2019","僕の後に夜勤に入る人へ
+- Sakamoto Isamu, Dec 2019
+
+P.S. If the radio goes quiet on 46.5, don't go hunting up and down the dial. Not 49, above all. That one isn't anybody.","僕の後に夜勤に入る人へ
 壁の規則は僕が書いた。会社の規則じゃない。僕のだ。
 十年前の今夜、女の人が14番に座って、朝の四時までこのガラスを叩いていた。会社は言った。零時を過ぎたら、誰であっても扉は開けるな。だから開けなかった。三番カメラで彼女を見ながら、誰かが迎えに来ると自分に言い聞かせた。
 朝になっても、彼女は車椅子に座ったままだった。
 彼女は毎年十二月九日に戻ってくる。ノックする。他人の声を真似ることを覚えた。
 もし僕がいなくなった後で無線から僕の声が聞こえたら、ライトのことは信じていい。扉のことは誰の言うことも信じるな。
-――坂本勇　2019年12月",needs_native_review
+――坂本勇　2019年12月
+
+追伸　46.5が静かになっても、ダイヤルを回して探すな。特に49はだめだ。あれは誰でもない。",needs_native_review
 booth_lore_report_t,"Incident report (copy), 9 Dec 2009",事故報告書（写し）　2009年12月9日,needs_native_review
-booth_lore_report_b,"Site: B2 car park. Reported by: night guard I. Sakamoto.
-05:10 Woman found seated in a wheelchair in bay 14. Not breathing.
+booth_lore_report_b,"Site: B2 car park, Kagehara General. Reported by: night guard I. Sakamoto.
+05:10 Woman found seated in a wheelchair in bay 14. Not breathing. Nishimura Chiyo (78).
 Hospital patient, discharged 8 Dec at 23:40. The taxi driver left her at the car park entrance ""to wait for her son"". Son not traced.
 The guard heard knocking from 01:00 but did not leave the booth, per night rule 7 (door locked after midnight).
 Cause of death: hypothermia.
 Action: none. Rule 7 stays in force.
 
-(Pencil, at the bottom:) At the end she called me by my name. How did she know my name?","現場：B2駐車場。報告者：夜間警備員　坂本勇
-05:10　14番で車椅子に座った女性を発見。呼吸なし。
+(Pencil, at the bottom:) At the end she called me by my name. How did she know my name?","現場：影原総合病院　B2駐車場。報告者：夜間警備員　坂本勇
+05:10　14番で車椅子に座った女性を発見。呼吸なし。西村千代（78）。
 12月8日23時40分に退院した患者。タクシー運転手は「息子を待つ」と言う彼女を駐車場の入口で降ろした。息子の行方は不明。
 警備員は一時頃からノックの音を聞いたが、夜間規則七（零時以降は施錠）に従い詰所を出なかった。
 死因：低体温症。
@@ -674,26 +684,34 @@ A night guard at an underground car park has been missing since the early hours 
 A colleague said Mr Sakamoto ""never left that booth before five. Not once in ten years.""","地下駐車場の警備員、行方不明
 地下駐車場の夜間警備員が、九日未明から行方不明になっている。坂本勇さん（61）が最後に本社と無線で話したのは午前4時52分。六時に日勤が着くと、詰所は内側から施錠され、中は無人だった。無線機は見つかっていない。
 同僚は「坂本さんは五時前に詰所を出たことがない。十年間、一度も」と話した。",needs_native_review
-booth_lore_notice_t,Notice by the lift,エレベーター横のお知らせ,needs_native_review
+booth_lore_notice_t,Notice board by the lift,エレベーター横の掲示板,needs_native_review
 booth_lore_notice_b,"NOTICE TO ALL NIGHT STAFF
-From 1 April 2020 the head office radio desk (""Base"") is closed.
-Night guards report by the booth telephone only.
-All radio sets are to be handed in.
-- Facilities Management","夜間職員各位
-2020年4月1日をもって、本社無線室（「本部」）を閉鎖します。
-夜間警備員の報告は詰所の電話のみとします。
-無線機はすべて返却してください。
-――施設管理課",needs_native_review
-booth_lore_slip_t,"Discharge slip, clipped to the wheelchair",車椅子に挟まれた退院伝票,needs_native_review
-booth_lore_slip_b,"DISCHARGE SLIP
-Ward 3. Discharged: 8 Dec, 23:40.
-Collected by: son (will meet her at the car park, level B2).
-Belongings: coat, slippers, handbag.
+From 1 April 2020 the head office radio desk (""Base"") is closed. Night guards report by the booth telephone only. All radio sets are to be handed in.
+- Facilities Management
 
-(Faded pencil, on the back:) Tell the guard I'm waiting. Tell him I'm cold.","退院伝票
-三病棟。退院：12月8日　23時40分。
+CONTRACT PARKING, LEVEL B2 (2026)
+Bays 1-6: Kagehara General staff
+Bay 7: Yoake Mart, Kagehara branch (staff). Contact: Mr. Kuroda (manager)
+Bays 8-17: visitors
+Level B3: closed. Hospital stock storage only. Stair key: maintenance locker.","夜間職員各位
+2020年4月1日をもって、本社無線室（「本部」）を閉鎖します。夜間警備員の報告は詰所の電話のみとします。無線機はすべて返却してください。
+――施設管理課
+
+月極駐車場　B2（2026年）
+1〜6番：影原総合病院職員
+7番：夜明けマート影原店（従業員）　連絡先：黒田（店長）
+8〜17番：来院者
+B3：閉鎖。病院の在庫置き場のみ。階段の鍵：保守ロッカー。",needs_native_review
+booth_lore_slip_t,"Discharge slip, clipped to the wheelchair",車椅子に挟まれた退院伝票,needs_native_review
+booth_lore_slip_b,"DISCHARGE SLIP, KAGEHARA GENERAL
+Patient: Nishimura Chiyo. Ward 3. Discharged: 8 Dec, 23:40.
+Collected by: son (will meet her at the car park, level B2).
+Belongings: coat, slippers, handbag. Wheelchair No. 49 (from Shirasagi Hospital, goes with the patient).
+
+(Faded pencil, on the back:) Tell the guard I'm waiting. Tell him I'm cold.","退院伝票　影原総合病院
+患者：西村千代。三病棟。退院：12月8日　23時40分。
 お迎え：息子（B2駐車場で待ち合わせ）。
-所持品：コート、スリッパ、ハンドバッグ。
+所持品：コート、スリッパ、ハンドバッグ。車椅子49番（旧白鷺病院のもの、患者に同行）。
 
 （裏に、薄れた鉛筆で）警備員さんに、待ってるって伝えて。寒いって伝えて。",needs_native_review
 booth_lore_lastcall_t,"Cassette: ""B2 radio, 9 Dec 2019""",カセット：「B2無線　2019年12月9日」,needs_native_review
@@ -744,14 +762,14 @@ dream_cassette_take,There's a name on it in marker. Kanzaki. ...Just for tonight
 dream_cassette_intro,"Haru presses play before she falls asleep.
 A girl's voice, very close: ""Mou ii kai?""","眠る前に、ハルは再生ボタンを押した。
 すぐ近くで女の子の声がする。「もういいかい？」",needs_native_review
-dream_cassette_outro,"Mio Kanzaki was never seen again. Her cassette player was found at the bus stop at dawn.
-On the tape, after Aoi's message, someone new is counting. It is Mio's voice.","神崎ミオはそれきり戻らなかった。明け方、バス停でカセットプレーヤーが見つかった。
-テープには、アオイの声のあとに、新しく誰かが数を数えている。ミオの声だ。",needs_native_review
+dream_cassette_outro,"Mio got out through the gym's back door and ran for the last bus. She was never seen again.
+At dawn her cassette player was found at the Minami High-mae bus stop. On the tape, after Yui's message, someone new is counting. It is Mio's voice.","澪は体育館の裏口から抜け出し、最終バスへ走った。それきり、誰も彼女を見ていない。
+明け方、南高前のバス停でカセットプレーヤーが見つかった。テープには、結の声のあとに、新しく誰かが数を数えている。澪の声だ。",needs_native_review
 dream_cassette_title,The Cassette,カセット,needs_native_review
 lore_close_hint,E / right click: close,E／右クリック：閉じる,needs_native_review
 cassette_lore_counter,Found: %d / %d,見つけたもの：%d／%d,needs_native_review
 cassette_obj_player,Take your cassette player from the shoe shelf.,靴箱の棚からカセットプレーヤーを取る。,needs_native_review
-cassette_obj_tapes,"Find Aoi's four tapes: our classroom (2-B), the music room, the library, the nurse's office.",アオイのテープを四本探す：教室（2-B）、音楽室、図書室、保健室。,needs_native_review
+cassette_obj_tapes,"Find Yui's four tapes: our classroom (2-B), the music room, the library, the nurse's office.",結のテープを四本探す：教室（2-B）、音楽室、図書室、保健室。,needs_native_review
 cassette_obj_nurse,The nurse's office key. Now the last tape.,保健室の鍵。これで最後のテープへ。,needs_native_review
 cassette_obj_pa,All four tapes. Play the last one over the PA in the broadcast room.,四本そろった。放送室で最後のテープを校内放送で流す。,needs_native_review
 cassette_obj_hold,Keep it playing. Keep the light on her.,最後まで流す。あれに光を当て続ける。,needs_native_review
@@ -768,8 +786,8 @@ cassette_thought_wake,Something is standing in the doorway. Keep the light on it
 cassette_thought_frozen,It stopped the moment the light touched it.,光が当たった瞬間、止まった。,needs_native_review
 cassette_thought_banished,It went back into the dark. It'll come again.,闇に戻っていった。また来る。,needs_native_review
 cassette_thought_nurse_locked,Locked. The nurse's keys will be in the staff room.,鍵がかかっている。保健室の鍵は職員室だ。,needs_native_review
-cassette_thought_bcast_locked,"Locked. Aoi said she had the broadcast room key... ""with the last tape"".",鍵がかかっている。放送室の鍵はアオイが持っていた……「最後のテープと一緒に」。,needs_native_review
-cassette_thought_pa_not_yet,Not yet. I need all four of Aoi's tapes first.,まだだ。先にアオイのテープを四本全部。,needs_native_review
+cassette_thought_bcast_locked,"Locked. Yui said she had the broadcast room key... ""with the last tape"".",鍵がかかっている。放送室の鍵は結が持っていた……「最後のテープと一緒に」。,needs_native_review
+cassette_thought_pa_not_yet,Not yet. I need all four of Yui's tapes first.,まだだ。先に結のテープを四本全部。,needs_native_review
 cassette_thought_front_locked,It won't open. Not until the game is over.,開かない。かくれんぼが終わるまでは。,needs_native_review
 cassette_thought_chained,Chained shut from the outside.,外から鎖で閉められている。,needs_native_review
 cassette_thought_toilet,Locked from the inside. Nobody answers.,内側から鍵がかかっている。誰も返事をしない。,needs_native_review
@@ -783,7 +801,7 @@ cassette_prompt_mio_locker,Open my shoe locker,自分の靴箱を開ける,needs
 cassette_prompt_player,Take my cassette player,カセットプレーヤーを取る,needs_native_review
 cassette_prompt_door,Try the door,ドアを開けてみる,needs_native_review
 cassette_prompt_read,Read,読む,needs_native_review
-cassette_prompt_desk,Look inside Aoi's desk,アオイの机の中を見る,needs_native_review
+cassette_prompt_desk,Look inside Yui's desk,結の机の中を見る,needs_native_review
 cassette_prompt_boombox,Take the tape out,テープを取り出す,needs_native_review
 cassette_prompt_counter,Take the tape,テープを取る,needs_native_review
 cassette_prompt_bed,Take the tape and the key,テープと鍵を取る,needs_native_review
@@ -793,15 +811,15 @@ cassette_prompt_phone,Answer,電話に出る,needs_native_review
 cassette_prompt_pa,Play the tape over the PA (hold),テープを校内放送で流す（長押し）,needs_native_review
 cassette_speaker_pa,PA,校内放送,needs_native_review
 cassette_speaker_phone,Phone,電話,needs_native_review
-cassette_speaker_tape,Aoi (tape),アオイ（テープ）,needs_native_review
+cassette_speaker_tape,Yui (tape),結（テープ）,needs_native_review
 cassette_line_pa_crackle,...Mou ii kai?,……もういいかい？,needs_native_review
 cassette_line_phone,"(Breathing. Then, very close:) Mou ii kai?",（息づかい。それから、すぐ耳元で）もういいかい？,needs_native_review
-cassette_line_ready,Mou ii yo.,もういいよ。,needs_native_review
-cassette_pa_1,"This is Fujimura Aoi, class 2-B. Sorry, this is going out to the whole school.",二年B組、藤村アオイです。ごめんね、学校中に流れてる。,needs_native_review
-cassette_pa_2,Sachiko-san. The game is over. Everyone has been found. You can stop looking now.,サチコさん。かくれんぼは終わりです。みんな見つかりました。もう探さなくていいよ。,needs_native_review
-cassette_pa_3,"Mio, if you're the one playing this... keep your light on her. Don't let it go out.",ミオ、これを流してるのがあなたなら……あの子に光を当てて。絶対に消さないで。,needs_native_review
-cassette_pa_4,"When it's over, go out the front. Don't stop. Don't count. Whatever you do, don't count.",終わったら正面から出て。止まらないで。数えないで。何があっても、数えちゃだめ。,needs_native_review
-cassette_pa_5,"...I'm glad it was you who came. Bye, Mio.",……来てくれたのがミオでよかった。じゃあね、ミオ。,needs_native_review
+cassette_line_ready,"""Mou ii yo."" (I'm ready.)",もういいよ。,needs_native_review
+cassette_pa_1,"This is Fujimura Yui, class 2-B. Sorry, this is going out to the whole school.",二年B組、藤村結です。ごめんね、学校中に流れてる。,needs_native_review
+cassette_pa_2,Sachiko-san. The game is over. Everyone has been found. You can stop looking now.,幸子さん。かくれんぼは終わりです。みんな見つかりました。もう探さなくていいよ。,needs_native_review
+cassette_pa_3,"Mio, if you're the one playing this... keep your light on her. Don't let it go out.",澪、これを流してるのがあなたなら……あの子に光を当てて。絶対に消さないで。,needs_native_review
+cassette_pa_4,"When it's over, get out. Don't stop. Don't count. Whatever you do, don't count.",終わったら外に出て。止まらないで。数えないで。何があっても、数えちゃだめ。,needs_native_review
+cassette_pa_5,"...I'm glad it was you who came. Bye, Mio.",……来てくれたのが澪でよかった。じゃあね、澪。,needs_native_review
 cassette_chalk_ready,Ready or not? (mou ii kai?),もういいかい？,needs_native_review
 cassette_chalk_found,Found you.,みつけた,needs_native_review
 cassette_chalk_duty,"Mon 16 Dec
@@ -809,17 +827,17 @@ On duty: Fujimura, Kanzaki","12月16日（月）
 日直　藤村・神崎",needs_native_review
 cassette_paper_name_mio,Kanzaki,神崎,needs_native_review
 cassette_paper_notice,"Notice: no students in the building after 6 pm. ""Games"" in the school at night are forbidden. Vice principal",お知らせ　午後六時以降、校内に残らないこと。夜の校舎での「遊び」を禁止する。教頭,needs_native_review
-cassette_paper_lostfound,"Lost property, December: indoor shoe (one), Fujimura; red scarf; cassette tape (no label)",落とし物一覧　十二月　上履き（片方）藤村　赤いマフラー　カセットテープ（ラベルなし）,needs_native_review
+cassette_paper_lostfound,"Lost property, December: indoor shoe (left), Fujimura; red scarf; cassette tape (no label); pocket watch (old); video tape ""Sora - Shirasagi""; receipt (Yoake Mart); indoor shoes (pair), Inoue",落とし物一覧　十二月　上履き（左）藤村　赤いマフラー　カセットテープ（ラベルなし）　懐中時計（古い）　ビデオテープ「空・白鷺」　レシート（夜明けマート）　上履き（一足）井上,needs_native_review
 cassette_paper_news,"Minami High News, 18 Dec 1987: second-year girl missing during hide-and-seek",南高新聞　1987年12月18日号　二年女子生徒　行方不明　かくれんぼの最中に,needs_native_review
 cassette_paper_bcastlog,"Broadcast log, 16 Dec 1987, 19:40",放送日誌　1987年12月16日　19:40,needs_native_review
-cassette_lore_mio_t,"Tape in my player: ""Mio, 16 Dec""",プレーヤーのテープ：「ミオ　12/16」,needs_native_review
+cassette_lore_mio_t,"Tape in my player: ""Mio, 16 Dec""",プレーヤーのテープ：「澪　12/16」,needs_native_review
 cassette_lore_mio_b,"(Click. Wind. A girl, whispering.)
 
 Test... test. It's Mio. Kanzaki Mio. 16 December, ten to eight.
 
-I'm in the genkan. The back gate was open, like Aoi said it would be.
+I'm in the genkan. The back gate was open, like Yui said it would be.
 
-It's been twenty-seven days. Everyone says she ran away. Aoi didn't run away. She hid four tapes in here for me before the game. She told me. She always told me where she hid.
+It's been forty-nine days. Everyone says she ran away. Yui didn't run away. She hid four tapes in here for me before the game. She told me. She always told me where she hid.
 
 If I don't come out, this is for whoever finds it. I'm not playing. I'm only looking for her tapes. That's allowed.
 
@@ -827,39 +845,39 @@ If I don't come out, this is for whoever finds it. I'm not playing. I'm only loo
 
 ...I'm not counting. I'm not It.","（カチッ。風の音。小声の女の子。）
 
-テスト……テスト。ミオです。神崎ミオ。12月16日、八時十分前。
+テスト……テスト。澪です。神崎澪。12月16日、八時十分前。
 
-今、玄関。アオイが言ってたとおり、裏門が開いてた。
+今、玄関。結が言ってたとおり、裏門が開いてた。
 
-あれから二十七日。みんな家出だって言う。アオイは家出なんかしてない。かくれんぼの前に、ここにテープを四本隠したの。わたしに教えてくれた。アオイはいつも隠し場所を教えてくれた。
+あれから四十九日。みんな家出だって言う。結は家出なんかしてない。かくれんぼの前に、ここにテープを四本隠したの。わたしに教えてくれた。結はいつも隠し場所を教えてくれた。
 
-もしわたしが出てこなかったら、これは見つけた人へ。わたしは遊んでない。アオイのテープを探すだけ。それならいいはず。
+もしわたしが出てこなかったら、これは見つけた人へ。わたしは遊んでない。結のテープを探すだけ。それならいいはず。
 
 （長い沈黙。）
 
 ……わたしは数えない。わたしは鬼じゃない。",needs_native_review
-cassette_lore_tape1_t,"Aoi's tape 1: ""The dare""",アオイのテープ1：「肝試し」,needs_native_review
-cassette_lore_tape1_b,"(Laughter. Four voices, echoing in an empty room.)
+cassette_lore_tape1_t,"Yui's tape 1: ""The dare""",結のテープ1：「肝試し」,needs_native_review
+cassette_lore_tape1_b,"(Laughter. Four voices, echoing in an empty room. 28 October.)
 
 KENTA: It's just a story. Some girl in 1987 hid and never came out. So what.
 RINA: You say ""mou ii kai"" in the dark and she answers. That's the rule.
 KENTA: Then she's It, and she looks for you. Wooo.
-AOI: I'll be It. Everybody hide. Mio, you hold the recorder, okay? I want to tape her answering.
-MIO: Aoi, let's just go home.
-AOI: Count with me, then. No? Fine. Go! One... two... three...
+YUI: I'll be It. Everybody hide. Mio, you hold the recorder, okay? I want to tape her answering.
+MIO: Yui, let's just go home.
+YUI: Count with me, then. No? Fine. Go! One... two... three...
 
-(Running feet. A door. Aoi counting on alone, getting quieter.)","（笑い声。誰もいない教室に響く四人の声。）
+(Running feet. A door. Yui counting on alone, getting quieter.)","（笑い声。誰もいない教室に響く四人の声。10月28日。）
 
 ケンタ：ただの噂だろ。1987年に女子が隠れて出てこなかった。それだけ。
 リナ：暗いところで「もういいかい」って言うと答えるんだよ。そういうルール。
 ケンタ：で、そいつが鬼になって探しに来る。うおー。
-アオイ：わたしが鬼やる。みんな隠れて。ミオ、レコーダー持ってて。答えるとこ録りたいの。
-ミオ：アオイ、もう帰ろうよ。
-アオイ：じゃあ一緒に数える？　いや？　いいよ。行って！　いーち……にーい……さーん……
+結：わたしが鬼やる。みんな隠れて。澪、レコーダー持ってて。答えるとこ録りたいの。
+澪：結、もう帰ろうよ。
+結：じゃあ一緒に数える？　いや？　いいよ。行って！　いーち……にーい……さーん……
 
-（走る足音。ドア。アオイが一人で数え続け、声が遠ざかる。）",needs_native_review
-cassette_lore_tape2_t,"Aoi's tape 2: ""Mou ii kai?""",アオイのテープ2：「もういいかい？」,needs_native_review
-cassette_lore_tape2_b,"(Aoi's voice, close to the microphone.)
+（走る足音。ドア。結が一人で数え続け、声が遠ざかる。）",needs_native_review
+cassette_lore_tape2_t,"Yui's tape 2: ""Mou ii kai?""",結のテープ2：「もういいかい？」,needs_native_review
+cassette_lore_tape2_b,"(Yui's voice, close to the microphone.)
 
 ...ninety-eight, ninety-nine, a hundred. Mou ii kai?
 
@@ -867,81 +885,93 @@ cassette_lore_tape2_b,"(Aoi's voice, close to the microphone.)
 
 (Far away, from somewhere above the music room, a girl's voice that is not Mio's or Rina's:) Mou ii yo.
 
-AOI: ...Mio? That isn't you. Is it?
+YUI: ...Mio? That isn't you. Is it?
 
-(Something heavy dragged across a wooden floor. Aoi breathing fast.)
+(Something heavy dragged across a wooden floor. Yui breathing fast.)
 
-AOI: Okay. Okay. I'm It. I'm the one looking. It can't look for me if I'm the one looking.","（マイクのすぐ近くでアオイの声。）
+YUI: Okay. Okay. I'm It. I'm the one looking. It can't look for me if I'm the one looking.","（マイクのすぐ近くで結の声。）
 
 ……きゅうじゅうはち、きゅうじゅうきゅう、ひゃく。もういいかい？
 
 （沈黙。十一秒。）
 
-（遠く、音楽室の上のほうから、ミオでもリナでもない女の子の声。）もういいよ。
+（遠く、音楽室の上のほうから、澪でもリナでもない女の子の声。）もういいよ。
 
-アオイ：……ミオ？　ミオじゃない、よね？
+結：……澪？　澪じゃない、よね？
 
-（何か重いものが木の床を引きずられる音。アオイの速い息。）
+（何か重いものが木の床を引きずられる音。結の速い息。）
 
-アオイ：大丈夫。大丈夫。鬼はわたし。探してるのはわたし。探す側なら、探されない。",needs_native_review
-cassette_lore_tape3_t,"Aoi's tape 3: ""In the library""",アオイのテープ3：「図書室で」,needs_native_review
+結：大丈夫。大丈夫。鬼はわたし。探してるのはわたし。探す側なら、探されない。",needs_native_review
+cassette_lore_tape3_t,"Yui's tape 3: ""In the library""",結のテープ3：「図書室で」,needs_native_review
 cassette_lore_tape3_b,"(Whispering. Pages turning.)
 
-AOI: I can't find the door. Every corridor comes back to 2-B. Everyone else went home hours ago, I think. I heard Kenta's bike.
+YUI: I can't find the door. Every corridor comes back to 2-B. Everyone else went home hours ago, I think. I heard Kenta's bike.
 
-She's wrapped up in something. A curtain, I think, the black one from the music room. Sachiko Mori. She's in the old school paper.
+She's wrapped up in something. A curtain, I think, the black one from the music room. Inoue Sachiko. She's in the old school paper.
 
 She doesn't move when the light is on her. Not even a little. If you keep it on her long enough she just... goes. Back into the dark. For a while.
 
-My torch is nearly dead, Mio.
+And Mio... there's someone else. Not her. Tall. It stands at the end of the corridor with its hands folded, like it's waiting to serve someone. It never comes closer. It just watches who gets found.
+
+My torch is nearly dead.
 
 I think the game doesn't end until someone else is It.","（ひそひそ声。ページをめくる音。）
 
-アオイ：ドアが見つからない。どの廊下も2-Bに戻ってくる。みんなはもう何時間も前に帰ったと思う。ケンタの自転車の音がした。
+結：ドアが見つからない。どの廊下も2-Bに戻ってくる。みんなはもう何時間も前に帰ったと思う。ケンタの自転車の音がした。
 
-あの子、何かにくるまってる。たぶんカーテン。音楽室の黒いやつ。森サチコ。昔の学校新聞に載ってる。
+あの子、何かにくるまってる。たぶんカーテン。音楽室の黒いやつ。井上幸子。昔の学校新聞に載ってる。
 
 光が当たってると動かない。少しも。ずっと当て続けると……消える。闇に戻る。しばらくのあいだ。
 
-懐中電灯の電池、もうすぐ切れるよ、ミオ。
+それとね、澪……もう一人いる。あの子じゃない。背が高いの。廊下の端で、手を前で組んで立ってる。お客さんを待つ店員みたいに。近づいてはこない。誰が見つかるのか、見てるだけ。
+
+懐中電灯の電池、もうすぐ切れる。
 
 たぶん、かくれんぼは誰かが次の鬼になるまで終わらない。",needs_native_review
-cassette_lore_tape4_t,"Aoi's tape 4: ""For Mio""",アオイのテープ4：「ミオへ」,needs_native_review
-cassette_lore_tape4_b,"(Very quiet. Aoi has been crying.)
+cassette_lore_tape4_t,"Yui's tape 4: ""For Mio""",結のテープ4：「澪へ」,needs_native_review
+cassette_lore_tape4_b,"(Very quiet. Yui has been crying.)
 
-AOI: Mio. If you found all four, you're braver than me. You always were, you just didn't know.
+YUI: Mio. If you found all four, you're braver than me. You always were, you just didn't know.
 
 The broadcast room key is with this tape. Play this one over the speakers so the whole school hears it. I'll tell her the game's over. Maybe she'll listen to it from someone who's It.
 
-Then go out the front. Don't look for me. I'm not lost, I'm just... hidden really well.
+Then get out. Don't look for me. I'm not lost, I'm just... hidden really well.
 
-And Mio. Whatever happens. Whatever calls you. Don't count.","（とても小さな声。アオイは泣いたあとの声だ。）
+And Mio. Whatever happens. Whatever calls you. Don't count. And if anyone gives you a tag, don't write your name on it.","（とても小さな声。結は泣いたあとの声だ。）
 
-アオイ：ミオ。四本全部見つけたなら、わたしより勇気あるよ。ずっとそうだった。自分で気づいてないだけ。
+結：澪。四本全部見つけたなら、わたしより勇気あるよ。ずっとそうだった。自分で気づいてないだけ。
 
 放送室の鍵はこのテープと一緒に置いとく。これを校内放送で流して。学校中に聞こえるように。かくれんぼは終わりだって、わたしから言う。鬼の言うことなら聞いてくれるかもしれない。
 
-それから正面から出て。わたしを探さないで。迷子じゃないよ。ただ……すごく上手に隠れてるだけ。
+それから外に出て。わたしを探さないで。迷子じゃないよ。ただ……すごく上手に隠れてるだけ。
 
-それとね、ミオ。何があっても。何に呼ばれても。数えちゃだめ。",needs_native_review
+それとね、澪。何があっても。何に呼ばれても。数えちゃだめ。それから、もし誰かに札を渡されても、自分の名前は書かないで。",needs_native_review
 cassette_lore_diary_t,A page from my diary (in my shoe locker),わたしの日記の一ページ（靴箱の中）,needs_native_review
 cassette_lore_diary_b,"15 December
 
-The school put a vase of flowers on Aoi's desk today. Like she's dead. Nobody says her name in class any more. They took it out of the register.
+The school put a vase of flowers on Yui's desk today. Like she's dead. Nobody says her name in class any more. They took it out of the register.
 
-Kenta and Rina won't look at me. Rina said she heard Aoi answer, that night, from the music room. Then she said she didn't.
+Tomorrow is the forty-ninth day. Grandma says that after forty-nine days the ones who are gone go on, and the rest of us let go. I don't want to let go. It's already happening: yesterday I couldn't remember her laugh.
 
-Aoi left me a note before the game. ""If I win, I'll hide the tapes for you. Our room, the music room, the library, the nurse's. You were always bad at finding things.""
+Kenta and Rina won't look at me. Rina said she heard Yui answer, that night, from the music room. Then she said she didn't.
 
-Tomorrow is the sixteenth. Tomorrow I go back.","12月15日
+Yui left me a note before the game. ""If I win, I'll hide the tapes for you. Our room, the music room, the library, the nurse's. You were always bad at finding things.""
 
-今日、学校がアオイの机に花を置いた。死んだ人みたいに。クラスの誰もアオイの名前を言わない。出席簿からも消された。
+Tomorrow I go back.
 
-ケンタもリナも目を合わせない。リナはあの夜、音楽室からアオイの返事が聞こえたって言った。そのあと、聞こえなかったって言い直した。
+— Kanzaki Mio (神崎 澪)","12月15日
 
-かくれんぼの前、アオイはメモをくれた。「勝ったらテープを隠しといてあげる。うちの教室、音楽室、図書室、保健室。ミオは探しもの下手だもんね」
+今日、学校が結の机に花を置いた。死んだ人みたいに。クラスの誰も結の名前を言わない。出席簿からも消された。
 
-明日は十六日。明日、戻る。",needs_native_review
+明日は四十九日。おばあちゃんが言ってた。四十九日たったら、いなくなった人は向こうへ行って、残された人は手を離すんだって。離したくない。もう始まってる。昨日、結の笑い声が思い出せなかった。
+
+ケンタもリナも目を合わせない。リナはあの夜、音楽室から結の返事が聞こえたって言った。そのあと、聞こえなかったって言い直した。
+
+かくれんぼの前、結はメモをくれた。「勝ったらテープを隠しといてあげる。うちの教室、音楽室、図書室、保健室。澪は探しもの下手だもんね」
+
+明日、戻る。
+
+神崎 澪",needs_native_review
 cassette_lore_passed_t,A note passed in class,授業中に回ってきたメモ,needs_native_review
 cassette_lore_passed_b,"Mio!!
 
@@ -949,31 +979,27 @@ Tonight, 7 o'clock, the back gate. Kenta says the 1987 girl is a made-up story. 
 
 It'll be fun. If you get scared you can hold my hand. You won't get scared.
 
-— A
+— Y
 
-(On the back, in Mio's writing: ""I don't want to."")","ミオ！！
+(On the back, in Mio's writing: ""I don't want to."")","澪！！
 
 今夜七時、裏門。ケンタが1987年の女の子なんて作り話だって。証明しよう（どっちでも）。ウォークマンみたいなやつ持ってきて。「もういいよ」って言うとこ録りたい。
 
-絶対たのしいよ。怖くなったら手つないであげる。ミオは怖がらないけど。
+絶対たのしいよ。怖くなったら手つないであげる。澪は怖がらないけど。
 
-— A
+— 結
 
-（裏にミオの字で「行きたくない」）",needs_native_review
+（裏に澪の字で「行きたくない」）",needs_native_review
 cassette_lore_register_t,"Class register, 2-B",出席簿　二年B組,needs_native_review
-cassette_lore_register_b,"November. Fujimura Aoi: present, present, present, absent, absent, absent...
+cassette_lore_register_b,"October. Fujimura Yui: present, present, present...
 
-From 20 November her line is scratched out, so hard the pen went through the paper.
+From 29 October her line is scratched out, so hard the pen went through the paper. In the margin, in red: ""Removed from the register on the head's instruction. Do not discuss with students.""
 
-In the margin, in red: ""Removed from the register on the head's instruction. Do not discuss with students.""
+On the last page, in pencil, a line that is not in the teacher's hand: ""Kanzaki Mio (神崎 澪)"". The writing is very neat, like a shop clerk's. It has been crossed out too. The pencil is still sharp.","十月。藤村結：出、出、出……
 
-On the last page, in pencil, a line that is not in the teacher's hand: ""Kanzaki Mio"". It has been crossed out too. The pencil is still sharp.","十一月。藤村アオイ：出、出、出、欠、欠、欠……
+十月二十九日から、名前の行が線で消されている。ペン先が紙を突き破るほど強く。欄外に赤で「校長の指示により名簿から削除。生徒とは話題にしないこと」
 
-十一月二十日から、名前の行が線で消されている。ペン先が紙を突き破るほど強く。
-
-欄外に赤で「校長の指示により名簿から削除。生徒とは話題にしないこと」
-
-最後のページに、先生のものではない鉛筆の字で「神崎ミオ」。それも線で消してある。鉛筆の跡はまだ新しい。",needs_native_review
+最後のページに、先生のものではない鉛筆の字で「神崎 澪」。店員が書くような、とてもきれいな字。それも線で消してある。鉛筆の跡はまだ新しい。",needs_native_review
 cassette_lore_notice_t,Notice taped by the stairs,階段の横に貼られたお知らせ,needs_native_review
 cassette_lore_notice_b,"NOTICE TO ALL STUDENTS
 
@@ -995,52 +1021,58 @@ The ""game"" some of you have been playing in the corridors after dark must stop
 cassette_lore_news_t,"Minami High News, 18 December 1987",南高新聞　1987年12月18日号,needs_native_review
 cassette_lore_news_b,"SECOND-YEAR GIRL MISSING
 
-Mori Sachiko (16, class 2-B) has not been seen since the evening of 16 December, when she stayed behind after school with friends to play hide-and-seek.
+Inoue Sachiko (16, class 2-B) has not been seen since the evening of 16 December, when she stayed behind after school with friends to play hide-and-seek.
 
 Her friends say she hid in the music room. When they called ""mou ii kai?"" they heard her answer ""mou ii yo"", but she could not be found. The black-out curtain from the music room is also missing.
 
 The school asks anyone with information to contact the staff room. Students are reminded that the building closes at 18:00.","二年女子生徒　行方不明
 
-森サチコさん（16・二年B組）が12月16日の夕方から行方不明。放課後、友人と校内でかくれんぼをしていた。
+井上幸子さん（16・二年B組）が12月16日の夕方から行方不明。放課後、友人と校内でかくれんぼをしていた。
 
-友人によると森さんは音楽室に隠れた。「もういいかい？」と呼ぶと「もういいよ」と返事があったが、見つからなかった。音楽室の暗幕も一枚なくなっている。
+友人によると井上さんは音楽室に隠れた。「もういいかい？」と呼ぶと「もういいよ」と返事があったが、見つからなかった。音楽室の暗幕も一枚なくなっている。
 
 心当たりのある人は職員室まで。校舎は午後六時に閉まることを改めて確認すること。",needs_native_review
-cassette_lore_lostfound_t,"Lost property list, staff room",落とし物一覧（職員室）,needs_native_review
-cassette_lore_lostfound_b,"LOST PROPERTY — DECEMBER
+cassette_lore_lostfound_t,Lost property (staff room),落とし物（職員室）,needs_native_review
+cassette_lore_lostfound_b,"LOST PROPERTY - DECEMBER
 
-- Indoor shoe, left, name inside: Fujimura. Found outside the music room. Unclaimed.
+- Indoor shoe, left, name inside: Fujimura. Found outside the music room, 29 Oct. Unclaimed.
 - Red scarf. Library.
 - Cassette tape, no label. Plays only static. Thrown away twice; keeps coming back to this tray.
-- Indoor shoes, pair, name inside: Mori. Unclaimed since 1987. DO NOT THROW AWAY (vice principal).","落とし物一覧　十二月
+- Pocket watch, old, engraved inside the lid: ""To Isao. F."" Handed in by a Kagehara Bus driver years ago. Nobody has ever claimed it.
+- Video tape (camcorder), label: ""Sora - Shirasagi"". Dropped at the gate by a boy filming the old hospital. Said he'd come back next week to film the school. Did not come back.
+- Receipt, Yoake Mart, Kagehara Station-mae: salmon onigiri x1. 29 Oct, 03:33. Found in Fujimura's desk.
+- Indoor shoes, pair, name inside: Inoue. Unclaimed since 1987. DO NOT THROW AWAY (vice principal).","落とし物一覧　十二月
 
-・上履き（左）、中に名前「藤村」。音楽室の前で発見。引き取り手なし。
+・上履き（左）、中に名前「藤村」。10月29日、音楽室の前で発見。引き取り手なし。
 ・赤いマフラー。図書室。
 ・カセットテープ、ラベルなし。雑音しか入っていない。二度捨てたが、またこのトレーに戻ってくる。
-・上履き（一足）、中に名前「森」。1987年から引き取り手なし。捨てないこと（教頭）。",needs_native_review
+・懐中時計（古い）。ふたの裏に「勲へ　F」と彫ってある。何年も前に影原バスの運転手が届けた。引き取り手なし。
+・ビデオテープ（ビデオカメラ用）、ラベル「空・白鷺」。古い病院を撮っていた男の子が校門で落とした。来週、学校も撮りに来ると言っていた。来なかった。
+・レシート、夜明けマート影原駅前店：鮭おにぎり×1。10月29日　03:33。藤村の机の中にあった。
+・上履き（一足）、中に名前「井上」。1987年から引き取り手なし。捨てないこと（教頭）。",needs_native_review
 cassette_lore_nurselog_t,Nurse's visit log,保健室来室記録,needs_native_review
-cassette_lore_nurselog_b,"11 Nov — Fujimura A. (2-B). Headache. Says she ""keeps hearing someone count"" in empty classrooms. Rested 1 period.
+cassette_lore_nurselog_b,"7 Oct - Fujimura Y. (2-B). Headache. Says she ""keeps hearing someone count"" in empty classrooms. Rested 1 period.
 
-14 Nov — Fujimura A. Could not sleep. Asked if I knew the story about the girl in 1987. Told her not to listen to such things.
+14 Oct - Fujimura Y. Could not sleep. Asked if I knew the story about the girl in 1987. Told her not to listen to such things.
 
-18 Nov — Fujimura A. Asked to borrow the broadcast room key ""for the broadcasting club"". She is not in the club. Did not lend it.
+21 Oct - Fujimura Y. Asked to borrow the broadcast room key ""for the broadcasting club"". She is not in the club. Did not lend it.
 
-(The key is missing from the hook. A note in a girl's writing: ""Sorry, sensei. I need it more."")","11月11日　藤村A（2-B）頭痛。誰もいない教室で「誰かが数えているのが聞こえる」と言う。一時間休養。
+(The key is missing from the hook. A note in a girl's writing: ""Sorry, sensei. I need it more."")","10月7日　藤村Y（2-B）頭痛。誰もいない教室で「誰かが数えているのが聞こえる」と言う。一時間休養。
 
-11月14日　藤村A。眠れない。1987年の女の子の話を知っているかと聞かれた。そういう話は聞かないようにと言った。
+10月14日　藤村Y。眠れない。1987年の女の子の話を知っているかと聞かれた。そういう話は聞かないようにと言った。
 
-11月18日　藤村A。「放送部の用事で」放送室の鍵を貸してほしいと。放送部員ではない。貸さなかった。
+10月21日　藤村Y。「放送部の用事で」放送室の鍵を貸してほしいと。放送部員ではない。貸さなかった。
 
 （鍵掛けから鍵がなくなっている。女の子の字のメモ：「先生ごめんなさい。わたしのほうが必要なの」）",needs_native_review
 cassette_lore_bcastlog_t,Broadcast room log,放送日誌,needs_native_review
 cassette_lore_bcastlog_b,"16 December 1987
-19:40 — Special announcement (vice principal): ""Mori Sachiko-san, the game is over. Please come out. Everyone is waiting at the front entrance.""
-19:41 — No response.
-19:55 — Announcement repeated.
-20:10 — Announcement repeated. Static on all speakers afterwards, approx. 4 min. Cause unknown.
+19:40 - Special announcement (vice principal): ""Inoue Sachiko-san, the game is over. Please come out. Everyone is waiting at the front entrance.""
+19:41 - No response.
+19:55 - Announcement repeated.
+20:10 - Announcement repeated. Static on all speakers afterwards, approx. 4 min. Cause unknown.
 
 The rest of the page is empty, apart from one line in pencil at the bottom: ""It only ends when someone else counts.""","1987年12月16日
-19:40　臨時放送（教頭）「森サチコさん、かくれんぼは終わりです。出てきてください。みんな正面玄関で待っています」
+19:40　臨時放送（教頭）「井上幸子さん、かくれんぼは終わりです。出てきてください。みんな正面玄関で待っています」
 19:41　反応なし。
 19:55　再放送。
 20:10　再放送。その後、全スピーカーに約四分間の雑音。原因不明。
@@ -1053,9 +1085,9 @@ dream_watch_take,Someone wound this every night for years. Then stopped.,誰か�
 dream_watch_intro,"Haru winds the little watch out of habit. It does not tick.
 Somewhere in the dark, a much bigger clock begins to.","ハルは癖で小さな時計を巻く。動かない。
 暗闇のどこかで、もっと大きな時計が時を刻み始める。",needs_native_review
-dream_watch_outro,"Tanabe Isao was found in his house in the hills, sitting at his wife's door.
-Every clock in the house had stopped at 3:12.","田辺勲は山あいの自宅で、妻の部屋の前に座ったまま見つかった。
-家じゅうの時計が、三時十二分で止まっていた。",needs_native_review
+dream_watch_outro,"Tanabe Isao's house in the hills was found empty on the morning of 14 December. Every clock in it had stopped at 3:12.
+By spring, even his daughter could not say whose house it had been.","十二月十四日の朝、山あいの田辺勲の家は空っぽで見つかった。家じゅうの時計が三時十二分で止まっていた。
+春には、娘でさえ、それが誰の家だったのか言えなくなっていた。",needs_native_review
 watch_speaker_fumiko,Fumiko,文子,needs_native_review
 watch_card_1,"3:00 a.m.
 The big clock is striking.","午前三時。
@@ -1066,12 +1098,12 @@ Again.","午前三時。
 watch_card_3,"3:00 a.m.
 The house is longer than it was.","午前三時。
 家が、前より長い。",needs_native_review
-watch_card_4,"3:00 a.m.
-She is not behind her screen.","午前三時。
-妻は屏風の向こうにいない。",needs_native_review
+watch_card_4,"3:00 a.m., thirteen years ago.
+Behind her screen.","十三年前、午前三時。
+屏風の向こう側。",needs_native_review
 watch_card_5,"3:00 a.m.
-Her screen is open.","午前三時。
-妻の屏風が開いている。",needs_native_review
+The house is full of water.","午前三時。
+家が水に浸かっている。",needs_native_review
 watch_obj_hour,The big clock has no hands. Find the hour hand.,大時計に針がない。短針を探す。,needs_native_review
 watch_obj_hour_put,Put the hour hand back on the clock.,短針を大時計に戻す。,needs_native_review
 watch_obj_minute,Find the minute hand.,長針を探す。,needs_native_review
@@ -1097,8 +1129,8 @@ watch_prompt_look,Look,見る,needs_native_review
 watch_t_wake1,Three o'clock. That clock has not struck in thirteen years.,三時。あの時計は十三年も鳴っていなかった。,needs_native_review
 watch_t_wake2,The same night. The same three strokes.,同じ夜。同じ三つの音。,needs_native_review
 watch_t_wake3,The corridor goes on further than the house.,廊下が、家よりも先へ続いている。,needs_native_review
-watch_t_wake4,Water on the tatami. Her screen is standing open.,畳に水。妻の屏風が開いたままだ。,needs_native_review
-watch_t_wake5,"Quiet. Only the clock, and her, waiting.",静かだ。時計と、待っている妻だけ。,needs_native_review
+watch_t_wake4,My head. And he is still sulking in his room.,頭が痛い。あの人はまだ自分の部屋でむくれている。,needs_native_review
+watch_t_wake5,Water on the tatami. Her screen is standing open.,畳に水。妻の屏風が開いたままだ。,needs_native_review
 watch_t_retry,The clock strikes three. Again.,時計が三つ鳴る。また。,needs_native_review
 watch_t_nohands,No hands. And still it strikes.,針がない。それでも鳴る。,needs_native_review
 watch_t_needhour,Not without the hour hand.,短針がなければ。,needs_native_review
@@ -1180,7 +1212,7 @@ watch_lore_diary_b,"3 Dec. Cold. Michiko phoned. I told her I am eating. I am ea
 五日。夜中に三つ鳴った。横になったまま数えた。それから、廊下に妻のスリッパの音がした。
 
 六日。今朝、妻の屏風が手のひら一つ分開いていた。閉めた。中は見なかった。",needs_native_review
-watch_lore_doctor_t,Letter from the clinic,診療所からの手紙,needs_native_review
+watch_lore_doctor_t,Letter from the hospital,病院からの手紙,needs_native_review
 watch_lore_doctor_b,"Mr Tanabe Isao,
 
 Your heart tests were not good. Please do not spend the winter alone. Please take the tablets, morning and night, and let your daughter visit.
@@ -1188,14 +1220,15 @@ Your heart tests were not good. Please do not spend the winter alone. Please tak
 If you feel pain in your chest or arm at night, call 119 at once.
 Do not wait for the morning.
 
-Dr Mori, Yamabe Clinic","田辺勲様
+Dr Hayama
+Cardiology, Kagehara General Hospital","田辺勲様
 
 心臓の検査結果が良くありません。冬の間、一人で過ごさないでください。朝晩、薬を飲み、娘さんに来てもらってください。
 
 夜、胸や腕に痛みを感じたら、すぐに一一九番へ。
 朝まで待たないでください。
 
-山辺診療所　森",needs_native_review
+影原総合病院　循環器内科　葉山",needs_native_review
 watch_lore_neighbour_t,Note pushed under the door,戸の下から差し込まれたメモ,needs_native_review
 watch_lore_neighbour_b,"Tanabe-san,
 
@@ -1241,6 +1274,8 @@ She called my name. Twice. I thought she wanted to go on with the quarrel. I tur
 
 At 6:40 I opened her screen. She was cold. Her watch had stopped when she fell. 3:12.
 
+It was her father's watch. She lost it once, at Minami High, and it came back to her through the school's lost and found. ""Lost things find their way home,"" she always said.
+
 The doctor said if someone had called at once...
 
 I stopped the big clock that morning. I have never been able to start it again. I have never been able to stop it either.","十二月十四日。
@@ -1248,6 +1283,8 @@ I stopped the big clock that morning. I have never been able to start it again. 
 妻が私の名を呼んだ。二度。まだ喧嘩を続けたいのだと思った。寝返りを打った。大時計が三つ鳴った。
 
 六時四十分、屏風を開けた。妻は冷たかった。倒れたときに時計が止まっていた。三時十二分。
+
+あの時計は妻の父親の形見だ。南高校の頃に一度なくして、学校の落とし物係から戻ってきたのだという。「なくした物は、ちゃんと帰ってくるのよ」と妻はいつも言っていた。
 
 医者は言った。すぐに誰かが電話していれば、と。
 
@@ -1316,7 +1353,7 @@ A WOMAN: I called and called.
 ［ピー］録音時刻、三時十二分。",needs_native_review
 tape_line_chained,Chained. From the outside?,鎖……外からかかってる？,needs_native_review
 tape_line_chained2,Kenji's got the bolt cutters. ...That's his recorder.,ボルトカッターはケンジが持ってる。……あれ、あいつのレコーダーだ。,needs_native_review
-tape_line_kenji,Downstairs. Of course he went downstairs.,下か。そりゃ下に行くよな、あいつは。,needs_native_review
+tape_line_kenji,Downstairs. Of course he went downstairs. ...The security office first. By the entrance.,下か。そりゃ下に行くよな、あいつは。……先に警備室だ。入口のそば。,needs_native_review
 tape_line_collapse,The ceiling's come down. There has to be a way round.,天井が落ちてる。どこか回り道があるはず。,needs_native_review
 tape_line_writing,It's all over the wall. You can't see it without the camera.,壁一面に書いてある。カメラ越しじゃないと見えない。,needs_native_review
 tape_line_writing2,The director's clock. That's what Kenji meant.,院長の時計。ケンジが言ってたのはこれか。,needs_native_review
@@ -1375,20 +1412,28 @@ tape_scrawl_rounds,Time for rounds,回診の時間,needs_native_review
 tape_scrawl_dontlook,Don't look at his face,顔を見ないで,needs_native_review
 tape_scrawl_down,He's downstairs,下にいる,needs_native_review
 tape_scrawl_kenji,Kenji is here,ケンジ　ここにいる,needs_native_review
-tape_lore_closure_t,Notice of closure (lobby),閉院のお知らせ（ロビー）,needs_native_review
+tape_lore_closure_t,"Notice of closure, and a flyer (lobby)",閉院のお知らせと、チラシ（ロビー）,needs_native_review
 tape_lore_closure_b,"SHIRASAGI HOSPITAL — Notice of closure
 
 This hospital will close on 31 March 1999. Patients are being moved to Kagehara General Hospital. We thank the town for forty-one years of trust.
 
 — The Director, T. Ozaki
 
-(In pen, underneath:) Room 4 is not to be moved. Nobody goes into Room 4.","白鷺病院　閉院のお知らせ
+(In pen, underneath:) Room 4 is not to be moved. Nobody goes into Room 4.
 
-当院は1999年3月31日をもって閉院いたします。入院中の患者様は影原総合病院へ転院となります。四十一年間のご愛顧に感謝申し上げます。
+Pinned below it, a flyer:
+KAGEHARA GENERAL HOSPITAL — opening 1 April 1999. Bright new wards. Shirasagi's patients will be moved with care.
+Underground car park, 200 spaces, watched all night by our own security staff.","白鷺病院　閉院のお知らせ
 
-院長　尾崎 忠夫
+当院は1999年3月31日をもって閉院いたします。入院中の皆様は影原総合病院へ移っていただきます。四十一年間のご信頼に感謝申し上げます。
 
-（下にペンで）4号室は移さないこと。誰も4号室に入らないこと。",needs_native_review
+院長　尾崎　Ｔ
+
+（その下にペンで）4号室は移さないこと。4号室には誰も入らないこと。
+
+その下に、チラシが一枚留めてある：
+影原総合病院　1999年4月1日開院。明るく新しい病棟。白鷺病院の患者さんは大切にお移しします。
+地下駐車場200台。夜間も当院の警備員が常駐します。",needs_native_review
 tape_lore_shotlist_t,Shot list (Kenji's copy),撮影リスト（ケンジの控え）,needs_native_review
 tape_lore_shotlist_b,"SHIRASAGI — shot list
 1. Reception (wide, slow pan)
@@ -1397,14 +1442,18 @@ tape_lore_shotlist_b,"SHIRASAGI — shot list
 Kenji: sound, EVP recorder in the ward, bolt cutters for the back door.
 In at 23:00, out by 01:00.
 
-(Kenji's writing:) Sora, the old floor plan has no basement. So why does the lift have a B1 button?","白鷺　撮影リスト
+(Kenji's writing:) Sora, the old floor plan has no basement. So why does the lift have a B1 button?
+
+NEXT WEEK: the old school on the hill (Minami High). The music room. Kenji says there's a tape in there that plays itself.","白鷺　撮影リスト
 1. 受付（引きで、ゆっくりパン）
-2. 4号室。椅子。椅子は絶対撮る。
+2. 4号室。椅子。椅子は必ず撮る。
 3. 大部屋
 ケンジ：音声、大部屋にEVP用レコーダー、裏口用のボルトカッター。
-23時入り、1時撤収。
+23時に入って、1時までに出る。
 
-（ケンジの字で）ソラへ　古い図面には地下がない。じゃあなんでエレベーターにB1のボタンがあるんだ？",needs_native_review
+（ケンジの字で）ソラ、古い図面には地下がない。じゃあなんでエレベーターにB1のボタンがあるんだ？
+
+来週：丘の上の古い学校（南高校）。音楽室。ケンジいわく、勝手に再生されるテープがあるらしい。",needs_native_review
 tape_lore_nurselog_t,"Night log, nurse station (February 1999)",夜勤日誌（ナースステーション・1999年2月）,needs_native_review
 tape_lore_nurselog_b,"Night log — M. Fujimoto, night nurse
 
@@ -1486,15 +1535,19 @@ tape_lore_rounds_b,"ROUNDS — Dr. Kagami
 tape_lore_register_t,Morgue register,霊安室の台帳,needs_native_review
 tape_lore_register_b,"14.02.1999  HANAMURA Sayo, from Room 4. Cause: —
   06:00: drawer 4 found empty. Release signed by Dr. Kagami, 03:12.
+14.02.1999  KAGAMI Ichirō. Cause: —
+  (No body. Nobody remembers writing this line.)
 
 (The last line is in fresh blue ballpoint.)
-  MORI Kenji, 23. Came down the stairs. Cause: —
-  Signed: Kagami, 03:12.","1999.02.14　花村 小夜　4号室より　死因：―
-　6:00　4番の引き出しが空。払出し署名：加賀美、3:12。
+  ABE Kenji, 23. Came down the stairs. Cause: —
+  Signed: Kagami, 02:40.","1999.02.14　花村小夜（4号室より）　死因：—
+　06:00　4番の引き出しが空で発見される。引き渡し署名：鏡医師　03:12
+1999.02.14　鏡一郎　死因：—
+　（遺体なし。この行を書いた覚えのある者はいない）
 
-（最後の一行だけ、新しい青のボールペン）
-　森 健司（23）　階段より来訪　死因：―
-　署名：加賀美　3:12",needs_native_review
+（最後の行だけ、新しい青のボールペン）
+　阿部健二（23）　階段を降りてきた。死因：—
+　署名：鏡　02:40",needs_native_review
 tape_lore_evp_t,Kenji's recorder (the ward),ケンジのレコーダー（大部屋）,needs_native_review
 tape_lore_evp_b,"[click] KENJI: Recorder in the ward, 23:05. If anyone's here, say something. ...Sora, you hear that?
 SORA: Hear what?
@@ -1510,14 +1563,14 @@ KENJI: Nothing. Okay. Leaving it running.
 ［男の声、もっと近い］息を吸って。数えているから。
 ［ノイズ］",needs_native_review
 tape_lore_kenji_t,Kenji's tape (by the back door),ケンジのテープ（裏口のそば）,needs_native_review
-tape_lore_kenji_b,"[click] Sora, it's me. The door's chained. From outside. I didn't do that.
-I heard someone downstairs. Talking, like a doctor doing his rounds. I'm going to look.
-The stairs are locked, but there's writing on the prayer room wall. You can only see it on the camera, in the green. It says where the key is.
+tape_lore_kenji_b,"[click] Sora, it's me. The back door's chained. From outside. I didn't do that.
+I heard someone downstairs. Talking, like a doctor on his rounds. I'm going to look.
+And Sora... when you were filming the ward, I saw something on your little screen. Someone standing at the far end, between the beds. Play your tape back. There's a monitor in the security office, by the front entrance.
 I've got the cutters. Don't go without me. ...Don't go without me, okay?
-[a long breath, not Kenji's] [click]","［カチッ］ソラ、俺。ドアが鎖で閉まってる。外から。俺じゃない。
-下から誰かの声がした。医者が回診してるみたいに、しゃべってる。見てくる。
-階段は鍵がかかってるけど、祈りの部屋の壁に字がある。カメラでしか見えない、緑のやつで。鍵の場所が書いてある。
-カッターは俺が持ってる。俺を置いていくなよ。……置いていくなよ、な？
+[a long breath, not Kenji's] [click]","［カチッ］ソラ、俺だ。裏口に鎖がかかってる。外からだ。俺じゃない。
+下で誰かの声がした。回診してる医者みたいな話し方だった。見てくる。
+それとソラ……お前が大部屋を撮ってたとき、液晶に何か映ってた。奥のベッドのあいだに、誰か立ってた。テープを巻き戻して見てみろ。正面入口の横の警備室にモニターがある。
+カッターは俺が持ってる。俺を置いて行くなよ。……置いて行くなよ、な？
 ［ケンジのものではない、長い息］［カチッ］",needs_native_review
 tape_lore_kagami_t,Dictation tape (morgue desk),口述テープ（霊安室の机）,needs_native_review
 tape_lore_kagami_b,"[click] Kagami. Fourteenth of February. Three-twelve.
@@ -1536,20 +1589,20 @@ dream_binoculars_name,A pair of binoculars (take it home),双眼鏡（持ち帰�
 dream_binoculars_tag,Tag: Binoculars. Left on the bench at the mountain bus stop. Strap torn. 19 Dec.,札：双眼鏡。山のバス停のベンチに置き忘れ。ストラップ切れ。12月19日。,needs_native_review
 dream_binoculars_take,"Old glass, heavy. Through them the dark looks... deeper.",古いレンズで、重い。覗くと、暗闇が……深く見える。,needs_native_review
 dream_binoculars_intro,"Haru falls asleep with the binoculars on the pillow.
-A cold mountain. Cedars. Someone's lantern.","ハルは双眼鏡を枕元に置いたまま眠りに落ちる。
-冷たい山。杉の木立。誰かのランタン。",needs_native_review
+Mt. Kagehara. The last bus. Cedars, and someone's lantern.","ハルは双眼鏡を枕元に置いたまま眠りに落ちる。
+影原山。最終バス。杉の木立と、誰かのランタン。",needs_native_review
 dream_binoculars_outro,"He looked back.
-In the morning the binoculars were on the bench at the bus stop. Kaito Mori was never found.","彼は振り返った。
-朝、双眼鏡はバス停のベンチにあった。森海斗は見つからなかった。",needs_native_review
+In the morning the binoculars were on the bench at the bus stop, a paper tag tied to the strap. Mori Kaito was never found.","彼は振り返った。
+朝、バス停のベンチに双眼鏡があった。ストラップには紙の札が結ばれていた。森海斗は見つからなかった。",needs_native_review
 dream_binoculars_title,The Binoculars,双眼鏡,needs_native_review
-binoculars_sign_trail,Mount Kurokage trailhead. Summit 2 h. The old shrine path is closed.,"黒影山登山口
+binoculars_sign_trail,Mt. Kagehara trailhead. Summit 2 h. The old shrine path is closed.,"影原山登山口
 山頂まで二時間
 旧参道は通行止め",needs_native_review
 binoculars_lore_warning_body,"NOTICE
 The old shrine path is closed after dark. If you hear footsteps behind you, do not look back. Keep your light burning. Do not leave the red charms.
-Kurokage Village Council, 1973","お知らせ
+Kagehara Village Council, 1973","お知らせ
 日没後、旧参道への立ち入りを禁じます。後ろから足音が聞こえても、決して振り返らないこと。灯りを絶やさないこと。赤い御札から離れないこと。
-黒影村役場　昭和四十八年",needs_native_review
+影原村役場　昭和四十八年",needs_native_review
 binoculars_lore_warning_title,Notice at the trailhead,登山口の掲示,needs_native_review
 binoculars_lore_warning_text,"NOTICE
 
@@ -1557,66 +1610,70 @@ The old shrine path is closed after dark.
 If you hear footsteps behind you, do not look back.
 Keep your light burning. Do not leave the red charms.
 
-Kurokage Village Council, 1973","お知らせ
+Kagehara Village Council, 1973","お知らせ
 
 日没後、旧参道への立ち入りを禁じます。
 後ろから足音が聞こえても、決して振り返らないこと。
 灯りを絶やさないこと。赤い御札から離れないこと。
 
-黒影村役場　昭和四十八年",needs_native_review
+影原村役場　昭和四十八年",needs_native_review
 binoculars_poster_ja,"MISSING
-Hayama Sachiko (9)
+Onodera Chizuru (9)
 3 Nov 1972
 Lost on the old shrine path
 Red ribbon, white jumper
-Information: Kurokage police box","尋ね人
-葉山 幸子（九歳）
+Information: Kagehara police box","尋ね人
+小野寺 千鶴（九歳）
 昭和四十七年十一月三日
 旧参道にて行方不明
 赤いリボン　白いセーター
-心当たりの方は黒影駐在所まで",needs_native_review
+心当たりの方は影原駐在所まで",needs_native_review
 binoculars_poster_kaito_ja,"MISSING
 Mori Kaito (31)
 18 December
 Last seen near the mountain bus stop
 Carrying binoculars
-Information: Kurokage police box","尋ね人
+Information: Kagehara police box","尋ね人
 森 海斗（三十一歳）
 十二月十八日
 山のバス停付近で目撃されたのが最後
 双眼鏡を所持
-心当たりの方は黒影駐在所まで",needs_native_review
+心当たりの方は影原駐在所まで",needs_native_review
 binoculars_lore_poster_title,A missing-person poster,尋ね人の貼り紙,needs_native_review
 binoculars_lore_poster_text,"MISSING
 
-Hayama Sachiko, 9
+Onodera Chizuru, 9
 Last seen on the old shrine path, 3 November 1972.
 Red ribbon in her hair, white jumper.
 
-Any information: Kurokage police box.
+Any information: Kagehara police box.
 
-(Underneath, in pencil, newer: ""she walks behind now"")","尋ね人
+(Underneath, in pencil, newer: ""she walks in front now"")","尋ね人
 
-葉山 幸子（九歳）
+小野寺 千鶴（九歳）
 昭和四十七年十一月三日、旧参道にて行方不明。
 髪に赤いリボン、白いセーター。
 
-心当たりの方は黒影駐在所まで。
+心当たりの方は影原駐在所まで。
 
-（下に鉛筆で、新しい字で：「あの子は今、後ろを歩いている」）",needs_native_review
+（下に鉛筆で、新しい字で：「あの子は今、前を歩いている」）",needs_native_review
 binoculars_lore_poster_kaito_text,"MISSING
 
 Mori Kaito, 31
 Last seen near the mountain bus stop, 18 December.
 Carrying a pair of binoculars.
 
-Any information: Kurokage police box.","尋ね人
+Any information: Kagehara police box.
+
+(The paper is already faded, as if it had hung here for years.)","尋ね人
 
 森 海斗（三十一歳）
 十二月十八日、山のバス停付近で目撃されたのが最後。
 双眼鏡を所持。
 
-心当たりの方は黒影駐在所まで。",needs_native_review
+心当たりの方は影原駐在所まで。
+
+（紙はもう色褪せている。何年もここに貼られていたかのように）",needs_native_review
 binoculars_lore_notebook1_body,"Field notebook 18 Dec
 19:40 Trailhead. Clear.
 19:52 Owl, north slope.
@@ -1646,7 +1703,7 @@ K. Mori","観察手帳　12月18日
 　　　　フクロウは人の後をつけない。
 
 森",needs_native_review
-binoculars_lore_hiker_body,To whoever finds this. The path brings me back to the same camp. It walks a step behind me. Don't look. Follow the charms. T. Ishida 1998,これを見つけた人へ。道はいつも同じ野営地に戻る。あれは一歩後ろを歩く。見るな。御札をたどれ。石田　平成十年,needs_native_review
+binoculars_lore_hiker_body,To whoever finds this. The path brings me back to the same camp. It walks a step behind me. Don't look. Follow the charms. Y. Nishimura 1998,これを見つけた人へ。道はいつも同じ野営地に戻る。あれは一歩後ろを歩く。見るな。御札をたどれ。西村　平成十年,needs_native_review
 binoculars_lore_hiker_title,A note left on a log,倒木に残された書き置き,needs_native_review
 binoculars_lore_hiker_text,"To whoever finds this.
 
@@ -1656,7 +1713,9 @@ It walks a step behind mine. When I stop, it stops. I looked once. Just once. It
 
 Don't look. Follow the charms. They're the only thing up here that doesn't move.
 
-T. Ishida, October 1998","これを見つけた人へ。
+And if a phone rings up here, it isn't for you.
+
+Y. Nishimura, October 1998","これを見つけた人へ。
 
 三日目の夜？もう分からない。道はいつも同じ野営地に戻ってくる。油もほとんど残っていない。
 
@@ -1664,7 +1723,9 @@ T. Ishida, October 1998","これを見つけた人へ。
 
 見るな。御札をたどれ。この山で動かないのはあれだけだ。
 
-石田　平成十年十月",needs_native_review
+それと、山の上で電話が鳴っても、それは君宛てじゃない。
+
+西村　平成十年十月",needs_native_review
 binoculars_lore_notebook2_body,"Field notebook 18 Dec
 19:40 Trailhead. Clear.
 23:10 Camp again. Third time?
@@ -1742,47 +1803,51 @@ VOICE (a child, very close): Turn round.
 声（子ども、すぐ近くで）：振り向いて。
 
 ［テープが止まる］",needs_native_review
-binoculars_lore_diary_body,"Hayama Genzō, keeper of the shrine, 1974. Two years since Sachiko. Through my glass I see her between the cedars. The steps behind me are not hers. If the glass leaves the mountain, bring it back to the shrine.",宮守　葉山源蔵　昭和四十九年。幸子がいなくなって二年。遠眼鏡を覗くと、杉の間にあの子が見える。後ろの足音はあの子のものではない。遠眼鏡が山を下りたら、必ず社に返すこと。,needs_native_review
+binoculars_lore_diary_body,"Onodera Genzō, keeper of the shrine, 1974. Two years since 3 November. Through my glass I see Chizuru between the cedars. The steps behind me are not hers. The storehouse lock is her day. If the glass leaves the mountain, bring it back to the shrine.",宮守　小野寺源蔵　昭和四十九年。十一月三日から二年。遠眼鏡を覗くと、杉の間に千鶴が見える。後ろの足音はあの子のものではない。蔵の錠は、あの子の日。遠眼鏡が山を下りたら、必ず社に返すこと。,needs_native_review
 binoculars_lore_diary_title,A page from the shrine keeper's diary,宮守の日記の一頁,needs_native_review
-binoculars_lore_diary_text,"From the diary of Hayama Genzō, keeper of the shrine. 1974.
+binoculars_lore_diary_text,"From the diary of Onodera Genzō, keeper of the shrine. 1974.
 
-Two years since Sachiko. She followed me up at dusk, and I called to her from the steps, and she turned round to answer. That was all it took.
+Two years since the third of November. Chizuru followed me up at dusk, and I called to her from the steps, and she turned round to answer. That was all it took.
 
 Through my glass I see her between the cedars, always a little way off. When I lower it she is gone.
 
 The steps behind me are not hers. Whatever walks behind you only wants to be seen. Do not give it that.
 
-If the glass ever leaves this mountain, it must be brought back to the shrine, or the mountain will come down to fetch it.","宮守　葉山源蔵の日記より　昭和四十九年
+I have locked the storehouse with her day, so that I cannot forget it. Four numbers: the month, then the day.
 
-幸子がいなくなって二年。あの子は夕暮れに私の後をついて登ってきた。石段から名を呼ぶと、あの子は返事をしようと振り返った。それだけのことだった。
+If the glass ever leaves this mountain, it must be brought back to the shrine, or the mountain will come down to fetch it.","宮守　小野寺源蔵の日記より　昭和四十九年
+
+十一月三日から二年。千鶴は夕暮れに私の後をついて登ってきた。石段から名を呼ぶと、あの子は返事をしようと振り返った。それだけのことだった。
 
 遠眼鏡を覗くと、杉の間にあの子が見える。いつも少し離れたところに。下ろすと、いない。
 
 後ろの足音はあの子のものではない。後ろを歩くものは、ただ見られたいのだ。見てやってはならない。
 
+蔵には、あの子の日で錠をかけた。忘れることのないように。数字は四つ、月と、日。
+
 この遠眼鏡が山を下りることがあれば、必ず社に返すこと。さもなくば、山が取りに下りてくる。",needs_native_review
 binoculars_lore_ema_title,Prayer plaques on the shrine wall,社の壁の絵馬,needs_native_review
 binoculars_lore_ema_text,"""Let me pass the high school exam."" Kenta, 1969
-""Let Sachiko come home."" Grandfather, 1972
-""Let Sachiko come home."" Grandfather, 1973
+""Let Chizuru come home."" Grandfather, 1972
+""Let Chizuru come home."" Grandfather, 1973
 ""Make the footsteps stop."" 1985
 ""Let it walk behind someone else."" 1998
-""I'm sorry I turned round."" Sachiko
+""I'm sorry I turned round."" Chizuru
 ""I took the glass. I'll bring it back. I promise."" K. Mori
 ""Don't look back."" K. Mori","「高校に合格できますように」健太　昭和四十四年
-「幸子が帰ってきますように」祖父　昭和四十七年
-「幸子が帰ってきますように」祖父　昭和四十八年
+「千鶴が帰ってきますように」祖父　昭和四十七年
+「千鶴が帰ってきますように」祖父　昭和四十八年
 「足音が止みますように」昭和六十年
 「あれが誰か他の人の後ろを歩きますように」平成十年
-「振り返ってごめんなさい」さちこ
+「振り返ってごめんなさい」ちづる
 「遠眼鏡を持ち出しました。必ず返します」森
 「振り返るな」森",needs_native_review
 binoculars_ema_0,"Let me pass the high school exam. Kenta, 1969",高校に合格できますように　健太　昭和四十四年,needs_native_review
-binoculars_ema_1,Let Sachiko come home. Grandfather,幸子が帰ってきますように　祖父,needs_native_review
-binoculars_ema_2,"Let Sachiko come home. Grandfather, 1973",幸子が帰ってきますように　祖父　昭和四十八年,needs_native_review
+binoculars_ema_1,Let Chizuru come home. Grandfather,千鶴が帰ってきますように　祖父,needs_native_review
+binoculars_ema_2,"Let Chizuru come home. Grandfather, 1973",千鶴が帰ってきますように　祖父　昭和四十八年,needs_native_review
 binoculars_ema_3,Make the footsteps stop.,足音が止みますように,needs_native_review
 binoculars_ema_4,Let it walk behind someone else.,あれが誰か他の人の後ろを歩きますように,needs_native_review
-binoculars_ema_5,I'm sorry I turned round. Sachiko,振り返ってごめんなさい　さちこ,needs_native_review
+binoculars_ema_5,I'm sorry I turned round. Chizuru,振り返ってごめんなさい　ちづる,needs_native_review
 binoculars_ema_6,I took the glass. I'll bring it back. K. Mori,遠眼鏡を持ち出しました。必ず返します　森,needs_native_review
 binoculars_ema_7,Don't look back. K. Mori,振り返るな　森,needs_native_review
 binoculars_lore_rec3_title,"Tape: 19 Dec, 03:02",テープ：12月19日 3:02,needs_native_review
@@ -1795,7 +1860,7 @@ KAITO: The binoculars aren't mine. They belong here. If you find them, bring the
 
 [he stops]
 
-KAITO (very quietly): ...Sachiko?
+KAITO (very quietly): ...Chizuru?
 
 [the tape runs on in silence]","海斗：誰かがこれを見つけたら。今、午前三時。何時間も下ってるのに、道はまたこの社に戻ってくる。
 あれはもう、すぐ後ろにいる。走ってきたみたいな息をしてる。小さい。子どもみたいだ。
@@ -1806,7 +1871,7 @@ KAITO (very quietly): ...Sachiko?
 
 ［言葉が止まる］
 
-海斗（ごく小さく）：……幸子？
+海斗（ごく小さく）：……千鶴？
 
 ［テープは無音のまま回り続ける］",needs_native_review
 binoculars_camp_back_ja,Welcome back.,おかえり,needs_native_review
@@ -1842,7 +1907,7 @@ binoculars_obj_grove,The path is gone. Find the charms through the binoculars.,�
 binoculars_hint_grove,(Off the line of charms it walks closer. Look through the binoculars.),（御札の筋から外れると、あれが近づく。双眼鏡で覗いて）,needs_native_review
 binoculars_thought_grove_lost,I've lost the charms. It's closer. Find them.,御札を見失った。近づいてくる。探さないと。,needs_native_review
 binoculars_obj_shrine,The shrine is close. Keep going up.,社は近い。登り続ける,needs_native_review
-binoculars_thought_steps,Stone steps. The shrine's at the top.,石段だ。上に社がある。,needs_native_review
+binoculars_thought_steps,"The steps have come down. Rocks, a whole tree. There's a board nailed up at the top.",石段が崩れている。岩と、木が丸ごと一本。上に板が打ちつけてある。,needs_native_review
 binoculars_obj_return,Put back what you took.,持ち出したものを返す,needs_native_review
 binoculars_thought_rec3,The binoculars. They were never mine.,双眼鏡だ。最初から俺のものじゃなかった。,needs_native_review
 binoculars_thought_pray_first,Not yet. I have to give back what I took.,まだだ。持ち出したものを返さないと。,needs_native_review
@@ -1855,3 +1920,898 @@ binoculars_thought_bus,The bus stop. I'm down. The last bus will come. I just ha
 binoculars_obj_bus,Wait for the bus.,バスを待つ,needs_native_review
 binoculars_thought_bench,My binoculars. I left them on the altar. I left them up there.,俺の双眼鏡。祭壇に置いてきた。あそこに置いてきたのに。,needs_native_review
 binoculars_thought_bus_steps,Footsteps. Behind me. A moment after mine. Don't look back. Don't...,足音。後ろだ。一歩遅れて。振り返るな。振り返る……,needs_native_review
+link_call_tape,"You took something home that wasn't yours, didn't you? A camera. Its owner looked for it for a long time.",自分のものじゃない物を、持って帰りましたね。カメラ。持ち主は、ずっと探していました。,needs_native_review
+link_call_radio,"You took something home that wasn't yours, didn't you? A radio. If it crackles at two, don't answer it.",自分のものじゃない物を、持って帰りましたね。無線機。二時に鳴っても、応えないでください。,needs_native_review
+link_call_watch,"You took something home that wasn't yours, didn't you? An old watch. Don't wind it. Let it rest.",自分のものじゃない物を、持って帰りましたね。古い時計。ねじは巻かないで。休ませてあげてください。,needs_native_review
+link_call_cassette,"You took something home that wasn't yours, didn't you? A cassette player. Don't play it at night.",自分のものじゃない物を、持って帰りましたね。カセットプレーヤー。夜には再生しないでください。,needs_native_review
+link_call_binoculars,"You took something home that wasn't yours, didn't you? Binoculars. Don't look toward the mountain with them.",自分のものじゃない物を、持って帰りましたね。双眼鏡。それで山の方を見ないでください。,needs_native_review
+link_paper_tape,KAGEHARA SHIMBUN. Trespass reported at the old Shirasagi Hospital. Only a camcorder found. No owner has come forward.,"影原新聞　地域版
+旧白鷺病院に侵入の通報。
+現場にはビデオカメラが一台だけ。
+持ち主は名乗り出ていない。
+行方不明の届けも、出ていない。",needs_native_review
+link_paper_tape_tr,"""KAGEHARA SHIMBUN, local page. Trespass reported at the old Shirasagi Hospital. Only a camcorder was found at the scene. No owner has come forward. No one has been reported missing.""",「影原新聞　地域版。旧白鷺病院に侵入の通報。現場にはビデオカメラが一台だけ。持ち主は名乗り出ていない。行方不明の届けも、出ていない。」,needs_native_review
+link_paper_radio,KAGEHARA SHIMBUN. Kagehara General car park without a night guard for three nights. The security firm has no record of one.,"影原新聞　地域版
+影原総合病院の地下駐車場、
+三晩続けて夜間警備員が不在。
+警備会社は「該当する社員の記録はない」と話す。",needs_native_review
+link_paper_radio_tr,"""KAGEHARA SHIMBUN, local page. The underground car park at Kagehara General has had no night guard for three nights. The security firm says it has no record of ever employing one.""",「影原新聞　地域版。影原総合病院の地下駐車場、三晩続けて夜間警備員が不在。警備会社は『該当する社員の記録はない』と話す。」,needs_native_review
+link_paper_watch,"KAGEHARA SHIMBUN. A house on the fifth block ""has always stood empty"", say neighbours. Inside, every clock was running.","影原新聞　地域版
+影原町五丁目の一軒家。
+近所の人は「ずっと空き家だった」と言う。
+だが家の中の時計は、すべて動いていた。",needs_native_review
+link_paper_watch_tr,"""KAGEHARA SHIMBUN, local page. Neighbours say a house on Kagehara's fifth block 'has always stood empty'. Inside, every clock was wound and running.""",「影原新聞　地域版。影原町五丁目の一軒家。近所の人は『ずっと空き家だった』と言う。だが家の中の時計は、すべて巻かれて、動いていた。」,needs_native_review
+link_paper_cassette,KAGEHARA SHIMBUN. A cassette player handed in at Minami High. One classroom has a desk too many. Nobody knows whose.,"影原新聞　地域版
+南高校にカセットプレーヤーの落とし物。
+ある教室で、机が一つ多い。
+誰の机なのか、誰も答えられない。",needs_native_review
+link_paper_cassette_tr,"""KAGEHARA SHIMBUN, local page. A cassette player was handed in at Minami High. A teacher says one classroom has a desk too many, and nobody can say whose it is.""",「影原新聞　地域版。南高校にカセットプレーヤーの落とし物。ある教室で机が一つ多いと教師は話す。誰の机なのか、誰も答えられない。」,needs_native_review
+link_paper_binoculars,KAGEHARA SHIMBUN. Binoculars found at the Mt. Kagehara trailhead. One line of the climbers' book is blank but for a date. No search is planned.,"影原新聞　地域版
+影原山の登山口で双眼鏡が見つかる。
+登山届の一行が、日付だけで空白。
+捜索の予定はない。",needs_native_review
+link_paper_binoculars_tr,"""KAGEHARA SHIMBUN, local page. A pair of binoculars was found at the Mt. Kagehara trailhead. One line of the climbers' register is blank except for the date. No search is planned.""",「影原新聞　地域版。影原山の登山口で双眼鏡が見つかる。登山届の一行が、日付だけで空白。捜索の予定はない。」,needs_native_review
+link_thought_paper,Today's paper. ...Why does that one make my chest hurt?,今日の新聞。……どうして、この記事で胸が痛むんだろう。,needs_native_review
+link_day_tape,"Ishida Sora.
+I don't know why I know that name.","石田空。
+どうしてその名前を知っているんだろう。",needs_native_review
+link_day_radio,"Okabe Tetsuo.
+I don't know why I know that name.","岡部哲夫。
+どうしてその名前を知っているんだろう。",needs_native_review
+link_day_watch,"Tanabe Isao.
+I don't know why I know that name.","田辺勲。
+どうしてその名前を知っているんだろう。",needs_native_review
+link_day_cassette,"Kanzaki Mio.
+I don't know why I know that name.","神崎澪。
+どうしてその名前を知っているんだろう。",needs_native_review
+link_day_binoculars,"Mori Kaito.
+I don't know why I know that name.","森海斗。
+どうしてその名前を知っているんだろう。",needs_native_review
+link_trace_tape,SHIRASAGI HOSPITAL — VISITOR — No. 49,"白鷺病院
+面会証
+No.49",needs_native_review
+link_trace_tape_tr,"""Shirasagi Hospital. Visitor's pass. No. 49.""",「白鷺病院。面会証。No.49。」,needs_native_review
+link_thought_trace_tape,A visitor's pass. From a hospital that closed before I was born.,面会証。私が生まれる前に閉まった病院の。,needs_native_review
+link_trace_radio,KAGEHARA GENERAL CAR PARK — IN 02:00 — OUT: —,"影原総合病院
+駐車券
+入庫 02:00
+出庫 ――",needs_native_review
+link_trace_radio_tr,"""Kagehara General Hospital. Car park ticket. In: 02:00. Out: (blank).""",「影原総合病院。駐車券。入庫二時。出庫、空欄。」,needs_native_review
+link_thought_trace_radio,A car park ticket. In at two. Never out. ...I don't even drive.,駐車券。二時に入って、出ていない。……私、車なんて乗らないのに。,needs_native_review
+link_trace_watch,"RECEIPT — One pocket watch, received.","預り証
+懐中時計　一点
+確かにお預かりしました",needs_native_review
+link_trace_watch_tr,"""Receipt. One pocket watch. Received with thanks."" There is no shop name, only a stamp: 預.",「預り証。懐中時計一点、確かにお預かりしました。」店の名前はない。判子が一つだけ。「預」。,needs_native_review
+link_thought_trace_watch,"A receipt for a watch. The stamp just says ""kept"".",時計の預り証。判子には「預」とだけ。,needs_native_review
+link_trace_cassette,MINAMI HIGH LIBRARY — DUE BACK —,"南高校　図書室
+返却期限
+――",needs_native_review
+link_trace_cassette_tr,"""Minami High School Library. Due back: (blank)."" Someone has written on the back in pencil: ""side B"".",「南高校図書室。返却期限、空欄。」裏に鉛筆で「B面」と書いてある。,needs_native_review
+link_thought_trace_cassette,A library slip from Minami High. I never went there.,南高校の図書室の貸出票。そこに通ったことなんてない。,needs_native_review
+link_trace_binoculars,MT. KAGEHARA LINE — TO THE LAST STOP,"影原山線
+乗車券
+終点まで",needs_native_review
+link_trace_binoculars_tr,"""Bus ticket. Mt. Kagehara Line. To the last stop."" It is damp, and smells of pine.",「乗車券。影原山線。終点まで。」湿っていて、松の匂いがする。,needs_native_review
+link_thought_trace_binoculars,A bus ticket to the end of the mountain line. It's damp.,山の路線の、終点までの切符。湿ってる。,needs_native_review
+link_thought_trace_seen,There's something on my desk. I didn't leave it there.,机の上に何かある。置いた覚えはない。,needs_native_review
+link_diary2_text,"Not to forget: Okabe Tetsuo, the guard at the hospital car park. Tanabe Isao, the old man with the watch. Kanzaki Mio, the Minami High girl. The young man with the camera, the boy who went up the mountain. I cannot find their names any more.","忘れないこと。
+岡部哲夫さん、病院の駐車場の警備の人。
+田辺勲さん、時計のおじいさん。
+神崎澪ちゃん、南高校の子。
+カメラの青年と、山へ行った男の子……
+名前が、もう出てこない。",needs_native_review
+link_diary2_tr,"""Not to forget: Okabe Tetsuo, the guard at the hospital car park. Tanabe Isao, the old man with the watch. Kanzaki Mio, the girl from Minami High. The young man with the camera, and the boy who went up the mountain... I cannot find their names any more.""",「忘れないこと。岡部哲夫さん、病院の駐車場の警備の人。田辺勲さん、時計のおじいさん。神崎澪ちゃん、南高校の子。カメラの青年と、山へ行った男の子……名前が、もう出てこない。」,needs_native_review
+link_thought_diary2,A second page. She's been keeping a list. Of people nobody else remembers.,二枚目。名簿をつけてたんだ。誰も覚えていない人たちの。,needs_native_review
+link_prompt_kept,Write a name on the tag,札に名前を書く,needs_native_review
+link_tag_title_kept,KEPT — WHOSE WAS THIS?,預かり — これは誰のもの？,needs_native_review
+link_tag_field_kept,The owner's name,持ち主の名前,needs_native_review
+link_kept_item_tape,An old camcorder,古いビデオカメラ,needs_native_review
+link_kept_item_radio,A guard's radio,警備員の無線機,needs_native_review
+link_kept_item_watch,An old pocket watch,古い懐中時計,needs_native_review
+link_kept_item_cassette,A cassette player,カセットプレーヤー,needs_native_review
+link_kept_item_binoculars,A pair of binoculars,双眼鏡,needs_native_review
+link_kept_written_tape,Ishida Sora,石田　空,needs_native_review
+link_kept_written_radio,Okabe Tetsuo,岡部　哲夫,needs_native_review
+link_kept_written_watch,Tanabe Isao,田辺　勲,needs_native_review
+link_kept_written_cassette,Kanzaki Mio,神崎　澪,needs_native_review
+link_kept_written_binoculars,Mori Kaito,森　海斗,needs_native_review
+link_thought_freed,"Somewhere up there, someone just remembered something.",どこか上の方で、誰かが何かを思い出した。,needs_native_review
+link_thought_wrong,Nothing. That isn't their name.,何も起きない。その名前じゃない。,needs_native_review
+link_kept_list_text,"KEPT: Ishida Sora, Okabe Tetsuo, Tanabe Isao, Kanzaki Mio, Mori Kaito, and one blank line.","預かり
+石田　空
+岡部　哲夫
+田辺　勲
+神崎　澪
+森　海斗
+＿＿＿＿",needs_native_review
+link_kept_list_tr,"""KEPT. Ishida Sora. Okabe Tetsuo. Tanabe Isao. Kanzaki Mio. Mori Kaito."" Under the last name, one more line, left blank.",「預かり。石田空。岡部哲夫。田辺勲。神崎澪。森海斗。」最後の名前の下に、もう一行。空白のまま。,needs_native_review
+link_thought_kept_list,All five of them. I know every one of these names. And there's a blank line under the last.,五人全員。どの名前も知ってる。最後の下に、空いた行が一つ。,needs_native_review
+link_thought_spared,It stopped. It's looking at the names on the list... It's letting me go.,止まった。名簿の名前を見てる……逃がしてくれる。,needs_native_review
+link_end_freed_tape,A young man in Kagehara wakes up and remembers he has a camcorder to collect.,影原町で、一人の青年が目を覚まし、取りに行くビデオカメラがあったことを思い出す。,needs_native_review
+link_end_freed_radio,"A night guard comes home at dawn. His wife was about to phone someone, and can't think who.",夜明けに、夜勤の警備員が帰ってくる。妻は誰かに電話しかけていたが、誰にだったか思い出せない。,needs_native_review
+link_end_freed_watch,"On the fifth block, an old man winds his watch. His daughter phones, for the first time in years.",五丁目で、老人が時計のねじを巻く。娘から、何年ぶりかの電話がかかってくる。,needs_native_review
+link_end_freed_cassette,"At Minami High, the desk nobody could explain has a name on it again.",南高校で、誰のものかわからなかった机に、また名前がある。,needs_native_review
+link_end_freed_binoculars,A climber walks down Mt. Kagehara with a story nobody will believe.,一人の登山者が、誰も信じない話を抱えて影原山を下りてくる。,needs_native_review
+link_end_ho_unfreed,"Under the shop, the tags with no names hang in the dark. One more, now.",店の下で、名前のない札が暗がりに揺れている。今は、一枚増えて。,needs_native_review
+link_dream_tape_title_true,The Tape — remembered,テープ　— 思い出した,needs_native_review
+link_dream_radio_title_true,The Radio — remembered,無線　— 思い出した,needs_native_review
+link_dream_watch_title_true,The Pocket Watch — remembered,懐中時計　— 思い出した,needs_native_review
+link_dream_cassette_title_true,The Cassette — remembered,カセット　— 思い出した,needs_native_review
+link_dream_binoculars_title_true,The Binoculars — remembered,双眼鏡　— 思い出した,needs_native_review
+dream_radio_outro_true,"At five, Okabe Tetsuo opened the door. Somebody should have opened it for her, once.
+What stood outside was not her. It folded its hands like a clerk at a counter, and it kept him.
+His radio was tagged and left switched on, for the next one. Nobody remembers him now.","五時、岡部哲夫は扉を開けた。一度くらい、誰かが彼女のために開けるべきだった。
+外に立っていたのは彼女ではなかった。それは窓口の店員のように手を組み、彼を預かった。
+無線機には札が付けられ、電源が入ったまま残された。次の誰かのために。もう誰も彼を覚えていない。",needs_native_review
+radio_lore_counter,Found: %d / %d,見つけたもの：%d／%d,needs_native_review
+radio_prompt_radio,Use the radio,無線機を使う,needs_native_review
+radio_tuner_title,TWO-WAY RADIO,無線機,needs_native_review
+radio_tuner_mhz,%.1f MHz,%.1f MHz,needs_native_review
+radio_tuner_hint,A / D or mouse wheel: tune    F: call (on BASE)    Esc / right click: put it down,A / D・ホイール：選局　　F：呼び出し（本部）　　Esc・右クリック：置く,needs_native_review
+radio_tuner_signal,SIGNAL,受信,needs_native_review
+radio_st_base,BASE,本部,needs_native_review
+radio_st_taxi,TAXI,タクシー,needs_native_review
+radio_st_porters,HOSPITAL,病院,needs_native_review
+radio_st_none,—,—,needs_native_review
+radio_st_unknown,? ? ?,？？？,needs_native_review
+radio_st_shop,"(a woman, far away)",（遠くの女性の声）,needs_native_review
+radio_card,"無線チャンネル
+本部　46.5
+タクシー　42.0
+病院（ポーター）44.4","無線チャンネル
+本部　46.5
+タクシー　42.0
+病院（ポーター）44.4",needs_native_review
+radio_prompt_card,Read the channel card,チャンネル表を読む,needs_native_review
+radio_line_card,Channel card: Base 46.5. Taxi 42.0. Hospital porters 44.4.,チャンネル表：本部46.5、タクシー42.0、病院ポーター44.4。,needs_native_review
+radio_speaker_dispatch,Taxi dispatch (radio),タクシー配車（無線）,needs_native_review
+radio_speaker_car7,Car 7 (radio),七号車（無線）,needs_native_review
+radio_speaker_porter_a,Porter (radio),ポーター（無線）,needs_native_review
+radio_speaker_porter_b,Porter 2 (radio),ポーター２（無線）,needs_native_review
+radio_speaker_shop,A woman (radio),女性（無線）,needs_native_review
+radio_taxi_0,"Car seven, where are you?",七号車、今どこだ？,needs_native_review
+radio_taxi_1,"Kagehara General, the car park. Dropping off the old lady from ward three. Mrs. Nishimura.",影原総合の駐車場。三病棟のおばあさんを降ろすところ。西村さん。,needs_native_review
+radio_taxi_2,At this hour? Who's picking her up?,こんな時間に？誰が迎えに来るんだ？,needs_native_review
+radio_taxi_3,"Her son, she says. Level B2. She says he's always late. ...It's freezing. The guard won't come out.",息子さんだって。B2で。いつも遅れてくるんだってさ。……凍えるよ。警備員は出てこない。,needs_native_review
+radio_taxi_4,"Not our problem. Next fare's at the station. (A date is read out under the static: 9 December 2009, 23:58.)",うちの問題じゃない。次は駅だ。（雑音の下で日付が読み上げられる：2009年12月9日、23時58分）,needs_native_review
+radio_porters_0,"...that's the last of the Shirasagi stock down to B3. Chairs, beds, the old nurses' desk.",……白鷺の在庫はこれで全部B3に下ろした。車椅子、ベッド、古いナースステーションの机。,needs_native_review
+radio_porters_1,Forty-nine as well? The chair with the name taped on it?,四十九番もか？名前が貼ってある車椅子。,needs_native_review
+radio_porters_2,Put it at the back. Nobody wants to push that one. It's always cold.,奥に置いとけ。あれは誰も押したがらない。いつも冷たいんだ。,needs_native_review
+radio_shop_0,"Yoake Mart, good evening. ...Ren? It's three thirty-three, your rice ball's on the counter. Komugi, get down from — ...Hello? Is someone on this line?",夜明けマートです、こんばんは。……レン？三時三十三分だよ、おにぎりはカウンターに置いてある。こむぎ、そこから降り――……もしもし？誰かこの回線にいますか？,needs_native_review
+radio_line_shop,"A shop? On a guard channel, at this hour? ...It was on forty-three point three.",店？この時間に、警備の無線に？……四十三・三だった。,needs_native_review
+radio_shop_after,"(Only static now, and very far away, a cat.)",（今は雑音だけ。ずっと遠くで、猫の声。）,needs_native_review
+radio_roll_none,"(Static. Under it, very slowly, a pen on paper.)",（雑音。その下で、ゆっくりと紙を走るペンの音。）,needs_native_review
+booth_lore_rollcall_t,"Radio, 49.0 MHz (no name on the card)",無線　49.0MHz（チャンネル表にない）,needs_native_review
+booth_lore_rollcall_b,"(No static at all. A dry, patient voice, like someone checking a list at a counter.)
+
+""Kept. Nishimura Chiyo. One wheelchair, number forty-nine.
+Kept. Sakamoto Isamu. One voice.
+Kept. Kuroda Makoto. One shop key.
+Kept. Tachibana Aoi. One name badge.""
+
+(A long pause. The pen again.)
+
+""Okabe Tetsuo.""
+
+(Another pause.)
+
+""...Not yet.""","（雑音がまったくない。乾いた、辛抱強い声。窓口で台帳を確かめるように。）
+
+「預かり。西村千代。車椅子一台、四十九番。
+預かり。坂本勇。声ひとつ。
+預かり。黒田誠。店の鍵一本。
+預かり。立花葵。名札一枚。」
+
+（長い沈黙。またペンの音。）
+
+「岡部哲夫。」
+
+（また沈黙。）
+
+「……まだ。」",needs_native_review
+booth_lore_ledger_t,"Lost property book, B2 booth",B2詰所　遺失物台帳,needs_native_review
+booth_lore_ledger_b,"(Taped inside the cover, in Sakamoto's hand:)
+ITEMS HANDED IN AFTER 2 A.M.: DO NOT WRITE YOUR OWN NAME ON THE TAG.
+
+9 Dec 2009. Handbag, slippers, a coat (bay 14). Owner: Nishimura Chiyo. Finder: Sakamoto.
+9 Dec 2019. Guard's cap, booth key (inside the booth, door locked). Owner: Sakamoto I. Finder: (blank)
+14 Nov 2026. One glove, child's (bay 3). Finder: Okabe Tetsuo.
+9 Dec 2026, 05:00. One two-way radio, switched on. Owner: ________ Finder: ________
+
+(The last line is in no handwriting you know. The ink is still wet.)","（表紙の裏に、坂本の字でテープ留め）
+午前二時以降に届けられた物の札に、自分の名前を書かないこと。
+
+2009年12月9日　ハンドバッグ、スリッパ、コート（14番）。持ち主：西村千代。拾得者：坂本。
+2019年12月9日　警備帽、詰所の鍵（詰所内、扉は施錠）。持ち主：坂本勇。拾得者：（空欄）
+2026年11月14日　手袋片方、子ども用（3番）。拾得者：岡部哲夫。
+2026年12月9日　5時00分　無線機一台、電源入。持ち主：＿＿＿＿　拾得者：＿＿＿＿
+
+（最後の一行は、知っている誰の字でもない。インクがまだ乾いていない。）",needs_native_review
+radio_prompt_ledger,Read the lost property book,遺失物台帳を読む,needs_native_review
+booth_lore_manifest_t,"Transfer manifest, clipped to a crate",木箱に挟まれた移送明細,needs_native_review
+booth_lore_manifest_b,"TRANSFER: SHIRASAGI HOSPITAL (closed 1999) TO KAGEHARA GENERAL, B3 STORE. 6 Dec 2026.
+Wheelchairs: 12 (Nos. 37-48). No. 49: NOT RECEIVED.
+(Pencil:) It IS here. Somebody keeps moving it to the back, behind the shelves.
+Beds, ward type: 4. Folding screens: 3. Nurses' station desk: 1.
+To Minami High School (nurse's room): 2 folding beds. Collected.
+Found in ward 2 when the old building was sealed: one cap, ""ABE"" written inside; one torch; one camcorder lens cap. Unclaimed.
+
+Note: chair No. 49 was issued to Nishimura Chiyo, ward 3, in 1997, and went with her to Kagehara General.","移送：旧白鷺病院（1999年閉院）→影原総合病院　B3倉庫　2026年12月6日
+車椅子：12台（37〜48番）。49番：未着。
+（鉛筆）ここにある。誰かが何度も奥へ、棚の裏へ動かす。
+病棟用ベッド：4台。ついたて：3枚。ナースステーションの机：1台。
+南高校（保健室）へ：折りたたみベッド2台。引き取り済み。
+旧館封鎖時に二病棟で発見：帽子一つ（内側に「ABE」）、懐中電灯一本、ビデオカメラのレンズキャップ一つ。持ち主不明。
+
+備考：車椅子49番は1997年、三病棟の西村千代に貸与。彼女と共に影原総合病院へ。",needs_native_review
+radio_prompt_manifest,Read the manifest,明細を読む,needs_native_review
+booth_lore_kept_t,"A paper tag, tied to the chair's handle with string",車椅子の取っ手に紐で結ばれた紙の札,needs_native_review
+booth_lore_kept_b,"(Neat, careful brush strokes. Not a hand you know.)
+
+預かり　KEPT
+岡部 哲夫　OKABE TETSUO
+十二月九日　五時〇分　9 December, 05:00
+無線機　一台（電源入）　One two-way radio (switched on)
+
+(On the back, smaller:)
+扉を開けた。He opened the door.","（几帳面で丁寧な筆の字。知っている誰の字でもない。）
+
+預かり
+岡部 哲夫
+十二月九日　五時〇分
+無線機　一台（電源入）
+
+（裏に、小さく）
+扉を開けた。",needs_native_review
+radio_tag_face,"預かり
+岡部 哲夫
+十二月九日
+無線機","預かり
+岡部 哲夫
+十二月九日
+無線機",needs_native_review
+radio_prompt_tag,Read the tag,札を読む,needs_native_review
+radio_tags_1,"預かり
+坂本 勇","預かり
+坂本 勇",needs_native_review
+radio_tags_2,"預かり
+黒田 誠","預かり
+黒田 誠",needs_native_review
+radio_tags_3,"預かり
+立花 葵","預かり
+立花 葵",needs_native_review
+radio_tags_4,"預かり
+西村 千代","預かり
+西村 千代",needs_native_review
+radio_tags_5,預かり,預かり,needs_native_review
+radio_prompt_tags,Look at the tags,札を見る,needs_native_review
+radio_line_tags,Paper tags on a string. Names. Sakamoto Isamu. Kuroda Makoto. Tachibana Aoi. Nishimura Chiyo.,紐に下がった紙の札。名前。坂本勇。黒田誠。立花葵。西村千代。,needs_native_review
+radio_line_tags2,And one with no name on it yet.,そして、まだ名前のない札がひとつ。,needs_native_review
+radio_line_nook,A gap behind the shelves. Somebody keeps moving it to the back...,棚の裏に隙間がある。「誰かが何度も奥へ動かす」……,needs_native_review
+radio_line_counter,A desk like a shop counter. Somebody works here.,店のカウンターみたいな机。誰かがここで働いている。,needs_native_review
+radio_obj_stairs,Take the stair key down to B3 (door in the south-east corner). Find the electrical room.,階段の鍵でB3へ（南東の隅の扉）。電気室を探す。,needs_native_review
+radio_obj_b3_fuse,Find a spare fuse in the B3 electrical room (north-east),B3の電気室（北東）で予備のヒューズを探す,needs_native_review
+radio_obj_up,Back up the stairs to the breaker by the lift. Keep looking back.,階段を上ってエレベーター横のブレーカーへ。振り返り続けろ。,needs_native_review
+radio_obj_true,Five o'clock. Someone is knocking. Open the door.,五時。誰かがノックしている。扉を開ける。,needs_native_review
+radio_line_locker_key,"No fuses. A note: ""Spares moved down to B3 with the hospital stock."" And the stair key, on its hook.",ヒューズがない。メモ：「予備は病院の在庫と一緒にB3へ移した」。階段の鍵がフックに掛かっている。,needs_native_review
+radio_line_have_key,The fuse is burnt. The spares are down in B3. I have the stair key.,ヒューズは焼けている。予備はB3だ。階段の鍵はある。,needs_native_review
+radio_prompt_stairdoor,Stair door (B3),階段の扉（B3）,needs_native_review
+radio_line_stair_locked,Locked. The stair key is kept in the maintenance locker.,鍵がかかっている。階段の鍵は保守ロッカーにある。,needs_native_review
+radio_line_stair_shut,Not now. My post is the booth.,今はだめだ。持ち場は詰所だ。,needs_native_review
+radio_line_b3,B3. Nobody's been down here since they brought the hospital things.,B3。病院の物を運び込んでから、誰も下りてきていない。,needs_native_review
+radio_line_chairs,Wheelchairs. Rows of them. All facing the same way.,車椅子。何列も。全部、同じ方を向いている。,needs_native_review
+radio_line_custodian,Someone behind that desk. Standing like a shop clerk. Hands folded.,あの机の向こうに誰かいる。店員みたいに立っている。手を組んで。,needs_native_review
+radio_line_custodian_gone,...Nobody. Just the desk.,……誰もいない。机だけだ。,needs_native_review
+radio_prompt_fusebox,Take a spare fuse (hold),予備のヒューズを取る（長押し）,needs_native_review
+radio_line_fuse,Spare fuses. Take one and get out.,予備のヒューズ。一本取って、出る。,needs_native_review
+radio_line_rush,The chair... it came at me by itself.,車椅子が……ひとりでに向かってきた。,needs_native_review
+radio_line_b3_dark,The battery lamps are dying. Torch. Go.,非常灯が消えていく。懐中電灯。行け。,needs_native_review
+radio_prompt_b3phone,Answer the phone,電話に出る,needs_native_review
+radio_prompt_b3phone_idle,Wall phone,壁の電話,needs_native_review
+radio_line_b3phone_idle,An old house phone. It still has a dial tone. Down here.,古い内線電話。まだ発信音がする。こんな所で。,needs_native_review
+radio_kuroda_0,"Ah, hello? Sorry. Kuroda, Yoake Mart. I must have the wrong number. I was calling my night clerk.",ああ、もしもし？すみません。夜明けマートの黒田です。番号を間違えたようです。夜勤の子に掛けたつもりで。,needs_native_review
+radio_kuroda_1,...You sound tired. Long night? You're doing well.,……お疲れのようですね。長い夜ですか？よくやっていますよ。,needs_native_review
+radio_kuroda_2,Remember the rules. Whatever rules they gave you down there. They're for your own good.,規則を忘れないで。そちらで渡された規則を、何であれ。あなたのためですから。,needs_native_review
+radio_line_kuroda,Yoake Mart... Bay seven upstairs. That car hasn't moved in a year.,夜明けマート……上の7番だ。あの車は一年動いていない。,needs_native_review
+radio_prompt_car,Look through the windscreen,フロントガラス越しに見る,needs_native_review
+radio_line_car1,"Dust on the windscreen like felt. On the dashboard, a Yoake Mart point card: KURODA M. Forty-nine points.",フロントガラスにフェルトみたいな埃。ダッシュボードに夜明けマートのポイントカード：クロダ　マコト。49ポイント。,needs_native_review
+radio_line_car2,"A notice under the wiper: ""This vehicle has not been moved since December last year.""",ワイパーの下に貼り紙：「この車両は昨年十二月から移動されていません」,needs_native_review
+radio_staff_sign,"夜明けマート
+従業員専用","夜明けマート
+従業員専用",needs_native_review
+radio_sign_hospital,影原総合病院　地下駐車場,影原総合病院　地下駐車場,needs_native_review
+radio_sign_b3,B3　関係者以外立入禁止,B3　関係者以外立入禁止,needs_native_review
+radio_sign_store,白鷺病院　在庫,白鷺病院　在庫,needs_native_review
+radio_chair_no,白鷺 No.49,白鷺 No.49,needs_native_review
+radio_line_stair_top,Footsteps on the stairs behind me. She came up too.,背後の階段に足音。あれも上がってきた。,needs_native_review
+radio_line_pound,"Everything's shaking. The glass, the door. Don't move. Not long now.",全部が揺れている。ガラスも、扉も。動くな。もうすぐだ。,needs_native_review
+radio_radio_pound,"Don't. Whatever you hear. Fifteen minutes, Okabe.",やめろ。何が聞こえても。あと十五分だ、岡部。,needs_native_review
+radio_line_quiet,...Quiet. Too quiet.,……静かだ。静かすぎる。,needs_native_review
+radio_radio_end_true,"Five o'clock. Shutter's going up. Walk out, Okabe, and don't stop for anyone at that door.",五時だ。シャッターが上がる。出ろ、岡部。扉の前の誰のためにも立ち止まるな。,needs_native_review
+radio_her_true_0,"Is anyone there? It's so cold. My son isn't coming, is he?",誰かいますか？とても寒いの。息子は来ないのね？,needs_native_review
+radio_her_true_1,Please. Just for a moment. I only want to be let in.,お願い。少しだけ。入れてほしいだけなの。,needs_native_review
+radio_line_true,Sakamoto kept this door shut for her. Ten years ago tonight. Somebody has to open it.,坂本はこの扉を彼女のために閉ざした。十年前の今夜。誰かが開けなきゃならない。,needs_native_review
+radio_prompt_door_true,Open the door for her,彼女のために扉を開ける,needs_native_review
+radio_radio_kept,"You opened it. Nobody opened it for her. ...Thank you, Okabe. You can stay now.",開けたな。誰も彼女には開けなかったのに。……ありがとう、岡部。もう、ここにいていい。,needs_native_review
+radio_line_kept,It isn't her.,彼女じゃない。,needs_native_review
+radio_speaker_kept,Base? (radio),本部？（無線）,needs_native_review
+dream_binoculars_outro_true,"He put the binoculars down and did not look back.
+Something tall, that keeps what the town forgets, picked them up and tied a tag to the strap.
+By spring, nobody remembered there had been a Mori Kaito to look for.","彼は双眼鏡を置き、振り返らなかった。
+町が忘れたものを預かる、背の高い何かがそれを拾い上げ、ストラップに札を結んだ。
+春が来るころには、森海斗という人を探していたことさえ、誰も覚えていなかった。",needs_native_review
+binoculars_prompt_bag,Look in the bag,袋の中を見る,needs_native_review
+binoculars_lore_bag_title,A Yoake Mart carrier bag,夜明けマートのレジ袋,needs_native_review
+binoculars_lore_bag_text,"His carrier bag, left on the chair: YOAKE MART, OPEN ALL NIGHT. A bottle of tea, a salmon onigiri, a folded bus timetable, a receipt.
+
+RECEIPT
+Yoake Mart, Kagehara Station branch
+19 Dec   03:33
+Salmon onigiri  x1   140 yen
+Points card: MORI KAITO
+Served by: Kuroda
+
+(He bought them at a quarter to seven in the evening, before the bus. The receipt says 3:33 in the morning. Tomorrow morning.)
+
+KAGEHARA BUS, LINE 7
+Kagehara Station - Kagehara General Hospital - Minami High - Shirasagi - Mt. Kagehara Trailhead
+Last bus up: 18:52 from the station. First bus down: 06:12.
+
+(In pencil, not his writing: ""There is no 3:33 bus. Do not wait for it."")","椅子に置き忘れたレジ袋。「夜明けマート　二十四時間営業」。中には、お茶のペットボトル、鮭おにぎり、折りたたんだバスの時刻表、レシート。
+
+レシート
+夜明けマート　影原駅前店
+12月19日　03:33
+鮭おにぎり　×1　　140円
+ポイントカード：モリ カイト 様
+担当：黒田
+
+（買ったのは夕方の六時四十五分、バスに乗る前だ。レシートには午前三時三十三分とある。明日の朝の）
+
+影原バス　7系統
+影原駅前 ― 影原総合病院前 ― 南高前 ― 白鷺 ― 影原山登山口
+上り最終　駅前18:52発　下り始発　6:12
+
+（鉛筆で、彼のものではない字で：「三時三十三分のバスはない。待つな」）",needs_native_review
+binoculars_receipt_ja,"Yoake Mart, Kagehara Station. 19 Dec 03:33. Salmon onigiri 140 yen. Mori Kaito. Served by Kuroda.","夜明けマート
+影原駅前店
+12/19　03:33
+鮭おにぎり　140円
+モリ カイト 様
+担当　黒田",needs_native_review
+binoculars_hint_far,(Something's written up there. Too far to read in this dark. Look through the binoculars.),（上に何か書いてある。暗くて遠すぎて読めない。双眼鏡で覗いてみよう）,needs_native_review
+binoculars_far_sign_ja,Steps collapsed. Closed. To the shrine: by the womb path behind the keeper's storehouse.,"参道崩落
+通行止
+社へは
+宮守の蔵の裏
+胎内道より",needs_native_review
+binoculars_thought_far_sign,"Through the glass: ""Steps collapsed. Closed. To the shrine: by the womb path, behind the keeper's storehouse.""",レンズ越しに読める。「参道崩落　通行止　社へは宮守の蔵の裏、胎内道より」,needs_native_review
+binoculars_obj_kura,Find the keeper's storehouse behind his house.,宮守の家の裏にある蔵を探す,needs_native_review
+binoculars_kura_sign_ja,Keeper's storehouse,"宮守
+蔵",needs_native_review
+binoculars_prompt_kura_door,Open the door,戸を開ける,needs_native_review
+binoculars_thought_kura_locked,Locked. An old dial lock: four numbers.,鍵がかかっている。古いダイヤル錠。数字が四つ。,needs_native_review
+binoculars_prompt_dial,Turn the dial,ダイヤルを回す,needs_native_review
+binoculars_thought_dial_hint,Four numbers. The keeper wrote something about her day...,数字が四つ。宮守は、あの子の日がどうとか書いていた……,needs_native_review
+binoculars_thought_kura_open,Click. The third of November.,カチリ。十一月三日。,needs_native_review
+binoculars_obj_kura_in,Search the storehouse.,蔵の中を調べる,needs_native_review
+binoculars_thought_kura_in,A candle. Burning. Somebody lit it tonight.,蝋燭が燃えている。誰かが今夜、火をつけたんだ。,needs_native_review
+binoculars_thought_kura_things,"Things with tags on. A camera, a radio, a watch... All of them waiting for someone.",札のついた物ばかりだ。カメラ、ラジオ、時計……みんな、誰かを待っている。,needs_native_review
+binoculars_prompt_phone,Answer the phone,電話に出る,needs_native_review
+binoculars_thought_phone_ring,A phone. Up here. Ringing.,電話だ。こんな山の上で。鳴っている。,needs_native_review
+binoculars_phone_1,"Mori-san? Kuroda. From Yoake Mart, by the station.",森さん？　黒田です。駅前の夜明けマートの。,needs_native_review
+binoculars_phone_2,"You left your receipt. ...No, that's all right. You're doing well.",レシートをお忘れでしたよ。……いえ、いいんです。よくやってますよ。,needs_native_review
+binoculars_phone_3,Remember the rules. Up there it's the same as in the shop.,ルールを忘れずに。山の上でも、店と同じですから。,needs_native_review
+binoculars_phone_4,"After two, don't write your own name on anything. And give back what isn't yours.",二時を過ぎたら、何にも自分の名前を書かないこと。それから、自分のものでないものは返すこと。,needs_native_review
+binoculars_thought_phone_dead,The cord goes into the wall. Behind the wall there's only rock.,コードは壁の中に消えている。壁の向こうは岩だけだ。,needs_native_review
+binoculars_obj_cave,Go through the womb path behind the storehouse.,蔵の裏の胎内道を抜ける,needs_native_review
+binoculars_lore_keeper_title,The keeper's last page,宮守の最後の頁,needs_native_review
+binoculars_lore_keeper_text,"Onodera Genzō. 1979. My last page, I think.
+
+I have seen what stands behind the one that walks behind. Through the glass, at the top of the steps: tall, taller than a door, standing the way a shopkeeper stands behind his counter, hands folded. Paper tags hang from it like leaves.
+
+It does not chase. It waits. Whatever the mountain lets go of, it keeps: things, and people. Chizuru's ribbon. My wife's comb. Soon, I think, me.
+
+Nobody in the village says my name any more. The postman walked past me today as if I were a tree.
+
+I am leaving the glass in the hut. Whoever carries it down the mountain: it will come for it. Not the small one. The tall one.","小野寺源蔵　昭和五十四年。おそらく、これが最後の頁になる。
+
+後ろを歩くものの、さらに後ろに立つものを見た。遠眼鏡の中、石段の上に。背は高く、戸口よりも高い。帳場の主のように手を組んで立ち、紙の札を木の葉のように下げている。
+
+あれは追ってこない。待っている。山が手放したものを、あれは預かる。物も、人も。千鶴のリボン。妻の櫛。次は、おそらく私だ。
+
+村の誰も、もう私の名を口にしない。今日、郵便屋が私の前を素通りした。木の前を通るように。
+
+遠眼鏡は小屋に置いていく。これを山から持ち出す者がいれば、あれが取りに来る。小さいほうではない。背の高いほうが。",needs_native_review
+binoculars_keeper_ja,"Onodera Genzō, 1979. I saw what stands behind the one that walks behind. I am leaving the glass in the hut.","昭和五十四年　小野寺源蔵
+後ろを歩くものの、さらに後ろに立つものを見た。背が高く、帳場の主のように手を組み、紙の札を木の葉のように下げている。
+遠眼鏡は小屋に置いていく。",needs_native_review
+binoculars_lore_ledger_title,The keeping ledger of Kagehara Shrine,影原神社　預かり帳,needs_native_review
+binoculars_lore_ledger_text,"KEEPING LEDGER - Kagehara Shrine
+
+Things left on the mountain are brought here and kept for forty-nine days, until their owner comes for them.
+
+Rules of the storehouse:
+- Do not open the storehouse after dark.
+- If a lost thing is brought to you after the hour of the ox (two in the morning), do not write your own name on its tag.
+
+Showa 47 (1972), 3 Nov - red hair ribbon. Onodera Chizuru. Not collected.
+Showa 54 (1979) - reading glasses, a comb. Onodera Genzō. Not collected.
+Heisei 10 (1998) - rucksack, oil lantern. Nishimura Y. Not collected.
+
+(The last lines are newer, in a long, careful hand that leans the wrong way:)
+19 Dec, 3:33 - binoculars. Mori Kaito.
+- name tag. Tachibana Aoi.
+- (nothing written yet). Minase.","預かり帳　影原神社
+
+山に置き忘れられし物はここに納め、四十九日のあいだ持ち主を待つ。
+
+蔵の決まり：
+一、日没後、蔵を開けるべからず。
+一、丑の刻（午前二時）を過ぎて納められし落とし物の札に、己が名を書くべからず。
+
+昭和四十七年十一月三日　赤い髪のリボン　小野寺千鶴　引き取り手なし
+昭和五十四年　老眼鏡、櫛　小野寺源蔵　引き取り手なし
+平成十年　背負い袋、石油ランタン　西村　引き取り手なし
+
+（最後の数行は新しい。細長く丁寧な、逆向きに傾いた字で）
+十二月十九日　午前三時三十三分　双眼鏡　森海斗
+―　名札　立花葵
+―　（品名未記入）　水瀬",needs_native_review
+binoculars_ledger_ja,"Keeping ledger. Kept for forty-nine days. After the hour of the ox, do not write your own name on the tag. 1972 red ribbon, Onodera Chizuru... binoculars, Mori Kaito.","預かり帳
+落とし物は四十九日のあいだ持ち主を待つ
+丑の刻を過ぎて納められし物の札に己が名を書くべからず
+昭和四十七年　赤いリボン　小野寺千鶴
+……
+双眼鏡　森海斗",needs_native_review
+binoculars_tag_item_ja,Kept,預かり,needs_native_review
+binoculars_thought_cave_out,The wind... it's out. I can't see my own hands.,風が……消えた。自分の手も見えない。,needs_native_review
+binoculars_hint_cave,(The binoculars see in the dark: hold right mouse. Keep moving. It comes closer while you wait.),（双眼鏡なら暗闇でも見える。右クリック長押し。止まらないこと。待っていると、あれが近づいてくる）,needs_native_review
+binoculars_obj_cave_girl,Follow the girl in the glass.,レンズの中の女の子についていく,needs_native_review
+binoculars_thought_cave_girl,The girl. She's standing in one of the ways. Only in the glass.,あの子だ。分かれ道のひとつに立っている。レンズの中にだけ。,needs_native_review
+binoculars_thought_crack,A crack in the rock. Moonlight. I can breathe.,岩の裂け目。月明かり。息ができる。,needs_native_review
+binoculars_thought_shoes,"Shoes. Lined up in pairs, like at someone's front door. Small ones, too.",靴だ。誰かの玄関みたいに、揃えて並べてある。小さいのもある。,needs_native_review
+binoculars_thought_tags_dead,"Paper tags. Hundreds of them, hanging. All blank.",紙の札。何百も、ぶら下がっている。全部、白紙だ。,needs_native_review
+binoculars_thought_ribbon,A red ribbon tied at the mouth of that passage. A child's.,あの通路の入り口に、赤いリボンが結んである。子どものだ。,needs_native_review
+binoculars_thought_keep_cust,It's standing among the tags. Hands folded. Like a clerk waiting for me to come to the counter.,札の間に立っている。手を組んで。カウンターの向こうで、俺が来るのを待つ店員みたいに。,needs_native_review
+binoculars_prompt_tag,Read the tag,札を読む,needs_native_review
+binoculars_thought_kept,My name. Tonight. Three thirty-three.,俺の名前。今夜の日付。三時三十三分。,needs_native_review
+binoculars_lore_kept_title,"A paper tag, tied with string",紐で結ばれた紙の札,needs_native_review
+binoculars_lore_kept_text,"KEPT
+
+Mori Kaito
+19 December, 3:33 a.m.
+One pair of binoculars.
+
+(A long, careful hand that leans the wrong way: the same hand as the newest lines in the ledger. The ink is still wet.)","預かり
+
+森 海斗
+十二月十九日　午前三時三十三分
+双眼鏡　一点
+
+（細長く丁寧な、逆向きに傾いた字。帳面のいちばん新しい行と同じ手だ。墨はまだ乾いていない）",needs_native_review
+binoculars_kept_ja,"Kept. Mori Kaito. 19 Dec, 3:33 a.m. Binoculars.","預かり
+森 海斗
+12月19日
+午前3時33分
+双眼鏡",needs_native_review
+binoculars_thought_exit_front,In front of me. It was in FRONT of me.,前だ。前にいた。,needs_native_review
+binoculars_thought_relit,The wind's dropped. The wick catches again.,風がやんだ。芯にまた火がつく。,needs_native_review
+binoculars_thought_upper_cust,Someone at the top of the steps. Tall. Standing like... a shop clerk.,石段の上に誰かいる。背が高い。まるで……店員みたいに立っている。,needs_native_review
+binoculars_thought_upper_cust2,Gone. ...That wasn't the thing that walks behind me. That one was waiting.,消えた。……後ろを歩くやつじゃない。あれは、待っていた。,needs_native_review
+binoculars_thought_whisper_back,"""Turn round."" Right behind me. A child's voice. No.",「振り向いて」すぐ後ろで。子どもの声。だめだ。,needs_native_review
+binoculars_thought_secret_seen,Something on the ledge. Only in the glass... no. It's there.,岩棚に何かある。レンズの中にだけ……いや、ある。,needs_native_review
+binoculars_speaker_tape,A woman's voice (tape),女の人の声（テープ）,needs_native_review
+binoculars_secret_1,...Is it recording? ...Okay.,……録れてる？……よし。,needs_native_review
+binoculars_secret_2,I don't know who'll hear this. My name's Haru. I work nights at a shop in Kagehara.,誰が聞くのか分からないけど。私、ハルっていいます。影原のお店で夜勤をしてます。,needs_native_review
+binoculars_secret_3,There's a pair of binoculars on the desk in the back. The tag says Mori Kaito.,裏の机に双眼鏡があって。札には、森海斗って書いてあります。,needs_native_review
+binoculars_secret_4,"Mori Kaito. I'm saying it out loud, so that somebody remembers.",森海斗さん。声に出して言っておきます。誰かが覚えていられるように。,needs_native_review
+binoculars_secret_5,I'll write your name on the tag. Properly. I promise.,札には、ちゃんとあなたの名前を書きます。約束します。,needs_native_review
+binoculars_thought_secret_after,Haru. I don't know anyone called Haru.,ハル。ハルなんて人、知らない。,needs_native_review
+binoculars_thought_bench_tag,There's a paper tag on the strap. ...It wasn't there before.,ストラップに紙の札がついている。……前はなかった。,needs_native_review
+binoculars_thought_true_bench,My binoculars. They came down after me. ...The tag said three thirty-three.,俺の双眼鏡。追いかけて下りてきた。……札には三時三十三分とあった。,needs_native_review
+binoculars_obj_true_look,Look up the mountain through the binoculars.,双眼鏡で山を見上げる,needs_native_review
+binoculars_thought_true_seen,"It's standing up the road, in the dark. Waiting. It was never the small one. It's the glass it wants.",道の先、暗闇に立っている。待っている。小さいほうじゃなかった。あれが欲しいのは、このレンズだ。,needs_native_review
+binoculars_obj_true_put,Put the binoculars down on the bench.,双眼鏡をベンチに置く,needs_native_review
+binoculars_prompt_put,Put them down (hold),置く（長押し）,needs_native_review
+binoculars_thought_true_put,Keep them. I won't look back.,持っていけ。もう振り返らない。,needs_native_review
+binoculars_thought_true_steps,The steps behind me have stopped.,後ろの足音が、止んだ。,needs_native_review
+binoculars_thought_true_kept,Kept.,預かり。,needs_native_review
+dream_watch_outro_true,"This time he went to her.
+In the doorway behind her, the tall one folded its hands and tied a paper tag to his watch.
+Kept: Tanabe Isao. 14 December, 3:12.","今度は、彼は妻のもとへ行った。
+妻の後ろの戸口で、背の高いものが手を組み、彼の時計に紙の札を結んだ。
+預かり：田辺勲。十二月十四日、三時十二分。",needs_native_review
+watch_card_6,"3:00 a.m.
+Her screen is shut. As it was that night.","午前三時。
+妻の屏風は閉じている。あの夜と同じに。",needs_native_review
+watch_card_312,3:12,三時十二分,needs_native_review
+watch_t_wake6,"Quiet. Only the clock, and her, waiting.",静かだ。時計と、待っている妻だけ。,needs_native_review
+watch_obj_her_letter,(Fumiko) Take your letter from the nightstand.,（文子）枕元の台から手紙を取る。,needs_native_review
+watch_obj_her_pack,"Put the letter in your bag, with the clock key.",手紙を鞄へ。時計の鍵と一緒に。,needs_native_review
+watch_obj_her_call,Call him.,あの人を呼ぶ。,needs_native_review
+watch_obj_her_call2,Call him again.,もう一度呼ぶ。,needs_native_review
+watch_obj_her_go,Go to him yourself.,自分で行く。,needs_native_review
+watch_obj_her_gap,Look through the gap.,隙間からのぞく。,needs_native_review
+watch_obj_her_time,Sit down. What time is it?,座る。今、何時？,needs_native_review
+watch_obj_gauntlet,"Slide her screen open (hold E). When you hear steps, look back down the corridor.",妻の屏風を開ける（Eを長押し）。足音がしたら、廊下を振り返れ。,needs_native_review
+watch_prompt_photo,Look at the photograph,写真を見る,needs_native_review
+watch_prompt_lp,The door,扉,needs_native_review
+watch_prompt_tag,Read the tag,札を読む,needs_native_review
+watch_prompt_her_letter,Take my letter,手紙を取る,needs_native_review
+watch_prompt_her_time,Look at the time,時刻を見る,needs_native_review
+watch_prompt_her_pack,Put it in my bag,鞄に入れる,needs_native_review
+watch_prompt_her_call,Call him,あの人を呼ぶ,needs_native_review
+watch_prompt_open_screen,Slide it open (hold),開ける（長押し）,needs_native_review
+watch_speaker_door,Behind the door,扉の向こう,needs_native_review
+watch_t_cat,"A black cat in the garden, looking in. Fumiko used to feed the strays.",庭に黒い猫。こちらを見ている。文子はよく野良猫に餌をやっていた。,needs_native_review
+watch_t_news,Newspapers. I stopped bringing them in.,新聞。取り込むのをやめてしまった。,needs_native_review
+watch_t_ext_photos,Photographs along the walls. All of this house.,壁に写真が並んでいる。どれもこの家だ。,needs_native_review
+watch_t_photo,This one is of me. Asleep. Taken from the foot of my futon.,これは私だ。眠っている。布団の足もとから撮られている。,needs_native_review
+watch_t_panel,The wall beside it has slid open.,隣の壁が、すっと開いた。,needs_native_review
+watch_t_alcove,"Paper tags, tied up like lost umbrellas at a station.",紙の札。駅の忘れ傘のように結んである。,needs_native_review
+watch_t_kept,My name. In a hand I don't know.,私の名前だ。知らない筆跡で。,needs_native_review
+watch_t_shopdoor,A door at the end. Not a door of this house.,突き当たりに扉。この家の扉ではない。,needs_native_review
+watch_t_lp,Lost Property. Like the shop down in town.,忘れ物。町の店にあるのと同じだ。,needs_native_review
+watch_t_lp_again,Locked. I don't want it open.,鍵がかかっている。開いてほしくない。,needs_native_review
+watch_t_kuroda,The man from the night shop. How does he know this number?,夜の店の男だ。なぜこの番号を知っている。,needs_native_review
+watch_t_f_letter,"My letter. He won't listen, so I wrote it down.",私の手紙。言っても聞かないから、書いたの。,needs_native_review
+watch_t_f_packed,There. First train to Michiko's. He'll find it when he looks for the key.,これでいい。朝一番の電車で美智子のところへ。鍵を探せば、あの人も見つける。,needs_native_review
+watch_t_f_pain,My head. Like a nail behind the eye.,頭が。目の奥に釘を打たれたみたい。,needs_native_review
+watch_t_f_turned,He's turned over. He thinks I want to go on quarrelling.,寝返りを打った。私がまだ喧嘩を続けたいと思ってる。,needs_native_review
+watch_t_f_nobody,The big clock. Three. He isn't coming.,大時計が三つ。あの人は来ない。,needs_native_review
+watch_t_f_weak,My hands won't close on it.,手に力が入らない。,needs_native_review
+watch_t_f_ajar,Isao-san? ...It opened by itself.,勲さん？……ひとりでに開いた。,needs_native_review
+watch_t_f_tall,Someone tall in the corridor. Standing like a shop clerk. Waiting.,廊下に背の高い誰か。お店の人みたいに立って、待っている。,needs_native_review
+watch_t_f_sit,I'll sit down. Just for a minute. What time is it?,少し座ろう。ほんの少しだけ。今、何時かしら。,needs_native_review
+watch_t_f_time,Twelve minutes past three.,三時十二分。,needs_native_review
+watch_t_first_call,"The first time, I turned over.",一度目、私は寝返りを打った。,needs_native_review
+watch_t_not_her,That was not her. Not my Fumiko.,あれは妻じゃない。私の文子じゃない。,needs_native_review
+watch_t_gauntlet,Don't stop. Don't look away for long.,止まるな。長く目を離すな。,needs_native_review
+watch_t_true1,"It folds its hands. Like a clerk, when you come back for something you lost.",それは手を組む。忘れ物を取りに来た客を迎える、店の人のように。,needs_native_review
+watch_t_true2,A tag on my watch. My name on it.,私の時計に札。私の名前が書いてある。,needs_native_review
+watch_f_true1,It waited for you too. All this time.,あれは、あなたのことも待っていたの。ずっと。,needs_native_review
+watch_f_true2,Don't be afraid. It only keeps what is forgotten.,怖がらないで。忘れられたものを預かるだけ。,needs_native_review
+watch_k_door1,"You're doing well, Tanabe-san.",よくやっていますよ、田辺さん。,needs_native_review
+watch_k_door2,Remember the rules. Not this door. Not yet.,決まりを忘れずに。この扉はまだです。,needs_native_review
+watch_paper_lp,Lost Property,忘れ物,needs_native_review
+watch_paper_rules,"YOAKE MART: to the night staff
+1. Never open the Lost Property room.
+2. If someone hands in a lost item after 2:00 a.m., do not write your own name on the tag.
+Kuroda, manager","夜明けマート　夜勤の方へ
+一、忘れ物の部屋は決して開けないこと。
+二、午前二時以降に届いた忘れ物の札に、自分の名前を書かないこと。
+店長　黒田",needs_native_review
+watch_tag_faded,Kept. (the rest has faded),"預かり
+……",needs_native_review
+watch_tag_unfinished,Kept. Minase Ha... (unfinished),"預かり
+水瀬 ハ",needs_native_review
+watch_tag_kept,"Kept.
+Tanabe Isao
+14 December
+3:12
+One pocket watch","預かり
+田辺 勲
+十二月十四日
+三時十二分
+懐中時計 一",needs_native_review
+watch_lore_counter,Found: %d / %d,見つけたもの：%d／%d,needs_native_review
+watch_lore_news_t,"Newspapers, piled inside the door",戸口に積まれた新聞,needs_native_review
+watch_lore_news_b,"KAGEHARA SHIMBUN, 7 December (the top one, never opened)
+
+HIKER STILL MISSING ON MT. KAGEHARA
+The search for Mori Kaito (24), who went up the mountain with binoculars and a small pack and did not come down, was called off yesterday because of snow. Police ask anyone who saw him on the mountain bus to come forward.
+
+Also: the new car park under Kagehara General Hospital is open at last.
+
+On the wrapper, a delivery label: 田辺 勲 様 (Mr Tanabe Isao).","影原新聞　十二月七日（一番上の一部。開かれていない）
+
+影原山の登山者、依然行方不明
+双眼鏡と小さなリュックを持って山に入り、戻らなかった森海斗さん（二十四）の捜索は、雪のため昨日打ち切られた。山へ向かうバスで見かけた人は警察まで。
+
+ほかに：影原総合病院の新しい地下駐車場が、ようやく開業。
+
+帯封の宛名：田辺 勲 様",needs_native_review
+watch_lore_receipt_t,"Receipt, Yoake Mart",夜明けマートのレシート,needs_native_review
+watch_lore_receipt_b,"YOAKE MART, Kagehara. Open all night.
+13 December, 03:33
+
+Rice ball, salmon x1   ¥130
+Total ¥130   Cash ¥200   Change ¥70
+Served by: Tachibana
+
+On the back, in pencil, in his hand: ""Her favourite. Left it for her at the altar.""","夜明けマート　影原店　二十四時間営業
+十二月十三日　三時三十三分
+
+おにぎり　鮭　×１　¥130
+合計　¥130　お預かり　¥200　お釣り　¥70
+担当：立花
+
+裏に鉛筆で、彼の字：「文子の好物。仏壇に供えた」",needs_native_review
+watch_lore_sonoda_t,Letter from Mrs Sonoda,園田さんからの手紙,needs_native_review
+watch_lore_sonoda_b,"Isao-san,
+
+Thirteen years on the 14th. I still write Fumiko's name in my diary every night, so that I won't lose her. People in Kagehara forget so quickly. They say forty-nine days and the soul goes on. She hasn't gone anywhere. When I close my eyes I see her at the counter of the old tea shop, laughing at you.
+
+The young woman from the night shop, Tachibana-san, has taken in the little black cat from your gate. She calls it Komugi.
+
+Please come down for tea. Please don't sit up with that clock.
+
+Sonoda
+
+(On the envelope: 田辺 勲 様, Mr Tanabe Isao)","勲さん
+
+十四日で十三年ですね。私は今も毎晩、日記に文子さんの名前を書いています。忘れてしまわないように。影原の人は、すぐに忘れてしまうから。四十九日で魂は旅立つと言うけれど、あの人はどこにも行っていません。目を閉じると、昔のお茶屋さんのカウンターで、あなたのことを笑っているのが見えます。
+
+夜のお店の若い娘さん、立花さんが、お宅の門のところにいた小さな黒猫を引き取りました。こむぎ、と呼んでいるそうです。
+
+お茶を飲みに降りてきてください。あの時計と一緒に夜更かしなんてしないで。
+
+園田
+
+（封筒の宛名：田辺 勲 様）",needs_native_review
+watch_rec_machine3_t,Answering machine: 1 new message,留守番電話：新しいメッセージ一件,needs_native_review
+watch_rec_machine3_b,"[beep]
+
+A MAN (polite, tired): Good evening. This is Kuroda, from Yoake Mart, down in Kagehara.
+
+KURODA: Tanabe-san, you left a pocket watch on the counter again. I've put it in Lost Property for you. I tied a tag to it, as we do.
+
+KURODA: It's hanging with the others. Behind your photographs.
+
+KURODA: ...You're doing well. Remember the rules.
+
+[beep] Recorded 14 December, 3:12.","［ピー］
+
+男の声（丁寧で、疲れている）：夜分にすみません。影原の夜明けマートの黒田です。
+
+黒田：田辺さん、また懐中時計をレジにお忘れでしたよ。忘れ物としてお預かりしています。いつものように札をつけておきました。
+
+黒田：ほかのと一緒に掛けてあります。あなたの写真の裏に。
+
+黒田：……よくやっていますよ。決まりを忘れずに。
+
+［ピー］録音時刻、十二月十四日、三時十二分。",needs_native_review
+watch_lore_kept_t,"A paper tag, tied with red string",赤い紐で結ばれた紙の札,needs_native_review
+watch_lore_kept_b,"預かり
+KEPT
+
+田辺 勲  (Tanabe Isao)
+十二月十四日　三時十二分  (14 December, 3:12)
+懐中時計 一  (one pocket watch)
+
+The writing is very neat, like a shop clerk's. The string is tied twice, so it will not come loose.","預かり
+
+田辺 勲
+十二月十四日　三時十二分
+懐中時計　一
+
+店の人のような、ひどく几帳面な字。紐は二重に結んであって、ほどけない。",needs_native_review
+radio_prompt_counter,The desk,机,needs_native_review
+dream_tape_outro_true,"Sora went back for him.
+His car stood in the hospital car park for six days. Nobody reported either of them missing.
+The camcorder turned up on a bench at the No. 9 bus stop, a paper tag tied to its strap.
+After the chain, the tape holds four minutes of a dark room. Two people breathing, and something very tall that does not breathe at all.","ソラはケンジを迎えに戻った。
+彼の車は六日間、病院の駐車場に置かれたままだった。ふたりの捜索願は誰も出さなかった。
+ビデオカメラは9番バス停のベンチで見つかった。ストラップには紙の札が結ばれていた。
+鎖のあとのテープには、暗い部屋が四分間映っている。ふたり分の息と、息をしない、とても背の高い何か。",needs_native_review
+tape_paper_flyer,影原総合病院　開院のお知らせ　地下駐車場200台,影原総合病院　開院のお知らせ　地下駐車場200台,needs_native_review
+tape_lore_sorabag_t,Your bag (by the front doors),自分のバッグ（正面ドアのそば）,needs_native_review
+tape_lore_sorabag_b,"Two spare tapes, labelled in Kenji's writing: SHIRASAGI 1, SHIRASAGI 2.
+Your student card: Kagehara University of the Arts, Film. ISHIDA Sora.
+A receipt: Yoake Mart, Kagehara Station Road. 03:33. Tuna-mayo rice ball ×1, canned coffee ×2.
+(Kenji, on the back:) ""The clerk says some guy buys this exact rice ball every night at 3:33. Next video??""
+A torch with no batteries in it. Of course.","予備のテープが二本。ケンジの字のラベル：「白鷺１」「白鷺２」。
+学生証：影原芸術大学　映像学科　石田空。
+レシート：夜明けマート　影原駅前通り店　03:33　ツナマヨおにぎり×1　缶コーヒー×2。
+（裏にケンジの字で）「店員いわく、毎晩3時33分にこれと同じおにぎりを買っていく男がいるらしい。次の動画これ？？」
+電池の入っていない懐中電灯。そりゃそうだ。",needs_native_review
+tape_prompt_sorabag,Go through your bag,自分のバッグを探る,needs_native_review
+tape_plate_security,警備室,警備室,needs_native_review
+tape_prompt_open_door,Open the door,ドアを開ける,needs_native_review
+tape_prompt_monitor,Look at the monitor,モニターを見る,needs_native_review
+tape_thought_monitor,An old monitor with a video input. I could play the tape back on this.,ビデオ入力のある古いモニター。これでテープを再生できそうだ。,needs_native_review
+tape_prompt_playback,Plug the camcorder in and play the tape,カメラをつないでテープを再生する,needs_native_review
+tape_prompt_visitors,Read the visitors' book,面会者名簿を読む,needs_native_review
+tape_lore_visitors_t,Night visitors' book (security office),夜間面会者名簿（警備室）,needs_native_review
+tape_lore_visitors_b,"NIGHT VISITORS — SHIRASAGI HOSPITAL
+
+13 Feb 1999  21:30  HANAMURA (mother) — Room 4 — out 23:50
+14 Feb 1999  21:40  KURODA Makoto — Yoake Mart, night delivery to the ward kitchen — out 21:55
+14 Feb 1999  22:30  HANAMURA (mother) — Room 4 — out: (blank)
+
+(Nine empty pages. Then, in fresh marker:)
+2 Dec  23:02  ABE Kenji — filming
+2 Dec  23:02  ISHIDA Sora — filming  (Kenji signed us both. ""For the ghosts."")
+
+(Under it, in brush, in a hand that is neither of theirs:)
+3 Dec  03:12  ISHIDA Sora — staying","夜間面会者名簿　白鷺病院
+
+1999年2月13日　21:30　花村（母）　4号室　退出 23:50
+1999年2月14日　21:40　黒田誠　夜明けマート　病棟厨房へ夜間配達　退出 21:55
+1999年2月14日　22:30　花村（母）　4号室　退出：（空欄）
+
+（白紙が九ページ。そのあと、新しいマーカーで）
+12月2日　23:02　阿部健二　撮影
+12月2日　23:02　石田空　撮影　（ケンジがふたり分書いた。「幽霊さんへのご挨拶」だそうだ）
+
+（その下に、どちらのものでもない筆の字で）
+12月3日　03:12　石田空　預かり",needs_native_review
+tape_thought_visitors,Kenji signed us both in. ...That last line isn't his writing.,ケンジがふたり分書いたんだ。……でも最後の行は、あいつの字じゃない。,needs_native_review
+tape_prompt_tag,Read the tag,札を読む,needs_native_review
+tape_prompt_tags,Read the tags,札を読む,needs_native_review
+tape_tagtext_sora,預かり　石田空　十二月三日,預かり　石田空　十二月三日,needs_native_review
+tape_tagtext_haru,預かり　水瀬ハ,預かり　水瀬ハ,needs_native_review
+tape_tagtext_kenji,預かり　阿部健二,預かり　阿部健二,needs_native_review
+tape_tagtext_kagami,預かり　鏡一郎,預かり　鏡一郎,needs_native_review
+tape_tagtext_sayo,預かり　花村小夜,預かり　花村小夜,needs_native_review
+tape_tagtext_aoi,預かり　立花葵,預かり　立花葵,needs_native_review
+tape_tagtext_kuroda,預かり　黒田誠,預かり　黒田誠,needs_native_review
+tape_lore_tags_t,Tags on the kept things,預けられた物の札,needs_native_review
+tape_lore_tags_b,"Paper luggage tags tied on with string, all in the same brush hand. Every one begins 預かり: Kept.
+
+Headphones — ABE Kenji — 3 December, 02:40.
+A rounds sheet — KAGAMI Ichirō — 14 February 1999, 03:12.
+A vase — HANAMURA Sayo — 14 February 1999.
+A cat's bowl, ""Komugi"" scratched on the side — TACHIBANA Aoi — November.
+A shop key on a ring — KURODA Makoto — last winter.
+
+Each tag ends the same way: To be kept forty-nine days.
+On the counter lies one more, not tied to anything yet. The brush stopped halfway: MINASE Ha—","紐で結ばれた紙の荷札。すべて同じ筆の字で、どれも「預かり」で始まる。
+
+ヘッドホン　阿部健二　十二月三日　二時四十分
+回診表　鏡一郎　平成十一年二月十四日　三時十二分
+花瓶　花村小夜　平成十一年二月十四日
+猫の器（側面に「こむぎ」と引っかいた字）　立花葵　十一月
+輪っかに通した店の鍵　黒田誠　去年の冬
+
+どの札も最後は同じ：「保管　四十九日」。
+カウンターの上に、まだどこにも結ばれていない札がもう一枚。筆は途中で止まっている：「水瀬ハ――」",needs_native_review
+tape_lore_kept_t,A tag tied to the counter,カウンターに結ばれた札,needs_native_review
+tape_lore_kept_b,"預かり — Kept.
+ISHIDA Sora.
+3 December, 03:12.
+One video camera.
+To be kept forty-nine days.
+
+The string is tied to the edge of the counter, around nothing. Beside it, a space has been cleared, about the size of a camcorder.","預かり
+石田空
+十二月三日　三時十二分
+ビデオカメラ　一台
+保管　四十九日
+
+紐はカウンターの縁に、何もないまま結ばれている。その横に、ちょうどビデオカメラほどの場所が空けてある。",needs_native_review
+tape_thought_kept,That's my name. That's tonight. ...That's three-twelve.,俺の名前だ。今夜の日付。……三時十二分。,needs_native_review
+tape_prompt_climb,Climb through the bottom of the locker,ロッカーの底をくぐる,needs_native_review
+tape_prompt_climb_out,Climb back out,くぐって戻る,needs_native_review
+tape_scrawl_arrow,↓,↓,needs_native_review
+tape_scrawl_behind,うしろ,うしろ,needs_native_review
+tape_scrawl_kept,わすれないで,わすれないで,needs_native_review
+tape_obj_playback,Play your tape back in the security office (by the front entrance),正面入口横の警備室でテープを再生する,needs_native_review
+tape_obj_goback,Go back down for Kenji,ケンジを迎えに下へ戻る,needs_native_review
+tape_thought_rattle,The front doors. Someone's trying them... from outside.,正面のドア。誰かが開けようとしている……外から。,needs_native_review
+tape_line_playback,That last one... that was this room. That was now.,最後のやつ……この部屋だった。今の。,needs_native_review
+tape_line_playback2,The prayer room wall. In the green. Okay. Okay.,祈りの部屋の壁。暗視で。よし。よし。,needs_native_review
+tape_line_kept,Tags. There are names on all of them.,札だ。全部に名前が書いてある。,needs_native_review
+tape_line_goback1,...Whose bag is this?,……これ、誰のバッグだ？,needs_native_review
+tape_line_goback2,Kenji. I left Kenji down there.,ケンジだ。ケンジを下に置いてきた。,needs_native_review
+tape_line_goback3,"I'm coming, Kenji. Don't move.",今行く、ケンジ。動くなよ。,needs_native_review
+tape_thought_arrow,An arrow. Only on the tape. Pointing at the bottom of that locker.,矢印。テープの中にだけある。あのロッカーの下を指してる。,needs_native_review
+tape_speaker_phone_man,Phone (a polite man),電話（丁寧な男の声）,needs_native_review
+tape_kphone_1,Good evening. Security? ...No. You're not the guard. That's all right.,こんばんは。警備室ですか？……いえ、警備の方じゃありませんね。大丈夫ですよ。,needs_native_review
+tape_kphone_2,"You're doing well. Really, you are.",よくやっていますよ。本当に。,needs_native_review
+tape_kphone_3,"Remember the rules. After two o'clock, don't write your own name on anything.",決まりを忘れずに。二時を過ぎたら、何にも自分の名前を書かないこと。,needs_native_review
+tape_kphone_4,Someone has to look after the things people leave behind. Goodnight.,誰かが、忘れられた物を預からないといけませんから。おやすみなさい。,needs_native_review
+tape_speaker_kenji,Kenji,ケンジ,needs_native_review
+tape_speaker_sora,Sora,ソラ,needs_native_review
+tape_pb_play,PLAY ▶,再生 ▶,needs_native_review
+tape_pb_stamp_1,DEC. 2  23:08:41,12月2日　23:08:41,needs_native_review
+tape_pb_stamp_2,DEC. 2  23:21:07,12月2日　23:21:07,needs_native_review
+tape_pb_stamp_3,DEC. 2  23:40:55,12月2日　23:40:55,needs_native_review
+tape_pb_stamp_4,DEC. 3  03:12:00,12月3日　03:12:00,needs_native_review
+tape_pb_stamp_5,DEC. 3  --:--:--,12月3日　--:--:--,needs_native_review
+tape_pb_kenji_1,Sora. It's on the prayer room wall. Only in the green.,ソラ。祈りの部屋の壁だ。暗視でしか見えない。,needs_native_review
+tape_pb_kenji_2,...And don't come back for me. Promise me.,……それと、俺を迎えに来るな。約束しろ。,needs_native_review
+tape_end_1,"Kenji. Kenji, it's me. Come on, we're going.",ケンジ。ケンジ、俺だ。ほら、行くぞ。,needs_native_review
+tape_end_2,...Kenji?,……ケンジ？,needs_native_review
+tape_end_3,"Thank you for coming back for me, Sora.",迎えに来てくれてありがとう、ソラ。,needs_native_review
+tape_end_4,Kept.,お預かりします。,needs_native_review
+tape_lore_counter,Found: %d / %d,見つけたもの：%d／%d,needs_native_review
+dream_cassette_outro_true,"Kanzaki Mio was kept on the night of 16 December. By spring, nobody at Minami High could remember her name.
+Her cassette player turned up at the bus stop with a paper tag tied to it. Years later, it turned up again: on a desk at Yoake Mart.","神崎澪は12月16日の夜、預かられた。春には、南高の誰も彼女の名前を思い出せなくなっていた。
+カセットプレーヤーは紙の札を結ばれて、バス停で見つかった。何年もたってから、もう一度見つかった。夜明けマートの机の上で。",needs_native_review
+cassette_obj_gym,"The emergency exit is open. Through the gym, out the back.",非常口が開いた。体育館を抜けて、裏から出る。,needs_native_review
+cassette_obj_gym_rules,"Hide-and-seek. While she counts, move. When she asks, hide and keep still.",かくれんぼ。数えている間に動く。聞かれたら、隠れてじっとする。,needs_native_review
+cassette_obj_key1,Two padlocks on the back door. Try the PE store for keys.,裏口に南京錠が二つ。体育倉庫で鍵を探す。,needs_native_review
+cassette_obj_key2,"The second key: on the lectern, on the stage. Right behind her.",二本目の鍵：舞台の演台の上。あの子のすぐ後ろ。,needs_native_review
+cassette_obj_back,Both keys. The back door.,鍵が二本。裏口へ。,needs_native_review
+cassette_hint_gym,"She counts to ten: move. ""Mou ii kai?"": hide where she can't see you (lockers: E), torch off, don't move. Then she turns and looks.",十まで数える間に動く。「もういいかい？」と聞かれたら、見えない所に隠れて（ロッカー：E）、明かりを消し、動かない。そのあと、あの子は振り向いて探す。,needs_native_review
+cassette_thought_front_game,Still locked. The game isn't over. ...The emergency exit is open now.,まだ開かない。かくれんぼは終わっていない。……非常口が開いている。,needs_native_review
+cassette_thought_knock_back,Three knocks. ...I knock back. Three times.,三回のノック。……ノックを返す。三回。,needs_native_review
+cassette_thought_toilet_in,Nobody in here. The third stall is open.,誰もいない。三番目の個室だけ、開いている。,needs_native_review
+cassette_thought_kept,My name. Today's date. My cassette player. ...Who wrote this?,わたしの名前。今日の日付。わたしのカセットプレーヤー。……誰が書いたの？,needs_native_review
+cassette_thought_kept_end,"A paper tag, tied to my cassette player. My name, in handwriting I don't know.",カセットプレーヤーに紙の札が結ばれている。知らない筆跡で、わたしの名前。,needs_native_review
+cassette_thought_cat,"A black cat by a bowl with ""Komugi"" written on it. Somebody still feeds it.",黒い猫。「こむぎ」と書かれたお皿のそば。まだ誰かがえさをあげている。,needs_native_review
+cassette_thought_bus,"The bus timetable. ""Minami High-mae. Kagehara Station - Mt. Kagehara Trailhead."" Last bus 22:41. Someone has circled the 22:41.",バスの時刻表。「南高前　影原駅―影原山登山口」。最終22:41。誰かが22:41に丸をつけている。,needs_native_review
+cassette_thought_flyer,"A flyer: ""Yoake Mart, Kagehara Station-mae. Night staff wanted. Ask for Mr. Kuroda."" Yui wrote on it: ""us? after exams!!""",チラシ：「夜明けマート影原駅前店　深夜スタッフ募集　店長・黒田まで」。結の字で「わたしたち？　テストのあと！！」,needs_native_review
+cassette_thought_key1,The PE store keys. One of them is for the back door. ...Something glints on the stage lectern.,体育倉庫の鍵束。一本は裏口の鍵だ。……舞台の演台で何か光った。,needs_native_review
+cassette_thought_key2,"A small key, taped to the lectern. ""Back door (2)"".",演台にテープで留めた小さな鍵。「裏口（２）」。,needs_native_review
+cassette_thought_padlocks,A chain and two padlocks. I need two keys.,鎖と南京錠が二つ。鍵が二本いる。,needs_native_review
+cassette_thought_padlock_one,One padlock opens. The other needs the second key.,南京錠が一つ開いた。もう一つは二本目の鍵だ。,needs_native_review
+cassette_thought_after_call,Yoake Mart... like the flyer in the staff room. How did he get this number?,夜明けマート……職員室のチラシの。どうしてこの番号に？,needs_native_review
+cassette_thought_gym_warn,"She'll find me. Somewhere she can't see me: a locker, behind something. Torch off. Don't move.",見つかる。見えない所に：ロッカーか、何かの陰に。明かりを消して。動かない。,needs_native_review
+cassette_prompt_hide,Hide,隠れる,needs_native_review
+cassette_prompt_tag,Read the tag,札を読む,needs_native_review
+cassette_prompt_lostbox,Look in the lost-and-found box,落とし物の箱を見る,needs_native_review
+cassette_prompt_back_door,The back door,裏口,needs_native_review
+cassette_prompt_key2,Take the small key,小さな鍵を取る,needs_native_review
+cassette_speaker_girl,A girl,女の子,needs_native_review
+cassette_speaker_man,A man (phone),男の声（電話）,needs_native_review
+cassette_line_now_it,...Then it's my turn. Now I'm It. I'll be in the gym.,……じゃあ、今度はわたしの番。わたしが鬼。体育館で待ってる。,needs_native_review
+cassette_line_gym_1,Now I'm It.,今度は、わたしが鬼ね。,needs_native_review
+cassette_line_gym_2,I'll count to ten. Everybody hide.,十数えるから。みんな隠れて。,needs_native_review
+cassette_line_found_you,"""Mii-tsuketa."" (Found you.)",みーつけた。,needs_native_review
+cassette_line_kuroda_1,"...Hello? Yoake Mart, Kagehara Station-mae. Night shift, this is—",……もしもし。夜明けマート影原駅前店、夜勤の——,needs_native_review
+cassette_line_kuroda_2,...Ah. I'm sorry. I must have the wrong number.,……ああ。失礼しました。番号を間違えたようです。,needs_native_review
+cassette_line_kuroda_3,(A pause. The voice softens.) You're doing well.,（間。声がやわらぐ）よくやっていますよ。,needs_native_review
+cassette_line_kuroda_4,"Remember the rules. If someone hands you a lost thing after two, don't write your own name on the tag.",規則を忘れないで。二時を過ぎて落とし物を渡されたら、札に自分の名前を書かないこと。,needs_native_review
+cassette_gym_turns,She turns to the wall and covers her eyes...,壁のほうを向いて、目をふさいだ……,needs_native_review
+cassette_num_1,"""Ichi..."" (one)",「いーち……」,needs_native_review
+cassette_num_2,"""Ni..."" (two)",「にーい……」,needs_native_review
+cassette_num_3,"""San..."" (three)",「さーん……」,needs_native_review
+cassette_num_4,"""Shi..."" (four)",「しーい……」,needs_native_review
+cassette_num_5,"""Go..."" (five)",「ごーお……」,needs_native_review
+cassette_num_6,"""Roku..."" (six)",「ろーく……」,needs_native_review
+cassette_num_7,"""Nana..."" (seven)",「なーな……」,needs_native_review
+cassette_num_8,"""Hachi..."" (eight)",「はーち……」,needs_native_review
+cassette_num_9,"""Kyuu..."" (nine)",「きゅーう……」,needs_native_review
+cassette_num_10,"""Juu!"" (ten)",「じゅう！」,needs_native_review
+cassette_gym_ask,"""Mou ii kai?"" (Ready or not?)",「もういいかい？」,needs_native_review
+cassette_gym_not_yet,"""...Mada?"" (Not yet?)",「……まだ？」,needs_native_review
+cassette_gym_found,"""Mii-tsuketa."" (Found you.)",「みーつけた」,needs_native_review
+cassette_gym_search,She's looking.,探している。,needs_native_review
+cassette_gym_hint_move,She's counting. Move.,数えている。今のうちに動く。,needs_native_review
+cassette_gym_hint_still,Hide. Torch off. Don't move.,隠れて。明かりを消して。動かない。,needs_native_review
+cassette_gym_hint_search,Stay out of her sight. Don't run.,見つからないように。走らない。,needs_native_review
+cassette_gym_heard,She heard you.,聞こえた。,needs_native_review
+cassette_gym_seen,She saw you.,見られた。,needs_native_review
+cassette_gym_light,She saw the light.,光を見られた。,needs_native_review
+cassette_chalk_ceremony,"Closing ceremony, 20 Dec
+Choir: ""Furusato""","終業式　12月20日
+合唱「ふるさと」",needs_native_review
+cassette_paper_kept,"預かり
+神崎 澪
+12月16日
+カセットプレーヤー（テープ入り）","預かり
+神崎 澪
+12月16日
+カセットプレーヤー（テープ入り）",needs_native_review
+cassette_paper_kept_short,預かり　神崎 澪,預かり　神崎 澪,needs_native_review
+cassette_paper_tag_blank,預かり,預かり,needs_native_review
+cassette_paper_bus,Minami High-mae. Kagehara Bus: Kagehara Station - Mt. Kagehara Trailhead. Last bus 22:41,南高前　影原バス　影原駅―影原山登山口　最終 22:41,needs_native_review
+cassette_paper_flyer,"Yoake Mart, Kagehara Station-mae. Night staff wanted. Ask for Mr. Kuroda.",夜明けマート影原駅前店　深夜スタッフ募集　店長・黒田まで,needs_native_review
+cassette_paper_bowl,Komugi,こむぎ,needs_native_review
+cassette_lore_kept_t,A paper tag on a string (the third stall),糸で吊るされた紙の札（三番目の個室）,needs_native_review
+cassette_lore_kept_b,"預かり (KEPT)
+
+Kanzaki Mio (神崎 澪)
+16 December, after 2:00 a.m.
+Cassette player, tape still inside.
+
+The handwriting is very neat, like a shop clerk's. The string is tied in a careful bow.
+
+On the back, smaller: ""To be held until collected.""
+
+Under that, in pencil, in a different hand, pressed so hard it tore the paper: ""Don't write your own name on it.""","預かり
+
+神崎 澪
+12月16日　午前二時以降
+カセットプレーヤー（テープ入り）
+
+とてもきれいな字。店員が書くような字だ。糸は丁寧に蝶結びにしてある。
+
+裏に小さく：「お引き取りまでお預かりします」
+
+その下に、別の人の鉛筆の字で、紙が破れるほど強く：「自分の名前を書いちゃだめ」",needs_native_review
+radio_speaker_door,A voice at the door,扉の向こうの声,needs_native_review
+radio_line_turned,That one's facing me now.,あれだけ、こっちを向いている。,needs_native_review

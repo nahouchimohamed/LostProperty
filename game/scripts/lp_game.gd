@@ -4,6 +4,8 @@ extends RefCounted
 ## it is in the run flag "run_night" (survives scene changes), sets that night's flags in a level
 ## ("night_N", and "night_ge_K" for every K up to N) and moves on between nights with a day card.
 
+const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
+
 const TITLE := "res://game/levels/title/title.tscn"
 const APARTMENT := "res://game/levels/apartment/apartment.tscn"
 const NIGHT_WALK := "res://game/levels/night_walk/night_walk.tscn"
@@ -53,6 +55,7 @@ static func finish_night(tree: SceneTree) -> void:
 	var n := night() + 1
 	Story.set_flag(&"run_night", n)
 	SaveSystem.set_progress("nights_unlocked", maxi(nights_unlocked(), n))
+	LPDreamLinks.clear_last()
 	var d := LPDreams.taken()
 	if d != null and d.scene != "" and not LPDreams.seen(d):
 		var sleep := LPDayCard.new()
@@ -69,7 +72,9 @@ static func finish_dream(tree: SceneTree) -> void:
 	var d := LPDreams.taken()
 	if d != null:
 		LPDreams.mark_seen(d)
+		LPDreamLinks.dream_finished(d)
 	LPDreams.clear_taken()
+	var name_line := LPDreamLinks.day_line(d)
 	if Story.has(&"run_dream_replay"):
 		Story.new_game()
 		tree.change_scene_to_file(TITLE)
@@ -81,10 +86,12 @@ static func finish_dream(tree: SceneTree) -> void:
 		var card := LPDayCard.new()
 		card.next_scene = APARTMENT
 		card.text = TranslationServer.translate(&"dream_home_wake")
-		card.seconds = 3.5
+		if name_line != "":
+			card.text += "\n\n" + name_line
+		card.seconds = 3.5 if name_line == "" else 5.0
 		tree.root.add_child(card)
 		return
-	_day_card(tree, night())
+	_day_card(tree, night(), name_line)
 
 
 ## Replay a dream from the title's Dreams list; it goes back to the title at the end.
@@ -107,8 +114,12 @@ static func home_dream(tree: SceneTree, d: LPDream) -> void:
 	tree.root.add_child(sleep)
 
 
-static func _day_card(tree: SceneTree, n: int) -> void:
+## `extra` = one more line under the day (the name of the dream's owner, when Haru found it).
+static func _day_card(tree: SceneTree, n: int, extra: String = "") -> void:
 	var card := LPDayCard.new()
 	card.next_scene = APARTMENT
 	card.text = "%d日目\n%s" % [FIRST_DAY + n - 1, TranslationServer.translate(StringName("day_card_%d" % n))]
+	if extra != "":
+		card.text += "\n\n" + extra
+		card.seconds = 5.0
 	tree.root.add_child(card)

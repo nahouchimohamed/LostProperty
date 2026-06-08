@@ -11,6 +11,9 @@ extends SceneTree
 ##  - turns the end window into a sliding balcony door (wall cut + model sashes made taller)
 ## Everything else (balcony shell, collision, props, chores, story) is added as nodes.
 
+## The five dreams (same ids as game/scripts/lp_dream_links.gd IDS; that script needs autoloads, so not loaded here).
+const LK_IDS: Array[String] = ["tape", "radio", "watch", "cassette", "binoculars"]
+
 const OUT := "res://game/levels/apartment/apartment.tscn"
 const DIR := "res://game/levels/apartment/"
 const DATA := "res://game/data/part1/"
@@ -1721,6 +1724,32 @@ func _night_props() -> void:
 	use_body(page, "Read", Vector3.ZERO, Vector3(0.17, 0.22, 0.05))
 	interact(page.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"diary_page_tr", "thought_key": &"thought_diary_page",
 		"set_flags": PackedStringArray(["page_read", "run_saw_diary"]), "hide_when_unavailable": false})
+	# ...and a second page with it: the people she is trying not to forget (the dream owners)
+	var page2 := note(n4, "DiaryPage2", Vector3.ZERO, 0.0, Vector2(0.15, 0.2), &"link_diary2_text", 14, 0.0)
+	page2.rotation_degrees = Vector3(-90, 14, 0)
+	page2.position = Vector3(-7.28, 0.013, -6.98)
+	use_body(page2, "Read", Vector3.ZERO, Vector3(0.17, 0.22, 0.05))
+	interact(page2.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"link_diary2_tr", "thought_key": &"link_thought_diary2",
+		"thought_seconds": 4.5, "set_flags": PackedStringArray(["run_saw_diary2"]), "hide_when_unavailable": false})
+	lk_dream_traces(g)
+
+
+## The morning after a dream, something of it is on Haru's desk: a slip of paper from the owner's last
+## night (LPDreamLinks "run_lastdream_<id>"). Gone the night after; not after the night-5 dream at her desk.
+func lk_dream_traces(g: Node3D) -> void:
+	var t := node3d(g, "DreamTraces")
+	var spot := Vector3(-8.95, 0.757, -0.5)  # by the keyboard, clear of the keys, the name tag and the noodles
+	for id: String in LK_IDS:
+		var gg := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd", {"show_if_all": PackedStringArray(["run_lastdream_%s" % id]),
+			"hide_if_any": PackedStringArray(["run_home_dream_done", "night_1"])}) as Node3D
+		add(t, gg, "Trace_" + id)
+		var slip := note(gg, "Slip", Vector3.ZERO, 0.0, Vector2(0.11, 0.075), StringName("link_trace_%s" % id), 14, 0.0)
+		slip.rotation_degrees = Vector3(-90, 18, 0)
+		slip.position = spot
+		use_body(slip, "Read", Vector3.ZERO, Vector3(0.14, 0.1, 0.05))
+		interact(slip.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": StringName("link_trace_%s_tr" % id),
+			"thought_key": StringName("link_thought_trace_%s" % id), "thought_seconds": 4.0,
+			"set_flags": PackedStringArray(["run_saw_trace_%s" % id]), "hide_when_unavailable": false})
 
 
 func _night_beats() -> Array:
@@ -1736,6 +1765,9 @@ func _night_beats() -> Array:
 		_beat("n4_kuroda_msg", {"require_flags": PackedStringArray(["night_4", "page_read"]), "delay_seconds": 9.0,
 			"lines": [_line(2, "phone_kuroda_n4", "speaker_kuroda", true, 0.0, vib, 5.0), _line(0, "thought_n4_msg", "", false, 1.0, null, 3.5)]}),
 		# night 5: the flat is quieter; the cat will not stop watching her
+		# the morning after a dream: something of it is on her desk (LPDreamLinks)
+		_beat("link_trace_seen", {"require_flags": PackedStringArray(["run_lastdream", "light_on_once"]), "forbid_flags": PackedStringArray(["night_1", "run_home_dream_done"]),
+			"delay_seconds": 5.0, "lines": [_line(0, "link_thought_trace_seen", "", false, 0.0, null, 3.5)]}),
 		_beat("n5_home", {"require_flags": PackedStringArray(["night_5", "light_on_once"]), "delay_seconds": 2.0,
 			"lines": [_line(0, "thought_n5_home", "", false, 0.0, null, 4.0), _line(0, "thought_n5_home2", "", false, 1.0, null, 4.0)]}),
 	]

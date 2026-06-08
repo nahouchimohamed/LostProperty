@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_kbpfi"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_ou4wa"]
+
+[sub_resource type="Resource" id="Resource_b70np"]
+script = ExtResource("1_kbpfi")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"link_call_watch"
+show_japanese = true
+duration = 6.5
+delay_before = 0.6
+
+[resource]
+script = ExtResource("2_ou4wa")
+id = &"link_call_n5_watch"
+require_flags = PackedStringArray("night_5", "run_lastdream_watch")
+forbid_flags = PackedStringArray()
+trigger_event = &"phone_answered:n5"
+delay_seconds = 0.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_b70np")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

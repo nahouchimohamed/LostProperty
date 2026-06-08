@@ -3120,11 +3120,33 @@ func _night_store(people: Dictionary) -> void:
 	ring.position = Vector3(ST_X0 - 0.6, 1.4, ld)
 	add(n, ring, "DoorRing")
 
+	lk_newspaper(r)
 	_lost_room(n, ld)
 	night_cfg.merge({"pale": pale, "pale_spot": markers.get_node("PaleSpot"), "umbrella": g1, "shoe": g2, "feeds": [f0, f1, f2],
 		"figure": fig, "figure_spots": [markers.get_node("FigAisle"), markers.get_node("FigDoor"), markers.get_node("FigFace")],
 		"nametag": g3, "door_ring": ring})
 	_night_extras()
+
+
+## Today's Kagehara paper on the office desk: after a dream, a small item about its owner (nobody has
+## reported them missing; their thing was found). One paper per dream, shown on the night after it.
+func lk_newspaper(r: Node3D) -> void:
+	var desk := r.get_node("Desk") as Node3D
+	var top := aabb_of(desk).end.y
+	var papers := node3d(r, "Newspaper")
+	for id: String in LK_IDS:
+		var g := gate(papers, "Paper_" + id, ["run_lastdream_%s" % id])
+		var p := note(g, "Paper", Vector3.ZERO, 0.0, Vector2(0.26, 0.34), StringName("link_paper_%s" % id), 22, 0.0)
+		p.rotation_degrees = Vector3(-90, -8, 0)
+		p.position = Vector3(11.36, top + 0.002, SR_Z0 + 0.36)
+		# printed, not handwritten: a newspaper's type in black ink
+		var w := p.get_node("Writing") as Label3D
+		w.font = load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf")
+		w.modulate = Color(0.08, 0.08, 0.09)
+		use_body(p, "Read", Vector3.ZERO, Vector3(0.28, 0.36, 0.05))
+		interact(p.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": StringName("link_paper_%s_tr" % id),
+			"thought_key": &"link_thought_paper", "thought_seconds": 4.0, "set_flags": PackedStringArray(["run_read_paper_%s" % id]),
+			"hide_when_unavailable": false})
 
 
 ## Night 5: behind the open Lost Property door a narrow concrete stair goes down, a long way down, into
@@ -3421,6 +3443,10 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 		bn += 1
 	print("maze batteries: ", bn)
 	night_cfg["batteries"] = bat_root
+	# the belongings of the people Haru dreamt about, each with a blank tag (LPDreamLinks), and the list of
+	# all five names at the foot of the stairs for a run that found every kept tag
+	lk_kept_things(mz, open, ends, dist, used)
+	lk_kept_list(mz, open, entry)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4049
 	var items := {"cat": [PP + "pet_bowl/pet_bowl.glb", 0.16, 1], "aoi": [PP + "closed_umbrella/closed_umbrella.glb", 0.7, 1],
@@ -3538,7 +3564,8 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 		var yaw := rad_to_deg(atan2(dv.x, dv.z))
 		var sh_at := mz_centre(cc) + dv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.24)
 		var axis := 0 if absf(dv.z) > 0.5 else 2
-		var sh := fit(mz, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf%d" % si, sh_at, 1.05, yaw + 90.0, axis)
+		# (the model's width is its own x: unturned, it stands across the dead end, 1.05 m wide, 2 m tall, 0.48 m deep)
+		var sh := fit(mz, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf%d" % si, sh_at, 1.05, yaw, axis)
 		walk_collision(mz, "ShelfBody%d" % si, sh, 0.05, 2.2)
 		si += 1
 		var sb := aabb_of(sh)
@@ -3602,6 +3629,112 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	night_cfg["stalker"] = st
 
 
+## Night 5: what the dream owners left (the camcorder, the radio...) stands on a steel shelf at a dead end
+## of its own, under a bulb, with a blank paper tag. Only those Haru dreamt about this run are there
+## ("run_dreamt_<id>"); writing the owner's name frees them (night_events.gd _write_kept_tag). They are
+## extras: the room still asks for its three names.
+func lk_kept_things(mz: Node3D, open: PackedByteArray, ends: Array[Vector2i], dist: Dictionary, used: Dictionary) -> void:
+	var root := node3d(mz, "Kept")
+	var cells: Array[Vector2i] = []
+	var far_from_used := func(cc: Vector2i, gap: int) -> bool:
+		for p: Vector2i in used:
+			if absi(p.x - cc.x) + absi(p.y - cc.y) < gap:
+				return false
+		return true
+	# dead ends first (a shelf against the end wall), then, if there are not enough, plain corridors
+	for cc: Vector2i in ends:
+		if cells.size() == LK_IDS.size():
+			break
+		if used.has(cc) or int(dist[cc]) < 4 or not far_from_used.call(cc, 2):
+			continue
+		used[cc] = true
+		cells.append(cc)
+	var rest: Array = dist.keys()
+	rest.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return int(dist[a]) > int(dist[b]))
+	for cc: Vector2i in rest:
+		if cells.size() == LK_IDS.size():
+			break
+		if used.has(cc) or int(dist[cc]) < 4 or not far_from_used.call(cc, 2):
+			continue
+		used[cc] = true
+		cells.append(cc)
+	print("kept things: ", cells.size())
+	for i in cells.size():
+		var id: String = LK_IDS[i]
+		var d := load("res://game/data/dreams/dream_%s.tres" % id) as LPDream
+		var cc := cells[i]
+		var back_d := -1
+		var exits := 0
+		for k in 4:
+			if mz_open(open, cc, k):
+				exits += 1
+		for k in 4:
+			if exits == 1 and mz_open(open, cc, k):
+				back_d = (k + 2) % 4  # a dead end: against the wall facing the way in
+		if back_d < 0:
+			for k in 4:
+				if not mz_open(open, cc, k):
+					back_d = k
+					break
+		var dv := Vector3(MZ_DIRS[back_d].x, 0, -MZ_DIRS[back_d].y)
+		var yaw := rad_to_deg(atan2(dv.x, dv.z))
+		var face_yaw := rad_to_deg(atan2(-dv.x, -dv.z))  # what faces back along the corridor
+		var cen := mz_centre(cc)
+		var sh := fit(root, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf_" + id,
+			cen + dv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.24), 1.05, yaw, 0 if absf(dv.z) > 0.5 else 2)
+		walk_collision(root, "ShelfBody_" + id, sh, 0.05, 2.2)
+		var sb := aabb_of(sh)
+		var lv: Array = _shelf_levels(sh)
+		var across := Vector3(-dv.z, 0, dv.x)
+		# ordinary forgotten things below; theirs on the board at chest height
+		fit(root, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box_" + id, Vector3(sb.get_center().x, lv[0], sb.get_center().z) + across * 0.2, 0.26, yaw + 12.0, 1)
+		var g := gate(root, "Thing_" + id, ["run_dreamt_%s" % id])
+		var at := Vector3(sb.get_center().x, lv[2], sb.get_center().z) + across * 0.08
+		# a little bigger than on the shop's desk, so the small ones (the watch) read from the corridor
+		fit(g, d.model.resource_path, "Model", at, maxf(d.model_size * 1.15, 0.1), face_yaw + d.model_yaw_deg, -1)
+		var tag_at := Vector3(sb.get_center().x, lv[2] + 0.003, sb.get_center().z) - across * 0.24 - dv * 0.06
+		var blank := gate(g, "Blank", [], ["freed_%s" % id])
+		var t1 := note(blank, "Tag", tag_at, face_yaw, Vector2(0.08, 0.12), &"room_tag_blank", 14, 0.0)
+		t1.rotation_degrees.x = -90.0
+		var done := gate(g, "Written", ["freed_%s" % id])
+		var t2 := note(done, "Tag", tag_at, face_yaw, Vector2(0.08, 0.12), StringName("link_kept_written_%s" % id), 14, 0.0)
+		t2.rotation_degrees.x = -90.0
+		var bulb := omni2(g, "Bulb", cen + Vector3(0, MZ_H - 0.35, 0), Color(1.0, 0.8, 0.55), 0.5, 3.2)
+		bulb.add_to_group(&"maze_light", true)
+		fit(root, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "Socket_" + id, cen + Vector3(0, MZ_H - 0.02 - 0.12, 0), 0.12, 0.0, 1)
+		var u := use_body(it_root, "KeptUse_" + id, at + Vector3(0, 0.08, 0) - dv * 0.1, Vector3(0.7, 0.4, 0.5))
+		interact(u, "Write", {"prompt_key": &"link_prompt_kept", "require_flags": PackedStringArray(["night_5", "room_entered", "run_dreamt_%s" % id]),
+			"forbid_flags": PackedStringArray(["freed_%s" % id, "ending"]), "emit_event": StringName("kept_tag:%s" % id)})
+		_marker(markers, "KeptStand_" + id, Vector3(cen.x, MZ_O.y, cen.z) - dv * 0.35, face_yaw)
+
+
+## For a run that found all five kept tags: at the foot of the stairs, a tag with every one of their names
+## (and a blank line under them). Reading it sets "kept_list_read": the first time the thing catches her,
+## it stops and lets her go (night_events.gd _spared).
+func lk_kept_list(mz: Node3D, open: PackedByteArray, entry: Vector2i) -> void:
+	var wd := -1
+	for d: int in [1, 3, 2]:
+		if not mz_open(open, entry, d):
+			wd = d
+			break
+	if wd < 0:
+		push_warning("no wall at the foot of the stairs for the list of names")
+		return
+	var show: Array = ["night_5"]
+	for i: String in LK_IDS:
+		show.append("run_kept_" + i)
+	var g := gate(mz, "KeptList", show)
+	var wv := Vector3(MZ_DIRS[wd].x, 0, -MZ_DIRS[wd].y)
+	var at := mz_centre(entry) + wv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.004) + Vector3(0, 1.45, 0)
+	if wd != 2:
+		at.z -= 0.35  # a little past the last step
+	var paper := note(g, "Tag", at, rad_to_deg(atan2(-wv.x, -wv.z)), Vector2(0.11, 0.24), &"link_kept_list_text", 16, 2.0)
+	use_body(paper, "Read", Vector3.ZERO, Vector3(0.16, 0.28, 0.06))
+	interact(paper.get_node("Read"), "Use", {"prompt_key": &"prompt_read", "translation_key": &"link_kept_list_tr", "thought_key": &"link_thought_kept_list",
+		"thought_seconds": 4.5, "set_flags": PackedStringArray(["kept_list_read"]), "hide_when_unavailable": false})
+	_marker(markers, "KeptListLook", at - wv * 1.0 - Vector3(0, at.y - MZ_O.y, 0), rad_to_deg(atan2(-wv.x, -wv.z)))
+
+
 ## The heights of a steel shelf's boards, lowest first (the top board is left bare).
 func _shelf_levels(sh: Node3D) -> Array:
 	var bb := aabb_of(sh)
@@ -3639,7 +3772,7 @@ func _night_systems(player: Node, hud: Node, menus: Node) -> void:
 		"shriek": load("res://game/assets/itch/threshold/STING/STING_08.wav"), "scare_impact": load(CREEPY + "scary impact.wav"),
 		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "rattle_sound": load(CREEPY + "knock door.wav"),
 		"pale_breath": load(CREEPY + "sleeping breathe.wav"), "power_down": load(CREEPY + "EVENT SOUNDS 4.wav"), "bulb_buzz": load(CREEPY + "EVENT SOUNDS 3.wav"),
-		"pen_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")}
+		"pen_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg"), "free_sound": sfx(KN + "interface_sounds/Audio/bong_001.ogg")}
 	for k: String in cfg:
 		setp(ev, k, cfg[k])
 	# lights the blackout puts out
@@ -3752,7 +3885,18 @@ func _night_beats() -> Array:
 		beat2("n5_secret", {"require_flags": PackedStringArray(["room_entered", "secret_path"]), "delay_seconds": 8.0,
 			"lines": [_line(0, "thought_secret_1", "", false, 0.0, null, 4.0), _line(0, "thought_secret_2", "", false, 0.6, null, 4.0)]}),
 		beat2("n5_leave", {"require_flags": PackedStringArray(["secret_path", "beat:n5_secret"]), "trigger_event": &"zone_enter:shop_exit", "emit_events": PackedStringArray(["nobody_end"])}),
-	]
+	] + lk_dream_calls()
+
+
+## The night after a dream, Mr. Kuroda's call ends with one more line: he knows what she took home.
+func lk_dream_calls() -> Array:
+	var out: Array = []
+	for n in range(2, 6):
+		for id: String in LK_IDS:
+			out.append(beat2("link_call_n%d_%s" % [n, id], {"require_flags": PackedStringArray(["night_%d" % n, "run_lastdream_%s" % id]),
+				"trigger_event": StringName("phone_answered:n%d" % n), "delay_seconds": 0.5,
+				"lines": [_line(2, "link_call_" + id, "speaker_kuroda", true, 0.6, null, 6.5)]}))
+	return out
 
 
 ## A late lost item handed in: take it and write the tag, or hand it back.

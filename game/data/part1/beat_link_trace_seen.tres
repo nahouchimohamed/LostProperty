@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="1_evvbs"]
+
+[resource]
+script = ExtResource("1_evvbs")
+id = &"link_trace_seen"
+require_flags = PackedStringArray("run_lastdream", "light_on_once")
+forbid_flags = PackedStringArray("night_1", "run_home_dream_done")
+delay_seconds = 5.0
+gap_after = PackedStringArray()
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()

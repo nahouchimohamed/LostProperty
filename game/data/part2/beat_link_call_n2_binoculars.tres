@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="JHStoryBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_bqhmx"]
+[ext_resource type="Script" path="res://addons/jhorror_core/story/story_beat.gd" id="2_5s6cg"]
+
+[sub_resource type="Resource" id="Resource_mdy8f"]
+script = ExtResource("1_bqhmx")
+style = 2
+speaker_key = &"speaker_kuroda"
+text_key = &"link_call_binoculars"
+show_japanese = true
+duration = 6.5
+delay_before = 0.6
+
+[resource]
+script = ExtResource("2_5s6cg")
+id = &"link_call_n2_binoculars"
+require_flags = PackedStringArray("night_2", "run_lastdream_binoculars")
+forbid_flags = PackedStringArray()
+trigger_event = &"phone_answered:n2"
+delay_seconds = 0.5
+gap_after = PackedStringArray()
+lines = Array[Resource]([SubResource("Resource_mdy8f")])
+set_flags = PackedStringArray()
+emit_events = PackedStringArray()
