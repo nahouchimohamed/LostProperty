@@ -1,16 +1,20 @@
 class_name LPDreamCassette
 extends LPDreamLevel
-## Dream "The Cassette": 16 December, Minami High after dark. Mio Kanzaki goes back in for the four tapes
-## her friend Aoi hid before she vanished in a game of hide-and-seek. The school is dark; Mio's torch runs
-## on batteries. The one who is It moves only while no light is on her: the torch beam (in its cone, in
-## range, nothing in between) or a room whose lights are switched on. Hold the beam on her long enough
-## and she goes back into the dark (for a while). The last tape goes out over the school PA from the
-## broadcast room; then the front doors open.
-## Also here: the small scares (each happens once) and the torch's battery bar.
+## Dream "The Cassette": 16 December, Minami High after dark, the 49th day after Yui Fujimura vanished in a
+## game of hide-and-seek. Mio Kanzaki goes back in for the four tapes Yui hid. The school is dark; Mio's
+## torch runs on batteries.
+## Acts 1-2: the one who is It (Inoue Sachiko, 1987) moves only while no light is on her: the torch beam (in
+## its cone, in range, nothing in between) or a room whose lights are switched on. Hold the beam on her long
+## enough and she goes back into the dark (for a while). The last tape goes out over the school PA.
+## Act 3: the front doors stay shut; Sachiko waits in the gym and plays
+## hide-and-seek properly: she counts to ten on the stage (move), asks "mou ii kai?" (hide, light off, keep
+## still), then turns and searches. Two keys open the gym's back door. Normal ending: out. True ending (the
+## kept tag in the girls' toilet and most of the lore): she is found, and the Custodian keeps her.
+## Also here: the small scares (each happens once), the secret toilet, the Easter eggs, the battery bar.
 
 @export var lore_path: NodePath
 @export var it_path: NodePath
-@export var aoi_path: NodePath
+@export var yui_path: NodePath
 @export var points_root: NodePath
 @export var rooms_root: NodePath
 @export var chalk_path: NodePath
@@ -41,6 +45,30 @@ extends LPDreamLevel
 @export var door_sound: AudioStream
 @export var door_close_sound: AudioStream
 @export var it_step: AudioStream
+@export_group("Round 2")
+@export var ui_font: Font
+@export var exit_door: NodePath
+@export var toilet_door: NodePath
+@export var stall_door: NodePath
+@export var toilet_light: NodePath
+@export var gym_door: NodePath
+@export var back_door: NodePath
+@export var store_phone: NodePath
+@export var cat_path: NodePath
+@export var custodian_path: NodePath
+@export var end_player: NodePath
+@export var gym_points: NodePath
+@export var gym_hides: Array[NodePath] = []
+@export var count_voice: Array[AudioStream] = []
+@export var kuroda_voice: Array[AudioStream] = []
+@export var meow_sounds: Array[AudioStream] = []
+@export var bounce_sound: AudioStream
+@export var chain_sound: AudioStream
+@export var giggle: AudioStream
+@export var roof_steps: AudioStream
+@export var low_sting: AudioStream
+@export var bell_sound: AudioStream
+@export var hit_big: Array[AudioStream] = []
 
 @export_group("Tuning")
 ## Seconds of light in a full set of batteries; how much of a full set one pack gives.
@@ -56,6 +84,14 @@ extends LPDreamLevel
 ## How long a switched-on room stays lit, and how long before the switch works again.
 @export var room_light_seconds: float = 45.0
 @export var room_cooldown: float = 10.0
+## The gym game: seconds between her numbers, how long she listens after "mou ii kai?", her pace searching
+## and running, how far she sees, and how much lore (with the kept tag) the true ending needs.
+@export var count_step: float = 1.2
+@export var ask_seconds: float = 3.5
+@export var gym_speed: float = 1.8
+@export var gym_chase_speed: float = 3.8
+@export var see_distance: float = 11.0
+@export var true_lore: int = 9
 
 const TAPE_ROOM_DOOR := {1: "B1", 2: "M1", 3: "L1", 4: "N1"}
 
@@ -64,8 +100,8 @@ var it: Node3D
 var it_anim: AnimationPlayer
 var it_animator: Node
 var it_breath: AudioStreamPlayer3D
-var aoi: Node3D
-var aoi_anim: AnimationPlayer
+var yui: Node3D
+var yui_anim: AnimationPlayer
 var torch: SpotLight3D
 
 var battery: float = 1.0
@@ -95,8 +131,8 @@ var rooms: Dictionary = {}  # id -> {"box": AABB, "lights": Array[OmniLight3D], 
 var power_cut: bool = false
 
 var _once: Dictionary = {}
-var _aoi_left: float = 0.0
-var _aoi_seen: float = 0.0
+var _yui_left: float = 0.0
+var _yui_seen: float = 0.0
 var _chalk_state: int = 0
 var _chalk_t: float = 0.0
 var _chair_state: int = 0
@@ -119,13 +155,13 @@ func _ready() -> void:
 	var aps := it.find_children("*", "AnimationPlayer", true, false)
 	it_anim = aps[0] as AnimationPlayer if not aps.is_empty() else null
 	it.visible = false
-	aoi = get_node(aoi_path) as Node3D
-	var aaps := aoi.find_children("*", "AnimationPlayer", true, false)
-	aoi_anim = aaps[0] as AnimationPlayer if not aaps.is_empty() else null
-	if aoi_anim != null and aoi_anim.has_animation(&"idlez_001"):
-		aoi_anim.get_animation(&"idlez_001").loop_mode = Animation.LOOP_LINEAR
-		aoi_anim.play(&"idlez_001")
-	aoi.visible = false
+	yui = get_node(yui_path) as Node3D
+	var aaps := yui.find_children("*", "AnimationPlayer", true, false)
+	yui_anim = aaps[0] as AnimationPlayer if not aaps.is_empty() else null
+	if yui_anim != null and yui_anim.has_animation(&"idlez_001"):
+		yui_anim.get_animation(&"idlez_001").loop_mode = Animation.LOOP_LINEAR
+		yui_anim.play(&"idlez_001")
+	yui.visible = false
 	for c: Node in get_node(points_root).get_children():
 		points[String(c.name)] = (c as Node3D).global_position
 		links[String(c.name)] = c.get_meta(&"links", PackedStringArray())
@@ -156,6 +192,7 @@ func _ready() -> void:
 				cry.play())
 		cry.play()
 	EventBus.event.connect(_on_event)
+	_setup_round2()
 
 
 func dream_ready() -> void:
@@ -255,8 +292,9 @@ func _process(delta: float) -> void:
 	if _busy:
 		return
 	_tick_it(delta)
-	_tick_aoi(delta)
+	_tick_yui(delta)
 	_tick_scares(delta)
+	_tick_round2(delta)
 
 
 # ------------------------------------------------------------------------------------------------ rooms
@@ -548,34 +586,34 @@ func _wake_it(door_point: String) -> void:
 	hud.show_thought(&"cassette_thought_wake", 4.5)
 
 
-# ------------------------------------------------------------------------------------------------ Aoi
+# ------------------------------------------------------------------------------------------------ Yui
 
-func _show_aoi(at: Vector3, face_player: bool, seconds: float) -> void:
-	aoi.global_position = at
+func _show_yui(at: Vector3, face_player: bool, seconds: float) -> void:
+	yui.global_position = at
 	if face_player:
 		var to := player.global_position - at
-		aoi.global_rotation.y = atan2(to.x, to.z)
-	aoi.visible = true
-	_aoi_left = seconds
-	_aoi_seen = 0.0
+		yui.global_rotation.y = atan2(to.x, to.z)
+	yui.visible = true
+	_yui_left = seconds
+	_yui_seen = 0.0
 
 
-func _tick_aoi(delta: float) -> void:
-	if not aoi.visible:
+func _tick_yui(delta: float) -> void:
+	if not yui.visible:
 		return
-	_aoi_left -= delta
-	var head := aoi.global_position + Vector3(0, 1.45, 0)
+	_yui_left -= delta
+	var head := yui.global_position + Vector3(0, 1.45, 0)
 	var seen := player.camera.is_position_in_frustum(head) and _clear(player.camera.global_position, head)
 	if seen:
-		_aoi_seen += delta
+		_yui_seen += delta
 	var lit := false
 	if torch_on():
 		var to := head - torch.global_position
 		lit = to.length() < torch.spot_range and (-torch.global_basis.z).dot(to.normalized()) > cos(deg_to_rad(torch.spot_angle)) and seen
-	var near := aoi.global_position.distance_to(player.global_position) < 4.0
-	if _aoi_left <= 0.0 or _aoi_seen > 1.4 or lit or near:
-		aoi.visible = false
-		aoi.global_position.y = -20.0
+	var near := yui.global_position.distance_to(player.global_position) < 4.0
+	if _yui_left <= 0.0 or _yui_seen > 1.4 or lit or near:
+		yui.visible = false
+		yui.global_position.y = -20.0
 		if seen:
 			_play(sting, head, -10.0)
 
@@ -632,15 +670,15 @@ func _tick_scares(delta: float) -> void:
 				chair.global_rotation.y = atan2(to.x, to.z) + PI
 				_play(scrape_sound, chair.global_position, -2.0, 0.7)
 				_chair_state = 2
-	# Aoi peeking round the 2-C doorway (once two tapes are found), seen from the corridor by the stairs
+	# Yui peeking round the 2-C doorway (once two tapes are found), seen from the corridor by the stairs
 	if in_corr and tapes() >= 2 and pp.x > -1.0 and pp.x < 4.0 and _first(&"peek"):
-		_show_aoi(Vector3(-4.75, 0, -3.35), true, 4.0)
-	# Aoi standing at the far west end of the corridor, after the first tape
+		_show_yui(Vector3(-4.75, 0, -3.35), true, 4.0)
+	# Yui standing at the far west end of the corridor, after the first tape
 	if in_corr and tapes() >= 1 and pp.x < -12.0 and pp.x > -20.0 and _first(&"west_end"):
-		_show_aoi(Vector3(-32.3, 0, -1.5), true, 5.0)
-	# Aoi outside the window in the courtyard, after the third tape
+		_show_yui(Vector3(-32.3, 0, -1.5), true, 5.0)
+	# Yui outside the window in the courtyard, after the third tape
 	if in_corr and tapes() >= 3 and pp.x > -24.0 and pp.x < -8.0 and _first(&"window"):
-		_show_aoi(Vector3(pp.x - 4.0, 0, 1.4), true, 4.0)
+		_show_yui(Vector3(pp.x - 4.0, 0, 1.4), true, 4.0)
 	# the phone in the staff room
 	if _ringing > 0.0:
 		_ringing -= delta
@@ -692,6 +730,7 @@ func _toilet_near() -> void:
 	for i in 3:
 		_play(knock_sound, Vector3(-31.5, 1.3, 17.3), -2.0)
 		await get_tree().create_timer(0.55).timeout
+	Story.set_flag(&"cassette_knocked")
 
 
 func _library_door_shuts() -> void:
@@ -769,14 +808,11 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			_play(static_sound, player.global_position + Vector3(0, 1.6, 0), -12.0)
 			_line(&"cassette_line_phone", &"cassette_speaker_phone", 4.5)
 		&"cassette_toilet":
-			hud.show_thought(&"cassette_thought_toilet", 3.5)
+			_toilet_door()
 		&"cassette_pa":
 			_start_pa()
 		&"cassette_front":
-			if Story.has(&"cassette_door_open"):
-				_escape()
-			else:
-				hud.show_thought(&"cassette_thought_front_locked", 4.0)
+			hud.show_thought(&"cassette_thought_front_game" if Story.has(&"cassette_exit_open") else &"cassette_thought_front_locked", 4.0)
 		&"zone_enter:cassette_corr":
 			if Story.has(&"cassette_player") and _first(&"steps_above"):
 				_footsteps_above()
@@ -819,6 +855,9 @@ func _on_lore_closed(id: StringName) -> void:
 	var s := String(id)
 	if s == "mio":
 		hud.show_objective(&"cassette_obj_tapes")
+		return
+	if s == "cassette_kept":
+		_after_kept_tag()
 		return
 	if not s.begins_with("tape"):
 		return
@@ -897,8 +936,23 @@ func _pa_sequence() -> void:
 	if gen != _pa_gen or _ended:
 		return
 	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -6.0, 0.7)
-	_line(&"cassette_line_ready", &"cassette_speaker_pa", 4.0)
+	_line(&"cassette_line_ready", &"cassette_speaker_girl", 4.0)
+	await get_tree().create_timer(4.5).timeout
+	if gen != _pa_gen or _ended:
+		return
+	_line(&"cassette_line_now_it", &"cassette_speaker_girl", 5.0)
+	await get_tree().create_timer(4.0).timeout
+	if gen != _pa_gen or _ended:
+		return
+	# she has gone to the gym: the school goes quiet, and the emergency exit unchains itself
+	it_on = false
+	climax = false
+	it.visible = false
+	it_hidden = true
+	if it_breath != null:
+		it_breath.stop()
 	Story.set_flag(&"cassette_door_open")
+	_open_exit()
 	var shut := get_node_or_null(shutter_writing) as Node3D
 	if shut != null:
 		shut.visible = true
@@ -909,29 +963,20 @@ func _pa_sequence() -> void:
 		(l as Node3D).visible = true
 		l.set_process(true)
 	_play(sting, player.global_position + Vector3(0, 1.6, 0), -4.0)
-	hud.show_objective(&"cassette_obj_out")
-
-
-func _escape() -> void:
-	it_on = false
-	it.visible = false
-	if it_breath != null:
-		it_breath.stop()
-	for p: NodePath in front_doors:
-		var d := get_node_or_null(p) as Node3D
-		if d != null:
-			var tw := create_tween()
-			tw.tween_property(d, "rotation_degrees:y", 70.0 if d.name.ends_with("R") else -70.0, 1.5)
-	_play(door_sound, player.global_position + Vector3(0, 1.4, 1.0), -2.0)
-	end_dream(&"dream_cassette_outro")
+	hud.show_objective(&"cassette_obj_gym")
 
 
 func on_retry() -> void:
 	add_battery(maxf(0.0, 0.5 - battery))
-	aoi.visible = false
-	aoi.global_position.y = -20.0
+	_retry_round2()
+	if gym_on:
+		return
+	yui.visible = false
+	yui.global_position.y = -20.0
 	_stop_ring()
-	if _woke or Story.has(&"cassette_pa_on"):
+	if Story.has(&"cassette_door_open"):
+		pass  # after the broadcast she is in the gym
+	elif _woke or Story.has(&"cassette_pa_on"):
 		it.visible = false
 		it_hidden = true
 		_respawn_in = 5.0
@@ -956,3 +1001,709 @@ func _play(s: AudioStream, at: Vector3, db: float, pitch: float = 1.0) -> void:
 	p.global_position = at
 	p.play()
 	p.finished.connect(p.queue_free)
+
+
+# ================================================================================================ round 2
+# The secret toilet, the Easter eggs, the walkway, the gym game (act 3) and the two endings.
+
+enum Gym { OFF, COUNT, ASK, SEARCH, CHASE }
+
+var custodian: Node3D
+var _cust_seen: float = 0.0
+var _cust_mode: StringName = &""
+var _cat_done: bool = false
+var gym_on: bool = false
+var gym_phase: Gym = Gym.OFF
+var _gym_t: float = 0.0
+var _count_n: int = 0
+var _round: int = 0
+var _free_pass: bool = true
+var _locker_scare: bool = false
+var _route: Array = []  # [[Vector3, wait seconds], ...]
+var _route_i: int = 0
+var _route_wait: float = 0.0
+var _ask_grace: float = 0.0
+var _gym_pts: Dictionary = {}
+var _gym_routes: PackedStringArray = []
+var _store_ring: float = 0.0
+var _store_player: AudioStreamPlayer3D
+var _phase_root: Control
+var _phase_lbl: Label
+var _phase_hint: Label
+var _gym_step_t: float = 0.0
+var _ending: bool = false
+
+
+func _setup_round2() -> void:
+	custodian = get_node_or_null(custodian_path) as Node3D
+	if custodian != null:
+		custodian.visible = false
+	var gp := get_node_or_null(gym_points)
+	if gp != null:
+		for c: Node in gp.get_children():
+			_gym_pts[String(c.name)] = (c as Node3D).global_position
+		_gym_routes = gp.get_meta(&"routes", PackedStringArray())
+	_store_player = AudioStreamPlayer3D.new()
+	_store_player.bus = &"SFX"
+	_store_player.stream = ring_sound
+	_store_player.unit_size = 5.0
+	add_child(_store_player)
+	var sp := get_node_or_null(store_phone) as Node3D
+	if sp != null:
+		_store_player.position = sp.global_position
+	var tl := get_node_or_null(toilet_light) as OmniLight3D
+	if tl != null:
+		tl.light_energy = 0.0
+	_build_phase_ui()
+	EventBus.event.connect(_on_event2)
+
+
+func _build_phase_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	_phase_root = Control.new()
+	_phase_root.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_phase_root.position = Vector2(-450, 70)
+	_phase_root.custom_minimum_size = Vector2(900, 120)
+	_phase_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_phase_root)
+	_phase_lbl = Label.new()
+	_phase_hint = Label.new()
+	for l: Label in [_phase_lbl, _phase_hint]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(900, 40)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if ui_font != null:
+			l.add_theme_font_override(&"font", ui_font)
+		l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.9))
+		l.add_theme_constant_override(&"shadow_offset_x", 2)
+		l.add_theme_constant_override(&"shadow_offset_y", 2)
+		_phase_root.add_child(l)
+	_phase_lbl.add_theme_font_size_override(&"font_size", 46)
+	_phase_lbl.add_theme_color_override(&"font_color", Color(0.92, 0.86, 0.8))
+	_phase_hint.position = Vector2(0, 66)
+	_phase_hint.add_theme_font_size_override(&"font_size", 24)
+	_phase_hint.add_theme_color_override(&"font_color", Color(0.75, 0.75, 0.7))
+	_phase_root.modulate.a = 0.0
+
+
+func _phase_text(big: String, hint: StringName) -> void:
+	_phase_lbl.text = big
+	_phase_hint.text = tr(hint) if hint != &"" else ""
+	_phase_root.modulate.a = 1.0
+
+
+func _tick_round2(delta: float) -> void:
+	_tick_custodian(delta)
+	_tick_cat()
+	if _store_ring > 0.0:
+		_store_ring -= delta
+		if not _store_player.playing:
+			_store_player.play()
+		if _store_ring <= 0.0:
+			_stop_store_ring()
+	if gym_on:
+		_tick_gym(delta)
+	elif _phase_root.modulate.a > 0.0:
+		_phase_root.modulate.a = move_toward(_phase_root.modulate.a, 0.0, delta * 2.0)
+
+
+# ------------------------------------------------------------------------------------------------ eggs
+
+func _tick_cat() -> void:
+	if _cat_done:
+		return
+	var cat := get_node_or_null(cat_path) as Node3D
+	if cat == null:
+		_cat_done = true
+		return
+	if _looking_at(cat.global_position + Vector3(0, 0.2, 0), 14.0):
+		_cat_done = true
+		if not meow_sounds.is_empty():
+			_play(meow_sounds[0], cat.global_position + Vector3(0, 0.3, 0), -4.0)
+		hud.show_thought(&"cassette_thought_cat", 4.0)
+
+
+func _on_event2(id: StringName, _d: Dictionary) -> void:
+	var s := String(id)
+	if s.begins_with("cassette_gym_key:"):
+		_gym_key(int(s.trim_prefix("cassette_gym_key:")))
+		return
+	match id:
+		&"cassette_bus":
+			hud.show_thought(&"cassette_thought_bus", 6.0)
+		&"cassette_flyer":
+			hud.show_thought(&"cassette_thought_flyer", 6.0)
+		&"cassette_store_phone":
+			_kuroda_call()
+		&"cassette_back_door":
+			_back_door()
+		&"zone_enter:cassette_toilet_in":
+			if Story.has(&"cassette_toilet_open") and _first(&"toilet_in"):
+				hud.show_thought(&"cassette_thought_toilet_in", 4.0)
+		&"zone_enter:cassette_walkway":
+			if Story.has(&"cassette_exit_open") and _first(&"walkway"):
+				_walkway_scares()
+		&"zone_enter:cassette_walk_mid":
+			if Story.has(&"cassette_exit_open") and _first(&"ball"):
+				_ball()
+		&"zone_enter:cassette_gym":
+			if Story.has(&"cassette_exit_open") and not Story.has(&"cassette_in_gym"):
+				_enter_gym()
+
+
+## The girls' toilet: locked from the inside, someone crying, then three knocks. Knock back three times and
+## it opens (the school story: knock on the third door).
+func _toilet_door() -> void:
+	if Story.has(&"cassette_toilet_open"):
+		return
+	if not Story.has(&"cassette_knocked") or _once.has(&"knocking_back"):
+		hud.show_thought(&"cassette_thought_toilet", 3.5)
+		return
+	_once[&"knocking_back"] = true
+	var d := get_node_or_null(toilet_door) as Node3D
+	var at := d.global_position + Vector3(0.45, 1.3, 0.0) if d != null else player.global_position
+	hud.show_thought(&"cassette_thought_knock_back", 3.5)
+	for i in 3:
+		_play(knock_sound, at, -4.0, 1.1)
+		await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(2.4).timeout
+	if _ended:
+		return
+	_play(click_sound, at, -6.0, 0.7)
+	await get_tree().create_timer(0.6).timeout
+	Story.set_flag(&"cassette_toilet_open")
+	if d != null:
+		_play(creak_sound, at, -3.0, 0.55)
+		var tw := create_tween().set_trans(Tween.TRANS_SINE)
+		tw.tween_property(d, "rotation_degrees:y", -78.0, 3.5)
+	var tl := get_node_or_null(toilet_light) as OmniLight3D
+	if tl != null:
+		_play(buzz_sound, tl.global_position, -14.0)
+		tl.light_energy = 0.45
+
+
+func _after_kept_tag() -> void:
+	hud.show_thought(&"cassette_thought_kept", 5.0)
+	if not _first(&"stall_creak"):
+		return
+	await get_tree().create_timer(2.5).timeout
+	var d := get_node_or_null(stall_door) as Node3D
+	if d == null or _ended:
+		return
+	_play(creak_sound, d.global_position + Vector3(0.45, 1.2, 0), -4.0, 0.5)
+	var tw := create_tween().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(d, "rotation_degrees:y", 34.0, 3.0)
+	await tw.finished
+	_play(giggle, d.global_position + Vector3(0.45, 1.3, 0.6), -14.0, 1.2)
+
+
+func _open_exit() -> void:
+	var d := get_node_or_null(exit_door) as Node3D
+	var at := d.global_position + Vector3(0, 1.1, 0.45) if d != null else Vector3(22, 1.1, -1.5)
+	_play(chain_sound, at, 0.0, 0.6)
+	await get_tree().create_timer(0.35).timeout
+	_play(chain_sound, at + Vector3(0, -0.6, 0), -2.0, 0.5)
+	Story.set_flag(&"cassette_exit_open")
+	if d != null:
+		_play(creak_sound, at, -4.0, 0.7)
+		var tw := create_tween().set_trans(Tween.TRANS_SINE)
+		tw.tween_property(d, "rotation_degrees:y", 80.0, 4.0)
+
+
+# ------------------------------------------------------------------------------------------------ the Custodian
+
+func _show_custodian(at: Vector3, yaw: float, mode: StringName) -> void:
+	if custodian == null:
+		return
+	custodian.global_position = at
+	custodian.global_rotation.y = yaw
+	custodian.visible = true
+	_cust_seen = 0.0
+	_cust_mode = mode
+
+
+func _hide_custodian(sting_it: bool) -> void:
+	if custodian == null or not custodian.visible:
+		return
+	custodian.visible = false
+	if sting_it:
+		_play(low_sting, custodian.global_position + Vector3(0, 1.8, 0), -8.0)
+	custodian.global_position.y = -40.0
+	_cust_mode = &""
+
+
+## The glimpses: it is there while she does not quite look; looked at (or lit) for a moment, it is gone.
+func _tick_custodian(delta: float) -> void:
+	if custodian == null or not custodian.visible or _cust_mode == &"end":
+		return
+	var head := custodian.global_position + Vector3(0, 2.0, 0)
+	var seen := _looking_at(head, 30.0) or _looking_at(custodian.global_position + Vector3(0, 1.0, 0), 30.0)
+	if seen:
+		_cust_seen += delta
+	var lit := false
+	if torch_on() and seen:
+		var to := head - Vector3(0, 0.8, 0) - torch.global_position
+		lit = to.length() < torch.spot_range and (-torch.global_basis.z).dot(to.normalized()) > cos(deg_to_rad(torch.spot_angle))
+	if _cust_mode == &"walk":
+		if _cust_seen > 1.6 or lit or player.global_position.x > 31.5:
+			_hide_custodian(_cust_seen > 0.0)
+	elif _cust_mode == &"stage":
+		if _cust_seen > 2.2 or lit:
+			_hide_custodian(true)
+
+
+# ------------------------------------------------------------------------------------------------ walkway
+
+func _walkway_scares() -> void:
+	_show_custodian(Vector3(28.5, -0.06, -8.5), 0.0, &"walk")
+	await get_tree().create_timer(2.0).timeout
+	# something runs along the walkway roof, over her head
+	for i in 7:
+		_play(roof_steps, Vector3(23.5 + i * 1.5, 2.8, -1.5), 0.0, randf_range(0.8, 0.95))
+		await get_tree().create_timer(0.24).timeout
+
+
+func _ball() -> void:
+	var at := Vector3(42.0, 0.2, -1.0)
+	var gap := 0.62
+	for i in 6:
+		_play(bounce_sound, at, -2.0 - i * 1.5, 0.9)
+		await get_tree().create_timer(gap).timeout
+		gap *= 0.78
+
+
+# ------------------------------------------------------------------------------------------------ the gym game
+
+func _enter_gym() -> void:
+	Story.set_flag(&"cassette_in_gym")
+	var d := get_node_or_null(gym_door) as Node3D
+	if d != null:
+		var tw := create_tween()
+		tw.tween_property(d, "rotation_degrees:y", 0.0, 0.35).set_ease(Tween.EASE_IN)
+		await tw.finished
+		_play(slam_sound, d.global_position + Vector3(0, 1.2, 0.45), 0.0)
+	_play(chime_sound, Vector3(50.0, 4.5, -1.5), -4.0, 0.8)
+	hud.show_objective(&"cassette_obj_gym_rules")
+	await get_tree().create_timer(1.5).timeout
+	_line(&"cassette_line_gym_1", &"cassette_speaker_girl", 4.5)
+	_line(&"cassette_line_gym_2", &"cassette_speaker_girl", 4.5)
+	await get_tree().create_timer(5.0).timeout
+	if _ended:
+		return
+	hud.show_thought(&"cassette_hint_gym", 9.0)
+	_start_gym()
+
+
+func _start_gym() -> void:
+	gym_on = true
+	it_on = false
+	_lit_now = false
+	if it_anim != null:
+		it_anim.speed_scale = 1.0
+	_it_to_count_spot()
+	gym_phase = Gym.COUNT
+	_count_n = 0
+	_gym_t = 2.0
+	_round += 1
+	if _round == 3:
+		# someone else is standing on the stage, at the back, while she counts
+		_show_custodian(Vector3(55.2, 1.0, -4.2), -PI * 0.5, &"stage")
+	_phase_text(tr(&"cassette_gym_turns"), &"cassette_gym_hint_move")
+
+
+func _it_to_count_spot() -> void:
+	var at: Vector3 = _gym_pts.get("GS", Vector3(53.6, 1.0, -1.5))
+	it.global_position = at
+	it.global_rotation.y = PI * 0.5  # face to the back wall
+	it.visible = true
+	it_hidden = false
+	if it_breath != null and not it_breath.playing:
+		it_breath.play()
+
+
+func _hidden_in_locker() -> bool:
+	return bool(player.get_meta(&"hidden", false))
+
+
+## Can she see Mio from where she stands (nothing in between)?
+func _it_sees(cone: bool) -> bool:
+	if _hidden_in_locker():
+		return false
+	var eye := it.global_position + Vector3(0, 1.6, 0)
+	var head := player.global_position + Vector3(0, 1.45, 0)
+	var to := head - eye
+	if to.length() > (see_distance if cone else see_distance * 2.4):
+		return false
+	if cone:
+		var fwd := Vector3(sin(it.global_rotation.y), 0, cos(it.global_rotation.y))
+		var flat := Vector3(to.x, 0, to.z).normalized()
+		if fwd.dot(flat) < 0.4:
+			return false
+	return _clear(eye, head)
+
+
+func _tick_gym(delta: float) -> void:
+	match gym_phase:
+		Gym.COUNT:
+			_gym_t -= delta
+			if _gym_t <= 0.0:
+				_count_n += 1
+				if _round == 2 and _count_n == 4:
+					_count_n = 5  # she skips four (shi): nobody counts "death"
+				if _count_n <= 10:
+					_say_number(_count_n)
+					_gym_t = count_step * (0.75 if _round >= 4 else 1.0)
+				else:
+					gym_phase = Gym.ASK
+					_gym_t = ask_seconds
+					_ask_grace = 0.5
+					_say(&"cassette_gym_ask", -2.0)
+					_phase_text(tr(&"cassette_gym_ask"), &"cassette_gym_hint_still")
+					if _cust_mode == &"stage":
+						_hide_custodian(_cust_seen > 0.0)
+		Gym.ASK:
+			_gym_t -= delta
+			_ask_grace -= delta
+			var moved := player.noise_level() > 0.0 and not _hidden_in_locker()
+			if _ask_grace <= 0.0 and (moved or torch_on()):
+				_found(&"cassette_gym_heard")
+				return
+			if _gym_t <= 0.0:
+				# silence means "ready": she turns round and looks
+				it.global_rotation.y = -PI * 0.5
+				if _it_sees(false):
+					_found(&"cassette_gym_seen")
+					return
+				_start_search()
+		Gym.SEARCH:
+			_tick_search(delta)
+		Gym.CHASE:
+			_tick_chase(delta)
+
+
+func _say_number(n: int) -> void:
+	_say(StringName("cassette_num_%d" % n), -4.0)
+	_phase_text(tr(StringName("cassette_num_%d" % n)), &"cassette_gym_hint_move")
+
+
+## Her voice (a girl's murmur, pitched up); the words themselves are on the banner at the top.
+func _say(_key: StringName, db: float) -> void:
+	if not count_voice.is_empty():
+		_play(count_voice[randi() % count_voice.size()], it.global_position + Vector3(0, 1.8, 0), db, randf_range(1.25, 1.35))
+
+
+func _found(why: StringName) -> void:
+	if _free_pass and _round == 1:
+		# the first time she only asks again: a chance to learn the game
+		_free_pass = false
+		_say(&"cassette_gym_not_yet", -2.0)
+		hud.show_thought(&"cassette_thought_gym_warn", 6.0)
+		gym_phase = Gym.COUNT
+		_count_n = 5
+		_gym_t = 2.0
+		it.global_rotation.y = PI * 0.5
+		_phase_text(tr(&"cassette_gym_not_yet"), &"cassette_gym_hint_move")
+		return
+	gym_phase = Gym.CHASE
+	_phase_text(tr(&"cassette_gym_found"), why)
+	_say(&"cassette_gym_found", 0.0)
+	_play(scream, it.global_position + Vector3(0, 1.6, 0), -4.0)
+	if it_animator != null and it_animator.has_method(&"play_once"):
+		it_animator.call(&"play_once", &"Scream")
+	_gym_t = 0.7
+
+
+func _tick_chase(delta: float) -> void:
+	_gym_t -= delta
+	if _gym_t > 0.0:
+		return
+	var to := player.global_position - it.global_position
+	to.y = 0.0
+	if to.length() < catch_distance + 0.2:
+		gym_phase = Gym.OFF
+		catch_at(it.global_position + Vector3(0, 1.8, 0))
+		return
+	var step := to.normalized() * minf(gym_chase_speed * delta, to.length())
+	it.global_position += step
+	# down off the stage and onto the floor as she comes
+	it.global_position.y = CS_STAGE_Y if it.global_position.x > 50.0 else move_toward(it.global_position.y, 0.0, delta * 2.5)
+	it.global_rotation.y = atan2(step.x, step.z)
+	_gym_steps(delta, 0.3)
+
+
+const CS_STAGE_Y := 1.0
+
+
+func _start_search() -> void:
+	gym_phase = Gym.SEARCH
+	_route.clear()
+	_route_i = 0
+	_route_wait = 0.0
+	_phase_text(tr(&"cassette_gym_search"), &"cassette_gym_hint_search")
+	# the first time she is hiding in a locker, Sachiko comes straight to it and stands at the door
+	var hs := _player_hide_spot()
+	if hs != null and not _locker_scare:
+		_locker_scare = true
+		var out := (hs.get_node("Out") as Node3D).global_position
+		var front := out.lerp((hs.get_node("Inside") as Node3D).global_position, 0.35)
+		var f := Vector3(front.x, 0, front.z)
+		var way: Array[String] = ["GNt", "GNb"]
+		if out.z > -1.5:
+			way = ["GSt", "GSb", "Fse"]
+		elif out.x < 40.0:
+			way = ["GNt", "GNb", "Fmn", "Fdoor", "Fin"]
+		for k: String in way:
+			_route.append([_gym_pts[k], 0.0])
+		_route.append([f, 4.0])
+		way.reverse()
+		for k: String in way:
+			_route.append([_gym_pts[k], 0.0])
+		_route.append([_gym_pts["GS"], 0.0])
+		_route_face_locker = (hs.get_node("Inside") as Node3D).global_position
+		return
+	_route_face_locker = Vector3.INF
+	# otherwise the route that passes nearest to her
+	var best := ""
+	var bd := INF
+	for r: String in _gym_routes:
+		var d := INF
+		for k: String in r.split(","):
+			d = minf(d, (_gym_pts[k] as Vector3).distance_to(player.global_position))
+		d += randf_range(0.0, 3.0)
+		if d < bd:
+			bd = d
+			best = r
+	for k: String in best.split(","):
+		if k == "GS" and _route.is_empty():
+			continue
+		_route.append([_gym_pts[k], 1.2 if k.begins_with("F") and randf() < 0.3 else 0.0])
+	if _round == 2:
+		_ball_far()
+
+
+var _route_face_locker: Vector3 = Vector3.INF
+
+
+func _player_hide_spot() -> Node3D:
+	for p: NodePath in gym_hides:
+		var h := get_node_or_null(p) as JHHideSpot
+		if h != null and h.inside:
+			return h
+	return null
+
+
+func _tick_search(delta: float) -> void:
+	if _route_i >= _route.size():
+		_start_gym_round()
+		return
+	if _it_sees(true) or (not _hidden_in_locker() and it.global_position.distance_to(player.global_position) < 1.6):
+		_found(&"cassette_gym_seen")
+		return
+	if player.noise_level() >= 1.0 and it.global_position.distance_to(player.global_position) < 10.0:
+		_found(&"cassette_gym_heard")
+		return
+	if torch_on() and _it_sees(false):
+		_found(&"cassette_gym_light")
+		return
+	var tgt: Vector3 = _route[_route_i][0]
+	var to := tgt - it.global_position
+	if to.length() < 0.06:
+		if _route_wait <= 0.0:
+			_route_wait = float(_route[_route_i][1])
+			if _route_wait > 3.0 and _route_face_locker != Vector3.INF:
+				# at the locker door: face it, breathe, wait
+				var f := _route_face_locker - it.global_position
+				it.global_rotation.y = atan2(f.x, f.z)
+				_play(it_step, it.global_position, -4.0, 0.6)
+				JHJumpscare.hit(self, [sting_big] as Array[AudioStream], -6.0, 0.25)
+			if _route_wait <= 0.0:
+				_route_i += 1
+			return
+		_route_wait -= delta
+		if _route_wait <= 0.0:
+			_route_i += 1
+		return
+	var step := to.normalized() * minf(gym_speed * delta, to.length())
+	it.global_position += step
+	if Vector2(step.x, step.z).length() > 0.0005:
+		it.global_rotation.y = atan2(step.x, step.z)
+	_gym_steps(delta, 0.55)
+
+
+func _start_gym_round() -> void:
+	_round += 1
+	gym_phase = Gym.COUNT
+	_count_n = 0
+	_gym_t = 1.8
+	_it_to_count_spot()
+	if _round == 3:
+		_show_custodian(Vector3(55.2, 1.0, -4.2), -PI * 0.5, &"stage")
+	_phase_text(tr(&"cassette_gym_turns"), &"cassette_gym_hint_move")
+
+
+func _gym_steps(delta: float, gap: float) -> void:
+	_gym_step_t -= delta
+	if _gym_step_t <= 0.0:
+		_gym_step_t = gap
+		_play(it_step, it.global_position + Vector3(0, 0.1, 0), -8.0, randf_range(0.7, 0.85))
+
+
+func _ball_far() -> void:
+	await get_tree().create_timer(3.0).timeout
+	var at := Vector3(36.5, 0.2, 7.5)
+	var gap := 0.5
+	for i in 4:
+		_play(bounce_sound, at, -6.0 - i * 2.0, 0.85)
+		await get_tree().create_timer(gap).timeout
+		gap *= 0.8
+
+
+func _gym_key(n: int) -> void:
+	if n == 1:
+		hud.show_thought(&"cassette_thought_key1", 4.5)
+		await get_tree().create_timer(4.0).timeout
+		if _ended or Story.has(&"cassette_called"):
+			return
+		Story.set_flag(&"cassette_store_ringing")
+		_store_ring = 14.0
+	else:
+		hud.show_thought(&"cassette_thought_key2", 4.5)
+	if Story.has(&"cassette_gym_key1") and Story.has(&"cassette_gym_key2"):
+		hud.show_objective(&"cassette_obj_back")
+	elif Story.has(&"cassette_padlocks_seen"):
+		hud.show_objective(&"cassette_obj_key2" if Story.has(&"cassette_gym_key1") else &"cassette_obj_key1")
+
+
+func _stop_store_ring() -> void:
+	_store_ring = 0.0
+	_store_player.stop()
+	Story.clear_flag(&"cassette_store_ringing")
+
+
+## Mr. Kuroda's voice, from a phone that should not reach him (a year before he opened the door at Yoake Mart).
+func _kuroda_call() -> void:
+	_stop_store_ring()
+	Story.set_flag(&"cassette_called")
+	_play(static_sound, player.global_position + Vector3(0, 1.6, 0), -14.0)
+	for i in 4:
+		var l := JHDialogueLine.new()
+		l.style = JHDialogueLine.Style.PHONE
+		l.speaker_key = &"cassette_speaker_man"
+		l.text_key = StringName("cassette_line_kuroda_%d" % (i + 1))
+		l.duration = 4.5
+		hud.queue_line(l)
+	for i in 4:
+		if not kuroda_voice.is_empty():
+			_play(kuroda_voice[i % kuroda_voice.size()], player.global_position + Vector3(0, 1.6, 0), -10.0)
+		await get_tree().create_timer(4.5).timeout
+		if _ended:
+			return
+	hud.show_thought(&"cassette_thought_after_call", 5.0)
+
+
+func _back_door() -> void:
+	var k1 := Story.has(&"cassette_gym_key1")
+	var k2 := Story.has(&"cassette_gym_key2")
+	if not (k1 and k2):
+		if not Story.has(&"cassette_padlocks_seen"):
+			Story.set_flag(&"cassette_padlocks_seen")
+		hud.show_thought(&"cassette_thought_padlock_one" if (k1 or k2) else &"cassette_thought_padlocks", 4.5)
+		hud.show_objective(&"cassette_obj_key2" if k1 else &"cassette_obj_key1")
+		return
+	if _ending:
+		return
+	_ending = true
+	gym_on = false
+	gym_phase = Gym.OFF
+	_phase_root.modulate.a = 0.0
+	_hide_custodian(false)
+	var lore_n := lore.found_count() if lore != null else 0
+	if Story.has(&"run_kept_cassette") and lore_n >= true_lore:
+		_true_ending()
+	else:
+		_normal_ending()
+
+
+func _normal_ending() -> void:
+	it.visible = false
+	if it_breath != null:
+		it_breath.stop()
+	var d := get_node_or_null(back_door) as Node3D
+	_play(chain_sound, player.global_position + Vector3(0, 1.0, 0.8), -2.0, 0.7)
+	if d != null:
+		var tw := create_tween().set_trans(Tween.TRANS_SINE)
+		tw.tween_property(d, "rotation_degrees:y", float(d.get_meta(&"open_deg", -90.0)), 1.6)
+	_play(door_sound, player.global_position + Vector3(0, 1.4, 1.0), -2.0)
+	end_dream(&"dream_cassette_outro")
+
+
+## Found. She is the one who was hidden, and now somebody has found her; and then it is not Sachiko standing
+## there any more, but the tall one with the folded hands, who ties a tag to her cassette player.
+func _true_ending() -> void:
+	player.controls_enabled = false
+	var d := get_node_or_null(back_door) as Node3D
+	_play(chain_sound, player.global_position + Vector3(0, 1.0, 0.8), -2.0, 0.7)
+	if d != null:
+		_play(creak_sound, d.global_position + Vector3(0.45, 1.2, 0), -4.0, 0.6)
+		var tw := create_tween().set_trans(Tween.TRANS_SINE)
+		tw.tween_property(d, "rotation_degrees:y", -14.0, 1.4)
+	await get_tree().create_timer(1.8).timeout
+	# behind her
+	var back := player.global_basis.z.normalized()
+	back.y = 0.0
+	var at := player.global_position + back.normalized() * 1.3
+	at.y = 0.0
+	it.global_position = at
+	var to := player.global_position - at
+	it.global_rotation.y = atan2(to.x, to.z)
+	it.visible = true
+	if it_breath != null:
+		it_breath.play()
+	var w := JHDialogueLine.new()
+	w.style = JHDialogueLine.Style.SPEECH
+	w.speaker_key = &"cassette_speaker_girl"
+	w.text_key = &"cassette_line_found_you"
+	w.duration = 3.0
+	hud.queue_line(w)
+	_play(whisper, at + Vector3(0, 1.6, 0), -2.0)
+	await get_tree().create_timer(0.8).timeout
+	player.look_toward(at + Vector3(0, 1.9, 0), 0.9)
+	await get_tree().create_timer(1.2).timeout
+	JHJumpscare.hit(self, hit_big, 0.0, 0.8)
+	hud.fade_to(1.0, 0.12)
+	await get_tree().create_timer(2.2).timeout
+	it.visible = false
+	if it_breath != null:
+		it_breath.stop()
+	_show_custodian(at, it.global_rotation.y, &"end")
+	_play(bell_sound, at + Vector3(0, 1.5, 0), -8.0, 0.6)
+	hud.fade_to(0.0, 2.5)
+	player.look_toward(at + Vector3(0, 2.1, 0), 0.4)
+	await get_tree().create_timer(4.0).timeout
+	# at its feet, her cassette player, a paper tag tied to it
+	var ep := get_node_or_null(end_player) as Node3D
+	if ep != null:
+		var mid := player.global_position.lerp(at, 0.55)
+		ep.global_position = Vector3(mid.x, 0.0, mid.z)
+		ep.global_rotation.y = it.global_rotation.y
+		player.look_toward(ep.global_position, 1.6)
+	await get_tree().create_timer(1.8).timeout
+	hud.show_thought(&"cassette_thought_kept_end", 4.5)
+	await get_tree().create_timer(4.5).timeout
+	Story.set_flag(&"run_true_cassette")
+	end_dream(&"dream_cassette_outro_true")
+
+
+func _retry_round2() -> void:
+	_stop_store_ring()
+	for p: NodePath in gym_hides:
+		var h := get_node_or_null(p) as JHHideSpot
+		if h != null and h.inside:
+			h.force_out()
+	if gym_on:
+		_hide_custodian(false)
+		_round = maxi(_round, 1)
+		_start_gym_round()
+		_gym_t = 3.0

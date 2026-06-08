@@ -1,13 +1,16 @@
 extends "res://tools/build_dream_hospital.gd"
-## Builds the dream "The Cassette" (game/levels/dreams/cassette.tscn): the night of 16 December, when Mio
-## Kanzaki (16) went back into Minami High after dark for the tapes her friend Aoi hid before she vanished.
-## The school is dark; Mio has a small plastic torch whose batteries run down. The one who is It (the
-## girl who hid in 1987 and was never found) moves only while no light is on her. Four tapes (her
-## classroom, the music room, the library, the nurse's office), the last one played over the school PA in
-## the broadcast room, then out through the front entrance.
+## Builds the dream "The Cassette" (game/levels/dreams/cassette.tscn): the night of 16 December, the 49th
+## day after her friend Yui Fujimura vanished, when Mio Kanzaki (16) went back into Minami High after dark
+## for the four tapes Yui hid. The school is dark; Mio has a small plastic torch whose batteries run down.
+## Act 1-2: the one who is It (Inoue Sachiko, the girl who hid in 1987) moves only while no light is on her;
+## four tapes (2-B, the music room, the library, the nurse's office), the last one over the PA. Act 3: the
+## front doors stay shut; the emergency exit opens onto the covered walkway and the gym, where Sachiko
+## plays hide-and-seek properly (she counts on the stage: move; she asks "mou ii kai?": hide, light off, keep
+## still). Two keys open the gym's back door. Secret: knock back on the locked girls' toilet and it opens
+## (the kept tag hangs in the third stall). True ending: the Custodian keeps her.
 ## Room shell (walls, floor, ceiling, trim, glass) from sourced textures; every prop is a sourced model
 ## (Poly Haven CC0, Sketchfab door and locker, poly.pizza batteries/keys/books, itch "The Wrapped" as It,
-## Katcho female as Aoi).
+## Katcho female as Yui, vinrax scientist as the Custodian, Sketchfab toilet and black cat).
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_cassette.gd
 
 const OUT_C := "res://game/levels/dreams/cassette.tscn"
@@ -58,15 +61,23 @@ func _build() -> void:
 	_west_wing()
 	_library()
 	_courtyard()
+	cs_toilet_room()
+	cs_walkway()
+	cs_gym()
+	cs_extras()
 	_c_lights()
 	_c_sounds()
 	_it_graph()
 	var it := _it()
-	var aoi := _aoi()
+	var yui := _yui()
+	cs_custodian()
+	cs_gym_points()
 	_c_zones()
-	_c_systems(it, aoi)
+	_c_systems(it, yui)
 
 	get_root().remove_child(lvl)
+	for a: Node in cs_autoplay:
+		a.set(&"autoplay", true)
 	for e: Array in pending:
 		var n: Node = e[0]
 		n.set_script(load(e[1]))
@@ -359,9 +370,11 @@ func _corridor() -> void:
 	var clock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(0, 2.3, -3.0 + T * 0.5 + 0.03), 0.34, 0.0, -1)
 	clock.global_position.z = -3.0 + T * 0.5 + 0.01
 	# the emergency door at the east end, chained
-	_door(p, "ExitDoor", 22.0, -1.5, false, 0.0)
+	var ed := _door(p, "ExitDoor", 22.0, -1.5, false, 95.0)
+	level_cfg["exit_door"] = lvl.get_path_to(ed)
 	var eu := use_body(it_root, "ExitDoorUse", Vector3(21.8, 1.1, -1.5), Vector3(0.2, 2.0, 1.0))
-	interact(eu, "Exit", {"prompt_key": &"cassette_prompt_door", "thought_key": &"cassette_thought_chained", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	interact(eu, "Exit", {"prompt_key": &"cassette_prompt_door", "thought_key": &"cassette_thought_chained", "forbid_flags": PackedStringArray(["cassette_exit_open"]),
+		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	omni2(p, "ExitGlow", Vector3(21.6, 2.3, -1.5), Color(0.3, 1.0, 0.45), 0.35, 2.6)
 	_marker(markers, "Shot_CorrW", Vector3(-1.0, 0, -1.5), 90.0)
 	_marker(markers, "Shot_CorrE", Vector3(1.0, 0, -1.5), -90.0)
@@ -406,7 +419,7 @@ func _classrooms() -> void:
 	_battery_c(a, "Bat2A", Vector3(-28.1, float(a.get_meta(&"teacher_top")), -9.3))
 	a.remove_meta(&"board")
 	a.remove_meta(&"teacher_top")
-	# 2-B: Aoi's class. Flowers on her desk; the tape inside it; the register on the teacher's desk
+	# 2-B: Yui's class. Flowers on her desk; the tape inside it; the register on the teacher's desk
 	var b := _classroom("2B", -21.0, -12.0, -14.4, 4, 4, false)
 	var bt: float = b.get_meta(&"teacher_top")
 	var bbb := aabb_of(b.get_meta(&"board") as Node3D)
@@ -416,12 +429,12 @@ func _classrooms() -> void:
 	fit(b, PH + "binder_notebook/binder_notebook.gltf", "Register", Vector3(-19.1, bt, -9.0), 0.3, 80.0)
 	var ru := use_body(it_root, "RegisterUse", Vector3(-19.1, bt + 0.05, -9.0), Vector3(0.4, 0.2, 0.4))
 	interact(ru, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:register", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
-	# Aoi's desk: lane 0 (by the outer wall), second from the front
+	# Yui's desk: lane 0 (by the outer wall), second from the front
 	var ad := b.get_node("Desk0_1") as Node3D
 	var adb := aabb_of(ad)
 	fit(b, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "Flowers", Vector3(adb.get_center().x, adb.end.y, adb.get_center().z - 0.1), 0.32, 0.0)
 	_tape(b, 1, Vector3(adb.get_center().x + 0.1, adb.end.y, adb.get_center().z + 0.12), &"cassette_prompt_desk")
-	# Mio's desk next to it: the note Aoi passed her
+	# Mio's desk next to it: the note Yui passed her
 	var md := b.get_node("Desk1_1") as Node3D
 	var mdb := aabb_of(md)
 	fit(b, PH + "office_notepads/office_notepads.gltf", "PassedNote", Vector3(mdb.get_center().x, mdb.end.y, mdb.get_center().z), 0.2, 30.0)
@@ -611,6 +624,7 @@ func _c_staff_room() -> void:
 	note(p, "Note_lostfound", Vector3(10.0 + T * 0.5, 1.5, 3.2), 90.0, Vector2(0.4, 0.55), &"cassette_paper_lostfound", 40, -1.5)
 	var lfu := use_body(it_root, "LostFoundUse", Vector3(10.25, 1.5, 3.2), Vector3(0.3, 0.6, 0.5))
 	interact(lfu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:lostfound", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	cs_lost_box(p, top)
 	var ph := against(p, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "Phone", Vector3(10.0 + T * 0.5, 1.2, 6.2), Vector3(1, 0, 0), 0.5, 1, "", false)
 	var phb := aabb_of(ph)
 	level_cfg["phone_path"] = lvl.get_path_to(ph)
@@ -627,9 +641,11 @@ func _c_staff_room() -> void:
 
 func _west_wing() -> void:
 	var p := node3d(props, "West")
-	_door(p, "ToiletDoor", -31.5, 17.0, true, 0.0)
+	var td := _door(p, "ToiletDoor", -31.5, 17.0, true, -95.0)
+	level_cfg["toilet_door"] = lvl.get_path_to(td)
 	var tu := use_body(it_root, "ToiletDoorUse", Vector3(-31.5, 1.1, 16.85), Vector3(1.0, 2.0, 0.2))
-	interact(tu, "Door", {"prompt_key": &"cassette_prompt_door", "emit_event": &"cassette_toilet", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	interact(tu, "Door", {"prompt_key": &"cassette_prompt_door", "emit_event": &"cassette_toilet", "forbid_flags": PackedStringArray(["cassette_toilet_open"]),
+		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	_paint(p, "ToiletSign", "女子トイレ", Vector3(-31.5, 2.4, 17.0 - T * 0.5 - 0.01), 180.0, 40, Color(0.2, 0.2, 0.24, 0.9))
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(-32.5, 0, 16.4), 0.55, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	_battery_c(p, "BatWest", Vector3(-32.6, 0.0, 6.0))
@@ -712,7 +728,7 @@ func _courtyard() -> void:
 
 # ------------------------------------------------------------------------------------------------ pickups
 
-## One of Aoi's tapes (the cassette from the player model, alone) and its interactable.
+## One of Yui's tapes (the cassette from the player model, alone) and its interactable.
 func _tape(p: Node3D, n: int, at: Vector3, prompt: StringName) -> void:
 	var flag := "cassette_tape_%d" % n
 	var g := gate(p, "Tape%d" % n, [], [flag])
@@ -771,14 +787,14 @@ func _c_sounds() -> void:
 	var amb := AudioStreamPlayer.new()
 	amb.stream = load("res://game/assets/itch/threshold/AMB/AMB_04.wav")
 	amb.volume_db = -15.0
-	amb.autoplay = true
+	cs_autoplay.append(amb)  # autoplay is switched on once the level has left the tree (a playing stream leaks)
 	amb.bus = &"SFX"
 	add(s, amb, "Ambience")
 	var wind := AudioStreamPlayer3D.new()
 	wind.stream = load(PSX_AMB + "AMBIENCE WIND.wav")
 	wind.volume_db = -12.0
 	wind.unit_size = 6.0
-	wind.autoplay = true
+	cs_autoplay.append(wind)
 	wind.position = Vector3(-16.0, 1.5, 4.0)
 	add(s, wind, "YardWind")
 	# crying behind the toilet door (the script stops it when she comes close)
@@ -856,10 +872,10 @@ func _it() -> Node3D:
 	return it
 
 
-## Aoi, lost in the game: seen for a moment at the end of a corridor, round a door, outside a window
+## Yui, lost in the game: seen for a moment at the end of a corridor, round a door, outside a window
 ## (Katcho female, pale and dim). Never hostile; the script moves her from scare to scare.
-func _aoi() -> Node3D:
-	var a := node3d(lvl.get_node("People"), "Aoi", Vector3(-31.5, -20.0, -1.5), 90.0)
+func _yui() -> Node3D:
+	var a := node3d(lvl.get_node("People"), "Yui", Vector3(-31.5, -20.0, -1.5), 90.0)
 	kc_person(a, "female/female_z.glb", "female/female_base_003.png", 1.58, ["zf_head_02"], Color(0.62, 0.66, 0.74))
 	return a
 
@@ -880,11 +896,22 @@ func _c_zones() -> void:
 	zone2(z, "cassette_in_nurse", Vector3(3, 0, 0.3), Vector3(10, 2.5, 9))
 	zone2(z, "cassette_in_lib", Vector3(-30, 0, 9), Vector3(-16, 2.5, 17))
 	zone2(z, "cassette_genkan", Vector3(-3, 0, 0.5), Vector3(3, 2.5, 9))
+	# round 2: the toilet, the walkway, the gym
+	zone2(z, "cassette_toilet_in", Vector3(-33, 0, 17.3), Vector3(-28, 2.5, 22))
+	zone2(z, "cassette_stall", Vector3(-29.7, 0, 20.6), Vector3(-28.1, 2.5, 21.9))
+	zone2(z, "cp_Walkway", Vector3(22.2, 0, -2.7), Vector3(25.0, 2.5, -0.3))
+	zone2(z, "cassette_walkway", Vector3(22.2, 0, -2.7), Vector3(34.0, 2.5, -0.3))
+	zone2(z, "cassette_walk_mid", Vector3(27.5, 0, -2.7), Vector3(34.0, 2.5, -0.3))
+	zone2(z, "cassette_gym", Vector3(35.3, 0, -6.8), Vector3(50.0, 3.0, 8.8))
+	zone2(z, "cp_Gym", Vector3(34.6, 0, -4.0), Vector3(37.0, 3.0, 1.0))
+	zone2(z, "cp_GymStore", Vector3(34.2, 0, -11.8), Vector3(39.8, 2.8, -7.2))
+	zone2(z, "cassette_store", Vector3(34.2, 0, -11.8), Vector3(39.8, 2.8, -7.2))
+	zone2(z, "cassette_stage", Vector3(50.0, 0.8, -9.0), Vector3(56.0, 3.5, 6.0))
 
 
 # ------------------------------------------------------------------------------------------------ systems
 
-func _c_systems(it: Node3D, aoi: Node3D) -> void:
+func _c_systems(it: Node3D, yui: Node3D) -> void:
 	var start := markers.get_node("Start") as Node3D
 	var player := instance(lvl, "res://addons/jhorror_core/player/fp_player.tscn", "Player", start.position, 0.0)
 	player.rotation = start.rotation
@@ -908,15 +935,15 @@ func _c_systems(it: Node3D, aoi: Node3D) -> void:
 		"hand_font": hand, "hint_search_root": NodePath("../Interactables")}), "HUD")
 	var menus := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/menus.gd", {"ui_font": ui_font, "title_font": load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf"),
 		"title_key": &"dream_cassette_title", "gallery_scene": "res://game/levels/gallery/asset_gallery.tscn"}), "Menus")
-	var aoi_v: Array[AudioStream] = []
+	var yui_v: Array[AudioStream] = []
 	for i in 3:
-		aoi_v.append(load("res://game/assets/made_here/murmurs/customer_f/customer_f_hum_0%d.wav" % i))
+		yui_v.append(load("res://game/assets/made_here/murmurs/customer_f/customer_f_hum_0%d.wav" % i))
 	var entries := {
-		"mio": {"title": "cassette_lore_mio_t", "body": "cassette_lore_mio_b", "recording": true, "sound": aoi_v[2]},
-		"tape1": {"title": "cassette_lore_tape1_t", "body": "cassette_lore_tape1_b", "recording": true, "sound": aoi_v[0]},
+		"mio": {"title": "cassette_lore_mio_t", "body": "cassette_lore_mio_b", "recording": true, "sound": yui_v[2]},
+		"tape1": {"title": "cassette_lore_tape1_t", "body": "cassette_lore_tape1_b", "recording": true, "sound": yui_v[0]},
 		"tape2": {"title": "cassette_lore_tape2_t", "body": "cassette_lore_tape2_b", "recording": true, "sound": load("res://game/assets/itch/threshold/VOC/VOC_06.wav")},
-		"tape3": {"title": "cassette_lore_tape3_t", "body": "cassette_lore_tape3_b", "recording": true, "sound": aoi_v[1]},
-		"tape4": {"title": "cassette_lore_tape4_t", "body": "cassette_lore_tape4_b", "recording": true, "sound": aoi_v[0]},
+		"tape3": {"title": "cassette_lore_tape3_t", "body": "cassette_lore_tape3_b", "recording": true, "sound": yui_v[1]},
+		"tape4": {"title": "cassette_lore_tape4_t", "body": "cassette_lore_tape4_b", "recording": true, "sound": yui_v[0]},
 		"diary": {"title": "cassette_lore_diary_t", "body": "cassette_lore_diary_b"},
 		"passed": {"title": "cassette_lore_passed_t", "body": "cassette_lore_passed_b"},
 		"register": {"title": "cassette_lore_register_t", "body": "cassette_lore_register_b"},
@@ -925,6 +952,7 @@ func _c_systems(it: Node3D, aoi: Node3D) -> void:
 		"lostfound": {"title": "cassette_lore_lostfound_t", "body": "cassette_lore_lostfound_b"},
 		"nurselog": {"title": "cassette_lore_nurselog_t", "body": "cassette_lore_nurselog_b"},
 		"bcastlog": {"title": "cassette_lore_bcastlog_t", "body": "cassette_lore_bcastlog_b"},
+		"cassette_kept": {"title": "cassette_lore_kept_t", "body": "cassette_lore_kept_b"},
 	}
 	var lore := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": entries, "ui_font": ui_font,
 		"hand_font": hand, "page_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg"), "static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"),
@@ -934,6 +962,7 @@ func _c_systems(it: Node3D, aoi: Node3D) -> void:
 		presets.append(load(DATA + "retro_%s.tres" % nm))
 	add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/visuals/retro_filter.gd", {"presets": presets}), "RetroFilter")
 	add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/debug/debug_overlay.gd"), "DebugOverlay")
+	level_cfg["ui_font"] = ui_font
 	level_cfg["player_path"] = lvl.get_path_to(player)
 	level_cfg["hud_path"] = lvl.get_path_to(hud)
 	level_cfg["menus_path"] = lvl.get_path_to(menus)
@@ -945,7 +974,7 @@ func _c_systems(it: Node3D, aoi: Node3D) -> void:
 		load("res://game/assets/itch/threshold/STING/STING_08.wav")] as Array[AudioStream]
 	level_cfg["lore_path"] = lvl.get_path_to(lore)
 	level_cfg["it_path"] = lvl.get_path_to(it)
-	level_cfg["aoi_path"] = lvl.get_path_to(aoi)
+	level_cfg["yui_path"] = lvl.get_path_to(yui)
 	level_cfg["points_root"] = lvl.get_path_to(it_points)
 	level_cfg["rooms_root"] = lvl.get_path_to(rooms_root)
 	var steps: Array[AudioStream] = []
@@ -970,3 +999,460 @@ func _c_systems(it: Node3D, aoi: Node3D) -> void:
 	level_cfg["door_sound"] = sfx(KN + "rpg_audio/Audio/doorOpen_2.ogg")
 	level_cfg["door_close_sound"] = load(CREEPY + "closing wood door.wav")
 	level_cfg["it_step"] = sfx(KN + "impact_sounds/Audio/footstep_wood_003.ogg")
+	# round 2
+	var girl: Array[AudioStream] = []
+	for i in 8:
+		girl.append(load("res://game/assets/made_here/murmurs/customer_f/customer_f_mumble_0%d.wav" % i))
+	level_cfg["count_voice"] = girl
+	var kv: Array[AudioStream] = []
+	for i in 6:
+		kv.append(load("res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_0%d.wav" % i))
+	level_cfg["kuroda_voice"] = kv
+	level_cfg["meow_sounds"] = [load("res://game/assets/freesound/110011_cat_meow/110011__tuberatanka__cat-meow.wav"),
+		load("res://game/assets/freesound/508686_cat_high_meows/508686__megrez7274__snd_cathighmeows.wav")] as Array[AudioStream]
+	level_cfg["bounce_sound"] = sfx(KN + "impact_sounds/Audio/impactSoft_heavy_001.ogg")
+	level_cfg["chain_sound"] = sfx(KN + "rpg_audio/Audio/metalPot2.ogg")
+	level_cfg["giggle"] = load("res://game/assets/itch/threshold/VOC/VOC_01.wav")
+	level_cfg["roof_steps"] = sfx(KN + "impact_sounds/Audio/footstep_concrete_002.ogg")
+	level_cfg["low_sting"] = load("res://game/assets/itch/threshold/STING/STING_05.wav")
+	level_cfg["bell_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_000.ogg")
+	level_cfg["hit_big"] = [load("res://game/assets/itch/threshold/HIT/HIT_03.wav"), load(CREEPY + "scary impact.wav"),
+		load("res://game/assets/itch/threshold/STING/STING_09.wav")] as Array[AudioStream]
+
+
+# ================================================================================================ round 2
+# The secret toilet, the covered walkway, the gym (act 3), the Easter eggs, the Custodian.
+# Plan: girls' toilet x -33..-28, z 17..22 (behind the west wing's end door). Walkway x 22..34, z -2.7..-0.3
+# (out of the emergency exit). Gym x 34..56, z -12..9, 6 m high; the stage x 50..56, z -9..6, 1 m up, It
+# counts on it; the PE store x 34..40, z -12..-7; the back door (two padlocks) in the south wall at x 46.
+
+const CS_GH := 6.0  # gym height
+const CS_STAGE := 1.0  # stage top
+const CS_COUNT_AT := Vector3(53.6, 1.0, -1.5)  # where It counts, face to the back wall
+
+var cs_gym_root: Node3D
+var cs_hide: Array[Node3D] = []
+var cs_autoplay: Array[Node] = []
+
+
+## A wall from (x0, z0) to (x1, z1) from height y0 to y1 (one of x or z equal), thickness T.
+func cs_wall(nm: String, x0: float, z0: float, x1: float, z1: float, y0: float, y1: float, m: Material, collide: bool = true) -> void:
+	var p := lvl.get_node("Shell") as Node3D
+	if is_equal_approx(z0, z1):
+		slab(p, nm, Vector3(minf(x0, x1), y0, z0 - T * 0.5), Vector3(maxf(x0, x1), y1, z0 + T * 0.5), m, collide)
+	else:
+		slab(p, nm, Vector3(x0 - T * 0.5, y0, minf(z0, z1)), Vector3(x0 + T * 0.5, y1, maxf(z0, z1)), m, collide)
+
+
+## A paper tag hanging on a string from (top) down to the tag (paper: note()), facing `yaw`.
+func cs_hung_tag(parent: Node3D, nm: String, top: Vector3, drop: float, yaw: float, key: StringName, size: Vector2 = Vector2(0.075, 0.12), px: int = 14) -> Node3D:
+	if not hm.has("string"):
+		hm["string"] = flat2("m_c_string", Color(0.55, 0.5, 0.4), 0.9)
+	var n := Vector3(sin(deg_to_rad(yaw)), 0, cos(deg_to_rad(yaw)))
+	var s := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.004, drop, 0.004)
+	s.mesh = bm
+	s.material_override = hm["string"]
+	s.position = top - Vector3(0, drop * 0.5, 0) + n * 0.004
+	add(parent, s, nm + "String")
+	return note(parent, nm, top - Vector3(0, drop + size.y * 0.5 - 0.01, 0), yaw, size, key, px, 0.0)
+
+
+## A door leaf only (the house door model's leaf and handles, no frame) hung at the low end of a 0.94 m gap
+## centred on (cx, cz) in a wall along x. Returns its hinge.
+func cs_leaf_door(parent: Node3D, nm: String, cx: float, cz: float, open_deg: float, start_deg: float = 0.0) -> Node3D:
+	var hinge := node3d(parent, nm, Vector3(cx - 0.46, 0.0, cz), 0.0)
+	var leaf := _fit_parts(hinge, DOOR, "Leaf", Vector3(cx, 0.01, cz), 2.0, 90.0, 1, "Object_12|Object_7|Object_14|Object_16")
+	for c: Node in leaf.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).material_override = hm["door_glass"] if String(c.name) == "Object_7" else hm["door_leaf"]
+	var b := aabb_of(leaf)
+	box_body(hinge, "Body", b.get_center() - hinge.position, b.size, L_WALL)
+	hinge.set_meta(&"open_deg", open_deg)
+	hinge.rotation_degrees.y = start_deg
+	return hinge
+
+
+## A ramp from x_lo (floor) up to x_hi (height h), between z0 and z1: four steps to look at, a slope to walk.
+func cs_ramp(nm: String, x_lo: float, x_hi: float, z0: float, z1: float, h: float, m: Material) -> void:
+	var p := lvl.get_node("Shell") as Node3D
+	for k in 4:
+		var a := lerpf(x_lo, x_hi, k / 4.0)
+		var b := lerpf(x_lo, x_hi, (k + 1) / 4.0)
+		slab(p, "%sStep%d" % [nm, k], Vector3(a, 0.0, z0), Vector3(b, h * (k + 1) / 4.0, z1), m, false)
+	var run := x_hi - x_lo
+	var ang := atan2(h, run)
+	var body := StaticBody3D.new()
+	body.collision_layer = L_WALL
+	body.collision_mask = 0
+	body.position = Vector3((x_lo + x_hi) * 0.5, h * 0.5 - 0.05, (z0 + z1) * 0.5)
+	body.rotation.z = ang
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(sqrt(run * run + h * h) + 0.1, 0.1, absf(z1 - z0))
+	cs.shape = bs
+	cs.name = "Shape"
+	body.add_child(cs)
+	add(p, body, nm + "Slope")
+
+
+## One locker to hide in (JHHideSpot), back to the wall at `at`, facing `nrm`; its use box only (no body).
+func cs_hide_locker(p: Node3D, nm: String, at: Vector3, nrm: Vector3) -> Node3D:
+	var hs := node3d(p, nm)
+	var lk := against(hs, SF + "metal_locker/scene.gltf", "Locker", at, nrm, 1.9, 1)
+	var b := aabb_of(lk)
+	var yaw := rad_to_deg(atan2(nrm.x, nrm.z))
+	var inside := b.get_center()
+	inside.y = at.y + 0.05
+	# the player's yaw convention looks along -Z: face out of the locker
+	_marker(hs, "Inside", inside, yaw + 180.0)
+	_marker(hs, "Out", inside + nrm * 0.95, yaw + 180.0)
+	var u := use_body(hs, "Use", b.get_center() + nrm * 0.05, b.size + Vector3(0.06, 0, 0.06))
+	interact(u, "Hide", {"prompt_key": &"cassette_prompt_hide"})
+	scripted(hs, "res://addons/jhorror_core/interaction/hide_spot.gd", {"enter_sound": load(CREEPY + "closing wood door.wav"),
+		"exit_sound": load(CREEPY + "open door.wav"), "look_limit_deg": 40.0})
+	var col := hs.get_node_or_null("Locker_Body")
+	if col != null:
+		col.free()
+	cs_hide.append(hs)
+	return hs
+
+
+# ------------------------------------------------------------------------------------------------ the toilet
+
+func cs_toilet_room() -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	var p := node3d(props, "Toilet")
+	hm["toilet"] = pbr2("m_c_toilet_wall", PH + "dirty_tiles/", "dirty_tiles", 0.6, Color(0.72, 0.8, 0.8))
+	slab(s, "FloorToilet", Vector3(-33.2, -0.1, 17.2), Vector3(-27.8, 0.0, 22.2), hm["white"])
+	slab(s, "CeilToilet", Vector3(-33.2, H, 17.2), Vector3(-27.8, H + 0.15, 22.2), hm["ceiling"], false)
+	hwall("ToiletW", -33.0, 17.0, -33.0, 22.0, hm["toilet"])
+	hwall("ToiletE", -28.0, 17.0, -28.0, 22.0, hm["toilet"])
+	hwall("ToiletS", -33.0, 22.0, -28.0, 22.0, hm["toilet"])
+	# three stalls along the far wall: partitions, front panels, leaf doors (the third ajar)
+	var fz := 20.5
+	if not hm.has("stall"):
+		hm["stall"] = flat2("m_c_stall", Color(0.52, 0.58, 0.6), 0.6, 0.1)
+	for x: float in [-31.3, -29.7]:
+		slab(s, "StallPart%d" % int(-x * 10), Vector3(x - 0.02, 0.12, fz), Vector3(x + 0.02, 2.15, 21.9), hm["stall"])
+	var doors: Array[Node3D] = []
+	for i in 3:
+		var a := -32.9 + i * 1.6
+		var c := a + 0.8
+		slab(s, "StallFrontA%d" % i, Vector3(a, 0.0, fz - 0.02), Vector3(c - 0.47, 2.15, fz + 0.02), hm["stall"])
+		slab(s, "StallFrontB%d" % i, Vector3(c + 0.47, 0.0, fz - 0.02), Vector3(a + 1.6, 2.15, fz + 0.02), hm["stall"])
+		doors.append(cs_leaf_door(p, "StallDoor%d" % i, c, fz, 0.0, 62.0 if i == 2 else 0.0))
+	level_cfg["stall_door"] = lvl.get_path_to(doors[1])
+	# the third stall: the toilet, and the tag on a string from a nail above it
+	against(p, SF + "toilet/scene.gltf", "Toilet", Vector3(-28.9, 0, 22.0 - T * 0.5), Vector3(0, 0, -1), 0.8, 1)
+	var tag := cs_hung_tag(p, "KeptTag", Vector3(-28.9, 1.95, 22.0 - T * 0.5 - 0.004), 0.3, 180.0, &"cassette_paper_kept", Vector2(0.085, 0.14), 16)
+	var tu := use_body(it_root, "KeptTagUse", tag.position + Vector3(0, 0, -0.08), Vector3(0.35, 0.4, 0.2))
+	interact(tu, "Read", {"prompt_key": &"cassette_prompt_tag", "emit_event": &"lore:cassette_kept", "set_flags": PackedStringArray(["run_kept_cassette"]),
+		"use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
+	# the rest of the room
+	fit(p, PP + "soap_dispenser/soap_dispenser.glb", "Soap", Vector3(-32.88, 1.15, 18.4), 0.2, 90.0)
+	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(-28.5, 0, 17.6), 0.5, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+	fit(p, PP + "toilet_paper/toilet_paper.glb", "Roll", Vector3(-30.6, 0, 19.6), 0.12, 40.0, -1, null, "", Vector3(0, 0, 90))
+	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-32.4, 0, 19.9), 0.32, 0.0, 1)
+	_paint(p, "Scrawl", "もういいよ", Vector3(-30.5, 1.75, fz - 0.1), 180.0, 34, Color(0.5, 0.06, 0.05, 0.85))
+	var l := omni2(p, "Bulb", Vector3(-30.5, H - 0.3, 18.5), Color(0.8, 0.9, 0.85), 0.0, 5.5, true)
+	level_cfg["toilet_light"] = lvl.get_path_to(l)
+	_marker(markers, "Shot_ToiletIn", Vector3(-31.5, 0, 17.6), 180.0)
+	_marker(markers, "Shot_Stall", Vector3(-28.9, 0, 19.6), 180.0)
+
+
+# ------------------------------------------------------------------------------------------------ the walkway
+
+func cs_walkway() -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	var p := node3d(props, "Walkway")
+	slab(s, "FloorWalk", Vector3(22.1, -0.1, -2.7), Vector3(34.0, 0.0, -0.3), hm["ground"])
+	if not hm.has("grass"):
+		hm["grass"] = pbr2("m_c_field", PH + "forest_ground_04/", "forest_ground_04", 0.25, Color(0.36, 0.38, 0.32))
+	slab(s, "Field", Vector3(22.1, -0.2, -16.0), Vector3(34.0, -0.06, 13.0), hm["grass"])
+	slab(s, "WalkRoof", Vector3(22.1, 2.55, -2.95), Vector3(33.9, 2.67, -0.05), hm["outer"], false)
+	for i in 4:
+		var x := 24.5 + i * 3.0
+		for z: float in [-2.85, -0.15]:
+			slab(s, "WalkPost%d_%d" % [i, int(z * -10)], Vector3(x - 0.07, 0.0, z - 0.07), Vector3(x + 0.07, 2.55, z + 0.07), hm["trim"])
+	box_body(s, "WalkRailN", Vector3(28.0, 1.0, -2.8), Vector3(12.0, 2.0, 0.1), L_WALL)
+	box_body(s, "WalkRailS", Vector3(28.0, 1.0, -0.2), Vector3(12.0, 2.0, 0.1), L_WALL)
+	# the field either side: a few dead trees and shrubs, a street light far off by the back gate
+	standing(p, PH + "dead_tree_trunk_02/dead_tree_trunk_02.gltf", "DeadTree", Vector3(25.5, -0.06, -9.5), 3.2, 20.0, 1)
+	standing(p, PH + "shrub_01/shrub_01.gltf", "Shrub1", Vector3(31.0, -0.06, 3.0), 1.2, 0.0, -1)
+	standing(p, PH + "shrub_02/shrub_02.gltf", "Shrub2", Vector3(24.0, -0.06, 4.5), 1.0, 40.0, -1)
+	standing(p, PH + "shrub_01/shrub_01.gltf", "Shrub3", Vector3(32.5, -0.06, -6.5), 1.1, 70.0, -1)
+	fit(p, PP + "street_light/street_light.glb", "StreetLight", Vector3(29.0, -0.06, 11.5), 4.5, 180.0, 1)
+	omni2(p, "StreetGlow", Vector3(29.0, 4.2, 11.0), Color(0.95, 0.75, 0.45), 0.6, 9.0)
+	omni2(p, "WalkMoon", Vector3(28.0, 4.0, -6.0), Color(0.45, 0.55, 0.85), 0.35, 14.0)
+	_paint(p, "GymPlate", "体育館", Vector3(34.0 - T * 0.5 - 0.01, 2.45, -1.5), -90.0, 40, Color(0.2, 0.2, 0.24, 0.9))
+	_paint(p, "WalkExit", "非常口", Vector3(22.0 + T * 0.5 + 0.01, 2.35, -1.5), 90.0, 50)
+	omni2(p, "WalkExitGlow", Vector3(22.4, 2.3, -1.5), Color(0.3, 1.0, 0.45), 0.25, 2.4)
+	_marker(markers, "Shot_Walk", Vector3(22.8, 0, -1.5), -90.0)
+	_marker(markers, "Shot_WalkField", Vector3(27.0, 0, -2.2), 150.0)
+	_marker(cps, "Walkway", Vector3(23.0, 0, -1.5), -90.0)
+
+
+# ------------------------------------------------------------------------------------------------ the gym
+
+func cs_gym() -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	cs_gym_root = node3d(props, "Gym")
+	var p := cs_gym_root
+	hm["gym_floor"] = pbr2("m_c_gym_floor", PH + "laminate_floor_02/", "laminate_floor_02", 0.35, Color(0.78, 0.66, 0.5))
+	hm["stage"] = pbr2("m_c_stage", PH + "hinoki_planks/", "hinoki_planks", 0.5, Color(0.5, 0.42, 0.34))
+	hm["stage_back"] = pbr2("m_c_stage_back", PH + "grey_plaster/", "grey_plaster", 0.5, Color(0.16, 0.12, 0.13))
+	slab(s, "FloorGym", Vector3(34.0, -0.1, -12.2), Vector3(56.2, 0.0, 9.2), hm["gym_floor"])
+	slab(s, "CeilGym", Vector3(33.9, CS_GH, -12.2), Vector3(56.2, CS_GH + 0.15, 9.2), hm["ceiling"], false)
+	var dw := DOOR_W * 0.5
+	# west wall with the door from the walkway
+	cs_wall("GymW0", 34.0, -12.0, 34.0, -1.5 - dw, 0.0, CS_GH, hm["wall"])
+	cs_wall("GymW1", 34.0, -1.5 + dw, 34.0, 9.0, 0.0, CS_GH, hm["wall"])
+	cs_wall("GymWHead", 34.0, -1.5 - dw, 34.0, -1.5 + dw, DTOP, CS_GH, hm["wall"])
+	# north and south walls: plaster to 4.2, a band of high windows, plaster to the roof
+	for e: Array in [["N", -12.0], ["S", 9.0]]:
+		var z: float = e[1]
+		if e[0] == "S":
+			cs_wall("GymS0", 34.0, z, 46.0 - dw, z, 0.0, 4.2, hm["wall"])
+			cs_wall("GymS1", 46.0 + dw, z, 56.0, z, 0.0, 4.2, hm["wall"])
+			cs_wall("GymSHead", 46.0 - dw, z, 46.0 + dw, z, DTOP, 4.2, hm["wall"])
+		else:
+			cs_wall("GymN0", 34.0, z, 56.0, z, 0.0, 4.2, hm["wall"])
+		cs_wall("Gym%sTop" % e[0], 34.0, z, 56.0, z, 5.4, CS_GH, hm["wall"])
+		slab(s, "Gym%sGlass" % e[0], Vector3(34.0, 4.2, z - 0.01), Vector3(56.0, 5.4, z + 0.01), hm["glass"], false)
+		(s.get_node("Gym%sGlass" % e[0]) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		box_body(s, "Gym%sGlassCol" % e[0], Vector3(45.0, 4.8, z), Vector3(22.0, 1.2, T), L_WALL)
+		for i in 9:
+			var x := 34.0 + i * 2.75
+			slab(s, "Gym%sPost%d" % [e[0], i], Vector3(clampf(x - 0.08, 34.0, 56.0), 4.2, z - T * 0.5 + 0.02), Vector3(clampf(x + 0.08, 34.0, 56.0), 5.4, z + T * 0.5 - 0.02), hm["trim"], false)
+		var sk := Vector3(0, 0, -T * 0.5 - 0.012) if e[0] == "S" else Vector3(0, 0, T * 0.5 + 0.012)
+		slab(s, "Gym%sSkirt" % e[0], Vector3(34.1, 0.0, z) + sk.min(Vector3.ZERO), Vector3(55.9, 0.15, z) + sk.max(Vector3.ZERO), hm["trim"], false)
+	cs_wall("GymE", 56.0, -12.0, 56.0, 9.0, 0.0, CS_GH, hm["stage_back"])
+	# the stage: its front, the proscenium wall above and either side, the ramps up at both ends
+	slab(s, "Stage", Vector3(50.0, 0.0, -9.0), Vector3(55.9, CS_STAGE, 6.0), hm["stage"])
+	slab(s, "StageFront", Vector3(49.95, 0.0, -9.0), Vector3(50.0, CS_STAGE, 6.0), hm["trim"], false)
+	cs_wall("Proscenium", 50.0, -12.0, 50.0, 9.0, 4.4, CS_GH, hm["wall"])
+	cs_wall("WingN", 50.0, -12.0, 50.0, -9.0, 0.0, 4.4, hm["wall"])
+	cs_wall("WingS", 50.0, 6.0, 50.0, 9.0, 0.0, 4.4, hm["wall"])
+	slab(s, "StageEdgeTrim", Vector3(49.9, 4.3, -9.0), Vector3(50.1, 4.4, 6.0), hm["trim"], false)
+	cs_ramp("RampN", 47.8, 50.0, -9.0, -7.8, CS_STAGE, hm["stage"])
+	cs_ramp("RampS", 47.8, 50.0, 4.8, 6.0, CS_STAGE, hm["stage"])
+	# the doors: in from the walkway (open; it slams behind her), out the back (two padlocks)
+	var gd := _door(p, "GymDoor", 34.0, -1.5, false, 95.0, true)
+	level_cfg["gym_door"] = lvl.get_path_to(gd)
+	var xd := _door(p, "BackDoor", 46.0, 9.0, true, -95.0)
+	level_cfg["back_door"] = lvl.get_path_to(xd)
+	var xu := use_body(it_root, "BackDoorUse", Vector3(46.0, 1.1, 8.85), Vector3(1.0, 2.0, 0.2))
+	interact(xu, "Door", {"prompt_key": &"cassette_prompt_back_door", "emit_event": &"cassette_back_door", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	_paint(p, "BackExit", "非常口", Vector3(46.0, 2.45, 9.0 - T * 0.5 - 0.01), 180.0, 50)
+	omni2(p, "BackExitGlow", Vector3(46.0, 2.4, 8.5), Color(0.3, 1.0, 0.45), 0.4, 3.2)
+	# the PE store in the north-west corner
+	cs_wall("StoreS0", 34.0, -7.0, 38.2, -7.0, 0.0, CS_GH, hm["wall"])
+	cs_wall("StoreS1", 39.4, -7.0, 40.0, -7.0, 0.0, CS_GH, hm["wall"])
+	cs_wall("StoreSHead", 38.2, -7.0, 39.4, -7.0, WAY_TOP, CS_GH, hm["wall"])
+	cs_wall("StoreE", 40.0, -12.0, 40.0, -7.0, 0.0, CS_GH, hm["wall"])
+	slab(s, "StoreCeil", Vector3(34.0, 2.9, -12.0), Vector3(40.0, 3.0, -7.0), hm["ceiling"], false)
+	_paint(p, "StorePlate", "体育倉庫", Vector3(38.8, 2.45, -7.0 + T * 0.5 + 0.01), 0.0, 36, Color(0.2, 0.2, 0.24, 0.9))
+	_cs_store(p)
+	_cs_gym_props(p)
+	_cs_stage_props(p)
+	_cs_gym_lights(p)
+	_marker(cps, "Gym", Vector3(35.4, 0, -1.5), -90.0)
+	_marker(cps, "GymStore", Vector3(37.0, 0, -8.6), 180.0)
+	_marker(markers, "Shot_Gym", Vector3(35.0, 0, -1.5), -90.0)
+	_marker(markers, "Shot_GymBack", Vector3(49.0, 0, -1.5), 90.0)
+	_marker(markers, "Shot_Stage", Vector3(46.0, 0, -1.5), -90.0)
+	_marker(markers, "Shot_Store", Vector3(38.8, 0, -6.0), 180.0)
+
+
+func _cs_store(p: Node3D) -> void:
+	against(p, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "StoreShelf1", Vector3(36.0, 0, -12.0 + T * 0.5), Vector3(0, 0, 1), 1.9, 1)
+	var sh := against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "StoreShelf2", Vector3(38.5, 0, -12.0 + T * 0.5), Vector3(0, 0, 1), 1.8, 1)
+	var shb := aabb_of(sh)
+	for i in 3:
+		fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "StoreBox%d" % i, Vector3(35.4 + i * 0.6, 0, -10.9), 0.45, 20.0 * i)
+	standing(p, PH + "plastic_crate_02/plastic_crate_02.gltf", "StoreCrate", Vector3(39.3, 0, -9.8), 0.5, 10.0, -1)
+	standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "StoreWCrate", Vector3(36.5, 0, -7.8), 0.7, 30.0, -1)
+	cs_hide_locker(p, "HideStore", Vector3(34.0 + T * 0.5, 0, -9.6), Vector3(1, 0, 0))
+	# the key ring on the shelf
+	var kg := gate(p, "Key1Gate", [], ["cassette_gym_key1"])
+	var ky := shb.position.y + shb.size.y * 0.47
+	fit(kg, PZ + "key/key.glb", "Key1", Vector3(shb.get_center().x, ky, shb.get_center().z + 0.05), 0.09, 60.0)
+	var ku := use_body(it_root, "Key1Use", Vector3(shb.get_center().x, ky + 0.05, shb.get_center().z + 0.1), Vector3(0.4, 0.25, 0.4))
+	interact(ku, "Take", {"prompt_key": &"cassette_prompt_key", "forbid_flags": PackedStringArray(["cassette_gym_key1"]), "set_flags": PackedStringArray(["cassette_gym_key1"]),
+		"emit_event": &"cassette_gym_key:1", "use_sound": sfx(KN + "rpg_audio/Audio/handleCoins.ogg")})
+	# the wall phone (the store's line to the staff room)
+	var ph := against(p, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "StorePhone", Vector3(40.0 - T * 0.5, 1.2, -10.4), Vector3(-1, 0, 0), 0.5, 1, "", false)
+	var phb := aabb_of(ph)
+	level_cfg["store_phone"] = lvl.get_path_to(ph)
+	var pu := use_body(it_root, "StorePhoneUse", phb.get_center(), phb.size + Vector3(0.2, 0.2, 0.2))
+	interact(pu, "Phone", {"prompt_key": &"cassette_prompt_phone", "emit_event": &"cassette_store_phone", "require_flags": PackedStringArray(["cassette_store_ringing"])})
+	fit(p, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "StoreSocket", Vector3(37.0, 2.9 - 0.14, -9.5), 0.12, 0.0, 1)
+	omni2(p, "StoreBulb", Vector3(37.0, 2.5, -9.5), Color(1.0, 0.75, 0.45), 0.35, 4.5, true)
+
+
+func _cs_gym_props(p: Node3D) -> void:
+	# chairs set out in rows for the closing ceremony, facing the stage
+	for r in 3:
+		for i in 7:
+			standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Seat%d_%d" % [r, i], Vector3(40.6 + r * 1.5, 0, -4.6 + i * 0.78), 0.8, -90.0 + (7.0 if (r + i) % 3 == 0 else 0.0), 1)
+	# lockers along the walls (some to hide in)
+	cs_hide_locker(p, "HideN1", Vector3(43.0, 0, -12.0 + T * 0.5), Vector3(0, 0, 1))
+	against(p, SF + "metal_locker/scene.gltf", "LockerN1b", Vector3(43.62, 0, -12.0 + T * 0.5), Vector3(0, 0, 1), 1.9, 1)
+	cs_hide_locker(p, "HideN2", Vector3(47.0, 0, -12.0 + T * 0.5), Vector3(0, 0, 1))
+	cs_hide_locker(p, "HideS1", Vector3(38.6, 0, 9.0 - T * 0.5), Vector3(0, 0, -1))
+	against(p, SF + "metal_locker/scene.gltf", "LockerS1b", Vector3(37.98, 0, 9.0 - T * 0.5), Vector3(0, 0, -1), 1.9, 1)
+	cs_hide_locker(p, "HideS2", Vector3(42.2, 0, 9.0 - T * 0.5), Vector3(0, 0, -1))
+	# cover (tall enough to hide behind): folding screens, steel shelves, a stack of crates; a trolley and
+	# stacked chairs that are too low to hide behind
+	# the screens are turned to face the stage, so there is room to hide behind them
+	for e: Array in [["ScreenA", Vector3(47.6, 0, -4.6)], ["ScreenB", Vector3(36.0, 0, 3.6)], ["ScreenC", Vector3(41.6, 0, -8.8)], ["ScreenD", Vector3(44.4, 0, 4.4)]]:
+		var at: Vector3 = e[1]
+		standing(p, PH + "chinese_screen_panels/chinese_screen_panels.gltf", e[0], at, 1.8, rad_to_deg(atan2(CS_COUNT_AT.x - at.x, CS_COUNT_AT.z - at.z)), 1)
+	standing(p, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "GymShelfW", Vector3(36.0, 0, -5.4), 1.9, 90.0, 1)
+	standing(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "GymShelfS", Vector3(43.6, 0, 6.2), 1.8, 0.0, 1)
+	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(38.6, 0, -2.9), 1.1, 15.0, -1)
+	for i in 4:
+		standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "Crate%d" % i, Vector3(45.4 + (i % 2) * 0.85, 0, 4.9 + (i / 2) * 0.85), 0.8, 8.0 * i, -1)
+	for i in 2:
+		fit(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "CrateTop%d" % i, Vector3(45.6 + i * 0.6, 0.8, 5.3), 0.75, 20.0 + 25.0 * i)
+	for i in 4:
+		fit(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Stack%d" % i, Vector3(35.0, i * 0.16, 7.9), 0.8, 90.0)
+	box_body(p, "StackBody", Vector3(35.0, 0.7, 7.9), Vector3(0.6, 1.4, 0.6), L_WALL)
+	standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "GymBox", Vector3(48.6, 0, 7.8), 0.5, 20.0, -1)
+	var clock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(45.0, 3.4, 9.0 - T * 0.5 - 0.03), 0.45, 180.0, -1)
+	clock.global_position.z = 9.0 - T * 0.5 - 0.01
+	against(p, PH + "fire_alarm/fire_alarm.gltf", "Alarm", Vector3(34.0 + T * 0.5, 1.4, 3.0), Vector3(1, 0, 0), 0.14, 1, "", false)
+
+
+func _cs_stage_props(p: Node3D) -> void:
+	var y := CS_STAGE
+	var lec := standing(p, PH + "painted_wooden_nightstand/painted_wooden_nightstand.gltf", "Lectern", Vector3(51.0, y, 2.3), 1.05, -90.0, 1)
+	var lt := aabb_of(lec).end.y
+	fit(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "LecternFlowers", Vector3(51.0, lt, 2.05), 0.3, 0.0)
+	var kg := gate(p, "Key2Gate", [], ["cassette_gym_key2"])
+	fit(kg, PZ + "key/key.glb", "Key2", Vector3(51.0, lt, 2.5), 0.08, 120.0)
+	var ku := use_body(it_root, "Key2Use", Vector3(51.0, lt + 0.05, 2.5), Vector3(0.4, 0.25, 0.4))
+	interact(ku, "Take", {"prompt_key": &"cassette_prompt_key2", "forbid_flags": PackedStringArray(["cassette_gym_key2"]), "set_flags": PackedStringArray(["cassette_gym_key2"]),
+		"emit_event": &"cassette_gym_key:2", "use_sound": sfx(KN + "rpg_audio/Audio/handleCoins.ogg")})
+	standing(p, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "StageScreen", Vector3(51.6, y, 3.8), 1.8, 0.0, 1)
+	var cb := standing(p, PH + "standing_chalkboard_01/standing_chalkboard_01.gltf", "StageBoard", Vector3(55.2, y, 3.0), 1.55, -90.0, 1)
+	var bb := aabb_of(cb)
+	_chalk(p, "StageChalk", &"cassette_chalk_ceremony", Vector3(bb.position.x - 0.02, bb.position.y + bb.size.y * 0.62, bb.get_center().z), -90.0, 56, -12.0, bb.size.z * 0.75)
+	for i in 4:
+		standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "StageChair%d" % i, Vector3(54.8, y, -7.6 + i * 0.8), 0.8, -90.0, 1)
+	_marker(markers, "Shot_Lectern", Vector3(49.0, 0, 3.6), -60.0)
+
+
+func _cs_gym_lights(p: Node3D) -> void:
+	for i in 6:
+		var at := Vector3(37.5 + (i % 3) * 5.5, CS_GH, -6.0 if i < 3 else 3.0)
+		var lamp := fit(p, PH + "caged_hanging_light/caged_hanging_light.gltf", "GymLamp%d" % i, at, 0.5, 0.0, 1)
+		lamp.position.y = CS_GH - aabb_of(lamp).size.y
+	var flick := omni2(p, "GymLampLight", Vector3(43.0, CS_GH - 0.8, 3.0), Color(0.9, 0.95, 0.9), 0.5, 9.0, true)
+	scripted(flick, "res://addons/jhorror_core/visuals/flicker_light.gd", {"base_energy": 0.5, "gap_min": 3.0, "gap_max": 9.0})
+	# moonlight through the high windows
+	for i in 3:
+		omni2(p, "GymMoonN%d" % i, Vector3(37.5 + i * 6.0, 4.6, -11.0), Color(0.45, 0.55, 0.85), 0.35, 8.0)
+		omni2(p, "GymMoonS%d" % i, Vector3(37.5 + i * 6.0, 4.6, 8.0), Color(0.45, 0.55, 0.85), 0.3, 8.0)
+	# the one stage light left on, on the spot where It counts
+	var sp := SpotLight3D.new()
+	sp.light_color = Color(1.0, 0.82, 0.6)
+	sp.light_energy = 2.2
+	sp.spot_range = 9.0
+	sp.spot_angle = 20.0
+	sp.shadow_enabled = true
+	add(p, sp, "StageSpot")
+	sp.look_at_from_position(Vector3(50.6, 4.3, -1.5), CS_COUNT_AT + Vector3(0, 0.8, 0), Vector3.UP)
+	omni2(p, "StageFill", Vector3(52.5, 3.0, -1.5), Color(0.8, 0.6, 0.5), 0.25, 6.0)
+
+
+# ------------------------------------------------------------------------------------------------ eggs
+
+## The Easter eggs: the bus timetable and the school's name in the genkan, the Yoake Mart flyer in the staff
+## room, the cat and its bowl in the courtyard.
+func cs_extras() -> void:
+	var g := props.get_node("Genkan") as Node3D
+	note(g, "Note_bus", Vector3(3.0 - T * 0.5, 1.5, 6.8), -90.0, Vector2(0.36, 0.48), &"cassette_paper_bus", 40, 0.5)
+	var bu := use_body(it_root, "BusUse", Vector3(2.75, 1.5, 6.8), Vector3(0.3, 0.6, 0.5))
+	interact(bu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"cassette_bus", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	_paint(g, "SchoolName", "影原市立南高等学校", Vector3(0, 2.5, 9.0 - T * 0.5 - 0.01), 180.0, 34, Color(0.75, 0.7, 0.55, 0.9))
+	var st := props.get_node("Staff") as Node3D
+	note(st, "Note_flyer", Vector3(16.2, 1.5, T * 0.5), 0.0, Vector2(0.3, 0.42), &"cassette_paper_flyer", 40, -2.5)
+	var fu := use_body(it_root, "FlyerUse", Vector3(16.2, 1.5, 0.25), Vector3(0.5, 0.6, 0.3))
+	interact(fu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"cassette_flyer", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
+	# the courtyard: a black cat, and a bowl someone keeps filling
+	var y := props.get_node("Yard") as Node3D
+	var cat := node3d(y, "Cat", Vector3(-11.5, 0, 6.2), 200.0)
+	instance(cat, SF + "black_cat_psx/scene.gltf", "Model", Vector3.ZERO)
+	level_cfg["cat_path"] = lvl.get_path_to(cat)
+	fit(y, PZ + "pet_bowl_food/pet_bowl_food.glb", "Bowl", Vector3(-10.8, 0, 6.9), 0.18, 0.0)
+	var bn := note(y, "BowlName", Vector3(-10.5, 0.003, 7.15), 20.0, Vector2(0.09, 0.06), &"cassette_paper_bowl", 30, 0.0)
+	bn.rotation_degrees.x = -90.0
+
+
+## The lost-and-found box on the head of year's desk: the pocket watch, a camcorder tape, a receipt.
+func cs_lost_box(p: Node3D, top: float) -> void:
+	fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "LostBox", Vector3(17.2, top, 5.25), 0.36, 15.0)
+	fit(p, PH + "vintage_pocket_watch/vintage_pocket_watch.gltf", "LostWatch", Vector3(16.75, top, 5.0), 0.07, 40.0)
+	fit(p, PH + "portable_cassette_player/portable_cassette_player.gltf", "LostTape", Vector3(16.65, top, 5.35), 0.1, -20.0, -1, null, "portable_cassette_player_casette", Vector3(-90, 0, 0))
+	var lbl := _paint(p, "LostBoxLabel", "落とし物", Vector3(17.2, top + 0.1, 5.25 - 0.21), 180.0, 12, Color(0.15, 0.15, 0.2, 0.9))
+	lbl.shaded = true
+	var u := use_body(it_root, "LostBoxUse", Vector3(17.0, top + 0.15, 5.2), Vector3(0.7, 0.35, 0.5))
+	interact(u, "Look", {"prompt_key": &"cassette_prompt_lostbox", "emit_event": &"lore:lostfound", "use_sound": sfx(KN + "rpg_audio/Audio/handleSmallLeather.ogg")})
+
+
+# ------------------------------------------------------------------------------------------------ the Custodian
+
+## The tall one that keeps things: the vinrax scientist, too tall, standing like a clerk behind a counter with
+## its hands folded; paper tags hang from its hands on strings. Moved by the script (walkway, stage, the end).
+## Also the cassette player on the floor with her tag, for the true ending.
+func cs_custodian() -> void:
+	var ppl := lvl.get_node("People") as Node3D
+	var c := node3d(ppl, "Custodian", Vector3(28.5, -0.06, -8.5), 0.0)
+	vx_figure(c, "scientist_psx/scene.gltf", 2.35, Color(0.3, 0.3, 0.32), HANDS_FOLDED)
+	for i in 5:
+		var a := -0.16 + i * 0.08
+		cs_hung_tag(c, "Tag%d" % i, Vector3(a * 0.7, 1.46, 0.24), 0.22 + (i % 2) * 0.16 + absf(a) * 0.5, 0.0, &"cassette_paper_tag_blank", Vector2(0.06, 0.1), 10)
+	level_cfg["custodian_path"] = lvl.get_path_to(c)
+	var e := node3d(ppl, "EndPlayer", Vector3.ZERO, 0.0)  # built at the origin (fit() works in world space), then put away
+	fit(e, PH + "portable_cassette_player/portable_cassette_player.gltf", "Player", Vector3.ZERO, 0.17, 20.0, -1, null, "", Vector3(-90, 0, 0))
+	var tg := note(e, "Tag", Vector3(0.1, 0.012, 0.12), 25.0, Vector2(0.075, 0.12), &"cassette_paper_kept_short", 12, 0.0)
+	tg.rotation_degrees.x = -90.0
+	if not hm.has("string"):
+		hm["string"] = flat2("m_c_string", Color(0.55, 0.5, 0.4), 0.9)
+	var s := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.004, 0.004, 0.12)
+	s.mesh = bm
+	s.material_override = hm["string"]
+	s.position = Vector3(0.05, 0.03, 0.05)
+	s.rotation_degrees.y = 30.0
+	add(e, s, "String")
+	e.position.y = -30.0
+	level_cfg["end_player"] = lvl.get_path_to(e)
+
+
+## Where It walks in the gym, and its search routes (names joined by commas).
+func cs_gym_points() -> void:
+	var g := node3d(lvl, "GymPoints")
+	var pts := {
+		"GS": CS_COUNT_AT, "GNt": Vector3(50.3, CS_STAGE, -8.4), "GNb": Vector3(47.3, 0, -8.4),
+		"GSt": Vector3(50.3, CS_STAGE, 5.4), "GSb": Vector3(47.3, 0, 5.4),
+		"Fse": Vector3(47.2, 0, 7.4), "Fs": Vector3(42.0, 0, 7.2), "Fsw": Vector3(36.2, 0, 6.8), "Fw": Vector3(35.8, 0, -1.5),
+		"Fms": Vector3(39.4, 0, 1.9), "Fmn": Vector3(42.0, 0, -6.2), "Fdoor": Vector3(38.8, 0, -6.0), "Fin": Vector3(37.6, 0, -9.0),
+		"Fnl": Vector3(45.0, 0, -10.4), "Fmid": Vector3(45.0, 0, -1.5), "Fsn": Vector3(39.4, 0, -5.6), "Fsc": Vector3(44.8, 0, 1.6),
+	}
+	for k: String in pts:
+		_marker(g, k, pts[k], 0.0)
+	g.set_meta(&"routes", PackedStringArray([
+		"GS,GSt,GSb,Fse,Fs,Fsw,Fms,Fsc,Fmid,GSb,GSt,GS",
+		"GS,GNt,GNb,Fnl,Fmn,Fdoor,Fin,Fdoor,Fsn,Fw,Fms,Fsc,Fmid,GNb,GNt,GS",
+		"GS,GSt,GSb,Fmid,Fsc,Fms,Fw,Fsn,Fmn,GNb,GNt,GS",
+		"GS,GNt,GNb,Fmid,GSb,Fse,Fs,Fsw,Fw,Fsn,Fmn,Fnl,GNb,GNt,GS",
+	]))
+	level_cfg["gym_points"] = lvl.get_path_to(g)
+	var hp: Array[NodePath] = []
+	for h: Node3D in cs_hide:
+		hp.append(lvl.get_path_to(h))
+	level_cfg["gym_hides"] = hp
