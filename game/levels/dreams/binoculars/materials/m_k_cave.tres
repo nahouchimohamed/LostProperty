@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/mossy_rock/mossy_rock_diffuse_1k.jpg" id="1_aowoi"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/mossy_rock/mossy_rock_nor_gl_1k.jpg" id="2_1pvvl"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/mossy_rock/mossy_rock_rough_1k.jpg" id="3_82711"]
+
+[resource]
+resource_name = "m_k_cave"
+cull_mode = 2
+albedo_color = Color(0.42, 0.43, 0.4, 1)
+albedo_texture = ExtResource("1_aowoi")
+roughness_texture = ExtResource("3_82711")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_1pvvl")
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+uv1_world_triplanar = true

@@ -5,10 +5,16 @@ extends "res://tools/build_dream_hospital.gd"
 ## path; something walks behind him and comes closer each time he looks back; through the binoculars he
 ## finds the red paper charms that mark the old path. Trailhead -> lower path (a dead end) -> a fallen tree,
 ## the stream and the log bridge -> the old camp (and the loop back to it) -> the grove where only the
-## charms show the way -> the keeper's hut -> the shrine (put back what was taken, pray) -> the run down.
+## charms show the way -> the keeper's hut; the front steps have fallen (a board at the top, read through the
+## glass) -> the keeper's storehouse (a dial lock: the day the girl went; a phone that rings; the keeping
+## ledger) -> the womb path, a black cave where only the glass sees and the girl in the glass shows the way
+## (a side chamber of hanging tags holds the kept tag) -> the shrine (put back what was taken, pray) -> the
+## run down -> the bus stop (the normal ending, or the true one if the tag and most of the lore were found).
 ## The "room shell" here is the ground (forest-floor textures), invisible walls that keep him on the paths,
-## the stream bed, the shrine platform, steps and a plain shrine shell. Every prop is a sourced model
-## (Poly Haven CC0, Sketchfab PSX house, itch "The Wrapped", vinrax secretary as the girl).
+## the stream bed, the shrine platform, steps, a plain shrine shell, the storehouse shell and the cave's rock.
+## Every prop is a sourced model (Poly Haven CC0, Sketchfab PSX house, itch "The Wrapped", vinrax secretary as
+## the girl and scientist as the Custodian, Poly Pizza shoes/rucksack/umbrella, Yoru Mart onigiri and tea).
+## New helpers in this file start with bn_ (the builders extend each other; names must not clash).
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_binoculars.gd
 
 const OUT_K := "res://game/levels/dreams/binoculars.tscn"
@@ -37,6 +43,26 @@ const BRANCHES := PH + "dry_branches_medium_01/dry_branches_medium_01.gltf"
 const ROOTS := PH + "root_cluster_01/root_cluster_01.gltf"
 const CASSETTE := PH + "portable_cassette_player/portable_cassette_player.gltf"
 const THRESH := "res://game/assets/itch/threshold/"
+const BN_PP := "res://game/assets/polypizza/"
+const BN_OBJ := "res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/"
+const BN_YORU := "res://game/assets/itch/yoru_mart_sampler/Models/"
+const BN_DOOR := "res://game/assets/sketchfab/house_entrance_door/scene.gltf"
+const BN_LEAF := "Object_12|Object_14|Object_16"  # the door model's leaf and handles, without its frame
+## The keeper's storehouse (kura): its walls' inner lines, its height, its two doorways (x from..to).
+const BN_KX0 := -16.0
+const BN_KX1 := -10.0
+const BN_KZ0 := -244.0  # back (north) wall: the cave starts behind it
+const BN_KZ1 := -239.0  # front (south) wall
+const BN_KH := 2.7
+const BN_KDOOR := Vector2(-13.5, -12.5)
+const BN_KBACK := Vector2(-13.6, -12.4)
+## The womb path: open corridors (x, z, width, depth) inside one block of rock.
+const BN_CAVE: Array[Rect2] = [Rect2(-14, -252, 2, 8), Rect2(-28, -254, 16, 2), Rect2(-14, -262, 2, 8),
+	Rect2(-24, -266, 2, 14), Rect2(-24, -266, 15, 2), Rect2(-24, -274, 2, 8), Rect2(-31, -277, 7, 6)]
+const BN_ROCK := Rect2(-32, -278, 23, 34)  # the rock the cave runs through
+const BN_CEIL := 2.6
+const BN_RAMP_X := -19.0  # the exit corridor climbs from here to the platform's edge (x -9)
+const BN_CODE := [1, 1, 0, 3]
 
 ## The paths: [points (x, z), half width, ground strip?]
 var paths: Array = []
@@ -59,6 +85,8 @@ var grove_line: PackedVector2Array = PackedVector2Array()
 var _tree_n: int = 0
 var _fern_n: int = 0
 var _sp_mats: Dictionary = {}
+var bn_keepout: Array[Rect2] = []  # no trees or undergrowth here (the storehouse, the rock of the cave)
+var bn_lore: Dictionary = {}  # extra JHLoreReader entries added by the bn_ parts
 
 
 func _build() -> void:
@@ -93,12 +121,17 @@ func _build() -> void:
 	_chase_path()
 	_waymarks_all()
 	_charms_all()
+	bn_steps_block()
+	bn_kura()
+	bn_cave()
 	_forest()
 	_lights_k()
 	_sounds_k()
 	var follower := _follower()
 	var girl := _girl()
+	bn_custodians()
 	_zones_k()
+	bn_zones()
 	_systems_k(follower, girl)
 
 	get_root().remove_child(lvl)
@@ -156,6 +189,17 @@ func _kmats() -> void:
 	hm["wood"] = pbr2("m_k_wood", PH + "japanese_wooden_wall/", "japanese_wooden_wall", 0.6, Color(0.5, 0.42, 0.36))
 	hm["planks"] = pbr2("m_k_planks", PH + "hinoki_planks/", "hinoki_planks", 0.8, Color(0.62, 0.55, 0.46))
 	hm["roof"] = pbr2("m_k_roof", PH + "old_wood_floor/", "old_wood_floor", 0.5, Color(0.28, 0.25, 0.23))
+	hm["stucco"] = pbr2("m_k_stucco", PH + "white_stucco_02/", "white_stucco_02", 0.6, Color(0.6, 0.58, 0.54))
+	hm["cave"] = pbr2("m_k_cave", PH + "mossy_rock/", "mossy_rock", 0.45, Color(0.42, 0.43, 0.4))
+	hm["string"] = flat2("m_k_string", Color(0.3, 0.26, 0.2), 0.95)
+	# the kept tag: paper with a faint glow of its own, so it can be found in the black
+	var kt := StandardMaterial3D.new()
+	kt.albedo_color = Color(0.8, 0.78, 0.7)
+	kt.emission_enabled = true
+	kt.emission = Color(0.85, 0.82, 0.72)
+	kt.emission_energy_multiplier = 0.22
+	kt.roughness = 0.95
+	hm["kept"] = mat2("m_k_kept_tag", kt)
 	var w := StandardMaterial3D.new()
 	w.albedo_color = Color(0.13, 0.16, 0.18)
 	w.roughness = 0.22
@@ -215,6 +259,11 @@ func _layout() -> void:
 	rects.append(Rect2(9, -264, 5, 4))  # the east steps (closed until the prayer: a body in the way)
 	P.call([Vector2(14, -262), Vector2(26, -252), Vector2(34, -232), Vector2(36, -205), Vector2(35, -180), Vector2(34, -158)], 1.6)  # the way down
 	rects.append(Rect2(-3.5, -2, 11, 24))  # road end and bus stop
+	# round the keeper's house to his storehouse; the storehouse; the womb path behind it
+	P.call([Vector2(-8, -228.5), Vector2(-10.5, -233), Vector2(-13, -238.6)], 1.3)
+	rects.append(Rect2(BN_KX0, BN_KZ0, BN_KX1 - BN_KX0, BN_KZ1 - BN_KZ0))
+	for r: Rect2 in BN_CAVE:
+		rects.append(r)
 	closed.append(Rect2(-40, STREAM_Z0, 90, STREAM_Z1 - STREAM_Z0))  # the stream (the bridge is opened below)
 	closed.append(Rect2(-1, -108.5, 6, 3))  # the fallen tree
 
@@ -436,7 +485,8 @@ func _trailhead() -> void:
 	_lore_use("warning", face + Vector3(0.05, 1.55, 0), Vector3(0.12, 0.45, 0.36))
 	_lore_use("poster", face + Vector3(0.05, 1.0, 0), Vector3(0.12, 0.42, 0.34))
 	# the bus stop: a few old chairs left by the road, as country bus stops have
-	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair1", Vector3(5.2, 0, 8.6), 0.8, -90.0, 1)
+	var c1 := standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair1", Vector3(5.2, 0, 8.6), 0.8, -90.0, 1)
+	bn_bag(p, c1)
 	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair2", Vector3(5.3, 0, 9.5), 0.8, -96.0, 1)
 	var bench := standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "BusChair3", Vector3(5.3, 0, 10.6), 0.9, -80.0, 1)
 	# where the binoculars will be lying at the very end (hidden until then)
@@ -445,6 +495,17 @@ func _trailhead() -> void:
 	# on the seat: the seat is at about 0.47 of the chair's height
 	bin.global_position.y = bt.position.y + bt.size.y * 0.5 - 0.03
 	events["bench_binoculars"] = bin
+	# the tag on the strap (shown at the end: the binoculars came down the mountain already kept)
+	var btg := bn_tag(p, "BenchTag", bin.global_position + Vector3(0.06, 0.03, 0.05), -90.0, 0.03, &"", 1, null, Vector2(0.05, 0.09))
+	btg.rotation_degrees = Vector3(-80, -90.0, 0)
+	btg.position = bin.global_position + Vector3(0.12, 0.002, 0.04)
+	(p.get_node("BenchTag_String") as Node3D).visible = false
+	events["bench_tag"] = btg
+	# the true ending: he puts them down on the chair again
+	var tu := use_body(it_root, "PutUse", Vector3(bt.get_center().x, bt.position.y + 0.5, bt.get_center().z), Vector3(0.62, 0.52, 0.62))
+	interact(tu, "Put", {"prompt_key": &"binoculars_prompt_put", "mode": 1, "hold_time": 2.0, "emit_event": &"bn_put",
+		"require_flags": PackedStringArray(["bn_true_put_ok"]), "forbid_flags": PackedStringArray(["bn_true_put"]),
+		"set_flags": PackedStringArray(["bn_true_put"]), "use_sound": sfx(KN + "rpg_audio/Audio/cloth3.ogg")})
 	var bu := use_body(it_root, "BenchUse", Vector3(bt.get_center().x, bt.position.y + 0.5, bt.get_center().z), Vector3(0.6, 0.5, 0.6))
 	interact(bu, "Take", {"prompt_key": &"binoculars_prompt_bench", "emit_event": &"bino_bench", "require_flags": PackedStringArray(["bino_at_bus"]),
 		"use_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")})
@@ -461,10 +522,16 @@ func _trailhead() -> void:
 
 
 ## A lore interactable box (reading opens JHLoreReader entry `id`).
-func _lore_use(id: String, at: Vector3, size: Vector3, recording: bool = false) -> void:
+## Lore ids get the prefix "bn_" (lore flags are shared by every level: "lore_bn_diary" cannot clash); the
+## kept tag keeps its shared id "binoculars_kept".
+func _lore_use(id: String, at: Vector3, size: Vector3, recording: bool = false, cfg: Dictionary = {}) -> StaticBody3D:
+	var lid := id if id.begins_with("binoculars_") else "bn_" + id
 	var u := use_body(it_root, "Lore_" + id, at, size)
-	interact(u, "Read", {"prompt_key": &"binoculars_prompt_listen" if recording else &"binoculars_prompt_read", "emit_event": StringName("lore:" + id),
-		"use_sound": sfx(KN + ("interface_sounds/Audio/switch_003.ogg" if recording else "rpg_audio/Audio/bookFlip2.ogg"))})
+	var c := {"prompt_key": &"binoculars_prompt_listen" if recording else &"binoculars_prompt_read", "emit_event": StringName("lore:" + lid),
+		"use_sound": sfx(KN + ("interface_sounds/Audio/switch_003.ogg" if recording else "rpg_audio/Audio/bookFlip2.ogg"))}
+	c.merge(cfg, true)
+	interact(u, "Read", c)
+	return u
 
 
 ## A sheet lying flat on something (top surface at `at`), turned `yaw`.
@@ -872,6 +939,9 @@ func _nearest_open(p: Vector2) -> Vector2:
 
 
 func _free_at(p: Vector2, gap: float) -> bool:
+	for r: Rect2 in bn_keepout:
+		if r.grow(gap).has_point(p):
+			return false
 	for t: Vector3 in taken:
 		if p.distance_to(Vector2(t.x, t.y)) < t.z + gap:
 			return false
@@ -1113,7 +1183,7 @@ func _zones_k() -> void:
 	zone2(z, "bino_upper", Vector3(7, 0, -224), Vector3(13, 3, -214))
 	zone2(z, "bino_hut", Vector3(-12, 0, -232), Vector3(-4, 3, -224))
 	zone2(z, "bino_steps", Vector3(-2, 0, -246), Vector3(2, 3, -241))
-	zone2(z, "bino_platform", Vector3(-9, 1.5, -262), Vector3(9, 4.5, -253))
+	zone2(z, "bino_platform", Vector3(-9, 1.5, -275), Vector3(9, 4.5, -253))
 	zone2(z, "bino_chase_mid", Vector3(32, 0, -212), Vector3(39, 3, -200))
 	zone2(z, "bino_chase_end", Vector3(30, 0, -166), Vector3(39, 3, -158))
 
@@ -1174,18 +1244,27 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 		"title_key": &"dream_binoculars_title", "gallery_scene": "res://game/levels/gallery/asset_gallery.tscn"}), "Menus")
 	# the notes and the tapes
 	var vo := THRESH + "VOC/"
+	# 14 entries in the order they are met; the kept tag is the shared collectible (id binoculars_kept)
 	var entries := {
-		"warning": {"title": &"binoculars_lore_warning_title", "body": &"binoculars_lore_warning_text"},
-		"poster": {"title": &"binoculars_lore_poster_title", "body": &"binoculars_lore_poster_text"},
-		"notebook1": {"title": &"binoculars_lore_notebook1_title", "body": &"binoculars_lore_notebook1_text"},
-		"hiker": {"title": &"binoculars_lore_hiker_title", "body": &"binoculars_lore_hiker_text"},
-		"rec1": {"title": &"binoculars_lore_rec1_title", "body": &"binoculars_lore_rec1_text", "recording": true, "sound": load(PSX_AMB + "AMBIENCE WIND.wav")},
-		"notebook2": {"title": &"binoculars_lore_notebook2_title", "body": &"binoculars_lore_notebook2_text"},
-		"rec2": {"title": &"binoculars_lore_rec2_title", "body": &"binoculars_lore_rec2_text", "recording": true, "sound": load(vo + "VOC_02.wav")},
-		"diary": {"title": &"binoculars_lore_diary_title", "body": &"binoculars_lore_diary_text"},
-		"ema": {"title": &"binoculars_lore_ema_title", "body": &"binoculars_lore_ema_text"},
-		"rec3": {"title": &"binoculars_lore_rec3_title", "body": &"binoculars_lore_rec3_text", "recording": true, "sound": load(vo + "VOC_05.wav")},
+		"bn_bag": {"title": &"binoculars_lore_bag_title", "body": &"binoculars_lore_bag_text"},
+		"bn_warning": {"title": &"binoculars_lore_warning_title", "body": &"binoculars_lore_warning_text"},
+		"bn_poster": {"title": &"binoculars_lore_poster_title", "body": &"binoculars_lore_poster_text"},
+		"bn_notebook1": {"title": &"binoculars_lore_notebook1_title", "body": &"binoculars_lore_notebook1_text"},
+		"bn_hiker": {"title": &"binoculars_lore_hiker_title", "body": &"binoculars_lore_hiker_text"},
+		"bn_rec1": {"title": &"binoculars_lore_rec1_title", "body": &"binoculars_lore_rec1_text", "recording": true, "sound": load(PSX_AMB + "AMBIENCE WIND.wav")},
+		"bn_notebook2": {"title": &"binoculars_lore_notebook2_title", "body": &"binoculars_lore_notebook2_text"},
+		"bn_rec2": {"title": &"binoculars_lore_rec2_title", "body": &"binoculars_lore_rec2_text", "recording": true, "sound": load(vo + "VOC_02.wav")},
+		"bn_diary": {"title": &"binoculars_lore_diary_title", "body": &"binoculars_lore_diary_text"},
+		"bn_keeper": {"title": &"binoculars_lore_keeper_title", "body": &"binoculars_lore_keeper_text"},
+		"bn_ledger": {"title": &"binoculars_lore_ledger_title", "body": &"binoculars_lore_ledger_text"},
+		"binoculars_kept": {"title": &"binoculars_lore_kept_title", "body": &"binoculars_lore_kept_text"},
+		"bn_ema": {"title": &"binoculars_lore_ema_title", "body": &"binoculars_lore_ema_text"},
+		"bn_rec3": {"title": &"binoculars_lore_rec3_title", "body": &"binoculars_lore_rec3_text", "recording": true, "sound": load(vo + "VOC_05.wav")},
 	}
+	# Kuroda's murmur on the storehouse phone (the voice made for the shop's calls)
+	var kv: Resource = load(DATA2 + "voices/voice_kuroda.tres")
+	var voices: Array[Resource] = [kv]
+	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/audio/talk_sounds.gd", {"voices": voices}), "TalkSounds")
 	add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": entries, "ui_font": ui_font,
 		"hand_font": load("res://game/assets/googlefonts/caveat/Caveat-wght.ttf"), "page_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg"),
 		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")}), "LoreReader")
@@ -1234,3 +1313,422 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 	level_cfg["ignite_sound"] = sfx(KN + "rpg_audio/Audio/metalLatch.ogg")
 	level_cfg["heart_sound"] = load(CREEPY + "strong breathe person.wav")
 	level_cfg["scream_sound"] = load(CREEPY + "EVENT SOUNDS 3.wav")
+	# the expanded dream (round 2)
+	level_cfg["code"] = PackedInt32Array(BN_CODE)
+	level_cfg["kura_rect"] = Rect2(BN_KX0, BN_KZ0, BN_KX1 - BN_KX0, BN_KZ1 - BN_KZ0)
+	level_cfg["cave_rect"] = Rect2(BN_ROCK.position.x, BN_ROCK.position.y, BN_ROCK.size.x - 0.4, BN_ROCK.size.y)
+	level_cfg["ring_sound"] = load(BN_OBJ + "CALLING PHONE SFX.wav")
+	level_cfg["dead_line_sound"] = load(BN_OBJ + "NO ANSWER PHONE SFX.wav")
+	level_cfg["solved_sound"] = load(BN_OBJ + "PUZZLE SOLVED.wav")
+	level_cfg["click_sound"] = sfx(KN + "interface_sounds/Audio/switch_002.ogg")
+	level_cfg["dial_sound"] = sfx(KN + "interface_sounds/Audio/tick_002.ogg")
+	level_cfg["unlock_sound"] = sfx(KN + "rpg_audio/Audio/doorOpen_2.ogg")
+	level_cfg["gust_sound"] = load(PSX_AMB + "AMBIENCE WIND.wav")
+	level_cfg["paper_sound"] = sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")
+	level_cfg["tape_static"] = load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")
+
+
+# ================================================================================================ round 2 (bn_)
+# The expanded dream: the bag at the bus stop, the fallen steps and the board read through the glass, the
+# keeper's storehouse, the womb path (the cave), the Custodian, the zones of all of it.
+
+## His Yoake Mart carrier bag on the first chair at the bus stop: a rice ball, a tea, the receipt (lore).
+func bn_bag(p: Node3D, chair: Node3D) -> void:
+	var b := aabb_of(chair)
+	var seat := b.position.y + b.size.y * 0.53
+	var c := b.get_center()
+	fit(p, BN_YORU + "onigiri.glb", "BagOnigiri", Vector3(c.x + 0.02, seat, c.z - 0.12), 0.1, 30.0)
+	fit(p, BN_YORU + "drink_bottle.glb", "BagTea", Vector3(c.x + 0.04, seat, c.z + 0.13), 0.22, 0.0, 1)
+	flat_note(p, "Note_receipt", Vector3(c.x - 0.04, seat, c.z + 0.0), 80.0, Vector2(0.07, 0.15), &"binoculars_receipt_ja", 20)
+	_lore_use("bag", Vector3(c.x, seat + 0.1, c.z), Vector3(0.5, 0.3, 0.5), false,
+		{"prompt_key": &"binoculars_prompt_bag", "use_sound": fs("339961_plastic_bag_rustle")})
+
+
+## A paper luggage tag hanging on a string from `tie` (parent space), facing `yaw`; written on if `key` is set.
+func bn_tag(parent: Node3D, nm: String, tie: Vector3, yaw: float, hang: float, key: StringName = &"", layer: int = 1,
+		m: Material = null, size: Vector2 = Vector2(0.07, 0.13)) -> MeshInstance3D:
+	var s := MeshInstance3D.new()
+	var sm := BoxMesh.new()
+	sm.size = Vector3(0.004, hang, 0.004)
+	s.mesh = sm
+	s.material_override = hm["string"]
+	s.position = tie - Vector3(0, hang * 0.5, 0)
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.layers = layer
+	add(parent, s, nm + "_String")
+	var centre := tie - Vector3(0, hang + size.y * 0.5, 0)
+	var paper: MeshInstance3D
+	if key != &"":
+		paper = note(parent, nm, centre, yaw, size, key, 40, 0.0) as MeshInstance3D
+	else:
+		paper = MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(size.x, size.y, 0.002)
+		paper.mesh = bm
+		paper.material_override = mats["paper"]
+		paper.position = centre
+		paper.rotation_degrees = Vector3(0, yaw, 0)
+		add(parent, paper, nm)
+	if m != null:
+		paper.material_override = m
+	paper.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	paper.layers = layer
+	for ch: Node in paper.get_children():
+		if ch is GeometryInstance3D:
+			(ch as GeometryInstance3D).layers = layer
+	return paper
+
+
+## Blank tags hanging from a ceiling at `ceil_y` over the area `r` (x, z), never within 0.35 m of `avoid`.
+func bn_tag_cloud(parent: Node3D, nm: String, r: Rect2, ceil_y: float, count: int, hang_min: float, hang_max: float,
+		avoid: Array[Vector2] = []) -> void:
+	var made := 0
+	var tries := 0
+	while made < count and tries < count * 20:
+		tries += 1
+		var q := Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
+		var near := false
+		for a: Vector2 in avoid:
+			if q.distance_to(a) < 0.35:
+				near = true
+		if near:
+			continue
+		bn_tag(parent, "%s%d" % [nm, made], Vector3(q.x, ceil_y, q.y), rng.randf_range(0, 360), rng.randf_range(hang_min, hang_max))
+		made += 1
+
+
+# ------------------------------------------------------------------------------------------------ the fallen steps
+
+func bn_steps_block() -> void:
+	var p := node3d(props, "StepsBlock")
+	fit(p, TRUNK2, "StepsLog", Vector3(0.2, 0.25, -246.4), 6.2, 94.0)
+	fit(p, BOULDER, "StepsRock1", Vector3(-1.4, 0.2, -245.6), 1.2, 30.0)
+	fit(p, BOULDER, "StepsRock2", Vector3(1.5, 0.4, -247.3), 1.0, 200.0)
+	fit(p, BRANCHES, "StepsBranches", Vector3(0.6, 0.45, -246.9), 1.5, 70.0)
+	fit(p, ROOTS, "StepsRoots", Vector3(-1.8, 0.0, -246.7), 1.8, 10.0)
+	box_body(p, "StepsWall", Vector3(0, 1.6, -246.1), Vector3(4.6, 3.2, 0.8), L_WALL)
+	# the board at the top, nailed to the cedar by the steps (too far to read without the glass)
+	var t := Vector2(-3.0, -254.5)
+	var r := 0.44
+	_trunk(lvl.get_node("Forest"), "SignTrunk", t, r, 11.0, true)
+	var sign := note(p, "Note_farsign", Vector3(t.x, PLAT_Y + 1.3, t.y + r + 0.006), 0.0, Vector2(0.42, 0.56), &"binoculars_far_sign_ja", 80, -3.0)
+	events["far_sign"] = sign
+	omni2(p, "SignMoon", Vector3(-1.6, PLAT_Y + 3.2, -252.6), Color(0.55, 0.62, 0.85), 0.55, 6.0)
+	_marker(markers, "Shot_StepsBlock", Vector3(0.4, 0, -241.0), 0.0)
+	_marker(markers, "Shot_FarSign", Vector3(0.0, 0, -244.0), 16.0)
+
+
+# ------------------------------------------------------------------------------------------------ the storehouse
+
+func bn_kura() -> void:
+	var s := node3d(lvl, "Kura")
+	var p := node3d(props, "KuraProps")
+	var t := 0.2
+	var x0 := BN_KX0
+	var x1 := BN_KX1
+	var z0 := BN_KZ0
+	var z1 := BN_KZ1
+	var h := BN_KH
+	bn_keepout.append(Rect2(x0 - 1.0, z0 - 0.5, x1 - x0 + 2.0, z1 - z0 + 1.5))
+	# white plaster walls; the front with its door, the back with the way into the rock
+	slab(s, "FrontW", Vector3(x0 - t * 0.5, 0, z1 - t * 0.5), Vector3(BN_KDOOR.x, h, z1 + t * 0.5), hm["stucco"])
+	slab(s, "FrontE", Vector3(BN_KDOOR.y, 0, z1 - t * 0.5), Vector3(x1 + t * 0.5, h, z1 + t * 0.5), hm["stucco"])
+	slab(s, "FrontTop", Vector3(BN_KDOOR.x, 2.12, z1 - t * 0.5), Vector3(BN_KDOOR.y, h, z1 + t * 0.5), hm["stucco"], false)
+	slab(s, "BackW", Vector3(x0 - t * 0.5, 0, z0 - t * 0.5), Vector3(BN_KBACK.x, h, z0 + t * 0.5), hm["stucco"])
+	slab(s, "BackE", Vector3(BN_KBACK.y, 0, z0 - t * 0.5), Vector3(x1 + t * 0.5, h, z0 + t * 0.5), hm["stucco"])
+	slab(s, "BackTop", Vector3(BN_KBACK.x, 2.0, z0 - t * 0.5), Vector3(BN_KBACK.y, h, z0 + t * 0.5), hm["stucco"], false)
+	slab(s, "SideW", Vector3(x0 - t * 0.5, 0, z0 + t * 0.5), Vector3(x0 + t * 0.5, h, z1 - t * 0.5), hm["stucco"])
+	slab(s, "SideE", Vector3(x1 - t * 0.5, 0, z0 + t * 0.5), Vector3(x1 + t * 0.5, h, z1 - t * 0.5), hm["stucco"])
+	# a band of dark boards along the bottom outside, the way storehouses are built
+	var o := t * 0.5
+	slab(s, "BandFW", Vector3(x0 - o - 0.012, 0, z1 + o), Vector3(BN_KDOOR.x, 0.75, z1 + o + 0.012), hm["wood"], false)
+	slab(s, "BandFE", Vector3(BN_KDOOR.y, 0, z1 + o), Vector3(x1 + o + 0.012, 0.75, z1 + o + 0.012), hm["wood"], false)
+	slab(s, "BandW", Vector3(x0 - o - 0.012, 0, z0 - o), Vector3(x0 - o, 0.75, z1 + o), hm["wood"], false)
+	slab(s, "BandE", Vector3(x1 + o, 0, z0 - o), Vector3(x1 + o + 0.012, 0.75, z1 + o), hm["wood"], false)
+	slab(s, "Sill", Vector3(BN_KDOOR.x, 0.0, z1 - o), Vector3(BN_KDOOR.y, 0.03, z1 + o), hm["wood"], false)
+	slab(s, "Floor", Vector3(x0 + o, 0.0, z0 + o), Vector3(x1 - o, 0.016, z1 - o), hm["planks"], false)
+	slab(s, "Ceiling", Vector3(x0 + o, h - 0.1, z0 + o), Vector3(x1 - o, h, z1 - o), hm["roof"], false)
+	# the roof: two slopes meeting over the middle (ridge east-west), gables of plaster at the ends
+	var zc := (z0 + z1) * 0.5
+	var half := (z1 - z0) * 0.5 + 0.6
+	var rise := 1.1
+	var ridge := h + rise
+	var ang := rad_to_deg(atan2(rise, half))
+	var slope := Vector2(half, rise).length() + 0.1
+	var wx := (x1 - x0) + 1.0
+	rbox(s, "RoofS", Vector3((x0 + x1) * 0.5, ridge - rise * 0.5 + 0.06, zc + half * 0.5), Vector3(wx, 0.12, slope), Vector3(ang, 0, 0), hm["roof"], false)
+	rbox(s, "RoofN", Vector3((x0 + x1) * 0.5, ridge - rise * 0.5 + 0.1, zc - half * 0.5), Vector3(wx, 0.12, slope), Vector3(-ang, 0, 0), hm["roof"], false)
+	for side: Array in [["GableW", x0 - o, x0 + o], ["GableE", x1 - o, x1 + o]]:
+		for k in 4:
+			var w := (z1 - z0) * 0.5 * (1.0 - k / 4.0)
+			slab(s, side[0] + str(k), Vector3(side[1], h + k * rise / 4.0, zc - w), Vector3(side[2], h + (k + 1) * rise / 4.0, zc + w), hm["stucco"], false)
+	note(s, "Note_kura", Vector3((BN_KDOOR.x + BN_KDOOR.y) * 0.5, 2.42, z1 + o + 0.004), 0.0, Vector2(0.3, 0.22), &"binoculars_kura_sign_ja", 70, 0.0)
+	# the door: a sourced door leaf on a hinge; the dial lock is four painted numbers on it
+	var hinge := Vector3(BN_KDOOR.x + 0.04, 0.0, z1)
+	var pv := node3d(s, "Door", hinge, 0.0)
+	var leaf := _fit_parts(pv, BN_DOOR, "Leaf", Vector3((BN_KDOOR.x + BN_KDOOR.y) * 0.5, 0.012, z1), 2.06, 90.0, 1, BN_LEAF)
+	var lb := aabb_of(leaf)
+	if lb.size.x > 0.97:
+		leaf.scale *= 0.96 / lb.size.x
+		lb = aabb_of(leaf)
+		leaf.global_position += Vector3((BN_KDOOR.x + BN_KDOOR.y) * 0.5 - lb.get_center().x, 0.012 - lb.position.y, z1 - lb.get_center().z)
+		lb = aabb_of(leaf)
+	print("kura door leaf ", lb)
+	box_body(pv, "LeafBody", lb.get_center() - hinge, lb.size, L_WALL)
+	events["kura_door"] = pv
+	var font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
+	var front := lb.end.z + 0.004
+	var cx := (BN_KDOOR.x + BN_KDOOR.y) * 0.5
+	for i in 4:
+		var at := Vector3(cx - 0.21 + i * 0.14, 1.28, front)
+		var lab := Label3D.new()
+		lab.text = "0"
+		lab.font = font
+		lab.font_size = 80
+		lab.pixel_size = 0.001
+		lab.modulate = Color(0.86, 0.82, 0.7)
+		lab.outline_size = 10
+		lab.outline_modulate = Color(0.06, 0.05, 0.04)
+		lab.double_sided = false
+		lab.position = at - hinge
+		add(pv, lab, "Dial%d" % i)
+		var u := use_body(pv, "DialUse%d" % i, at - hinge + Vector3(0, 0, 0.04), Vector3(0.12, 0.13, 0.08))
+		interact(u, "Dial", {"prompt_key": &"binoculars_prompt_dial", "emit_event": StringName("bn_dial:%d" % i),
+			"forbid_flags": PackedStringArray(["bn_kura_open"]), "use_sound": sfx(KN + "interface_sounds/Audio/tick_002.ogg")})
+	# inside: the desk with the ledger and the keeper's last page, and a candle somebody lit tonight
+	var ix0 := x0 + o
+	var ix1 := x1 - o
+	var iz0 := z0 + o
+	var desk := against(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Desk", Vector3(ix0, 0.016, -241.4), Vector3(1, 0, 0), 1.25)
+	var db := aabb_of(desk)
+	var tt := db.end.y
+	var dc := db.get_center()
+	flat_note(p, "Note_ledger", Vector3(dc.x + 0.05, tt, dc.z - 0.12), 90.0, Vector2(0.24, 0.32), &"binoculars_ledger_ja", 30, hm["paper_old"])
+	_lore_use("ledger", Vector3(dc.x + 0.05, tt + 0.06, dc.z - 0.12), Vector3(0.36, 0.14, 0.4))
+	flat_note(p, "Note_keeper", Vector3(dc.x + 0.02, tt, dc.z + 0.32), 100.0, Vector2(0.17, 0.23), &"binoculars_keeper_ja", 30, hm["paper_old"])
+	_lore_use("keeper", Vector3(dc.x + 0.02, tt + 0.06, dc.z + 0.32), Vector3(0.28, 0.14, 0.3))
+	fit(p, PH + "wooden_candlestick/wooden_candlestick.gltf", "KuraCandle", Vector3(dc.x - 0.12, tt, dc.z - 0.48), 0.22, 0.0, 1)
+	var cl := omni2(p, "KuraCandleLight", Vector3(dc.x - 0.05, tt + 0.36, dc.z - 0.48), Color(1.0, 0.6, 0.3), 0.85, 5.5)
+	events["kura_candle"] = cl
+	# the phone on the east wall
+	var ph := against(p, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "Phone", Vector3(ix1, 1.15, -241.2), Vector3(-1, 0, 0), 0.5, 1, "", false)
+	var pb := aabb_of(ph)
+	events["kura_phone"] = ph
+	var pu := use_body(it_root, "PhoneUse", pb.get_center(), pb.size + Vector3(0.2, 0.15, 0.15))
+	interact(pu, "Answer", {"prompt_key": &"binoculars_prompt_phone", "emit_event": &"bn_phone",
+		"require_flags": PackedStringArray(["bn_phone_ringing"]), "forbid_flags": PackedStringArray(["bn_phone_done"]),
+		"use_sound": sfx(KN + "interface_sounds/Audio/switch_002.ogg")})
+	# a cabinet of kept things, each with its tag: a video camera, a radio, a pocket watch, a cassette player
+	var cab := against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(ix1, 0.016, -242.9), Vector3(-1, 0, 0), 1.0)
+	var cb := aabb_of(cab)
+	var ct := cb.end.y
+	var items := [[PH + "vintage_video_camera/vintage_video_camera.gltf", "KeptCamera", 0.26, -0.32, 70.0],
+		[PH + "vintage_radio_transceiver/vintage_radio_transceiver.gltf", "KeptRadio", 0.28, -0.02, 95.0],
+		[PH + "vintage_pocket_watch/vintage_pocket_watch.gltf", "KeptWatch", 0.07, 0.2, 20.0],
+		[CASSETTE, "KeptCassette", 0.16, 0.36, 110.0]]
+	var cz := cb.get_center().z
+	for e: Array in items:
+		var z := clampf(cz + float(e[3]) * cb.size.z, cb.position.z + 0.08, cb.end.z - 0.08)
+		fit(p, e[0], e[1], Vector3(cb.get_center().x + 0.02, ct, z), e[2], e[4])
+		bn_tag(p, String(e[1]) + "Tag", Vector3(cb.position.x - 0.006, ct - 0.015, z), -90.0, 0.05, &"binoculars_tag_item_ja")
+	# the rest of the room: shelves, a bookcase, a suitcase, a rucksack, an umbrella, baskets
+	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "Shelves", Vector3(-15.0, 0.016, iz0), Vector3(0, 0, 1), 1.5)
+	against(p, PH + "wooden_bookshelf_worn/wooden_bookshelf_worn.gltf", "Bookcase", Vector3(-11.0, 0.016, iz0), Vector3(0, 0, 1), 1.6)
+	standing(p, PH + "vintage_suitcase/vintage_suitcase.gltf", "Suitcase", Vector3(-10.75, 0.016, -239.75), 0.55, 80.0, -1)
+	standing(p, BN_PP + "backpack/backpack.glb", "Rucksack", Vector3(-15.35, 0.016, -239.75), 0.5, 160.0, 1)
+	fit(p, BN_PP + "closed_umbrella/closed_umbrella.glb", "Umbrella", Vector3(-14.7, 0.016, -239.6), 0.9, 15.0, -1)
+	standing(p, PH + "wicker_basket_01/wicker_basket_01.gltf", "Basket1", Vector3(-14.1, 0.016, -243.2), 0.45, 20.0, -1)
+	standing(p, PH + "wicker_basket_01/wicker_basket_01.gltf", "Basket2", Vector3(-12.0, 0.016, -243.25), 0.4, 70.0, -1)
+	# paper tags hanging from the ceiling beams, all blank (kept the doorway and the path to the back clear)
+	bn_tag_cloud(p, "KuraTag", Rect2(ix0 + 0.3, iz0 + 0.3, (ix1 - ix0) - 0.6, (z1 - o - iz0) - 0.6), h - 0.1, 16, 0.25, 0.5)
+	_marker(markers, "Shot_KuraFront", Vector3(-12.4, 0, -235.2), 8.0)
+	_marker(markers, "Shot_KuraDoor", Vector3(-13.0, 0, -237.9), 0.0)
+	_marker(markers, "Shot_KuraIn", Vector3(-11.4, 0, -239.7), 55.0)
+	_marker(markers, "Shot_KuraIn2", Vector3(-14.2, 0, -240.2), -70.0)
+	_marker(cps, "Kura", Vector3(-12.8, 0, -240.0), 20.0)
+
+
+# ------------------------------------------------------------------------------------------------ the womb path
+
+func _bn_cave_open(i: int, j: int) -> bool:
+	var c := Vector2(i + 0.5, j + 0.5)
+	for r: Rect2 in BN_CAVE:
+		if r.has_point(c):
+			return true
+	return false
+
+
+## The rock's height over one cell: blocky, 4.8 to 6.0 m (taller than the exit's ceiling everywhere).
+func _bn_rock_h(i: int, j: int) -> float:
+	var n := 0.5 + 0.5 * sin(i * 0.41 + j * 0.27) * cos(j * 0.23 - i * 0.17)
+	return 4.8 + 0.6 * floorf(n * 2.99)
+
+
+func bn_cave() -> void:
+	var s := node3d(lvl, "Cave")
+	var p := node3d(props, "CaveProps")
+	bn_keepout.append(BN_ROCK)
+	var i0 := int(BN_ROCK.position.x)
+	var i1 := int(BN_ROCK.end.x)
+	var j0 := int(BN_ROCK.position.y)
+	var j1 := int(BN_ROCK.end.y)
+	# the rock: closed cells near a corridor or on the block's edge (the rest is never seen), rows merged
+	var n := 0
+	for j in range(j0, j1):
+		var i := i0
+		while i < i1:
+			var need := not _bn_cave_open(i, j) and (j == j0 or j == j1 - 1 or i == i0 or i == i1 - 1 or _bn_near_cave(i, j))
+			if not need:
+				i += 1
+				continue
+			var hgt := _bn_rock_h(i, j)
+			var a := i
+			while i < i1 and not _bn_cave_open(i, j) and is_equal_approx(_bn_rock_h(i, j), hgt) \
+					and (j == j0 or j == j1 - 1 or i == i0 or i == i1 - 1 or _bn_near_cave(i, j)):
+				i += 1
+			slab(s, "Rock%d" % n, Vector3(a, 0, j), Vector3(i, hgt, j + 1), hm["cave"], false)
+			n += 1
+	# floors and ceilings of the corridors: one slab per row of open cells (no overlaps); the exit climbs
+	for j in range(j0, j1):
+		var i := i0
+		while i < i1:
+			if not _bn_cave_open(i, j) or (i >= int(BN_RAMP_X) and j >= -266 and j < -264):
+				i += 1
+				continue
+			var a := i
+			while i < i1 and _bn_cave_open(i, j) and not (i >= int(BN_RAMP_X) and j >= -266 and j < -264):
+				i += 1
+			slab(s, "Floor%d" % n, Vector3(a, 0.0, j), Vector3(i, 0.02, j + 1), hm["cave"], false)
+			slab(s, "Ceil%d" % n, Vector3(a, BN_CEIL, j), Vector3(i, BN_CEIL + 0.15, j + 1), hm["cave"], false)
+			n += 1
+	var run := -9.0 - BN_RAMP_X
+	var ang := rad_to_deg(atan2(PLAT_Y, run))
+	var len := Vector2(run, PLAT_Y).length()
+	var mid := Vector3((BN_RAMP_X - 9.0) * 0.5, PLAT_Y * 0.5, -265.0)
+	rbox(s, "RampFloor", mid + Vector3(0, -0.04, 0), Vector3(len + 0.05, 0.1, 2.0), Vector3(0, 0, ang), hm["cave"], false)
+	rbox(s, "RampCeil", mid + Vector3(0, BN_CEIL + 0.07, 0), Vector3(len + 0.05, 0.15, 2.0), Vector3(0, 0, ang), hm["cave"], false)
+	ramp(s, "RampCol", Vector3(BN_RAMP_X, 0.0, -265.0), Vector3(-9.0, PLAT_Y, -265.0), 2.0)
+	print("cave: ", n, " slabs")
+	# light: a crack of moon over the second fork, the mouth onto the shrine
+	events["crack_light"] = omni2(s, "CrackLight", Vector3(-23.0, 2.35, -253.0), Color(0.5, 0.58, 0.82), 0.7, 5.0)
+	omni2(s, "MouthLight", Vector3(-8.4, PLAT_Y + 2.2, -265.0), Color(0.5, 0.58, 0.82), 0.8, 6.5)
+	# the first dead end (west): shoes lined up in pairs; a ledge with a tape only the glass shows
+	for k in 4:
+		var sz := 0.3 if k != 2 else 0.2
+		fit(p, BN_PP + "shoes/shoes.glb", "Shoes%d" % k, Vector3(-27.5 + k * 0.5, 0.02, -253.62), sz, 180.0)
+	var ledge := fit(p, BOULDER, "Ledge", Vector3(-27.35, 0.0, -252.55), 0.85, 40.0)
+	var lt := aabb_of(ledge).end.y
+	var tape := fit(p, CASSETTE, "SecretTape", Vector3(-27.35, lt - 0.03, -252.55), 0.16, 30.0)
+	lvl.set_editable_instance(tape, true)
+	for c: Node in tape.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).layers = 1 << (L_GLASS - 1)
+	events["secret_tape"] = tape
+	var su := use_body(it_root, "SecretUse", Vector3(-27.35, lt + 0.05, -252.55), Vector3(0.4, 0.25, 0.4))
+	interact(su, "Play", {"prompt_key": &"binoculars_prompt_listen", "emit_event": &"bn_secret",
+		"require_flags": PackedStringArray(["bn_tape_seen"]), "forbid_flags": PackedStringArray(["bn_secret_done"]),
+		"set_flags": PackedStringArray(["bn_secret_done"]), "use_sound": sfx(KN + "interface_sounds/Audio/switch_003.ogg")})
+	# the second dead end (north of the first fork): a cloud of blank tags
+	bn_tag_cloud(p, "DeadTag", Rect2(-13.8, -261.8, 1.6, 4.6), BN_CEIL, 34, 0.4, 1.2)
+	# the red ribbon at the mouth of the way to the keeping place
+	var rbn := MeshInstance3D.new()
+	var rm := BoxMesh.new()
+	rm.size = Vector3(0.05, 0.36, 0.004)
+	rbn.mesh = rm
+	rbn.material_override = hm["ribbon"]
+	rbn.position = Vector3(-21.994, 1.05, -266.55)
+	rbn.rotation_degrees = Vector3(0, 90.0, -8.0)
+	add(p, rbn, "CaveRibbon")
+	# the keeping place: tags hanging close together, one written on (the kept tag, it glows a little)
+	var kept_at := Vector3(-26.6, BN_CEIL, -274.3)
+	var kept_hang := 0.72
+	bn_tag_cloud(p, "KeepTag", Rect2(-30.6, -276.6, 6.2, 5.2), BN_CEIL, 46, 0.3, 1.25, [Vector2(kept_at.x, kept_at.z)] as Array[Vector2])
+	var kt := bn_tag(p, "KeptTag", kept_at, 90.0, kept_hang, &"binoculars_kept_ja", 1, hm["kept"], Vector2(0.09, 0.16))
+	events["kept_tag"] = kt
+	_lore_use("binoculars_kept", kt.position + Vector3(0.05, 0, 0), Vector3(0.25, 0.3, 0.3), false,
+		{"prompt_key": &"binoculars_prompt_tag", "set_flags": PackedStringArray(["run_kept_binoculars"]), "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")})
+	_marker(markers, "Shot_CaveIn", Vector3(-13.0, 0, -244.6), 0.0)
+	_marker(markers, "Shot_CaveJ1", Vector3(-13.0, 0, -250.0), 30.0)
+	_marker(markers, "Shot_D1", Vector3(-24.6, 0, -253.0), 90.0)
+	_marker(markers, "Shot_D2", Vector3(-13.0, 0, -255.0), 0.0)
+	_marker(markers, "Shot_J3", Vector3(-23.0, 0, -262.0), 0.0)
+	_marker(markers, "Shot_Keep", Vector3(-23.0, 0, -272.6), 90.0)
+	_marker(markers, "Shot_Ramp", Vector3(-22.0, 0, -265.0), -90.0)
+	_marker(markers, "Shot_Mouth", Vector3(-3.0, PLAT_Y, -263.0), 100.0)
+	_marker(markers, "Shot_Rock", Vector3(-6.0, 0, -229.0), 40.0)
+	_marker(cps, "CaveMid", Vector3(-23.0, 0, -253.0), 0.0)
+	_marker(cps, "Platform", Vector3(-7.0, PLAT_Y, -265.0), -90.0)
+
+
+func _bn_near_cave(i: int, j: int) -> bool:
+	for dj in range(-2, 3):
+		for di in range(-2, 3):
+			if _bn_cave_open(i + di, j + dj):
+				return true
+	return false
+
+
+# ------------------------------------------------------------------------------------------------ the Custodian
+
+## The Custodian: a tall figure standing like a clerk behind a counter, hands folded, paper tags hanging from it.
+func bn_custodian(parent: Node3D, nm: String, at: Vector3, yaw: float, layer: int) -> Node3D:
+	var a := node3d(parent, nm, at, yaw)
+	vx_figure(a, "scientist_psx/scene.gltf", 2.35, Color(0.5, 0.5, 0.47), HANDS_FOLDED, layer)
+	var spots := [Vector3(-0.1, 1.06, 0.24), Vector3(0.09, 1.0, 0.25), Vector3(0.0, 0.94, 0.27), Vector3(-0.24, 1.32, 0.15),
+		Vector3(0.25, 1.36, 0.13), Vector3(-0.06, 1.55, 0.19), Vector3(0.17, 0.8, 0.2), Vector3(-0.19, 0.84, 0.19)]
+	for i in spots.size():
+		bn_tag(a, "Tag%d" % i, spots[i], rng.randf_range(-20.0, 20.0), rng.randf_range(0.04, 0.16), &"", layer)
+	return a
+
+
+func bn_glass_light(parent: Node3D, at: Vector3) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = Color(0.7, 0.74, 0.85)
+	l.light_energy = 1.3
+	l.omni_range = 4.5
+	l.light_cull_mask = 1 << (L_GLASS - 1)
+	l.position = at
+	add(parent, l, "GlassLight")
+
+
+func bn_custodians() -> void:
+	var ppl := lvl.get_node("People") as Node3D
+	var g := 1 << (L_GLASS - 1)
+	var ca := bn_custodian(ppl, "CustodianGlass", Vector3(0.9, PLAT_Y, -255.4), 0.0, g)
+	bn_glass_light(ca, Vector3(0, 2.6, 1.4))
+	events["cust_glass"] = ca
+	var cb := bn_custodian(ppl, "CustodianKeep", Vector3(-30.0, 0.0, -274.0), 90.0, g)
+	bn_glass_light(cb, Vector3(0, 2.2, 1.2))
+	events["cust_keep"] = cb
+	var cr := bn_custodian(ppl, "CustodianReal", Vector3(6.5, 0.0, 10.6), -90.0, 1)
+	events["cust_real"] = cr
+	# what it holds at the very end: the binoculars, a tag tied to the strap
+	var held := fit(cr, PH + "binoculars/binoculars.gltf", "HeldBinoculars", cr.global_position + cr.global_basis * Vector3(0, 0.98, 0.3), 0.2, -90.0 + 10.0)
+	held.visible = false
+	var htag := bn_tag(cr, "HeldTag", Vector3(0.05, 0.98, 0.33), 0.0, 0.1, &"binoculars_kept_ja", 1, null, Vector2(0.06, 0.11))
+	htag.visible = false
+	(cr.get_node("HeldTag_String") as Node3D).visible = false
+	events["held_binoculars"] = held
+	events["held_tag"] = htag
+	# where it waits up the road at the end, and where the girl stands in the cave
+	_marker(markers, "CustRoad", Vector3(0.4, 0.0, -13.5), 0.0)
+	var spots := lvl.get_node("GirlSpots")
+	for e: Array in [["CaveJ1", Vector3(-18.5, 0, -253.0)], ["CaveJ2", Vector3(-23.0, 0, -259.6)], ["CaveJ3", Vector3(-17.6, 0, -265.0)]]:
+		_marker(spots, e[0], e[1], 0.0)
+	_marker(markers, "Shot_Cust", Vector3(0.6, PLAT_Y, -250.6), 0.0)
+
+
+func bn_zones() -> void:
+	var z := lvl.get_node("Zones") as Node3D
+	zone2(z, "bn_kura_front", Vector3(-14.6, 0, -238.9), Vector3(-11.4, 3, -236.2))
+	zone2(z, "cp_Kura", Vector3(-15.7, 0, -243.6), Vector3(-10.3, 3, -239.5))
+	zone2(z, "bn_kura_in", Vector3(-15.6, 0, -243.5), Vector3(-10.4, 3, -239.6))
+	zone2(z, "bn_cave_in", Vector3(-14, 0, -247.5), Vector3(-12, 3, -244.4))
+	zone2(z, "bn_cave_j1", Vector3(-14, 0, -254), Vector3(-12, 3, -252))
+	zone2(z, "bn_cave_j2", Vector3(-24, 0, -254), Vector3(-22, 3, -252))
+	zone2(z, "cp_CaveMid", Vector3(-24, 0, -254), Vector3(-21.5, 3, -252))
+	zone2(z, "bn_cave_d1", Vector3(-28, 0, -254), Vector3(-25, 3, -252))
+	zone2(z, "bn_cave_d2", Vector3(-14, 0, -262), Vector3(-12, 3, -257.5))
+	zone2(z, "bn_cave_j3", Vector3(-24, 0, -266), Vector3(-22, 3, -262.5))
+	zone2(z, "bn_keep", Vector3(-31, 0, -277), Vector3(-24.4, 3, -271))
+	zone2(z, "bn_cave_ramp", Vector3(-18, 0, -266), Vector3(-15, 3.5, -264))
+	zone2(z, "bn_cave_mouth", Vector3(-11.6, 0.6, -266), Vector3(-9.3, 4.5, -264))

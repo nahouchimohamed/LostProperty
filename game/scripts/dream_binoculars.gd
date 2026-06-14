@@ -1,12 +1,21 @@
 class_name LPDreamBinoculars
 extends LPDreamLevel
-## Dream "The Binoculars": Kaito Mori's night on the old shrine path. His lantern burns down and is filled
-## at the waymark lanterns (lighting one is also a checkpoint). From the first waymark on, something walks
-## behind him: its steps come a moment after his. It is only there when he looks back, and every moment he
-## looks it comes closer; when the lantern is low it closes in by itself; close enough and it has him.
-## The binoculars (right mouse) show what the dark hides: the red charms of the old path, and things far off
-## that are gone when he lowers them. At the shrine he puts the binoculars back and prays; then the thing
-## runs, and so does he. At the bottom: the bus stop, and the binoculars on the chair.
+## Dream "The Binoculars": Mori Kaito's last night on the old shrine path of Mt. Kagehara.
+## Act 1 (the way up): his lantern burns down and is filled at the waymark lanterns (lighting one is also a
+## checkpoint). From the first waymark on, something walks behind him: its steps come a moment after his. It is
+## only there when he looks back, and every moment he looks it comes closer; when the lantern is low it closes
+## in by itself; close enough and it has him. The binoculars (right mouse) show what the dark hides: the red
+## charms of the old path, and things far off that are gone when he lowers them.
+## Act 2 (the camp, the grove): the loop that brings him back, the grove where only the glass finds the charms.
+## Act 3 (the keeper's storehouse and the womb path): the front steps have fallen; a board at the top (read
+## through the glass) sends him round by the keeper's storehouse. Its dial lock is the day the girl went; inside,
+## a phone rings (Kuroda, from a shop that is open all night), and the keeping ledger. Behind it the womb path:
+## the wind puts his lantern out, only the glass sees, and the girl in the glass shows the way while the thing
+## behind closes in. A side chamber of hanging tags holds his own (the kept tag). At the mouth, it is in front.
+## The shrine: he puts the binoculars back and prays; then the thing runs, and so does he. At the bottom: the
+## bus stop, and the binoculars on the chair. Normal ending: he looks back. True ending (the kept tag and at
+## least 10 of the 14 lore entries found): he sees what is really waiting, puts the glass down, does not look
+## back, and the Custodian takes it and ties the tag.
 
 @export var waymark_paths: Array[NodePath] = []
 @export var charm_paths: Array[NodePath] = []
@@ -21,6 +30,7 @@ extends LPDreamLevel
 @export var pole_spot_path: NodePath
 @export var poster_label_path: NodePath
 @export var bench_binoculars_path: NodePath
+@export var bench_tag_path: NodePath
 @export var camp_lamp_path: NodePath
 @export var camp_lamp_light_path: NodePath
 @export var camp_hat_path: NodePath
@@ -31,6 +41,25 @@ extends LPDreamLevel
 @export var candle_light_path: NodePath
 @export var altar_binoculars_path: NodePath
 @export var ema_path: NodePath
+@export_group("Act 3")
+@export var far_sign_path: NodePath
+@export var kura_door_path: NodePath
+@export var kura_candle_path: NodePath
+@export var kura_phone_path: NodePath
+@export var crack_light_path: NodePath
+@export var secret_tape_path: NodePath
+@export var kept_tag_path: NodePath
+@export var cust_glass_path: NodePath
+@export var cust_keep_path: NodePath
+@export var cust_real_path: NodePath
+@export var held_binoculars_path: NodePath
+@export var held_tag_path: NodePath
+## The storehouse lock (the day the girl went: 11/03).
+@export var code: PackedInt32Array = PackedInt32Array([1, 1, 0, 3])
+@export var kura_rect: Rect2 = Rect2()
+@export var cave_rect: Rect2 = Rect2()
+## Lore entries needed (with the kept tag) for the true ending.
+@export var true_lore_needed: int = 10
 @export_group("Sounds")
 @export var follower_steps: Array[AudioStream] = []
 @export var wood_steps: Array[AudioStream] = []
@@ -50,6 +79,15 @@ extends LPDreamLevel
 @export var ignite_sound: AudioStream
 @export var heart_sound: AudioStream
 @export var scream_sound: AudioStream
+@export var ring_sound: AudioStream
+@export var dead_line_sound: AudioStream
+@export var solved_sound: AudioStream
+@export var click_sound: AudioStream
+@export var dial_sound: AudioStream
+@export var unlock_sound: AudioStream
+@export var gust_sound: AudioStream
+@export var paper_sound: AudioStream
+@export var tape_static: AudioStream
 @export_group("Tuning")
 ## Seconds a full lantern burns.
 @export var oil_seconds: float = 170.0
@@ -63,6 +101,9 @@ extends LPDreamLevel
 @export var catch_distance: float = 2.2
 @export var chase_speed: float = 2.05
 @export var chase_speed_far: float = 2.7
+## In the womb path: how far behind it starts, and how fast it gains (metres per second, all the time).
+@export var cave_rest: float = 9.5
+@export var cave_gain: float = 0.055
 
 enum Phase { TRAILHEAD, FOLLOWED, SHRINE, CHASE, BUS, END }
 
@@ -96,10 +137,11 @@ var _warned_low: int = 0
 var _off_line_t: float = 0.0
 var _whisper_cd: float = 0.0
 var _lantern_flicker: float = 0.0
-# the girl, seen through the binoculars
+# the girl, seen through the binoculars (in the cave she shows the way and stays)
 var girl_spot: String = ""
 var girl_seen_t: float = 0.0
 var girl_seen: bool = false
+var girl_guide: bool = false
 # the waymark that lights itself and goes out
 var l2_trick: int = 0
 var loop_started: bool = false
@@ -111,6 +153,27 @@ var chase_wait: float = 0.0
 var bus_t: float = 0.0
 var bus_stage: int = 0
 var bus_face_yaw: float = 0.0
+var true_mode: bool = false
+var _true_seen_t: float = 0.0
+var _true_step_t: float = 0.0
+# act 3
+var digits: Array[int] = [0, 0, 0, 0]
+var kura_open: bool = false
+var lantern_out: bool = false
+var cave_done: bool = false
+var cave_t: float = 0.0
+var _hold_t: float = 0.0
+var _sign_t: float = 0.0
+var _cust_t: float = 0.0
+var _keep_t: float = 0.0
+var _tape_t: float = 0.0
+var cust_glass_state: int = 0  # 0 not yet out, 1 standing, 2 seen, 3 gone
+var cust_keep_state: int = 0
+var _ring: AudioStreamPlayer3D
+var _glass_sight: OmniLight3D
+var _moon: DirectionalLight3D
+var _env: Environment
+var _base_ambient: float = 0.07
 
 const VIGNETTE := """
 shader_type canvas_item;
@@ -155,7 +218,15 @@ func _ready() -> void:
 		lore.closed.connect(_on_lore_closed)
 	follower.visible = false
 	girl.visible = false
-	_node(bench_binoculars_path).visible = false
+	for p: NodePath in [bench_binoculars_path, bench_tag_path, cust_glass_path, cust_keep_path, cust_real_path, held_binoculars_path, held_tag_path]:
+		var n := _node(p)
+		if n != null:
+			n.visible = false
+	var ht := _node(held_tag_path)
+	if ht != null:
+		var s := ht.get_parent().get_node_or_null(String(ht.name) + "_String") as Node3D
+		if s != null:
+			s.visible = false
 	_breath = AudioStreamPlayer3D.new()
 	_breath.stream = breath_sound
 	_breath.bus = &"SFX"
@@ -167,6 +238,15 @@ func _ready() -> void:
 	_heart.bus = &"SFX"
 	_heart.volume_db = -60.0
 	add_child(_heart)
+	_ring = AudioStreamPlayer3D.new()
+	_ring.stream = ring_sound
+	_ring.bus = &"SFX"
+	_ring.unit_size = 5.0
+	_ring.volume_db = -2.0
+	add_child(_ring)
+	_ring.finished.connect(func() -> void:
+		if Story.has(&"bn_phone_ringing") and not Story.has(&"bn_phone_done"):
+			_ring.play())
 	var cl := CanvasLayer.new()
 	cl.layer = 5
 	add_child(cl)
@@ -179,6 +259,19 @@ func _ready() -> void:
 	_vig_mat.shader = sh
 	_vignette.material = _vig_mat
 	cl.add_child(_vignette)
+	# what the old glass sees in the black of the womb path: a cold, faint light only while it is raised
+	_glass_sight = OmniLight3D.new()
+	_glass_sight.light_color = Color(0.62, 0.68, 0.82)
+	_glass_sight.light_energy = 0.0
+	_glass_sight.omni_range = 9.0
+	_glass_sight.omni_attenuation = 1.2
+	_glass_sight.light_cull_mask = 0xFFFFF & ~(1 << 9)
+	player.camera.add_child(_glass_sight)
+	_moon = get_node_or_null("Lights/Moon") as DirectionalLight3D
+	var we := get_node_or_null("Env") as WorldEnvironment
+	if we != null:
+		_env = we.environment
+		_base_ambient = _env.ambient_light_energy
 	# the ambience loops
 	for s: Node in get_node("Sounds").get_children():
 		if s is AudioStreamPlayer:
@@ -195,6 +288,8 @@ func _exit_tree() -> void:
 
 
 func _node(p: NodePath) -> Node3D:
+	if p.is_empty():
+		return null
 	return get_node_or_null(p) as Node3D
 
 
@@ -213,11 +308,25 @@ func _once(id: String) -> bool:
 	return true
 
 
+func _flat(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
+
+
+## In the storehouse (once it is open): the thing behind does not come under its roof.
+func _safe() -> bool:
+	return kura_open and kura_rect.has_point(_flat(player.global_position))
+
+
+func _in_cave() -> bool:
+	return cave_rect.has_point(_flat(player.global_position)) and player.global_position.y < 1.5
+
+
 # ------------------------------------------------------------------------------------------------ every frame
 
 func _process(delta: float) -> void:
 	if _ended:
 		return
+	_tick_cave(delta)
 	_tick_lantern(delta)
 	if _busy:
 		_vig_mat.set_shader_parameter(&"strength", 0.0)
@@ -229,9 +338,11 @@ func _process(delta: float) -> void:
 		move_dir = move_dir.lerp(flat.normalized(), clampf(moved * 0.9, 0.0, 1.0)).normalized()
 	_last_pos = pos
 	_record(pos)
+	_hold_t = maxf(0.0, _hold_t - delta)
 	match phase:
 		Phase.FOLLOWED:
-			_tick_follower(delta, moved)
+			if _hold_t <= 0.0:
+				_tick_follower(delta, moved)
 		Phase.CHASE:
 			_tick_chase(delta)
 		Phase.BUS:
@@ -239,13 +350,18 @@ func _process(delta: float) -> void:
 	_tick_girl(delta)
 	_tick_ahead(delta)
 	_tick_l2()
+	_tick_glass(delta)
 
 
 func _tick_lantern(delta: float) -> void:
 	if phase == Phase.BUS or phase == Phase.END:
 		lantern.light_energy = lerpf(lantern.light_energy, 0.0, delta)
 		return
-	if phase == Phase.FOLLOWED or phase == Phase.TRAILHEAD:
+	if lantern_out and not cave_done:
+		oil = 0.0
+		lantern.light_energy = 0.0
+		return
+	if (phase == Phase.FOLLOWED or phase == Phase.TRAILHEAD) and not _safe():
 		oil = maxf(0.0, oil - delta / oil_seconds)
 	var k := clampf(oil / 0.6, 0.0, 1.0)
 	var energy := lerpf(0.45, 2.0, k)
@@ -309,6 +425,9 @@ func _rest_distance() -> float:
 	# off the line in the grove it walks closer
 	if _in_grove() and _grove_off() > 4.5:
 		r = minf(r, 6.5)
+	# in the womb path it gains on him all the time
+	if lantern_out and not cave_done:
+		r = cave_rest - cave_t * cave_gain
 	return r
 
 
@@ -329,7 +448,25 @@ func _grove_off() -> float:
 	return best
 
 
+func _calm_follower() -> void:
+	follower.visible = false
+	if _breath.playing:
+		_breath.stop()
+	if _heart.playing:
+		_heart.stop()
+	_vig_mat.set_shader_parameter(&"strength", 0.0)
+
+
 func _tick_follower(delta: float, moved: float) -> void:
+	if _safe():
+		# under the storehouse roof: it waits outside; when he leaves it is behind him again
+		_calm_follower()
+		trail = PackedVector3Array([player.global_position])
+		dist = maxf(dist, cave_rest if lantern_out else rest_far)
+		look_t = 0.0
+		return
+	if lantern_out and not cave_done:
+		cave_t += delta
 	var bp: Variant = _behind_point(dist)
 	var pos := player.global_position
 	var looking := false
@@ -367,7 +504,7 @@ func _tick_follower(delta: float, moved: float) -> void:
 		look_counted = false
 		var rest := _rest_distance()
 		dist = move_toward(dist, rest, (0.35 if dist < rest else 0.8) * delta)
-	if oil <= 0.0:
+	if oil <= 0.0 and not lantern_out:
 		dist -= 0.45 * delta
 	# off the line in the grove: whispers
 	_whisper_cd -= delta
@@ -380,7 +517,7 @@ func _tick_follower(delta: float, moved: float) -> void:
 				hud.show_thought(&"binoculars_thought_grove_lost", 4.0)
 	else:
 		_off_line_t = 0.0
-	if oil < 0.12 and _whisper_cd <= 0.0 and _once("name_" + str(floori(Time.get_ticks_msec() / 20000.0))):
+	if (oil < 0.12 or (lantern_out and dist < 5.0)) and _whisper_cd <= 0.0 and _once("name_" + str(floori(Time.get_ticks_msec() / 20000.0))):
 		_whisper_cd = 12.0
 		_play_at(whisper_sound, pos - move_dir * 1.2 + Vector3(0, 1.6, 0), -6.0)
 		hud.show_thought(&"binoculars_thought_name", 3.5)
@@ -423,7 +560,7 @@ func _follower_step(delay: float) -> void:
 		return
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
-	if phase != Phase.FOLLOWED and phase != Phase.BUS:
+	if (phase != Phase.FOLLOWED and phase != Phase.BUS) or _safe():
 		return
 	var bp: Variant = _behind_point(dist)
 	var at: Vector3 = bp if bp != null else player.global_position - move_dir * dist
@@ -433,13 +570,14 @@ func _follower_step(delay: float) -> void:
 
 # ------------------------------------------------------------------------------------------------ glimpses
 
-func _place_girl(spot: String) -> void:
+func _place_girl(spot: String, guide: bool = false) -> void:
 	var m := get_node(girl_spots).get_node_or_null(spot) as Node3D
 	if m == null:
 		return
 	girl_spot = spot
 	girl_seen = false
 	girl_seen_t = 0.0
+	girl_guide = guide
 	girl.global_position = m.global_position
 	girl.visible = true
 
@@ -450,6 +588,15 @@ func _tick_girl(delta: float) -> void:
 	var to := player.global_position - girl.global_position
 	girl.rotation.y = atan2(to.x, to.z)
 	var head := girl.global_position + Vector3(0, 1.15, 0)
+	if girl_guide:
+		# in the womb path she stays where she shows the way; too close and she is gone into the dark
+		if Vector2(to.x, to.z).length() < 1.7:
+			girl.visible = false
+			_play_at(giggle_sound, head, -16.0, 1.1)
+		elif bino != null and bino.is_seeing(head, 10.0) and _once("cave_girl"):
+			hud.show_thought(&"binoculars_thought_cave_girl", 4.0)
+			hud.show_objective(&"binoculars_obj_cave_girl")
+		return
 	if bino != null and bino.is_seeing(head, 8.0):
 		girl_seen_t += delta
 		if girl_seen_t > 0.45 and not girl_seen:
@@ -494,12 +641,153 @@ func _tick_l2() -> void:
 		hud.show_thought(&"binoculars_thought_l2_out", 3.5)
 
 
+## Things only the glass shows: the board at the top of the fallen steps, the Custodian (twice), the tape.
+func _tick_glass(delta: float) -> void:
+	if bino == null:
+		return
+	var pos := player.global_position
+	# the board at the top of the steps
+	var sign := _node(far_sign_path)
+	if sign != null and not _fired.has("far_sign") and _fired.has("steps") and pos.distance_to(sign.global_position) < 24.0:
+		if bino.is_seeing(sign.global_position, 4.5):
+			_sign_t += delta
+			if _sign_t > 0.6:
+				_fired["far_sign"] = true
+				hud.show_thought(&"binoculars_thought_far_sign", 7.0)
+				hud.show_objective(&"binoculars_obj_kura")
+		else:
+			_sign_t = 0.0
+	# the Custodian at the top of the steps
+	var ca := _node(cust_glass_path)
+	if ca != null and cust_glass_state == 1:
+		if bino.is_seeing(ca.global_position + Vector3(0, 1.6, 0), 6.0):
+			_cust_t += delta
+			if _cust_t > 0.5:
+				cust_glass_state = 2
+				_play_at(sting_soft, pos + Vector3(0, 1.6, 0), -8.0)
+				if phase != Phase.BUS:
+					hud.show_thought(&"binoculars_thought_upper_cust", 4.5)
+		else:
+			_cust_t = 0.0
+	elif ca != null and cust_glass_state == 2 and not bino.is_raised() and phase != Phase.BUS:
+		cust_glass_state = 3
+		ca.visible = false
+		_after_cust_glass()
+	# the Custodian among the tags in the keeping place
+	var cb := _node(cust_keep_path)
+	if cb != null and cust_keep_state == 1:
+		if bino.is_seeing(cb.global_position + Vector3(0, 1.5, 0), 7.0):
+			_keep_t += delta
+			if _keep_t > 0.45:
+				cust_keep_state = 2
+				_play_at(sting_hard, pos + Vector3(0, 1.6, 0), -9.0)
+				hud.show_thought(&"binoculars_thought_keep_cust", 5.0)
+		else:
+			_keep_t = 0.0
+	elif cb != null and cust_keep_state == 2 and not bino.is_raised():
+		cust_keep_state = 3
+		cb.visible = false
+	# the tape on the ledge: once the glass has found it, it is there for the eye too
+	var tape := _node(secret_tape_path)
+	if tape != null and not Story.has(&"bn_tape_seen") and pos.distance_to(tape.global_position) < 6.0:
+		if bino.is_seeing(tape.global_position, 7.0):
+			_tape_t += delta
+			if _tape_t > 0.4:
+				Story.set_flag(&"bn_tape_seen", true)
+				for m: Node in tape.find_children("*", "MeshInstance3D", true, false):
+					(m as MeshInstance3D).layers = 1
+				hud.show_thought(&"binoculars_thought_secret_seen", 4.0)
+		else:
+			_tape_t = 0.0
+
+
+func _after_cust_glass() -> void:
+	await get_tree().create_timer(1.0).timeout
+	hud.show_thought(&"binoculars_thought_upper_cust2", 4.5)
+
+
+# ------------------------------------------------------------------------------------------------ the womb path
+
+func _tick_cave(delta: float) -> void:
+	var inside := _in_cave() and not cave_done and phase == Phase.FOLLOWED
+	if inside and not lantern_out and not _busy:
+		_blow_out()
+	elif lantern_out and not cave_done and not _busy:
+		if _safe():
+			# back under the storehouse roof: the candle lights the lantern again
+			lantern_out = false
+			oil = maxf(oil, 0.75)
+			girl.visible = false
+			girl_guide = false
+		elif not _in_cave() and player.global_position.y > 1.3 and _once("cave_mouth"):
+			_cave_exit()  # out onto the platform without passing the mouth zone
+	var up := inside and lantern_out and bino != null and bino.is_raised()
+	_glass_sight.light_energy = move_toward(_glass_sight.light_energy, 0.95 if up else 0.0, delta * 4.0)
+	if _moon != null:
+		_moon.light_energy = 0.0 if inside else 0.06
+	if _env != null:
+		_env.ambient_light_energy = _base_ambient * (0.3 if inside else 1.0)
+
+
+func _blow_out() -> void:
+	lantern_out = true
+	oil = 0.0
+	cave_t = 0.0
+	dist = minf(maxf(dist, cave_rest), cave_rest)
+	_play_at(gust_sound, player.global_position + Vector3(0, 1.6, -1.0), -2.0, 1.2)
+	_play_at(lamp_off_sound, lantern.global_position, -10.0)
+	_ring.stop()
+	_place_girl("CaveJ1", true)
+	_fired.erase("cave_j2")
+	_fired.erase("cave_j3")
+	hud.show_thought(&"binoculars_thought_cave_out", 4.0)
+	if _once("cave_out"):
+		await get_tree().create_timer(4.5).timeout
+		hud.show_thought(&"binoculars_hint_cave", 7.0)
+
+
+## At the mouth of the womb path it is in front of him, close enough to touch; then gone, and the wind drops.
+func _cave_exit() -> void:
+	cave_done = true
+	girl.visible = false
+	girl_guide = false
+	_hold_t = 2.4
+	var face := player.global_position + Vector3(1.25, 0.0, 0.0)
+	face.y = maxf(player.global_position.y, 1.0)
+	follower.global_position = face
+	follower.rotation.y = atan2(-1.0, 0.0)
+	follower.visible = true
+	var anim := follower.get_node_or_null("Animator") as JHCreatureAnimator
+	if anim != null:
+		anim.play_once(&"Scream")
+	player.look_toward(face + Vector3(0, 1.25, 0), 0.12)
+	JHJumpscare.hit(self, [scream_sound, hit_sound] as Array[AudioStream], 3.0, 0.7)
+	await get_tree().create_timer(0.9).timeout
+	follower.visible = false
+	trail = PackedVector3Array([player.global_position])
+	dist = rest_far
+	cave_t = 0.0
+	hud.show_thought(&"binoculars_thought_exit_front", 3.5)
+	await get_tree().create_timer(3.0).timeout
+	lantern_out = false
+	oil = 1.0
+	_play_at(ignite_sound, lantern.global_position, -6.0)
+	hud.show_thought(&"binoculars_thought_relit", 3.5)
+	var m := get_node(checkpoints_root).get_node_or_null("Platform") as Node3D
+	if m != null and m != checkpoint:
+		checkpoint = m
+		checkpoint_reached.emit(m)
+
+
 # ------------------------------------------------------------------------------------------------ events
 
 func _on_event(id: StringName, _d: Dictionary) -> void:
 	var s := String(id)
 	if s.begins_with("bino_lantern:"):
 		_light_waymark(int(s.get_slice(":", 1)))
+		return
+	if s.begins_with("bn_dial:"):
+		_turn_dial(int(s.get_slice(":", 1)))
 		return
 	match s:
 		"zone_enter:bino_forest":
@@ -549,12 +837,55 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			if _once("upper"):
 				hud.show_objective(&"binoculars_obj_shrine")
 				_play_at(chant_sound, Vector3(0, 4.0, -268.0), -10.0)
+				var ca := _node(cust_glass_path)
+				if ca != null and cust_glass_state == 0:
+					cust_glass_state = 1
+					ca.visible = true
 		"zone_enter:bino_hut":
 			if _once("hut"):
 				_place_girl("Hut")
 		"zone_enter:bino_steps":
 			if _once("steps"):
-				hud.show_thought(&"binoculars_thought_steps", 4.0)
+				_steps_blocked()
+		"zone_enter:bn_kura_front":
+			if not kura_open and _once("kura_front"):
+				hud.show_thought(&"binoculars_thought_kura_locked", 4.0)
+				if not _fired.has("far_sign"):
+					_fired["far_sign"] = true  # he has found it without the board
+		"zone_enter:bn_kura_in":
+			if kura_open and _once("kura_in"):
+				_enter_kura()
+		"zone_enter:bn_cave_j2":
+			if lantern_out and _once("cave_j2"):
+				cave_t = 0.0
+				_place_girl("CaveJ2", true)
+				hud.show_thought(&"binoculars_thought_crack", 3.5)
+		"zone_enter:bn_cave_d1":
+			if _once("cave_d1"):
+				hud.show_thought(&"binoculars_thought_shoes", 4.5)
+				_play_at(giggle_sound, Vector3(-29.0, 1.0, -253.0), -10.0, 0.9)
+		"zone_enter:bn_cave_d2":
+			if _once("cave_d2"):
+				_dead_tags()
+		"zone_enter:bn_cave_j3":
+			if lantern_out and _once("cave_j3"):
+				_place_girl("CaveJ3", true)
+				await get_tree().create_timer(4.0).timeout
+				hud.show_thought(&"binoculars_thought_ribbon", 4.0)
+		"zone_enter:bn_keep":
+			var cb := _node(cust_keep_path)
+			if cb != null and cust_keep_state == 0:
+				cust_keep_state = 1
+				cb.visible = true
+				_play_at(paper_sound, player.global_position + Vector3(-2.0, 2.0, 0), -6.0, 0.7)
+				hud.show_thought(&"binoculars_thought_tags_dead", 3.5)
+		"zone_enter:bn_cave_ramp":
+			if girl_guide:
+				girl.visible = false
+				girl_guide = false
+		"zone_enter:bn_cave_mouth":
+			if lantern_out and not cave_done and _once("cave_mouth"):
+				_cave_exit()
 		"zone_enter:bino_platform":
 			if _once("platform"):
 				_ema_clatter()
@@ -572,23 +903,36 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			_pray()
 		"bino_bench":
 			_bench()
+		"bn_phone":
+			_answer_phone()
+		"bn_secret":
+			_play_secret()
+		"bn_put":
+			_true_put()
 
 
 func _on_lore_closed(id: StringName) -> void:
 	match String(id):
-		"diary":
+		"bn_diary":
 			if _once("knock"):
 				var hut := _node(hut_path)
 				await get_tree().create_timer(1.2).timeout
 				for i in 3:
 					_play_at(knock_sound, (hut.global_position if hut != null else player.global_position) + Vector3(0, 1.2, 0), 2.0)
 					await get_tree().create_timer(0.9).timeout
-		"rec3":
+		"bn_rec3":
 			if _once("rec3_after"):
 				hud.show_thought(&"binoculars_thought_rec3", 5.0)
-		"poster":
+		"bn_poster":
 			if phase == Phase.BUS and _once("poster_end"):
 				_play_at(sting_soft, player.global_position + Vector3(0, 1.5, 0), -8.0)
+		"binoculars_kept":
+			if _once("kept_after"):
+				hud.show_thought(&"binoculars_thought_kept", 4.5)
+				_play_at(whisper_sound, player.global_position - player.global_basis.z * -1.5 + Vector3(0, 1.6, 0), -12.0)
+		"bn_ledger":
+			if _once("ledger_after") and not Story.has(&"bn_phone_done"):
+				hud.show_objective(&"binoculars_obj_cave")
 
 
 func _light_waymark(i: int) -> void:
@@ -692,6 +1036,143 @@ func _ema_clatter() -> void:
 		await get_tree().create_timer(randf_range(0.08, 0.3)).timeout
 
 
+# ------------------------------------------------------------------------------------------------ act 3
+
+func _steps_blocked() -> void:
+	hud.show_thought(&"binoculars_thought_steps", 4.5)
+	await get_tree().create_timer(5.0).timeout
+	if not _fired.has("far_sign"):
+		hud.show_thought(&"binoculars_hint_far", 6.0)
+	await get_tree().create_timer(30.0).timeout
+	if not _fired.has("far_sign") and not kura_open:
+		# fair play: whoever cannot read it still gets where to go
+		_fired["far_sign"] = true
+		hud.show_objective(&"binoculars_obj_kura")
+
+
+func _turn_dial(i: int) -> void:
+	if kura_open or i < 0 or i >= 4:
+		return
+	digits[i] = (digits[i] + 1) % 10
+	var door := _node(kura_door_path)
+	var lab := door.get_node_or_null("Dial%d" % i) as Label3D if door != null else null
+	if lab != null:
+		lab.text = str(digits[i])
+	if _once("dial_hint"):
+		hud.show_thought(&"binoculars_thought_dial_hint", 4.0)
+	for k in 4:
+		if digits[k] != code[k]:
+			return
+	_unlock_kura()
+
+
+func _unlock_kura() -> void:
+	kura_open = true
+	Story.set_flag(&"bn_kura_open", true)
+	var door := _node(kura_door_path)
+	_play_at(solved_sound, door.global_position + Vector3(0.5, 1.2, 0.3) if door != null else player.global_position, -6.0)
+	await get_tree().create_timer(0.5).timeout
+	if door != null:
+		_play_at(unlock_sound, door.global_position + Vector3(0.5, 1.2, 0), -2.0)
+		var tw := create_tween()
+		tw.tween_property(door, "rotation:y", door.rotation.y + deg_to_rad(96.0), 1.6).set_trans(Tween.TRANS_SINE)
+	hud.show_thought(&"binoculars_thought_kura_open", 3.5)
+	hud.show_objective(&"binoculars_obj_kura_in")
+	var ca := _node(cust_glass_path)
+	if ca != null and cust_glass_state < 3:
+		cust_glass_state = 3
+		ca.visible = false
+
+
+func _enter_kura() -> void:
+	hud.show_thought(&"binoculars_thought_kura_in", 4.0)
+	await get_tree().create_timer(5.5).timeout
+	hud.show_thought(&"binoculars_thought_kura_things", 4.5)
+	await get_tree().create_timer(5.0).timeout
+	if lantern_out:
+		return
+	# it rings: a 1970s phone, here, now
+	var ph := _node(kura_phone_path)
+	if ph != null:
+		_ring.global_position = aabb_centre(ph)
+	Story.set_flag(&"bn_phone_ringing", true)
+	_ring.play()
+	hud.show_thought(&"binoculars_thought_phone_ring", 3.5)
+	await get_tree().create_timer(25.0).timeout
+	if not Story.has(&"bn_phone_done"):
+		hud.show_objective(&"binoculars_obj_cave")
+
+
+func aabb_centre(n: Node3D) -> Vector3:
+	var best := n.global_position
+	for m: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		return mi.global_transform * mi.get_aabb().get_center()
+	return best
+
+
+func _answer_phone() -> void:
+	_ring.stop()
+	Story.set_flag(&"bn_phone_done", true)
+	Story.set_flag(&"bn_phone_ringing", false)
+	var keys: Array[StringName] = [&"binoculars_phone_1", &"binoculars_phone_2", &"binoculars_phone_3", &"binoculars_phone_4"]
+	var total := 0.0
+	for k: StringName in keys:
+		var l := JHDialogueLine.new()
+		l.style = JHDialogueLine.Style.PHONE
+		l.speaker_key = &"speaker_kuroda"
+		l.text_key = k
+		l.show_japanese = true
+		l.duration = 4.2
+		l.delay_before = 0.6 if total == 0.0 else 0.2
+		hud.queue_line(l)
+		total += l.duration + l.delay_before
+	await get_tree().create_timer(total + 0.6).timeout
+	var ph := _node(kura_phone_path)
+	_play_at(dead_line_sound, aabb_centre(ph) if ph != null else player.global_position, -8.0)
+	await get_tree().create_timer(1.5).timeout
+	hud.show_thought(&"binoculars_thought_phone_dead", 4.5)
+	hud.show_objective(&"binoculars_obj_cave")
+
+
+func _dead_tags() -> void:
+	hud.show_thought(&"binoculars_thought_tags_dead", 3.5)
+	for k in 5:
+		_play_at(paper_sound, player.global_position + Vector3(randf_range(-0.8, 0.8), 2.0, randf_range(-3.0, -1.0)), -10.0, randf_range(0.6, 0.9))
+		await get_tree().create_timer(randf_range(0.15, 0.4)).timeout
+	await get_tree().create_timer(2.0).timeout
+	_play_at(whisper_sound, player.global_position + player.global_basis.z * 1.0 + Vector3(0, 1.4, 0), -3.0, 1.25)
+	hud.show_thought(&"binoculars_thought_whisper_back", 4.0)
+
+
+## The tape on the ledge: a young woman's voice, from somewhere that has not happened yet.
+func _play_secret() -> void:
+	var tape := _node(secret_tape_path)
+	var st := AudioStreamPlayer3D.new()
+	st.stream = tape_static
+	st.bus = &"SFX"
+	st.volume_db = -22.0
+	st.unit_size = 3.0
+	add_child(st)
+	st.global_position = tape.global_position if tape != null else player.global_position
+	st.play()
+	var total := 0.0
+	for i in 5:
+		var l := JHDialogueLine.new()
+		l.style = JHDialogueLine.Style.SPEECH
+		l.speaker_key = &"binoculars_speaker_tape"
+		l.text_key = StringName("binoculars_secret_%d" % (i + 1))
+		l.show_japanese = true
+		l.duration = 4.0 if i > 0 else 2.6
+		l.delay_before = 0.8 if i == 0 else 0.3
+		hud.queue_line(l)
+		total += l.duration + l.delay_before
+	await get_tree().create_timer(total + 0.5).timeout
+	st.stop()
+	st.queue_free()
+	hud.show_thought(&"binoculars_thought_secret_after", 4.0)
+
+
 # ------------------------------------------------------------------------------------------------ the shrine
 
 func _return_binoculars() -> void:
@@ -701,6 +1182,9 @@ func _return_binoculars() -> void:
 	_heart.stop()
 	_vig_mat.set_shader_parameter(&"strength", 0.0)
 	girl.visible = false
+	girl_guide = false
+	lantern_out = false
+	cave_done = true
 	if bino != null:
 		bino.usable = false
 	var b := _node(altar_binoculars_path)
@@ -803,6 +1287,13 @@ func _tick_chase(delta: float) -> void:
 		catch_at(at + Vector3(0, 1.3, 0))
 
 
+# ------------------------------------------------------------------------------------------------ the bus stop
+
+## The true ending needs the kept tag and most of the lore.
+func true_ready() -> bool:
+	return Story.has(&"run_kept_binoculars") and lore != null and lore.found_count() >= true_lore_needed
+
+
 func _reach_bottom() -> void:
 	phase = Phase.BUS
 	player.controls_enabled = false
@@ -811,6 +1302,7 @@ func _reach_bottom() -> void:
 	hud.fade_to(1.0, 0.6)
 	await get_tree().create_timer(1.6).timeout
 	follower.visible = false
+	true_mode = true_ready()
 	var m := get_node("Markers/BusArrive") as Node3D
 	player.teleport_to(m.global_transform)
 	trail = PackedVector3Array([player.global_position])
@@ -824,11 +1316,14 @@ func _reach_bottom() -> void:
 	if wind != null:
 		wind.volume_db = -16.0
 	_node(bench_binoculars_path).visible = true
+	var bt := _node(bench_tag_path)
+	if bt != null and not true_mode:
+		bt.visible = true
 	var lab := _node(poster_label_path) as Label3D
 	if lab != null:
 		lab.set(&"key", &"binoculars_poster_kaito_ja")
-	if lore != null and lore.entries.has("poster"):
-		var e: Dictionary = lore.entries["poster"]
+	if lore != null and lore.entries.has("bn_poster"):
+		var e: Dictionary = lore.entries["bn_poster"]
 		e["body"] = &"binoculars_lore_poster_kaito_text"
 	Story.set_flag(&"bino_at_bus", true)
 	await get_tree().create_timer(0.8).timeout
@@ -843,17 +1338,41 @@ func _reach_bottom() -> void:
 func _bench() -> void:
 	if bus_stage != 0:
 		return
-	bus_stage = 1
 	bus_t = 0.0
 	_node(bench_binoculars_path).visible = false
+	if true_mode:
+		bus_stage = 10
+		var btg := _node(bench_tag_path)
+		if btg != null:
+			btg.visible = false
+		if bino != null:
+			bino.usable = true
+		var ca := _node(cust_glass_path)
+		var road := get_node_or_null("Markers/CustRoad") as Node3D
+		if ca != null and road != null:
+			ca.global_transform = road.global_transform
+			ca.rotation.y = 0.0
+			ca.visible = true
+			cust_glass_state = 1
+			_cust_t = 0.0
+		hud.show_thought(&"binoculars_thought_true_bench", 5.0)
+		await get_tree().create_timer(5.5).timeout
+		hud.show_objective(&"binoculars_obj_true_look")
+		return
+	bus_stage = 1
 	hud.show_thought(&"binoculars_thought_bench", 4.5)
+	await get_tree().create_timer(4.2).timeout
+	hud.show_thought(&"binoculars_thought_bench_tag", 3.5)
 
 
 func _tick_bus(delta: float) -> void:
 	bus_t += delta
 	if bus_stage == 0 and bus_t > 70.0:
 		_bench()  # he has stood here long enough: the end comes anyway
-	if bus_stage == 1 and bus_t > 4.0:
+	if bus_stage >= 10:
+		_tick_true(delta)
+		return
+	if bus_stage == 1 and bus_t > 8.0:
 		bus_stage = 2
 		bus_t = 0.0
 		bus_face_yaw = player.rotation.y
@@ -868,6 +1387,80 @@ func _tick_bus(delta: float) -> void:
 		if turned or bus_t > 9.0:
 			bus_stage = 3
 			_final(not turned)
+
+
+## The true ending: he sees what is waiting up the road, puts the glass down, and does not look back.
+func _tick_true(delta: float) -> void:
+	# its steps behind him all the while, never closer
+	if bus_stage <= 12:
+		_true_step_t += delta
+		if _true_step_t > 3.2 and bus_stage < 12:
+			_true_step_t = 0.0
+			_play_at(follower_steps.pick_random() if not follower_steps.is_empty() else null, player.global_position + player.global_basis.z * 3.5, -10.0, 0.85)
+	if bus_stage == 10 and cust_glass_state == 2:
+		bus_stage = 11
+		hud.show_thought(&"binoculars_thought_true_seen", 6.0)
+		_true_allow_put()
+
+
+func _true_allow_put() -> void:
+	await get_tree().create_timer(6.0).timeout
+	Story.set_flag(&"bn_true_put_ok", true)
+	hud.show_objective(&"binoculars_obj_true_put")
+
+
+func _true_put() -> void:
+	if bus_stage >= 12:
+		return
+	bus_stage = 12
+	if bino != null:
+		bino.set_raised(false)
+		bino.usable = false
+	var ca := _node(cust_glass_path)
+	if ca != null:
+		ca.visible = false
+	_node(bench_binoculars_path).visible = true
+	hud.show_thought(&"binoculars_thought_true_put", 4.0)
+	await get_tree().create_timer(4.5).timeout
+	hud.show_thought(&"binoculars_thought_true_steps", 4.0)
+	var wind := get_node_or_null("Sounds/Wind") as AudioStreamPlayer
+	if wind != null:
+		create_tween().tween_property(wind, "volume_db", -40.0, 3.0)
+	await get_tree().create_timer(4.0).timeout
+	phase = Phase.END
+	player.controls_enabled = false
+	# behind the chair, the way a clerk stands behind a counter
+	var cr := _node(cust_real_path)
+	var bench := _node(bench_binoculars_path)
+	if cr != null:
+		cr.visible = true
+		_play_at(sting_soft, cr.global_position + Vector3(0, 1.8, 0), -6.0)
+		await player.look_toward(cr.global_position + Vector3(0, 2.0, 0), 2.6).finished
+	await get_tree().create_timer(1.6).timeout
+	# it takes them and ties the tag
+	hud.fade_to(1.0, 0.4)
+	await get_tree().create_timer(0.6).timeout
+	_play_at(paper_sound, cr.global_position + Vector3(0, 1.0, 0) if cr != null else player.global_position, -4.0, 0.8)
+	if bench != null:
+		bench.visible = false
+	for p: NodePath in [held_binoculars_path, held_tag_path]:
+		var n := _node(p)
+		if n != null:
+			n.visible = true
+	var ht := _node(held_tag_path)
+	if ht != null:
+		var s := ht.get_parent().get_node_or_null(String(ht.name) + "_String") as Node3D
+		if s != null:
+			s.visible = true
+	await get_tree().create_timer(1.2).timeout
+	hud.fade_to(0.0, 1.0)
+	if ht != null:
+		player.look_toward(ht.global_position, 1.8)
+	await get_tree().create_timer(2.4).timeout
+	hud.show_thought(&"binoculars_thought_true_kept", 3.0)
+	await get_tree().create_timer(3.2).timeout
+	Story.set_flag(&"run_true_binoculars", true)
+	end_dream(&"dream_binoculars_outro_true")
 
 
 func _final(forced: bool) -> void:
@@ -899,10 +1492,25 @@ func on_retry() -> void:
 	_vig_mat.set_shader_parameter(&"strength", 0.0)
 	follower.visible = false
 	girl.visible = false
+	girl_guide = false
 	oil = maxf(oil, 0.75)
 	dist = rest_far + 1.0
 	look_t = 0.0
+	_hold_t = 0.0
 	trail = PackedVector3Array()
+	var cp := String(checkpoint.name) if checkpoint != null else ""
+	if cp == "CaveMid" and not cave_done:
+		# back at the crack of moonlight: still black, the girl at the next fork
+		lantern_out = true
+		oil = 0.0
+		cave_t = 0.0
+		dist = cave_rest
+		_fired.erase("cave_j3")
+		_place_girl.call_deferred("CaveJ2", true)
+	elif cp == "Kura":
+		# in the storehouse with its candle: the lantern lit again; the wind will take it at the rock
+		lantern_out = false
+		cave_t = 0.0
 	if phase == Phase.CHASE:
 		var m := get_node(checkpoints_root).get_node("Chase") as Node3D
 		checkpoint = m

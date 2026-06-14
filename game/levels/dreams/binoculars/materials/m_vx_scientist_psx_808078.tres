@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/scientist_psx/textures/scientist_baseColor.png" id="1_bi6rw"]
+
+[resource]
+resource_name = "m_vx_scientist_psx_808078"
+cull_mode = 2
+albedo_color = Color(0.5, 0.5, 0.47, 1)
+albedo_texture = ExtResource("1_bi6rw")
+roughness = 0.95
+texture_filter = 2
