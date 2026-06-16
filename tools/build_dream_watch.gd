@@ -16,6 +16,14 @@ const WH := 2.45  # ceiling
 const WT := 0.14  # wall thickness
 const W_DOOR_TOP := 2.0
 const KCG := "res://game/assets/itch/katcho_free_characters/"
+## The doorway in the east wall of her room (z from, to): walled up, open only in the true ending.
+const WT_HER_DOOR := Vector2(-7.25, -6.25)
+## The hidden alcove off the long corridor (loop 3): its opening in the east wall (z from, to).
+## Loop 5: how deep the flood is.
+const WT_WATER := 0.32
+const WT_ALCOVE := Vector2(-19.2, -18.3)
+const WT_VOC := "res://game/assets/itch/threshold/VOC/"
+const WT_FS := "res://game/assets/freesound/"
 
 var wm: Dictionary = {}  # materials
 var spots: Node3D
@@ -24,6 +32,7 @@ var lore_nodes: Dictionary = {}
 var house_lights: Array[Node3D] = []
 var light_levels: Array = []  # per light: energies for loops 1..5
 var ext_lights: Array[Node3D] = []
+var wt_stand_top: Vector3  # the top of her nightstand (centre)
 
 
 func _build() -> void:
@@ -54,11 +63,17 @@ func _build() -> void:
 	_back_room()
 	_genkan()
 	_loop4_dressing()
+	wt_lost_door()
+	wt_alcove()
+	wt_lore_extra()
+	wt_her_view()
+	wt_true_wall()
 	_lights_w()
 	_sounds_w()
 	_spots_and_points()
 	var fumiko := _fumiko()
 	var hunter := _hunter()
+	wt_custodians()
 	_zones_w()
 	_systems_w(fumiko, hunter)
 
@@ -171,7 +186,7 @@ func _house_shell() -> void:
 	slab(s, "Ceiling", Vector3(-6.1, WH, -10.1), Vector3(6.1, WH + 0.12, 12.1), wm["ceiling"], false)
 	# outer walls
 	ww(s, "OuterW", false, -6.0, -10.07, 9.07, wm["plaster"])
-	ww(s, "OuterE", false, 6.0, -10.07, 9.07, wm["plaster"])
+	ww(s, "OuterE", false, 6.0, -10.07, 9.07, wm["plaster"], [[WT_HER_DOOR.x, WT_HER_DOOR.y]])
 	ww(s, "OuterN1", true, -10.0, -6.07, -0.83, wm["plaster"])
 	ww(s, "OuterN2", true, -10.0, 0.83, 6.07, wm["plaster"])
 	ww(s, "OuterS1", true, 9.0, -6.07, -0.83, wm["plaster"])
@@ -229,8 +244,8 @@ func _extension() -> void:
 	slab(e, "ExtFloor", Vector3(-0.9, -0.1, -26.0), Vector3(0.9, 0.0, -10.0), wm["boards"])
 	slab(e, "ExtCeil", Vector3(-1.0, WH, -26.1), Vector3(1.0, WH + 0.12, -10.1), wm["ceiling"], false)
 	ww(e, "ExtW", false, -0.9, -26.07, -10.07, wm["woodwall"])
-	ww(e, "ExtE", false, 0.9, -26.07, -10.07, wm["woodwall"])
-	ww(e, "ExtEnd", true, -26.0, -0.97, 0.97, wm["woodwall"])
+	ww(e, "ExtE", false, 0.9, -26.07, -10.07, wm["woodwall"], [[WT_ALCOVE.x, WT_ALCOVE.y]])
+	ww(e, "ExtEnd", true, -26.0, -0.97, 0.97, wm["woodwall"], [[-0.48, 0.48, 2.12]])
 	for i in 4:
 		var z := -12.5 - i * 4.0
 		ext_lights.append(_bulb(e, "Ext%d" % i, Vector3(0, 0, z), 0.75, 4.5, i == 3))
@@ -238,7 +253,13 @@ func _extension() -> void:
 	for i in 6:
 		var z := -13.0 - i * 2.2
 		var side := -1.0 if i % 2 == 0 else 1.0
-		fit(e, PH + "postcard_set_01/postcard_set_01.gltf", "Photo%d" % i, Vector3(side * 0.82, 1.35, z), 0.16, -90.0 * side, -1, null, "postcard_0%d" % (i + 1))
+		var ph := fit(e, PH + "postcard_set_01/postcard_set_01.gltf", "Photo%d" % i, Vector3(side * 0.82, 1.35, z), 0.16, -90.0 * side, -1, null, "postcard_0%d" % (i + 1))
+		if i == 3:
+			# the fourth photograph, beside a panel that is not a wall
+			var pb := aabb_of(ph)
+			var pu := use_body(it_root, "PhotoUse", pb.get_center(), pb.size + Vector3(0.12, 0.16, 0.16))
+			interact(pu, "Look", {"prompt_key": &"watch_prompt_photo", "require_flags": PackedStringArray(["watch_L3"]), "forbid_flags": PackedStringArray(["watch_alcove"]),
+				"set_flags": PackedStringArray(["watch_alcove"]), "emit_event": &"watch_photo", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
 	var sc := standing(e, PH + "vintage_suitcase/vintage_suitcase.gltf", "Suitcase", Vector3(0.0, 0.0, -25.55), 0.75, 0.0, -1, "vintage_suitcase_01*")
 	var sb := aabb_of(sc)
 	var su := use_body(it_root, "SuitcaseUse", sb.get_center(), sb.size + Vector3(0.15, 0.1, 0.15))
@@ -274,10 +295,10 @@ func _corridor() -> void:
 	# a little spill on the dial so its hands read in the dark
 	omni2(p, "ClockFaceLight", Vector3(cb.end.x + 0.5, cb.position.y + cb.size.y * 0.8, cb.get_center().z), Color(1.0, 0.8, 0.55), 0.3, 1.2)
 	# bulbs: their brightness per loop (1..5)
-	_lit(_bulb(p, "CorrN", Vector3(0, 0, -7.0), 0.55, 4.5), [0.55, 0.45, 0.0, 0.12, 0.55])
-	_lit(_bulb(p, "CorrMid", Vector3(0, 0, -2.0), 0.6, 4.5, true), [0.6, 0.6, 0.5, 0.3, 0.6])
-	_lit(_bulb(p, "CorrClock", Vector3(0, 0, 3.6), 0.65, 4.5, true), [0.65, 0.55, 0.55, 0.42, 0.65])
-	_lit(_bulb(p, "CorrS", Vector3(0, 0, 8.0), 0.5, 4.0), [0.5, 0.0, 0.4, 0.2, 0.5])
+	_lit(_bulb(p, "CorrN", Vector3(0, 0, -7.0), 0.55, 4.5), [0.55, 0.45, 0.0, 0.6, 0.12, 0.55])
+	_lit(_bulb(p, "CorrMid", Vector3(0, 0, -2.0), 0.6, 4.5, true), [0.6, 0.6, 0.5, 0.65, 0.3, 0.6])
+	_lit(_bulb(p, "CorrClock", Vector3(0, 0, 3.6), 0.65, 4.5, true), [0.65, 0.55, 0.55, 0.7, 0.42, 0.65])
+	_lit(_bulb(p, "CorrS", Vector3(0, 0, 8.0), 0.5, 4.0), [0.5, 0.0, 0.4, 0.55, 0.2, 0.5])
 	standing(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "VaseNorth", Vector3(0.62, 0.0, -9.6), 0.4, 0.0, 1)
 
 
@@ -288,7 +309,7 @@ func _bedroom() -> void:
 	var top := aabb_of(ns).end.y
 	var nc := aabb_of(ns).get_center()
 	fit(p, PH + "vintage_oil_lamp/vintage_oil_lamp.gltf", "Lamp", Vector3(nc.x + 0.05, top, nc.z - 0.12), 0.42, 0.0, 1)
-	_lit(omni2(p, "LampLight", Vector3(nc.x - 0.1, top + 0.45, nc.z - 0.12), Color(1.0, 0.66, 0.38), 0.55, 4.0, true), [0.55, 0.5, 0.45, 0.32, 0.55])
+	_lit(omni2(p, "LampLight", Vector3(nc.x - 0.1, top + 0.45, nc.z - 0.12), Color(1.0, 0.66, 0.38), 0.55, 4.0, true), [0.55, 0.5, 0.45, 0.6, 0.32, 0.55])
 	var tape := fit(p, PH + "portable_cassette_player/portable_cassette_player.gltf", "Cassette", Vector3(nc.x - 0.02, top, nc.z + 0.13), 0.17, -100.0)
 	var tb := aabb_of(tape)
 	var tu := use_body(it_root, "CassetteUse", tb.get_center(), tb.size + Vector3(0.18, 0.12, 0.18))
@@ -298,8 +319,11 @@ func _bedroom() -> void:
 	_hide_wardrobe(p, "WardrobeBed", Vector3(2.4, 0.0, 9.0 - WT * 0.5), Vector3(0, 0, -1))
 	fit(p, PH + "throw_pillows_01/throw_pillows_01.gltf", "Pillow", Vector3(5.1, 0.18, 6.6), 0.55, 90.0, -1, null, "throw_pillows_01_pillow01")
 	_marker(markers, "Wake", Vector3(2.5, 0.05, 6.1), 62.0)
-	for i in 5:
-		_marker(cps, "Loop%d" % (i + 1), Vector3(2.5, 0.05, 6.1), 62.0)
+	for n: int in [1, 2, 3, 5, 6]:
+		_marker(cps, "Loop%d" % n, Vector3(2.5, 0.05, 6.1), 62.0)
+	# second-chance checkpoints: the end of the long corridor with her key (3), by the clock once it is set (6)
+	_marker(cps, "Loop3b", Vector3(0.0, 0.05, -24.6), 180.0)
+	_marker(cps, "Loop6b", Vector3(0.0, 0.05, 0.4), 0.0)
 	_marker(markers, "Start", Vector3(2.5, 0.05, 6.1), 62.0)
 
 
@@ -315,7 +339,7 @@ func _hide_wardrobe(p: Node3D, nm: String, at: Vector3, nrm: Vector3) -> void:
 	_marker(hs, "Inside", inside, yaw + 180.0)
 	_marker(hs, "Out", inside + nrm * 0.95, yaw + 180.0)
 	var u := use_body(hs, "Use", b.get_center() + nrm * 0.05, b.size + Vector3(0.06, 0, 0.06))
-	interact(u, "Hide", {"prompt_key": &"watch_prompt_hide", "require_flags": PackedStringArray(["watch_L4"])})
+	interact(u, "Hide", {"prompt_key": &"watch_prompt_hide", "require_flags": PackedStringArray(["watch_L5"])})
 	scripted(hs, "res://addons/jhorror_core/interaction/hide_spot.gd", {"enter_sound": load(CREEPY + "closing wood door.wav"),
 		"exit_sound": load(CREEPY + "open door.wav"), "look_limit_deg": 30.0})
 	var col := hs.get_node_or_null("Wardrobe_Body")
@@ -336,7 +360,7 @@ func _study() -> void:
 	fit(p, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(db.get_center().x + 0.1, top, -0.55), 0.22, 90.0, -1, null, "stationery_supplies_pencilcup")
 	fit(p, PH + "vintage_oil_lamp/vintage_oil_lamp.gltf", "DeskLamp", Vector3(db.get_center().x + 0.12, top, -1.75), 0.4, 0.0, 1)
 	var sl := omni2(p, "DeskLight", Vector3(db.get_center().x - 0.1, top + 0.45, -1.75), Color(1.0, 0.66, 0.38), 0.5, 4.0, true)
-	_lit(sl, [0.5, 0.0, 0.4, 0.2, 0.5])
+	_lit(sl, [0.5, 0.0, 0.4, 0.5, 0.2, 0.5])
 	level_cfg["study_light"] = sl
 	against(p, PH + "wooden_bookshelf_worn/wooden_bookshelf_worn.gltf", "Books", Vector3(3.6, 0.0, 2.0 - WT * 0.5), Vector3(0, 0, -1), 2.0, 1)
 	var phone := against(p, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "Phone", Vector3(1.75, 1.15, -4.0 + WT * 0.5), Vector3(0, 0, 1), 0.5, 1, "", false)
@@ -350,23 +374,32 @@ func _study() -> void:
 func _fumiko_room() -> void:
 	var p := node3d(props, "FumikoRoom")
 	fit(p, SF + "japanese_futonbed/scene.gltf", "Futon", Vector3(4.2, 0.0, -8.4), 2.0, 90.0)
-	var ns := against(p, PH + "painted_wooden_nightstand/painted_wooden_nightstand.gltf", "Nightstand", Vector3(6.0 - WT * 0.5, 0.0, -6.2), Vector3(-1, 0, 0), 0.55, 1)
+	var ns := against(p, PH + "painted_wooden_nightstand/painted_wooden_nightstand.gltf", "Nightstand", Vector3(6.0 - WT * 0.5, 0.0, -5.0), Vector3(-1, 0, 0), 0.55, 1)
 	var top := aabb_of(ns).end.y
 	var c := aabb_of(ns).get_center()
+	wt_stand_top = Vector3(c.x, top, c.z)
 	fit(p, PH + "mantel_clock_01/mantel_clock_01.gltf", "MantelClock", Vector3(c.x, top, c.z + 0.1), 0.3, -90.0)
 	fit(p, PH + "vintage_oil_lamp/vintage_oil_lamp.gltf", "Lamp", Vector3(c.x, top, c.z - 0.15), 0.4, 0.0, 1)
-	_lit(omni2(p, "LampLight", Vector3(c.x - 0.15, top + 0.45, c.z - 0.15), Color(1.0, 0.62, 0.35), 0.0, 4.0, true), [0.0, 0.0, 0.0, 0.0, 0.6])
+	_lit(omni2(p, "LampLight", Vector3(c.x - 0.15, top + 0.45, c.z - 0.15), Color(1.0, 0.62, 0.35), 0.0, 4.0, true), [0.0, 0.0, 0.0, 0.75, 0.0, 0.6])
 	against(p, PH + "ornate_mirror_01/ornate_mirror_01.gltf", "Mirror", Vector3(2.6, 0.95, -10.0 + WT * 0.5), Vector3(0, 0, 1), 0.74, 1, "", false)
 	standing(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "Vase", Vector3(5.5, 0.0, -9.5), 0.42, 0.0, 1)
 	standing(p, PH + "vintage_suitcase/vintage_suitcase.gltf", "Bag", Vector3(1.55, 0.0, -9.6), 0.5, 0.0, -1, "vintage_suitcase_02*")
 	# her screen across the doorway (loops 1-3); folded against the wall after
-	var sg := gate(p, "ScreenClosed", [], ["watch_ge4"])
+	var sg := gate(p, "ScreenClosed", [], ["watch_L5", "watch_ajar", "watch_her_open"])
 	var scr := standing(sg, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(1.22, 0.0, -6.95), 1.95, 90.0, 1)
 	var sb := aabb_of(scr)
 	var su := use_body(sg, "ScreenUse", Vector3(0.95, 1.0, -6.95), Vector3(0.3, 1.9, 1.5))
-	interact(su, "Screen", {"prompt_key": &"watch_prompt_screen", "emit_event": &"watch_screen"})
-	var so := gate(p, "ScreenOpen", ["watch_ge4"])
-	standing(so, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(2.0, 0.0, -9.62), 1.95, 0.0, 1)
+	interact(su, "Screen", {"prompt_key": &"watch_prompt_screen", "emit_event": &"watch_screen", "forbid_flags": PackedStringArray(["watch_L4", "watch_gauntlet"])})
+	# loop 6: hold to slide it open (the progress stays if he lets go to look back down the corridor)
+	interact(su, "ScreenHold", {"prompt_key": &"watch_prompt_open_screen", "mode": 1, "hold_time": 7.0, "keep_progress": true,
+		"require_flags": PackedStringArray(["watch_gauntlet"]), "emit_event": &"watch_her_open_done",
+		"hold_loop_sound": sfx(KN + "rpg_audio/Audio/creak3.ogg")})
+	# loop 4 (her side, thirteen years ago): the screen slides a hand's width open by itself
+	var sa := gate(p, "ScreenAjar", ["watch_ajar"])
+	standing(sa, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(1.22, 0.0, -7.4), 1.95, 90.0, 1)
+	for k: String in ["watch_L5", "watch_her_open"]:
+		var so := gate(p, "ScreenOpen_" + k, [k])
+		standing(so, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(2.0, 0.0, -9.62), 1.95, 0.0, 1)
 	print("her screen box ", sb)
 
 
@@ -378,10 +411,10 @@ func _living() -> void:
 	lvl.set_editable_instance(tea, true)
 	level_cfg["tea_cup_path"] = tea.find_children("tea_set_01_cup_small_02", "", true, false)[0]
 	# chairs at the table (loops 1, 3, 5); pushed into the corner facing the wall (2, 4)
-	var cn := gate(p, "ChairsAtTable", [], ["watch_L2", "watch_L4"])
+	var cn := gate(p, "ChairsAtTable", [], ["watch_L2", "watch_L5"])
 	standing(cn, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair1", Vector3(-4.0, 0.0, tb.end.z + 0.3), 0.95, 180.0, 1)
 	standing(cn, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair2", Vector3(-3.0, 0.0, tb.position.z - 0.3), 0.95, 0.0, 1)
-	var cw := gate(p, "ChairsToWall", ["watch_ge2"], ["watch_L3", "watch_L5"])
+	var cw := gate(p, "ChairsToWall", ["watch_ge2"], ["watch_L3", "watch_L4", "watch_L6"])
 	standing(cw, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair1", Vector3(-1.6, 0.0, 2.55), 0.95, 0.0, 1)
 	standing(cw, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair2", Vector3(-2.3, 0.0, 2.55), 0.95, 0.0, 1)
 	# the family altar: a cabinet against the west wall, candles, a vase, their photographs
@@ -392,11 +425,11 @@ func _living() -> void:
 	for i in 2:
 		var z := -0.6 + (i * 2 - 1) * 0.42
 		fit(p, PH + "wooden_candlestick/wooden_candlestick.gltf", "Candle%d" % i, Vector3(ax, at, z), 0.22, 0.0, 1)
-		_lit(omni2(p, "CandleLight%d" % i, Vector3(ax + 0.08, at + 0.32, z), Color(1.0, 0.6, 0.3), 0.22, 2.2), [0.22, 0.0, 0.18, 0.0, 0.3])
+		_lit(omni2(p, "CandleLight%d" % i, Vector3(ax + 0.08, at + 0.32, z), Color(1.0, 0.6, 0.3), 0.22, 2.2), [0.22, 0.0, 0.18, 0.25, 0.0, 0.3])
 	fit(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "AltarVase", Vector3(ax - 0.12, at, -0.6 + 0.2), 0.26, 0.0, 1)
 	# photographs: standing up (loops 1, 3, 5), turned face down (2, 4)
-	var up := gate(p, "PhotosUp", [], ["watch_L2", "watch_L4"])
-	var dn := gate(p, "PhotosDown", ["watch_ge2"], ["watch_L3", "watch_L5"])
+	var up := gate(p, "PhotosUp", [], ["watch_L2", "watch_L5"])
+	var dn := gate(p, "PhotosDown", ["watch_ge2"], ["watch_L3", "watch_L4", "watch_L6"])
 	for i in 2:
 		var z := -0.6 + (i * 2 - 1) * 0.16
 		fit(up, PH + "postcard_set_01/postcard_set_01.gltf", "Photo%d" % i, Vector3(ax - 0.06, at, z - 0.12), 0.17, 90.0, -1, null, "postcard_0%d" % (i + 2))
@@ -405,7 +438,7 @@ func _living() -> void:
 	var au := use_body(it_root, "AltarUse", ab.get_center() + Vector3(0.05, 0, 0), ab.size + Vector3(0.1, 0.25, 0.1))
 	interact(au, "Look", {"prompt_key": &"watch_prompt_look", "require_flags": PackedStringArray(["watch_L2"]), "forbid_flags": PackedStringArray(["watch_has_minute"]),
 		"set_flags": PackedStringArray(["watch_has_minute"]), "emit_event": &"watch_got_minute", "use_sound": sfx(KN + "rpg_audio/Audio/creak2.ogg")})
-	_lit(_bulb(p, "LivingBulb", Vector3(-3.0, 0, -0.4), 0.45, 5.0, true), [0.45, 0.35, 0.4, 0.18, 0.5])
+	_lit(_bulb(p, "LivingBulb", Vector3(-3.0, 0, -0.4), 0.45, 5.0, true), [0.45, 0.35, 0.4, 0.5, 0.18, 0.5])
 	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "Shelves", Vector3(-5.5, 0.0, 3.0 - WT * 0.5), Vector3(0, 0, -1), 1.13, 1)
 
 
@@ -431,7 +464,7 @@ func _kitchen() -> void:
 	var cu2 := use_body(it_root, "CalendarUse", cal.position, Vector3(0.4, 0.5, 0.1))
 	interact(cu2, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:calendar", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
 	_hide_wardrobe(p, "WardrobeKitchen", Vector3(-6.0 + WT * 0.5, 0.0, 6.6), Vector3(1, 0, 0))
-	_lit(_bulb(p, "KitchenBulb", Vector3(-3.4, 0, 5.8), 0.55, 4.5, true), [0.55, 0.45, 0.4, 0.22, 0.55])
+	_lit(_bulb(p, "KitchenBulb", Vector3(-3.4, 0, 5.8), 0.55, 4.5, true), [0.55, 0.45, 0.4, 0.55, 0.22, 0.55])
 
 
 ## The storeroom (nando): her things. Shut behind a second screen until loop 4.
@@ -441,27 +474,27 @@ func _back_room() -> void:
 	var top := aabb_of(ns).end.y
 	var c := aabb_of(ns).get_center()
 	against(p, PH + "ornate_mirror_01/ornate_mirror_01.gltf", "Mirror", Vector3(-6.0 + WT * 0.5, top + 0.35, -7.0), Vector3(1, 0, 0), 0.74, 1, "", false)
-	var wg := gate(p, "Watch", ["watch_L4"], ["watch_has_watch"])
+	var wg := gate(p, "Watch", ["watch_L5"], ["watch_has_watch"])
 	fit(wg, PH + "vintage_pocket_watch/vintage_pocket_watch.gltf", "PocketWatch", Vector3(c.x + 0.02, top, c.z + 0.08), 0.08, 30.0, -1, null, "", Vector3(-90, 0, 0))
 	var wu := use_body(it_root, "WatchUse", Vector3(c.x, top + 0.05, c.z + 0.08), Vector3(0.4, 0.2, 0.35))
-	interact(wu, "Take", {"prompt_key": &"watch_prompt_take", "require_flags": PackedStringArray(["watch_L4"]), "forbid_flags": PackedStringArray(["watch_has_watch"]),
+	interact(wu, "Take", {"prompt_key": &"watch_prompt_take", "require_flags": PackedStringArray(["watch_L5"]), "forbid_flags": PackedStringArray(["watch_has_watch"]),
 		"set_flags": PackedStringArray(["watch_has_watch"]), "emit_event": &"watch_got_watch", "use_sound": load(OBJ + "PICK UP OBJECT.wav")})
 	var od := fit(p, PH + "binder_notebook/binder_notebook.gltf", "OldDiary", Vector3(c.x - 0.02, top, c.z - 0.13), 0.26, 10.0, -1, null, "binder_notebook_closed")
 	var ob := aabb_of(od)
 	var ou := use_body(it_root, "OldDiaryUse", ob.get_center(), ob.size + Vector3(0.2, 0.1, 0.12))
 	interact(ou, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:old", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
 	fit(p, PH + "wooden_candlestick/wooden_candlestick.gltf", "Candle", Vector3(c.x + 0.05, top, c.z - 0.32 + 0.1), 0.2, 0.0, 1)
-	_lit(omni2(p, "CandleLight", Vector3(c.x + 0.15, top + 0.3, c.z - 0.2), Color(1.0, 0.58, 0.3), 0.0, 3.0, true), [0.0, 0.0, 0.0, 0.35, 0.3])
+	_lit(omni2(p, "CandleLight", Vector3(c.x + 0.15, top + 0.3, c.z - 0.2), Color(1.0, 0.58, 0.3), 0.0, 3.0, true), [0.0, 0.0, 0.0, 0.0, 0.35, 0.3])
 	for i in 3:
 		fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(-5.4 + i * 0.05, i * 0.0, -9.4 + i * 0.55), 0.48, 12.0 * i)
 	box_body(p, "BoxesCol", Vector3(-5.35, 0.25, -8.85), Vector3(0.6, 0.5, 1.6), L_WALL)
 	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "Shelves", Vector3(-3.0, 0.0, -10.0 + WT * 0.5), Vector3(0, 0, 1), 1.13, 1)
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-1.6, 0.0, -9.5), 0.45, 0.0, 1)
-	var sg := gate(p, "ScreenClosed", [], ["watch_ge4"])
+	var sg := gate(p, "ScreenClosed", [], ["watch_ge5"])
 	standing(sg, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(-1.22, 0.0, -6.7), 1.95, 90.0, 1)
 	var su := use_body(sg, "ScreenUse", Vector3(-0.95, 1.0, -6.7), Vector3(0.3, 1.9, 1.4))
 	interact(su, "Store", {"prompt_key": &"watch_prompt_store", "thought_key": &"watch_t_store"})
-	var so := gate(p, "ScreenOpen", ["watch_ge4"])
+	var so := gate(p, "ScreenOpen", ["watch_ge5"])
 	standing(so, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(-1.9, 0.0, -4.3), 1.95, 180.0, 1)
 
 
@@ -476,21 +509,33 @@ func _genkan() -> void:
 	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "ShoeShelf", Vector3(1.8 - WT * 0.5, 0.0, 10.4), Vector3(-1, 0, 0), 1.0, 1)
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-1.45, 0.0, 11.6), 0.45, 0.0, 1)
 	fit(p, PH + "wicker_basket_01/wicker_basket_01.gltf", "Basket", Vector3(-1.4, 0.0, 9.6), 0.38, 10.0)
-	_lit(_bulb(p, "GenkanBulb", Vector3(0, 0, 10.0), 0.55, 4.0), [0.55, 0.4, 0.4, 0.15, 0.55])
+	_lit(_bulb(p, "GenkanBulb", Vector3(0, 0, 10.0), 0.55, 4.0), [0.55, 0.4, 0.4, 0.5, 0.15, 0.55])
 	# loop 2 on: the neighbour's note, stuck in the door frame
-	var ng := gate(p, "NeighbourNote", ["watch_ge2"])
+	var ng := gate(p, "NeighbourNote", ["watch_ge2"], ["watch_L4"])
 	var nn := note(ng, "Note_neighbour", Vector3(0.62, 1.35, db.position.z - 0.003), 180.0, Vector2(0.18, 0.24), &"watch_paper_neighbour", 40, 4.0)
 	var nu := use_body(ng, "NoteUse", nn.position, Vector3(0.26, 0.32, 0.1))
 	interact(nu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:neighbour", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")})
 
 
-## Loop 4: water lying on the floors, and slips of paper with the time on them all along the corridor.
+## Loop 5: the house flooded to the knee (one dark water surface over every floor), things floating on it, and
+## slips of paper with the time on them all along the corridor.
 func _loop4_dressing() -> void:
-	var g := gate(lvl, "Loop4", ["watch_L4"])
-	var water := [[Vector3(-0.83, 0.0, -9.5), Vector3(0.83, 0.006, 8.6)], [Vector3(1.5, 0.0, -9.6), Vector3(4.0, 0.006, -5.4)],
-		[Vector3(-5.6, 0.0, -2.0), Vector3(-2.2, 0.006, 1.6)], [Vector3(1.4, 0.0, 3.2), Vector3(3.6, 0.006, 5.4)]]
-	for i in water.size():
-		slab(g, "Water%d" % i, water[i][0] + Vector3(0, 0.003, 0), water[i][1] + Vector3(0, 0.003, 0), wm["water"], false)
+	var g := gate(lvl, "Loop4", ["watch_L5"])
+	var fm := StandardMaterial3D.new()
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.albedo_color = Color(0.07, 0.09, 0.1, 0.8)
+	fm.roughness = 0.04
+	fm.metallic = 0.75
+	slab(g, "Water", Vector3(-5.95, 0.0, -9.95), Vector3(5.95, WT_WATER, 11.95), mat2("m_w_flood", fm), false)
+	var fl := node3d(g, "Floaters")
+	fit(fl, PH + "postcard_set_01/postcard_set_01.gltf", "Photo1", Vector3(0.2, WT_WATER, -3.2), 0.16, 30.0, -1, null, "postcard_02", Vector3(90, 0, 0))
+	fit(fl, PH + "postcard_set_01/postcard_set_01.gltf", "Photo2", Vector3(-0.3, WT_WATER, 5.1), 0.16, -70.0, -1, null, "postcard_03", Vector3(90, 0, 0))
+	fit(fl, PH + "postcard_set_01/postcard_set_01.gltf", "Photo3", Vector3(-3.4, WT_WATER, -1.8), 0.16, 140.0, -1, null, "postcard_04", Vector3(90, 0, 0))
+	fit(fl, PH + "wooden_bowl_02/wooden_bowl_02.gltf", "Bowl", Vector3(-3.9, WT_WATER - 0.03, 5.0), 0.2, 0.0)
+	fit(fl, PH + "throw_pillows_01/throw_pillows_01.gltf", "Pillow", Vector3(2.9, WT_WATER - 0.06, 5.6), 0.5, 20.0, -1, null, "throw_pillows_01_pillow01")
+	fit(fl, PH + "wooden_bowl_01/wooden_bowl_01.gltf", "Bowl2", Vector3(3.1, WT_WATER - 0.03, -7.6), 0.18, 0.0)
+	fit(fl, PH + "postcard_set_01/postcard_set_01.gltf", "Photo4", Vector3(0.1, WT_WATER, 7.2), 0.16, 200.0, -1, null, "postcard_05", Vector3(90, 0, 0))
+	level_cfg["floaters"] = fl
 	var slips := [[-0.83, -8.6, 90.0], [0.83, -5.0, -90.0], [-0.83, -4.2, 90.0], [-0.83, -3.4, 90.0], [0.83, -0.6, -90.0],
 		[0.83, 0.3, -90.0], [-0.83, 3.0, 90.0], [0.83, 1.4, -90.0], [0.83, 5.6, -90.0], [-0.83, 7.2, 90.0], [0.83, 7.9, -90.0]]
 	for i in slips.size():
@@ -538,8 +583,9 @@ func _spots_and_points() -> void:
 	_marker(spots, "Garden", Vector3(-1.1, -0.02, -14.2), 0.0)
 	_marker(spots, "Corner", Vector3(-5.55, 0.0, -3.5), -135.0)
 	_marker(spots, "ExtEnd", Vector3(0.0, 0.0, -24.6), 0.0)
-	_marker(spots, "Final", Vector3(4.6, 0.0, -6.7), 90.0)
+	_marker(spots, "Final", Vector3(4.5, 0.0, -6.05), 90.0)
 	_marker(spots, "Away", Vector3(0.0, -20.0, 30.0), 0.0)
+	_marker(spots, "Genkan", Vector3(0.0, 0.0, 10.6), 180.0)
 	var pts := {"C1": Vector3(0, 0, -8.0), "C2": Vector3(0, 0, -4.5), "C3": Vector3(0, 0, -1.8), "C4": Vector3(0, 0, 1.0), "C5": Vector3(0, 0, 3.7),
 		"C6": Vector3(0, 0, 5.7), "C7": Vector3(0, 0, 8.3), "G1": Vector3(0, 0, 10.6),
 		"S1": Vector3(-2.2, 0, -6.7), "S2": Vector3(-3.8, 0, -6.2), "L1": Vector3(-2.0, 0, -1.9), "L2": Vector3(-4.6, 0, -2.4), "L3": Vector3(-2.2, 0, 1.6),
@@ -609,6 +655,8 @@ func _zones_w() -> void:
 	zone2(z, "w_ext1", Vector3(-0.85, 0, -15.0), Vector3(0.85, 2.2, -14.0))
 	zone2(z, "w_ext2", Vector3(-0.85, 0, -19.0), Vector3(0.85, 2.2, -18.0))
 	zone2(z, "w_ext3", Vector3(-0.85, 0, -23.0), Vector3(0.85, 2.2, -22.0))
+	zone2(z, "w_alcove", Vector3(1.1, 0, WT_ALCOVE.x - 0.8), Vector3(2.5, 2.2, WT_ALCOVE.y + 0.8))
+	zone2(z, "w_gap", Vector3(1.5, 0, -6.75), Vector3(2.7, 2.2, -5.9))
 
 
 func _systems_w(fumiko: Node3D, hunter: Node3D) -> void:
@@ -643,10 +691,16 @@ func _systems_w(fumiko: Node3D, hunter: Node3D) -> void:
 			"sound": load("res://game/assets/made_here/murmurs/customer_f/customer_f_mumble_02.wav")},
 		&"machine2": {"title": "watch_rec_machine2_t", "body": "watch_rec_machine2_b", "recording": true,
 			"sound": load("res://game/assets/itch/threshold/VOC/VOC_03.wav")},
+		&"machine3": {"title": "watch_rec_machine3_t", "body": "watch_rec_machine3_b", "recording": true,
+			"sound": load("res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_04.wav")},
+		&"newspapers": {"title": "watch_lore_news_t", "body": "watch_lore_news_b"},
+		&"receipt": {"title": "watch_lore_receipt_t", "body": "watch_lore_receipt_b"},
+		&"sonoda": {"title": "watch_lore_sonoda_t", "body": "watch_lore_sonoda_b"},
+		&"kept": {"title": "watch_lore_kept_t", "body": "watch_lore_kept_b"},
 	}
 	var lore := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": entries, "ui_font": ui_font,
 		"hand_font": load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf"), "page_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg"),
-		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")}), "LoreReader")
+		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "counter_key": &"watch_lore_counter"}), "LoreReader")
 	var presets: Array = []
 	for nm: String in ["clean", "retro", "heavy_vhs"]:
 		presets.append(load(DATA + "retro_%s.tres" % nm))
@@ -667,7 +721,9 @@ func _systems_w(fumiko: Node3D, hunter: Node3D) -> void:
 	level_cfg["fumiko_path"] = lvl.get_path_to(fumiko)
 	level_cfg["hunter_path"] = lvl.get_path_to(hunter)
 	level_cfg["spots_root"] = lvl.get_path_to(spots)
-	for k: String in ["clock_path", "cassette_path", "phone_path", "front_door", "tea_cup_path", "study_light"]:
+	level_cfg["her_watch"] = lvl.get_node("Props/FumikoRoom/HerWatch")
+	for k: String in ["her_watch", "clock_path", "cassette_path", "phone_path", "front_door", "tea_cup_path", "study_light", "floaters", "lost_door",
+			"alcove_light", "custodian_glimpse", "custodian_keeper"]:
 		level_cfg[k] = lvl.get_path_to(level_cfg[k])
 	level_cfg["clock_face"] = lvl.get_path_to(markers.get_node("ClockFace"))
 	var hl: Array[NodePath] = []
@@ -694,6 +750,17 @@ func _systems_w(fumiko: Node3D, hunter: Node3D) -> void:
 	level_cfg["ring_sound"] = load(OBJ + "CALLING PHONE SFX.wav")
 	level_cfg["hum_sound"] = hum
 	level_cfg["mumble_sound"] = load("res://game/assets/made_here/murmurs/sonoda/sonoda_mumble_03.wav")
+	level_cfg["water_sound"] = fs("219372_water_in_pipes")
+	level_cfg["cat_sound"] = fs("110011_cat_meow")
+	level_cfg["kuroda_voice"] = load("res://game/assets/made_here/murmurs/kuroda/kuroda_mumble_02.wav")
+	level_cfg["isao_grumble"] = load("res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_01.wav")
+	level_cfg["pop_sound"] = sfx(KN + "impact_sounds/Audio/impactGlass_light_002.ogg")
+	level_cfg["big_sting"] = load("res://game/assets/itch/threshold/HIT/HIT_06.wav")
+	level_cfg["flash_sounds"] = [load(CREEPY + "scary impact.wav"), load("res://game/assets/itch/threshold/STING/STING_06.wav")] as Array[AudioStream]
+	level_cfg["slide_sound"] = load(CREEPY + "open door.wav")
+	level_cfg["heart_sound"] = load(CREEPY + "strong breathe person.wav")
+	level_cfg["phone_ring_far"] = load(OBJ + "CALLING PHONE SFX.wav")
+	level_cfg["markers_root"] = lvl.get_path_to(markers)
 	level_cfg["mirror_sounds"] = [load(CREEPY + "scary impact.wav"), load("res://game/assets/itch/threshold/STING/STING_08.wav")] as Array[AudioStream]
 
 
@@ -711,3 +778,197 @@ func _clear_glass(model: Node) -> void:
 			var m := mi.mesh.surface_get_material(i)
 			if m != null and m.resource_name.contains("glass"):
 				mi.set_surface_override_material(i, shared)
+
+
+# ------------------------------------------------------------------------------------------------ round 2
+
+## A paper tag (預かり札) hanging by a string from a nail: the note() paper plus a thin string above it.
+func wt_tag(parent: Node3D, nm: String, at: Vector3, yaw: float, key: StringName, tilt: float = 0.0, big: bool = false) -> Node3D:
+	var sz := Vector2(0.075, 0.13) if big else Vector2(0.06, 0.1)
+	var t := note(parent, nm, at, yaw, sz, key, 9 if big else 11, tilt)
+	var f := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0))
+	var top := at + Vector3(0, sz.y * 0.5, 0)
+	var string_len := 0.14
+	var a := top + f * Vector3(0, 0, 0.003)
+	slab(parent, nm + "String", a + Vector3(-0.002, 0.0, -0.002), a + Vector3(0.002, string_len, 0.002), mats["wt_string"], false)
+	return t
+
+
+## Loop 3: the long corridor ends at a door that is not this house's: the Lost Property door of a convenience
+## store's back corridor, with the staff notice beside it.
+func wt_lost_door() -> void:
+	mats["wt_string"] = flat2("m_w_string", Color(0.62, 0.12, 0.1), 0.9)
+	var e := lvl.get_node("Extension") as Node3D
+	var door := against(e, SF + "house_entrance_door/scene.gltf", "LostDoor", Vector3(0.0, 0.0, -26.0 - 0.115), Vector3(0, 0, 1), 2.12, 1, "", true, -90.0)
+	var db := aabb_of(door)
+	print("lost property door box ", db)
+	var du := use_body(it_root, "LostDoorUse", db.get_center() + Vector3(0, 0, 0.12), Vector3(0.9, 1.9, 0.2))
+	interact(du, "Door", {"prompt_key": &"watch_prompt_lp", "require_flags": PackedStringArray(["watch_L3"]), "emit_event": &"watch_lp_door",
+		"use_sound": load(CREEPY + "door key.wav")})
+	# the sign on it, printed and taped
+	note(e, "Note_lp", Vector3(0.0, 1.62, db.end.z + 0.004), 0.0, Vector2(0.3, 0.12), &"watch_paper_lp", 60, 0.0)
+	# the staff notice on the wall beside it
+	var rn := note(e, "Note_rules", Vector3(0.9 - WT * 0.5 - 0.002, 1.45, -24.7), -90.0, Vector2(0.26, 0.36), &"watch_paper_rules", 17, 1.5)
+	var ru := use_body(it_root, "RulesUse", rn.position, Vector3(0.1, 0.42, 0.32))
+	interact(ru, "Read", {"prompt_key": &"watch_prompt_read", "require_flags": PackedStringArray(["watch_L3"]), "translation_key": &"watch_paper_rules",
+		"use_sound": sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")})
+	_marker(markers, "LostDoorFace", db.get_center() + Vector3(0, 0.3, 0.2), 0.0)
+	level_cfg["lost_door"] = door
+
+
+## Loop 3: the hidden alcove behind the panel beside the fourth photograph. The tag hangs there, among others.
+func wt_alcove() -> void:
+	var e := lvl.get_node("Extension") as Node3D
+	var x0 := 0.9 + WT * 0.5
+	var x1 := 2.6
+	var z0 := WT_ALCOVE.x - 0.9
+	var z1 := WT_ALCOVE.y + 0.9
+	# the panel that slides away (a plain piece of the wall until the photograph is looked at)
+	var shut := gate(e, "AlcoveShut", [], ["watch_alcove"])
+	_box(shut, "Panel", false, 0.9, WT_ALCOVE.x + 0.05, WT_ALCOVE.y - 0.05, 0.0, W_DOOR_TOP, WT, wm["woodwall"], true)
+	var a := node3d(e, "Alcove")
+	slab(a, "Floor", Vector3(0.83, -0.1, z0), Vector3(x1, 0.0, z1), wm["tatami"])
+	slab(a, "Ceil", Vector3(0.9, WH, z0 - 0.07), Vector3(x1 + 0.07, WH + 0.12, z1 + 0.07), wm["ceiling"], false)
+	ww(a, "AlcN", true, z0, x0, x1 + 0.07, wm["earth"])
+	ww(a, "AlcS", true, z1, x0, x1 + 0.07, wm["earth"])
+	ww(a, "AlcE", false, x1, z0 + 0.07, z1 - 0.07, wm["earth"])
+	var ns := against(a, PH + "painted_wooden_nightstand/painted_wooden_nightstand.gltf", "Stand", Vector3(x1 - WT * 0.5, 0.0, (z0 + z1) * 0.5), Vector3(-1, 0, 0), 0.5, 1)
+	var nb := aabb_of(ns)
+	fit(a, PH + "wooden_candlestick/wooden_candlestick.gltf", "Candle", Vector3(nb.get_center().x, nb.end.y, nb.get_center().z - 0.12), 0.2, 0.0, 1)
+	var cl := omni2(a, "CandleLight", Vector3(nb.get_center().x - 0.15, nb.end.y + 0.3, nb.get_center().z - 0.12), Color(1.0, 0.58, 0.3), 0.35, 2.8, true)
+	level_cfg["alcove_light"] = cl
+	# tags on the back wall, every one tied to a nail: faded ones, an unfinished one, and his
+	var wx := x1 - WT * 0.5 - 0.002
+	var zc := (z0 + z1) * 0.5
+	var spots := [[-0.55, 1.62, &"watch_tag_faded"], [-0.36, 1.48, &"watch_tag_faded"], [0.38, 1.66, &"watch_tag_faded"], [0.56, 1.5, &"watch_tag_unfinished"],
+		[-0.62, 1.32, &"watch_tag_faded"], [0.5, 1.3, &"watch_tag_faded"]]
+	for i in spots.size():
+		var sp: Array = spots[i]
+		wt_tag(a, "Tag%d" % i, Vector3(wx, sp[1], zc + sp[0]), -90.0, sp[2], float(i % 3) * 4.0 - 4.0)
+	var kt := wt_tag(a, "KeptTag", Vector3(wx, 1.42, zc + 0.02), -90.0, &"watch_tag_kept", 2.0, true)
+	var ku := use_body(it_root, "KeptTagUse", kt.position, Vector3(0.12, 0.22, 0.2))
+	interact(ku, "Read", {"prompt_key": &"watch_prompt_tag", "require_flags": PackedStringArray(["watch_L3", "watch_alcove"]), "emit_event": &"lore:kept",
+		"set_flags": PackedStringArray(["run_kept_watch"]), "use_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")})
+
+
+## New papers and things to find (round 2): the newspapers in the genkan, his Yoake Mart receipt, Mrs Sonoda's
+## letter (dropped on the tatami by his futon), the black cat in the garden.
+func wt_lore_extra() -> void:
+	# newspapers piled inside the door since the 7th (not thirteen years ago)
+	var g := gate(props, "Newspapers", [], ["watch_L4"])
+	for i in 5:
+		fit(g, PH + "office_notepads/office_notepads.gltf", "Paper%d" % i, Vector3(-1.15 + i * 0.012, 0.005 + i * 0.012, 11.3 - i * 0.01), 0.42, 8.0 * i - 14.0, -1, null, "office_notepads_note_sheet")
+	var nu := use_body(g, "NewsUse", Vector3(-1.15, 0.1, 11.3), Vector3(0.5, 0.25, 0.45))
+	interact(nu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:newspapers", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	# the receipt on the living-room table, by the tea things
+	var table := lvl.find_child("Table", true, false) as Node3D
+	var tb := aabb_of(table)
+	var rg := gate(props, "Receipt", [], ["watch_L4"])
+	var rc := fit(rg, PH + "office_notepads/office_notepads.gltf", "Receipt", Vector3(tb.position.x + 0.28, tb.end.y, tb.end.z - 0.2), 0.14, 74.0, -1, null, "office_notepads_note_sheet")
+	var rb := aabb_of(rc)
+	var ru := use_body(rg, "ReceiptUse", rb.get_center(), rb.size + Vector3(0.18, 0.12, 0.18))
+	interact(ru, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:receipt", "use_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg")})
+	# Mrs Sonoda's letter on his futon, by the pillow (he reads it at night)
+	var fut := lvl.get_node("Props/Bedroom/Futon") as Node3D
+	var fb := aabb_of(fut)
+	var sg := gate(props, "SonodaLetter", [], ["watch_L4"])
+	var lt := fit(sg, PH + "office_notepads/office_notepads.gltf", "Letter", Vector3(fb.end.x + 0.12, 0.002, fb.position.z - 0.35), 0.24, 100.0, -1, null, "office_notepads_note_sheet")
+	var lb := aabb_of(lt)
+	print("sonoda letter box ", lb, " futon ", fb)
+	var lu := use_body(sg, "SonodaUse", lb.get_center(), lb.size + Vector3(0.2, 0.14, 0.2))
+	interact(lu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:sonoda", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
+	# loop 1: a black cat in the garden, looking in
+	var cg := gate(lvl.get_node("Garden"), "Cat", ["watch_L1"])
+	var cat := instance(cg, SF + "black_cat_psx/scene.gltf", "CatModel", Vector3(0.45, -0.02, -10.7), 180.0)
+	omni2(cg, "CatMoon", Vector3(0.3, 1.2, -11.4), Color(0.6, 0.68, 0.95), 0.8, 2.0)
+	var _unused := cat  # natural size (its mesh boxes ignore the skeleton)
+
+
+## Loop 4 (her side of the screen, thirteen years ago): her letter and her watch on her nightstand, her bag, and
+## the place by the screen where she calls him.
+func wt_her_view() -> void:
+	var top: Vector3 = wt_stand_top
+	var p := lvl.get_node("Props/FumikoRoom") as Node3D
+	var g := gate(p, "HerNight", ["watch_L4"])
+	var lg := gate(g, "LetterOnStand", [], ["watch_f_letter"])
+	var lt := fit(lg, PH + "office_notepads/office_notepads.gltf", "Letter", Vector3(top.x - 0.1, top.y, top.z + 0.03), 0.17, 10.0, -1, null, "office_notepads_note_sheet")
+	var lb := aabb_of(lt)
+	var lu := use_body(lg, "LetterUse", lb.get_center(), lb.size + Vector3(0.2, 0.14, 0.2))
+	interact(lu, "Take", {"prompt_key": &"watch_prompt_her_letter", "require_flags": PackedStringArray(["watch_L4"]), "forbid_flags": PackedStringArray(["watch_f_letter"]),
+		"set_flags": PackedStringArray(["watch_f_letter"]), "emit_event": &"watch_f_letter", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
+	# her watch: outside the gate, the level shows it in loop 4 and at the true ending (one model for both:
+	# a third copy of this model leaks an object at the builder's exit)
+	var w := fit(p, PH + "vintage_pocket_watch/vintage_pocket_watch.gltf", "HerWatch", Vector3(top.x - 0.13, top.y, top.z - 0.1), 0.08, 30.0, -1, null, "", Vector3(-90, 0, 0))
+	var wb := aabb_of(w)
+	var wu := use_body(g, "HerWatchUse", wb.get_center(), wb.size + Vector3(0.2, 0.16, 0.2))
+	interact(wu, "Time", {"prompt_key": &"watch_prompt_her_time", "require_flags": PackedStringArray(["watch_L4", "watch_f_seen"]), "emit_event": &"watch_f_time"})
+	var bag := lvl.get_node("Props/FumikoRoom/Bag") as Node3D
+	var bb := aabb_of(bag)
+	var bu := use_body(g, "BagUse", bb.get_center(), bb.size + Vector3(0.2, 0.2, 0.2))
+	interact(bu, "Pack", {"prompt_key": &"watch_prompt_her_pack", "require_flags": PackedStringArray(["watch_L4", "watch_f_letter"]), "forbid_flags": PackedStringArray(["watch_f_packed"]),
+		"set_flags": PackedStringArray(["watch_f_packed"]), "emit_event": &"watch_f_packed", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	# by the screen, on her side
+	var cu := use_body(g, "CallUse", Vector3(1.62, 1.0, -6.95), Vector3(0.22, 1.9, 1.4))
+	interact(cu, "Call", {"prompt_key": &"watch_prompt_her_call", "require_flags": PackedStringArray(["watch_L4", "watch_f_packed"]), "forbid_flags": PackedStringArray(["watch_f_called2"]),
+		"emit_event": &"watch_f_call"})
+	interact(cu, "Open", {"prompt_key": &"watch_prompt_open", "require_flags": PackedStringArray(["watch_L4", "watch_f_called2"]), "forbid_flags": PackedStringArray(["watch_ajar"]),
+		"emit_event": &"watch_f_open"})
+	_marker(markers, "GapLook", Vector3(-0.35, 1.7, -6.4), 0.0)
+	_marker(cps, "Loop4", Vector3(3.2, 0.05, -6.2), -100.0)
+
+
+## The doorway in the east wall of her room, walled up until the true ending; a dark little space behind it.
+func wt_true_wall() -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	var shut := gate(s, "HerWallShut", [], ["watch_true"])
+	_box(shut, "Filler", false, 6.0, WT_HER_DOOR.x + 0.05, WT_HER_DOOR.y - 0.05, 0.0, W_DOOR_TOP, WT, wm["plaster"], true)
+	_box(shut, "FillerSkirt", false, 6.0, WT_HER_DOOR.x + 0.06, WT_HER_DOOR.y - 0.06, 0.0, 0.07, WT + 0.024, wm["post"])
+	var b := node3d(s, "Beyond")
+	slab(b, "Floor", Vector3(6.07, -0.1, -8.4), Vector3(8.4, 0.0, -5.1), wm["earth"])
+	slab(b, "Ceil", Vector3(6.0, WH, -8.5), Vector3(8.5, WH + 0.12, -5.0), wm["ceiling"], false)
+	ww(b, "BeyN", true, -8.4, 6.07, 8.47, wm["earth"])
+	ww(b, "BeyS", true, -5.1, 6.07, 8.47, wm["earth"])
+	ww(b, "BeyE", false, 8.4, -8.33, -5.17, wm["earth"])
+	# his watch on her nightstand at the very end, its tag tied on
+	var top: Vector3 = wt_stand_top
+	var tg := gate(lvl.get_node("Props/FumikoRoom"), "TrueTag", ["watch_true"])
+	var tag := note(tg, "Tag", Vector3(top.x - 0.12, top.y + 0.003, top.z + 0.05), 0.0, Vector2(0.075, 0.13), &"watch_tag_kept", 9, 0.0)
+	tag.rotation_degrees = Vector3(-90, -90, 0)
+	tag.position = Vector3(top.x - 0.12, top.y + 0.0025, top.z + 0.05)
+	slab(tg, "TagString", Vector3(top.x - 0.124, top.y + 0.001, top.z - 0.08), Vector3(top.x - 0.12, top.y + 0.004, top.z - 0.012), mats["wt_string"], false)
+	_marker(markers, "TrueLook", Vector3(top.x - 0.12, top.y, top.z - 0.02), 0.0)
+	_marker(markers, "TrueStand", Vector3(top.x - 0.75, 0.05, top.z + 0.1), -90.0)
+
+
+## The Custodian, twice: glimpsed through the gap of her screen thirteen years ago (standing in the corridor,
+## waiting already), and in the doorway behind her at the true ending, folding its hands.
+func wt_custodians() -> void:
+	var ppl := lvl.get_node("People") as Node3D
+	var made: Array[Node3D] = []
+	for e: Array in [["CustodianGlimpse", Vector3(-0.42, 0.0, -6.42), 90.0], ["CustodianKeeper", Vector3(7.0, 0.0, -6.75), -90.0]]:
+		var c := node3d(ppl, e[0], Vector3(0, -30, 0), 0.0)
+		_custodian_body(c)
+		var sk := c.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": WT_FOLD})
+		add(sk, bp, "Fold")
+		setp(bp, "facing_node", bp.get_path_to(c))
+		var fl := omni2(c, "FaceLight", Vector3(0, 2.2, 0.7), Color(0.7, 0.76, 0.9), 0.7, 2.2)
+		fl.shadow_enabled = false
+		omni2(c, "BackLight", Vector3(0.0, 2.3, -0.7), Color(0.55, 0.62, 0.85), 0.9, 2.6, true)
+		# paper tags hang from its folded hands (shown once the hands have come together)
+		var tg := node3d(c, "Tags")
+		for i in 4:
+			var tz := 0.34 + (i % 2) * 0.02
+			var tx := -0.12 + i * 0.08
+			var ty := 1.36 - (i % 3) * 0.06
+			note(tg, "Tag%d" % i, Vector3(tx, ty, tz), 0.0, Vector2(0.05, 0.085), &"watch_tag_faded", 10, float(i * 7 - 10))
+			slab(tg, "String%d" % i, Vector3(tx - 0.002, ty + 0.042, tz - 0.002), Vector3(tx + 0.002, 1.5, tz + 0.002), mats["wt_string"], false)
+		tg.visible = false
+		_marker(markers, e[0] + "At", e[1], e[2])
+		made.append(c)
+	level_cfg["custodian_glimpse"] = made[0]
+	level_cfg["custodian_keeper"] = made[1]
+
+
+const WT_FOLD := {"upper_arm.L": Vector3(15, 0, 10), "upper_arm.R": Vector3(15, 0, -10),
+	"forearm.L": Vector3(75, -40, 0), "forearm.R": Vector3(75, 40, 0)}
