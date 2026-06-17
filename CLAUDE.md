@@ -129,6 +129,13 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   watch (minka time loop, P.T.-like), cassette (school, torch; "It" moves only unlit), binoculars (forest
   shrine path, lantern, don't look back; core JHBinoculars). Dev: Ctrl+D/B/H/K/J, `-- --dev-dream=<id>`.
   Tests: tests/test_dreams.gd. Wanted assets: docs/DOWNLOADS_NEEDED.md.
+- Dreams round 2 (27 Dec 2026): each dream is a 3-act mini-game (~30 min) with 14-15 lore entries, a hidden
+  kept tag (flag `run_kept_<id>`) and a true ending (`run_true_<id>`, needs the tag + ~10 lore). Every owner
+  was kept by the Custodian; canon names in docs/STORY.md ("The dreams"). Main-game links in
+  game/scripts/lp_dream_links.gd (preload, no class_name): night-5 maze shelves with optional name tags
+  (`freed_<id>`), Kuroda call lines, newspaper, home slips, day-card names; tests/test_dream_links.gd.
+  Dream helpers per builder are prefixed (tp_ hospital, rd_ booth, wt_ watch, cs_ cassette, bn_ forest).
+  After text changes: --import, then rebuild the builders (they size note fonts from translations).
 - Release: `python -I tools/export_filter.py` (leaves unused packs, gallery, examples out) then the export
   command below; playtester readme docs/PLAYTEST_README.txt. Trailer: tools/record_trailer.gd (window, movie
   maker) + `python -I tools/make_trailer.py` -> build/trailer/LostProperty_trailer.mp4. Huge models (over

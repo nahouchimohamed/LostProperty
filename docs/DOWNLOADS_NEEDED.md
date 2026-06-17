@@ -64,3 +64,13 @@ into `_inbox/`, and I will sort, check and register them.
     school).
 14. A **car-park roller shutter** and a **lift door** (the booth).
 15. A **cassette tape**, a **key** and **photo frames** (lore props in several dreams).
+16. A **paper luggage tag** model (the kept tags in every dream are a paper card with a string now).
+17. A **tall, thin figure with a hood or a covered face** for the Custodian's glimpses in the dreams (now
+    the PSX scientist, darkened and stretched; its face is a normal man's).
+18. A **padlock / dial lock** (the forest storehouse: digits painted on the door now), a **plastic carrier
+    bag** (the forest bus stop), a **newspaper** (the house, the shop desk), a **CRT monitor or VCR**
+    (the hospital playback), a **nurses' station counter** and **old house phone** (the booth's B3).
+19. Sounds: **wading / splashing footsteps** (the flooded house), a **girl counting** (the school gym),
+    a **ball bounce**, a **wheelchair squeak / rolling wheels**, a **tape rewind**, a **stream**.
+20. **Gym equipment** (mats, a hoop, a vaulting box), a **Japanese school toilet and sink**, a **bus stop
+    sign**.
