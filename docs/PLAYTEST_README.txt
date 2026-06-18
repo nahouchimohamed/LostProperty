@@ -6,7 +6,10 @@ Yoake Mart, a small all-night shop in a Japanese town. Five nights. Behind the s
 Lost Property room you are told never to open.
 
 Each shift, new lost things wait on a desk in the back corridor. Take one home. When you
-sleep, you dream its owner's last night.
+sleep, you dream its owner's last night. The dreams are the heart of the game: five short
+horror stories, each with its own place, monster and ending. Look around in them: notes and
+tapes tell what happened, and a paper tag hidden somewhere in each one names its owner.
+Find it (and most of the notes) for that dream's true ending. Remember the names.
 
 HOW TO START
   Double-click LostProperty.exe. Windows may warn that the file is from an unknown
@@ -32,7 +35,8 @@ SAVING
   replays any dream you have seen.
 
 LENGTH
-  Probably 2 to 3 hours for one run (we have not timed a full run yet). There are three endings.
+  Probably 4 to 5 hours for one run: about 30 minutes for each dream, plus the nights (we have
+  not timed a full run yet). Three main endings, and a true ending in each dream.
 
 FEEDBACK (please!)
   Anything is useful: where you got stuck or lost, what scared you, what did not, anything
