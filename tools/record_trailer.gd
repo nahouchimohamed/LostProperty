@@ -207,12 +207,14 @@ func _run() -> void:
 		var bl := cs.find_child(nm, true, false) as Node3D
 		if bl != null:
 			bl.visible = true
+	torch(1.6, 40.0, Color(0.85, 0.92, 1.0))
 	fade(0.0, 0.3)
 	caption("The Radio", "無線機", 3.2)
 	await push_from("Shot_Booth", 3.6, 1.0, 1.6)
 	await cut()
 	# The Pocket Watch: the clock that has not struck in thirteen years
 	await enter("res://game/levels/dreams/watch.tscn", 2)
+	torch(2.2, 34.0, Color(1.0, 0.85, 0.65))
 	fade(0.0, 0.3)
 	caption("The Pocket Watch", "懐中時計", 3.2)
 	await dolly(Vector3(0.6, 1.55, 3.6), Vector3(0.45, 1.6, 2.5), Vector3(-0.8, 1.6, 1.7), Vector3(-0.85, 1.75, 1.7), 3.6)
