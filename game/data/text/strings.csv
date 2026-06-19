@@ -2815,3 +2815,7 @@ Under that, in pencil, in a different hand, pressed so hard it tore the paper: "
 その下に、別の人の鉛筆の字で、紙が破れるほど強く：「自分の名前を書いちゃだめ」",needs_native_review
 radio_speaker_door,A voice at the door,扉の向こうの声,needs_native_review
 radio_line_turned,That one's facing me now.,あれだけ、こっちを向いている。,needs_native_review
+thought_find_intro,"People lose things on this street all the time. If I see something, I'll pick it up.",この通りでは、みんなよく物を落とす。何か見つけたら、拾っていこう。,needs_native_review
+thought_find_alley,Something on that crate. Someone forgot it.,あの箱の上に何かある。誰かの忘れ物だ。,needs_native_review
+thought_find_bins,Someone left something on the bins.,ゴミ箱の上に、誰かが何か置いていった。,needs_native_review
+thought_find_counter,There's something at the end of the counter. A customer's?,カウンターの端に何かある。お客さんの？,needs_native_review

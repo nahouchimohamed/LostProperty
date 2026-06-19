@@ -1965,20 +1965,28 @@ func _back_corridor() -> void:
 
 ## The new lost things, waiting on a desk by the Lost Property door to be logged and put away. The things
 ## themselves are laid out at runtime by game/scripts/lp_lost_crate.gd (whichever dreams Haru has not had).
-func _lost_crate(b: Node3D) -> void:
-	var c := node3d(b, "LostCrate", Vector3.ZERO, 0.0)  # at the origin: its children use world positions
-	var desk := fit(c, PH + "metal_office_desk/metal_office_desk.gltf", "Desk", Vector3(12.6, 0, BACK_Z + 0.42), 0.74, 0.0, 1)
-	var db := aabb_of(desk)
-	box_body(c, "DeskCol", db.get_center(), db.size, L_WALL)
-	var top := db.end.y
-	fit(c, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box", Vector3(db.position.x + 0.22, top, db.get_center().z + 0.02), 0.36, 12.0, -1)
-	var slots := [Vector3(db.get_center().x - 0.12, top, db.get_center().z + 0.05), Vector3(db.get_center().x + 0.22, top, db.get_center().z - 0.02),
-		Vector3(db.end.x - 0.18, top, db.get_center().z + 0.06)]
-	for i in slots.size():
-		_marker(c, "Slot%d" % i, slots[i], 0.0)
-	note(c, "Note_note_new_lost", Vector3(12.6, 1.3, BACK_Z + 0.004), 0.0, Vector2(0.3, 0.2), &"note_new_lost", 46, 2.0)
-	scripted(c, "res://game/scripts/lp_lost_crate.gd", {"take_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg")})
-	_marker(markers, "Shot_LostCrate", Vector3(12.6, 0, BACK_Z + 1.9), 0.0)
+func _lost_crate(_b: Node3D) -> void:
+	# Lost things are found on the way, not on a desk: a crate in the far half of the back alley, the
+	# recycling bins outside the shop, the customer end of the till counter. LPLostCrate lays tonight's
+	# things on these and makes each one glint, make its own faint sound, and catch Haru's eye when she is near.
+	var c := node3d(lvl, "LostCrate", Vector3.ZERO, 0.0)  # at the origin: its children use world positions
+	var crate := lvl.find_child("Crate3", true, false) as Node3D
+	var ct := aabb_of(crate)
+	_marker(c, "Slot0", Vector3(ct.get_center().x, ct.end.y, ct.get_center().z), 0.0)
+	var bins := lvl.find_child("RecyclingBins", true, false) as Node3D
+	var bt := aabb_of(bins)
+	_marker(c, "Slot1", Vector3(bt.get_center().x + 0.25, bt.end.y, bt.get_center().z), 0.0)
+	var counter := lvl.find_child("CheckoutCounter", true, false) as Node3D
+	var kt := aabb_of(counter)
+	_marker(c, "Slot2", Vector3(kt.get_center().x + 0.12, kt.end.y, kt.position.z + 0.32), 0.0)
+	var tick := sfx(KN + "interface_sounds/Audio/tick_004.ogg")
+	scripted(c, "res://game/scripts/lp_lost_crate.gd", {"take_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg"),
+		"call_sounds": {"watch": sfx(KN + "interface_sounds/Audio/tick_001.ogg"),
+			"radio": load("res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE WHITE NOISE.wav")},
+		"call_default": tick, "call_every": 2.4, "call_db": -16.0,
+		"near_keys": [&"thought_find_alley", &"thought_find_bins", &"thought_find_counter"],
+		"intro_key": &"thought_find_intro"})
+	_marker(markers, "Shot_LostCrate", Vector3(bt.get_center().x + 0.25, 0, bt.get_center().z + 2.2), 180.0)
 
 
 ## The staff room behind the corridor: a door you open and close, the time clock and lockers by it, a desk
