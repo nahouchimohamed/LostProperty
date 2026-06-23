@@ -42,6 +42,9 @@ var _controls: Control
 var _extra_box: VBoxContainer
 ## Title of the extras screen and of its button on the title screen.
 @export var extras_title_key: StringName = &"menu_extras"
+## Extra title buttons that open a scene (e.g. a character viewer): label keys and scene paths, in pairs.
+@export var title_link_keys: Array[StringName] = []
+@export var title_link_scenes: PackedStringArray = []
 var _from_title: bool = false
 
 
@@ -412,6 +415,12 @@ func show_title(chapter_keys: Array[StringName] = [], unlocked: int = 0, extra_k
 			_hide_all()
 			extra_requested.emit(i))
 		eb.disabled = not open
+	for i: int in mini(title_link_keys.size(), title_link_scenes.size()):
+		var path := title_link_scenes[i]
+		if ResourceLoader.exists(path):
+			_button(_title_box, title_link_keys[i], func() -> void:
+				_hide_all()
+				get_tree().change_scene_to_file(path))
 	_button(_title_box, &"menu_settings", func() -> void: _show(_settings))
 	if not control_keys.is_empty():
 		_button(_title_box, &"menu_controls", func() -> void: _show(_controls))

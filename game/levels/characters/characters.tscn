@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scripts/lp_character_viewer.gd" id="1_4fuip"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_floor_worn_001/concrete_floor_worn_001_diffuse_1k.jpg" id="2_ns007"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg" id="3_v6sr6"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/concrete_floor_worn_001/concrete_floor_worn_001_rough_1k.jpg" id="4_3lcjf"]
+
+[sub_resource type="Environment" id="Environment_swweb"]
+background_mode = 1
+background_color = Color(0.015, 0.015, 0.02, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.33, 0.36, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.03, 0.03, 0.035, 1)
+fog_density = 0.06
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mcxau"]
+albedo_color = Color(0.55, 0.55, 0.57, 1)
+albedo_texture = ExtResource("2_ns007")
+roughness_texture = ExtResource("4_3lcjf")
+normal_enabled = true
+normal_texture = ExtResource("3_v6sr6")
+uv1_scale = Vector3(4, 4, 4)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_8a7r0"]
+size = Vector2(14, 14)
+
+[node name="Characters" type="Node3D" unique_id=2118309626]
+script = ExtResource("1_4fuip")
+stage_path = NodePath("Stage")
+camera_path = NodePath("Camera")
+
+[node name="Env" type="WorldEnvironment" parent="." unique_id=1871236070]
+environment = SubResource("Environment_swweb")
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=1379218858]
+material_override = SubResource("StandardMaterial3D_mcxau")
+mesh = SubResource("PlaneMesh_8a7r0")
+
+[node name="Stage" type="Node3D" parent="." unique_id=126229278]
+
+[node name="KeyLight" type="SpotLight3D" parent="." unique_id=472771510]
+transform = Transform3D(0.8516583, -0.38471824, 0.35590723, 0, 0.67908597, 0.7340586, -0.52409744, -0.62516713, 0.57834923, 1.6, 4.2, 2.6)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 6.0
+shadow_enabled = true
+spot_range = 9.0
+spot_angle = 32.0
+
+[node name="RimLight" type="SpotLight3D" parent="." unique_id=441758300]
+transform = Transform3D(-0.8411784, 0.27850434, -0.4635236, 0, 0.8571744, 0.5150262, 0.5407576, 0.43322894, -0.7210367, -1.8, 3, -2.8)
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 4.0
+spot_range = 9.0
+spot_angle = 30.0
+
+[node name="Camera" type="Camera3D" parent="." unique_id=129208635]
+transform = Transform3D(1, 0, 0, 0, 0.99624056, 0.08662962, 0, -0.08662962, 0.99624056, 0, 1.35, 4.6)
+current = true
+fov = 45.0

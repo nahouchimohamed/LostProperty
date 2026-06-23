@@ -2819,3 +2819,36 @@ thought_find_intro,"People lose things on this street all the time. If I see som
 thought_find_alley,Something on that crate. Someone forgot it.,あの箱の上に何かある。誰かの忘れ物だ。,needs_native_review
 thought_find_bins,Someone left something on the bins.,ゴミ箱の上に、誰かが何か置いていった。,needs_native_review
 thought_find_counter,There's something at the end of the counter. A customer's?,カウンターの端に何かある。お客さんの？,needs_native_review
+cv_help,A / D: character    W / S: animation    drag or Q / E: turn    Esc: back,A / D：キャラクター　W / S：アニメーション　ドラッグか Q / E：回転　Esc：戻る,needs_native_review
+cv_count,%d / %d  ·  %s,%d / %d ・ %s,needs_native_review
+cv_person,person,人物,needs_native_review
+cv_monster,monster,怪異,needs_native_review
+cv_clip_pose,pose (still),ポーズ（静止）,needs_native_review
+cv_clip_walk,walk (made in code),歩き（コードで動かす）,needs_native_review
+menu_characters,Characters,キャラクター,needs_native_review
+cv_sasaki_name,Sasaki,佐々木,needs_native_review
+cv_sasaki_role,The evening clerk Haru takes over from each night.,毎晩ハルが引き継ぐ夕方のバイト。,needs_native_review
+cv_sonoda_name,Mrs. Sonoda,園田さん,needs_native_review
+cv_sonoda_role,The old neighbour who writes everything in her diary so she will not forget.,忘れないように、何でも日記に書くお隣のおばあさん。,needs_native_review
+cv_customer_m_name,Night customer,夜のお客さん,needs_native_review
+cv_customer_m_role,One of the people who come in during the shift.,夜勤中にやって来るお客さんの一人。,needs_native_review
+cv_customer_f_name,Night customer,夜のお客さん,needs_native_review
+cv_customer_f_role,One of the people who come in during the shift.,夜勤中にやって来るお客さんの一人。,needs_native_review
+cv_cat_name,The cat,猫,needs_native_review
+cv_cat_role,"Mochi, Haru's cat, who needs feeding before work. The same black cat turns up in the dreams.",出勤前にごはんをあげるハルの猫、もち。同じ黒猫が夢にも現れる。,needs_native_review
+cv_kenji_name,Abe Kenji,阿部 健二,needs_native_review
+cv_kenji_role,"The Tape: Sora's friend, who went into Shirasagi Hospital first and did not come out.",テープ：空の友人。先に白鷺病院へ入り、戻らなかった。,needs_native_review
+cv_fumiko_name,Fumiko,文子,needs_native_review
+cv_fumiko_role,"The Pocket Watch: Isao's wife, who died behind her screen thirteen years ago. She walks the house.",懐中時計：十三年前、襖の向こうで亡くなった勲の妻。家の中を歩く。,needs_native_review
+cv_yui_name,Fujimura Yui,藤村 結,needs_native_review
+cv_yui_role,"The Cassette: Mio's friend, who went missing on 28 October. Her tapes lead Mio through the school.",カセット：十月二十八日に消えた澪の友達。そのテープが澪を校舎へ導く。,needs_native_review
+cv_wrapped_name,The Custodian,預かり手,needs_native_review
+cv_wrapped_role,The thing in the Lost Property room. It moves only when you are not looking. The same body plays It in the school and the walker on the mountain.,遺失物室にいるもの。見ていない時だけ動く。学校の「鬼」や山の追う者も同じ姿。,needs_native_review
+cv_pale_name,The pale customer,青白い客,needs_native_review
+cv_pale_role,"Night 2: she stands at the till too still, and does not blink.",二日目の夜：レジの前に、動かずに立っている。まばたきもしない。,needs_native_review
+cv_woman_name,The woman,女,needs_native_review
+cv_woman_role,"The figure at the end of the alley, on the security cameras, and at the guard booth glass.",路地の奥、防犯カメラ、警備室のガラスの向こうに立つ女。,needs_native_review
+cv_doctor_name,The doctor,医師,needs_native_review
+cv_doctor_role,The Tape: too tall for the corridors of Shirasagi Hospital. It hunts by sound.,テープ：白鷺病院の廊下には背が高すぎる。音で獲物を探す。,needs_native_review
+cv_folded_name,The figure with folded hands,手を組む者,needs_native_review
+cv_folded_role,"In every dream, somewhere: standing like a clerk behind a counter, waiting to keep what is forgotten.",どの夢にもどこかにいる。店員のようにカウンターの向こうに立ち、忘れられたものを預かるのを待っている。,needs_native_review
