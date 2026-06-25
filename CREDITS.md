@@ -244,6 +244,12 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Generic Kei car" by ahadika (https://sketchfab.com/ahadika), CC BY 4.0
 - "Simple Kei Truck" by spookyghostboo (https://sketchfab.com/spookyghostboo), CC BY 4.0
 - "Generic passenger car pack" by comrade1280 (https://sketchfab.com/comrade1280), CC BY 4.0
+- This work is based on "Oden Stand - Lowpoly Game Asset" (https://sketchfab.com/3d-models/oden-stand-lowpoly-game-asset-11d6bacc8fd648c6a324c452ac4c9cf3) by Chellew (https://sketchfab.com/chellewwxy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "coffee machine" (https://sketchfab.com/3d-models/coffee-machine-6784e4f16a7248518cd5ef1118a2198a) by maxdragonn (https://sketchfab.com/maxdragon) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "SMART COLLAR FOR CATS" (https://sketchfab.com/3d-models/smart-collar-for-cats-d2ed14b765d742a18f05e75c231f0e5b) by vale121124 (https://sketchfab.com/vale121124) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Telephone" (https://sketchfab.com/3d-models/telephone-019372d297fc480ca7766cb1f3fec048) by stealth86 (https://sketchfab.com/stealth86) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Landline phone" (https://sketchfab.com/3d-models/landline-phone-85d3fe01f51642d6b3130e602d6633fa) by alixor22 (https://sketchfab.com/alixor22) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Child Shoe" (https://sketchfab.com/3d-models/child-shoe-5ad02ecf7bb34425a8c4a1be2b554be9) by desktopdan (https://sketchfab.com/desktopdan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
 ## Music and sound
 
@@ -303,6 +309,12 @@ could not confirm that they were not:
 - Japan street by abhayexe: AI: yes (possibly; not confirmed)
 - Japanese Convenience Store - 600+ Props - FREE VERSION by BluePudding: AI: yes
 - YORU MART Free Sampler (PSX konbini props) by Moira: AI: yes (treated as possibly AI-assisted): the files carry no statement that they are human-made, and a "no AI training" clause is not proof
+- Oden Stand - Lowpoly Game Asset by Chellew (https://sketchfab.com/chellewwxy): Possibly AI (unknown): publication date not in the download, no statement either way
+- coffee machine by maxdragonn (https://sketchfab.com/maxdragon): Possibly AI (unknown): publication date not in the download, no statement either way
+- SMART COLLAR FOR CATS by vale121124 (https://sketchfab.com/vale121124): Possibly AI (unknown): publication date not in the download, no statement either way
+- Telephone by stealth86 (https://sketchfab.com/stealth86): Possibly AI (unknown): publication date not in the download, no statement either way
+- Landline phone by alixor22 (https://sketchfab.com/alixor22): Possibly AI (unknown): publication date not in the download, no statement either way
+- Child Shoe by desktopdan (https://sketchfab.com/desktopdan): Possibly AI (unlikely): photogrammetry scan of a real shoe (photo texture atlas); publication date not in the download
 - Murmur voices (wordless mumbles, one set per character) by This project (tools/make_murmurs.py): AI: yes
 - Konbini store sign, aisle signs, window posters, door plates, the Lost Property door notice by This project (tools/make_signs.py): AI: yes
 - Car alarm whoop (the guard-booth dream) by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres): AI: yes

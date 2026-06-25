@@ -1,0 +1,11 @@
+Model Information:
+* title:	Oden Stand - Lowpoly Game Asset
+* source:	https://sketchfab.com/3d-models/oden-stand-lowpoly-game-asset-11d6bacc8fd648c6a324c452ac4c9cf3
+* author:	Chellew (https://sketchfab.com/chellewwxy)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Oden Stand - Lowpoly Game Asset" (https://sketchfab.com/3d-models/oden-stand-lowpoly-game-asset-11d6bacc8fd648c6a324c452ac4c9cf3) by Chellew (https://sketchfab.com/chellewwxy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

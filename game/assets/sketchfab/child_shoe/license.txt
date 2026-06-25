@@ -1,0 +1,11 @@
+Model Information:
+* title:	Child Shoe
+* source:	https://sketchfab.com/3d-models/child-shoe-5ad02ecf7bb34425a8c4a1be2b554be9
+* author:	desktopdan (https://sketchfab.com/desktopdan)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Child Shoe" (https://sketchfab.com/3d-models/child-shoe-5ad02ecf7bb34425a8c4a1be2b554be9) by desktopdan (https://sketchfab.com/desktopdan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
