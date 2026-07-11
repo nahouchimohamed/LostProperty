@@ -262,6 +262,13 @@ func label3d(parent: Node, nm: String, key: StringName, pos: Vector3, yaw: float
 	return add(parent, l, nm) as Label3D
 
 
+## The text key each printed image was made from (tools/make_signs.py).
+const SIGN_KEYS := {"plate_office": "staff_room_sign", "plate_staff_only": "staff_only_sign",
+	"notice_lost_property": "lost_property_sign", "poster_24h": "shop_poster_24h", "poster_onigiri": "shop_poster_onigiri",
+	"poster_oden": "shop_poster_oden", "poster_atm": "shop_poster_atm", "hang_drinks": "shop_sign_drinks",
+	"hang_noodles": "shop_sign_noodles", "hang_bento": "shop_sign_bento", "hang_snacks": "shop_sign_snacks", "hang_daily": "shop_sign_daily"}
+
+
 ## A printed sign or poster: one flat face showing an image from made_here/signs (made by tools/make_signs.py),
 ## seen only from the front. glow > 0 makes it a lit sign box.
 func sign_face(parent: Node, nm: String, image: String, center: Vector3, size: Vector2, yaw: float, glow: float = 0.0) -> MeshInstance3D:
@@ -289,6 +296,8 @@ func sign_face(parent: Node, nm: String, image: String, center: Vector3, size: V
 	mi.material_override = m
 	mi.position = center
 	mi.rotation_degrees.y = yaw
+	# JHLookReader: looking at it shows the translation (the text key the image was printed from)
+	mi.set_meta(&"read_key", SIGN_KEYS.get(image, image))
 	return add(parent, mi, nm) as MeshInstance3D
 
 
