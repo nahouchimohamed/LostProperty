@@ -43,6 +43,9 @@ const ROSTER: Array[Dictionary] = [
 @export var spin_speed: float = 0.25
 @export var walk_radius: float = 1.1
 @export var camera_path: NodePath
+## Places: screenshots of every place in the game, "<nn>_<key>.jpg" in this folder (caption key
+## "cv_place_<key>"), made by tools/shoot_places.gd. Tab switches between characters and places.
+@export_dir var places_dir: String = "res://game/levels/characters/places"
 
 var _i: int = 0
 var _clip: int = 0
@@ -58,6 +61,12 @@ var _ui_name: Label
 var _ui_role: Label
 var _ui_clip: Label
 var _ui_count: Label
+var _places: PackedStringArray = []
+var _pi: int = 0
+var _in_places: bool = false
+var _photo: TextureRect
+var _photo_back: ColorRect
+var _help: Label
 
 
 func _ready() -> void:
@@ -78,8 +87,25 @@ func _build_ui() -> void:
 	_ui_role.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ui_role.custom_minimum_size = Vector2(560, 0)
 	_ui_clip = _label(box, 24, Color(0.85, 0.75, 0.55))
+	_photo_back = ColorRect.new()
+	_photo_back.color = Color(0, 0, 0)
+	_photo_back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_photo_back.visible = false
+	layer.add_child(_photo_back)
+	_photo = TextureRect.new()
+	_photo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_photo.visible = false
+	layer.add_child(_photo)
+	layer.move_child(box, -1)
+	for f: String in ResourceLoader.list_directory(places_dir):
+		if f.ends_with(".jpg") or f.ends_with(".png"):
+			_places.append(f)
+	_places.sort()
 	var help := _label(layer, 18, Color(0.6, 0.6, 0.6))
-	help.text = tr(&"cv_help")
+	_help = help
+	help.text = tr(&"cv_help") + ("    " + tr(&"cv_help_places") if not _places.is_empty() else "")
 	help.anchor_top = 1.0
 	help.anchor_bottom = 1.0
 	help.offset_left = 56
@@ -92,6 +118,34 @@ func _label(parent: Node, size: int, colour: Color) -> Label:
 	l.add_theme_color_override(&"font_color", colour)
 	parent.add_child(l)
 	return l
+
+
+func _toggle_places() -> void:
+	if _places.is_empty():
+		return
+	_in_places = not _in_places
+	_photo.visible = _in_places
+	_photo_back.visible = _in_places
+	if _actor != null:
+		_actor.visible = not _in_places
+	if _in_places:
+		_show_place(_pi)
+	else:
+		_show(_i)
+
+
+func _show_place(i: int) -> void:
+	_pi = wrapi(i, 0, _places.size())
+	var f := _places[_pi]
+	_photo.texture = load(places_dir.path_join(f)) as Texture2D
+	# "<nn>_<place>__<spot>.jpg": the place's name, then the spot (a marker name) in plain words
+	var base := f.get_basename().substr(f.find("_") + 1)
+	var place := base.get_slice("__", 0)
+	var spot := base.get_slice("__", 1).trim_prefix("Shot_").trim_prefix("Shot").capitalize()
+	_ui_count.text = tr(&"cv_place_count") % [_pi + 1, _places.size()]
+	_ui_name.text = tr(StringName("cv_place_" + place))
+	_ui_role.text = spot
+	_ui_clip.text = ""
 
 
 func _show(i: int) -> void:
@@ -271,7 +325,7 @@ func _first_player() -> AnimationPlayer:
 
 
 func _process(delta: float) -> void:
-	if _actor == null:
+	if _actor == null or _in_places:
 		return
 	var walking := _walker != null and _clip == 1
 	if walking:
@@ -296,10 +350,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw += (event as InputEventMouseMotion).relative.x * 0.01
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		match (event as InputEventKey).keycode:
+			KEY_TAB:
+				_toggle_places()
 			KEY_D, KEY_RIGHT:
-				_show(_i + 1)
+				if _in_places:
+					_show_place(_pi + 1)
+				else:
+					_show(_i + 1)
 			KEY_A, KEY_LEFT:
-				_show(_i - 1)
+				if _in_places:
+					_show_place(_pi - 1)
+				else:
+					_show(_i - 1)
 			KEY_S, KEY_DOWN:
 				_clip += 1
 				_play()

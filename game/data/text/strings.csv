@@ -533,7 +533,7 @@ It is still night. Time for work.","ハルは机で目を覚ました。
 menu_dreams,Dreams,夢,needs_native_review
 booth_obj_torch,Power cut. Take the torch from the desk,停電。机の懐中電灯を取る,needs_native_review
 booth_obj_breaker,Reset the breaker by the lift. Look back often.,エレベーター横のブレーカーを戻す。何度も振り返れ。,needs_native_review
-booth_obj_fuse,"Find a spare fuse: maintenance locker, east wall",予備のヒューズを探す：東の壁の保守ロッカー,needs_native_review
+booth_obj_fuse,Find a spare fuse. Maintenance keeps a locker somewhere on this level.,予備のヒューズを探す。この階のどこかに保守のロッカーがある。,needs_native_review
 booth_obj_fit,Fit the fuse in the breaker by the lift,エレベーター横のブレーカーにヒューズをはめる,needs_native_review
 booth_obj_return,Get back to the booth and shut the door,詰所に戻って扉を閉める,needs_native_review
 booth_obj_watch2,Watch until five. A dead camera can still be lit [F],五時まで見張る。映らないカメラにもライトは当たる［F］,needs_native_review
@@ -2189,8 +2189,8 @@ radio_line_tags,Paper tags on a string. Names. Sakamoto Isamu. Kuroda Makoto. Ta
 radio_line_tags2,And one with no name on it yet.,そして、まだ名前のない札がひとつ。,needs_native_review
 radio_line_nook,A gap behind the shelves. Somebody keeps moving it to the back...,棚の裏に隙間がある。「誰かが何度も奥へ動かす」……,needs_native_review
 radio_line_counter,A desk like a shop counter. Somebody works here.,店のカウンターみたいな机。誰かがここで働いている。,needs_native_review
-radio_obj_stairs,Take the stair key down to B3 (door in the south-east corner). Find the electrical room.,階段の鍵でB3へ（南東の隅の扉）。電気室を探す。,needs_native_review
-radio_obj_b3_fuse,Find a spare fuse in the B3 electrical room (north-east),B3の電気室（北東）で予備のヒューズを探す,needs_native_review
+radio_obj_stairs,The key opens the emergency stairs. Go down to B3 and find the electrical room.,鍵で非常階段が開く。B3へ降りて電気室を探す。,needs_native_review
+radio_obj_b3_fuse,Somewhere down here is an electrical room. There will be fuses.,この下のどこかに電気室がある。ヒューズがあるはずだ。,needs_native_review
 radio_obj_up,Back up the stairs to the breaker by the lift. Keep looking back.,階段を上ってエレベーター横のブレーカーへ。振り返り続けろ。,needs_native_review
 radio_obj_true,Five o'clock. Someone is knocking. Open the door.,五時。誰かがノックしている。扉を開ける。,needs_native_review
 radio_line_locker_key,"No fuses. A note: ""Spares moved down to B3 with the hospital stock."" And the stair key, on its hook.",ヒューズがない。メモ：「予備は病院の在庫と一緒にB3へ移した」。階段の鍵がフックに掛かっている。,needs_native_review
@@ -2852,3 +2852,55 @@ cv_doctor_name,The doctor,医師,needs_native_review
 cv_doctor_role,The Tape: too tall for the corridors of Shirasagi Hospital. It hunts by sound.,テープ：白鷺病院の廊下には背が高すぎる。音で獲物を探す。,needs_native_review
 cv_folded_name,The figure with folded hands,手を組む者,needs_native_review
 cv_folded_role,"In every dream, somewhere: standing like a clerk behind a counter, waiting to keep what is forgotten.",どの夢にもどこかにいる。店員のようにカウンターの向こうに立ち、忘れられたものを預かるのを待っている。,needs_native_review
+cv_help_places,Tab: places,Tab：場所,needs_native_review
+cv_place_count,Place %d / %d,場所 %d / %d,needs_native_review
+cv_place_home,Haru's flat,ハルの部屋,needs_native_review
+cv_place_street,The walk to work and Yoake Mart,通勤路と夜明けマート,needs_native_review
+cv_place_tape,The Tape: Shirasagi Hospital,テープ：白鷺病院,needs_native_review
+cv_place_radio,The Radio: the car park under Kagehara General,無線機：影原総合病院の地下駐車場,needs_native_review
+cv_place_watch,The Pocket Watch: Isao's old house,懐中時計：勲の古い家,needs_native_review
+cv_place_cassette,The Cassette: Minami High at night,カセット：夜の南高校,needs_native_review
+cv_place_binoculars,The Binoculars: the shrine path on Mt. Kagehara,双眼鏡：影原山の参道,needs_native_review
+radio_sign_exit,EXIT,非常口,needs_native_review
+radio_sign_guard,Guard room,守衛室,needs_native_review
+radio_sign_height,Headroom 2.3 m,高さ制限 2.3m,needs_native_review
+radio_sign_stairdoor,Emergency stairs. Keep shut.,"非常階段
+常時閉鎖",needs_native_review
+radio_floor_stop,STOP,止まれ,needs_native_review
+radio_floor_slow,SLOW,徐行,needs_native_review
+radio_floor_exit,EXIT ←,← 出口,needs_native_review
+radio_floor_exit_n,EXIT ↑,出口 ↑,needs_native_review
+radio_notice_liability,"To all users: the management accepts no responsibility for accidents, theft or damage in this car park. Please lock your vehicle. — Kagehara General Hospital, Facilities","ご利用の皆様へ
+場内での事故・盗難・破損等につきましては、当院は一切の責任を負いかねます。
+車両の施錠をお願いいたします。
+影原総合病院　施設課",needs_native_review
+radio_notice_speed,Drive slowly in the car park. Speed limit 8 km/h,"場内徐行
+制限速度 8km/h",needs_native_review
+radio_notice_nosmoking,No smoking,禁煙,needs_native_review
+radio_notice_monthly,Monthly bays: contract holders only. Unauthorised vehicles will be towed at the owner's expense.,"月極駐車場
+契約車両以外の駐車はご遠慮ください。
+無断駐車はレッカー移動します（費用は自己負担）。",needs_native_review
+binoculars_busstop_name,"Mt. Kagehara Trailhead
+Kagehara Bus","影原山登山口
+影原バス",needs_native_review
+binoculars_busstop_times,"Line 7, to Kagehara Station
+6:12   8:05   11:30
+15:10   17:45   19:35 (last)
+At the bottom, in pencil: 3:33","7系統　影原駅前行
+ 6｜12
+ 8｜05
+11｜30
+15｜10
+17｜45
+19｜35　最終
+ 3｜33",needs_native_review
+binoculars_bear_sign,"Beware of bears!
+Kagehara Village","熊出没注意！
+影原村",needs_native_review
+binoculars_shrine_plaque,Kagehara Shrine,"影
+原
+神
+社",needs_native_review
+binoculars_offering_box,Offering,奉納,needs_native_review
+binoculars_blood_lookback,DON'T LOOK BACK,振り返るな,needs_native_review
+binoculars_blood_giveback,GIVE IT BACK,かえして,needs_native_review
