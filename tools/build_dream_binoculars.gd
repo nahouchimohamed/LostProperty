@@ -46,6 +46,8 @@ const THRESH := "res://game/assets/itch/threshold/"
 const BN_PP := "res://game/assets/polypizza/"
 const BN_OBJ := "res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/"
 const BN_YORU := "res://game/assets/itch/yoru_mart_sampler/Models/"
+const BN_CHILD_SHOE := "res://game/assets/sketchfab/child_shoe/scene.gltf"
+const BN_ODEN := "res://game/assets/sketchfab/oden_stand/scene.gltf"
 const BN_DOOR := "res://game/assets/sketchfab/house_entrance_door/scene.gltf"
 const BN_LEAF := "Object_12|Object_14|Object_16"  # the door model's leaf and handles, without its frame
 ## The keeper's storehouse (kura): its walls' inner lines, its height, its two doorways (x from..to).
@@ -124,6 +126,10 @@ func _build() -> void:
 	bn_steps_block()
 	bn_kura()
 	bn_cave()
+	var rs := rng.state  # the additions below draw no random numbers; keep the forest exactly as it was anyway
+	bn_japan()
+	bn_blood_all()
+	rng.state = rs
 	_forest()
 	_lights_k()
 	_sounds_k()
@@ -470,11 +476,11 @@ func _trailhead() -> void:
 	var p := node3d(props, "Trailhead")
 	# the utility pole at the road end, its lamp the last light; the notices pinned to it
 	var pole := _fit_parts(p, PH + "modular_electricity_poles/modular_electricity_poles.gltf", "Pole", Vector3(-3.6, 0.0, 0.4), 8.5, 90.0, 1, "preset_03_*")
-	box_body(p, "Pole_Body", Vector3(-3.6, 2.0, 0.4), Vector3(0.36, 4.0, 0.36), L_WALL)
-	var pr := 0.17
-	# the pole's trunk is the lowest part of its box: find its middle there
+	# the trunk itself (measured: middle (-3.6, 0.114), 0.194 thick); the notes sit on its face
+	box_body(p, "Pole_Body", Vector3(-3.6, 2.0, 0.114), Vector3(0.22, 4.0, 0.22), L_WALL)
+	var pr := 0.097
 	var px := -3.6
-	var pz := 0.4
+	var pz := 0.114
 	var lamp := fit(p, PH + "security_light/security_light.gltf", "PoleLamp", Vector3(px + pr + 0.02, 4.2, pz), 0.5, 90.0, -1)
 	events["pole_lamp_model"] = lamp
 	var face := Vector3(px + pr + 0.004, 0, pz)
@@ -831,6 +837,7 @@ func charm(at: Vector3, facing: Vector3, nm: String) -> Node3D:
 	lab.line_spacing = -8.0
 	lab.position = Vector3(0, 0, 0.0035)
 	add(paper, lab, "Ink")
+	lab.set_meta(&"read_key", "binoculars_charm_ja")  # read at a glance (the words are not a keyed label)
 	var rb := MeshInstance3D.new()
 	var rm := BoxMesh.new()
 	rm.size = Vector3(0.035, 0.42, 0.004)
@@ -1462,7 +1469,7 @@ func bn_kura() -> void:
 		for k in 4:
 			var w := (z1 - z0) * 0.5 * (1.0 - k / 4.0)
 			slab(s, side[0] + str(k), Vector3(side[1], h + k * rise / 4.0, zc - w), Vector3(side[2], h + (k + 1) * rise / 4.0, zc + w), hm["stucco"], false)
-	note(s, "Note_kura", Vector3((BN_KDOOR.x + BN_KDOOR.y) * 0.5, 2.42, z1 + o + 0.004), 0.0, Vector2(0.3, 0.22), &"binoculars_kura_sign_ja", 70, 0.0)
+	note(s, "Note_kura", Vector3((BN_KDOOR.x + BN_KDOOR.y) * 0.5, 2.56, z1 + o + 0.004), 0.0, Vector2(0.3, 0.22), &"binoculars_kura_sign_ja", 70, 0.0)
 	# the door: a sourced door leaf on a hinge; the dial lock is four painted numbers on it
 	var hinge := Vector3(BN_KDOOR.x + 0.04, 0.0, z1)
 	var pv := node3d(s, "Door", hinge, 0.0)
@@ -1473,9 +1480,17 @@ func bn_kura() -> void:
 		lb = aabb_of(leaf)
 		leaf.global_position += Vector3((BN_KDOOR.x + BN_KDOOR.y) * 0.5 - lb.get_center().x, 0.012 - lb.position.y, z1 - lb.get_center().z)
 		lb = aabb_of(leaf)
+	if lb.size.x < 0.95:
+		# fill the opening (the leaf alone is narrower than the doorway: a dark gap showed down its sides)
+		leaf.global_basis = Basis.from_scale(Vector3(0.955 / lb.size.x, 1.0, 1.0)) * leaf.global_basis
+		lb = aabb_of(leaf)
+		leaf.global_position.x += (BN_KDOOR.x + BN_KDOOR.y) * 0.5 - lb.get_center().x
+		lb = aabb_of(leaf)
 	print("kura door leaf ", lb)
 	box_body(pv, "LeafBody", lb.get_center() - hinge, lb.size, L_WALL)
 	events["kura_door"] = pv
+	bn_kura_door_look(leaf)
+	bn_kura_doorway(s, z1 + o)
 	var font: Font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
 	var front := lb.end.z + 0.004
 	var cx := (BN_KDOOR.x + BN_KDOOR.y) * 0.5
@@ -1614,8 +1629,14 @@ func bn_cave() -> void:
 	omni2(s, "MouthLight", Vector3(-8.4, PLAT_Y + 2.2, -265.0), Color(0.5, 0.58, 0.82), 0.8, 6.5)
 	# the first dead end (west): shoes lined up in pairs; a ledge with a tape only the glass shows
 	for k in 4:
-		var sz := 0.3 if k != 2 else 0.2
-		fit(p, BN_PP + "shoes/shoes.glb", "Shoes%d" % k, Vector3(-27.5 + k * 0.5, 0.02, -253.62), sz, 180.0)
+		if k == 2:
+			# a child's shoe on its own (a photo scan: heavy, so it is drawn only close up)
+			var cs := _fit_parts(p, BN_CHILD_SHOE, "ChildShoe", Vector3(-27.5 + k * 0.5, 0.02, -253.5), 0.17, 200.0, -1, "Object_4|Object_5|Object_6|Object_7")
+			print("child shoe ", aabb_of(cs))
+			for c: Node in cs.find_children("*", "MeshInstance3D", true, false):
+				(c as GeometryInstance3D).visibility_range_end = 9.0
+			continue
+		fit(p, BN_PP + "shoes/shoes.glb", "Shoes%d" % k, Vector3(-27.5 + k * 0.5, 0.02, -253.62), 0.3, 180.0)
 	var ledge := fit(p, BOULDER, "Ledge", Vector3(-27.35, 0.0, -252.55), 0.85, 40.0)
 	var lt := aabb_of(ledge).end.y
 	var tape := fit(p, CASSETTE, "SecretTape", Vector3(-27.35, lt - 0.03, -252.55), 0.16, 30.0)
@@ -1732,3 +1753,192 @@ func bn_zones() -> void:
 	zone2(z, "bn_keep", Vector3(-31, 0, -277), Vector3(-24.4, 3, -271))
 	zone2(z, "bn_cave_ramp", Vector3(-18, 0, -266), Vector3(-15, 3.5, -264))
 	zone2(z, "bn_cave_mouth", Vector3(-11.6, 0.6, -266), Vector3(-9.3, 4.5, -264))
+
+
+# ------------------------------------------------------------------------------------------------ round 3: doors, Japan, blood
+
+## The storehouse door: the sourced door leaf dressed as an old, heavy kura door: dark weathered boards
+## (Poly Haven old_wood_floor) and rusted iron fittings (rusty_metal_02). Object-space texturing, so the
+## grain does not slide across the boards while the door swings open.
+func bn_kura_door_look(leaf: Node3D) -> void:
+	var s := 1.0
+	for c: Node in leaf.find_children("*", "MeshInstance3D", true, false):
+		s = (c as MeshInstance3D).global_transform.basis.get_scale().x
+		break
+	var wood := pbr2("m_k_kura_door", PH + "old_wood_floor/", "old_wood_floor", 1.0, Color(0.36, 0.3, 0.25))
+	wood.uv1_world_triplanar = false
+	wood.uv1_scale = Vector3.ONE * 1.1 * s
+	wood = mat2("m_k_kura_door", wood) as StandardMaterial3D
+	var iron := pbr2("m_k_kura_iron", PH + "rusty_metal_02/", "rusty_metal_02", 1.0, Color(0.5, 0.42, 0.36))
+	iron.uv1_world_triplanar = false
+	iron.uv1_scale = Vector3.ONE * 2.5 * s
+	iron = mat2("m_k_kura_iron", iron) as StandardMaterial3D
+	lvl.set_editable_instance(leaf, true)  # or the material changes inside the model are not saved
+	for c: Node in leaf.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			var on := m.resource_name if m != null else ""
+			mi.set_surface_override_material(i, wood if on == "metal-DarkGrey" else iron)
+
+
+## Round the storehouse doorway: the thick stepped plaster surround kura doors have (two steps), and a dark
+## timber lintel over the opening. Room-shell trim only (slabs with sourced textures). `face`: the outer wall face.
+func bn_kura_doorway(s: Node3D, face: float) -> void:
+	var a := BN_KDOOR.x + 0.01  # 1 cm into the opening: no face shared with the dark band or the sill
+	var b := BN_KDOOR.y - 0.01
+	var top := 2.12
+	var plaster := hm["stucco"] as Material
+	# outer step: wide and shallow
+	slab(s, "SurroundW", Vector3(a - 0.3, 0.0, face), Vector3(a, top + 0.3, face + 0.05), plaster, false)
+	slab(s, "SurroundE", Vector3(b, 0.0, face), Vector3(b + 0.3, top + 0.3, face + 0.05), plaster, false)
+	slab(s, "SurroundTop", Vector3(a, top, face), Vector3(b, top + 0.3, face + 0.05), plaster, false)
+	# inner step: narrower, standing further out
+	slab(s, "Surround2W", Vector3(a - 0.14, 0.0, face + 0.05), Vector3(a, top + 0.14, face + 0.11), plaster, false)
+	slab(s, "Surround2E", Vector3(b, 0.0, face + 0.05), Vector3(b + 0.14, top + 0.14, face + 0.11), plaster, false)
+	slab(s, "Surround2Top", Vector3(a, top, face + 0.05), Vector3(b, top + 0.14, face + 0.11), plaster, false)
+	# the timber lintel under the plaster, at the top of the opening
+	slab(s, "Lintel", Vector3(a, top - 0.04, face - 0.19), Vector3(b, top, face + 0.112), hm["roof"], false)
+	slab(s, "LintelFront", Vector3(a, top - 0.13, face - 0.05), Vector3(b, top - 0.04, face + 0.112), hm["roof"], false)
+
+
+## A thin painted board with text: a sourced texture for the board, JHLocaleLabel3D for the words (Japanese).
+## `at`: the middle of the board's back, on the surface it is fixed to; `yaw`: the way it faces.
+func bn_board(parent: Node3D, nm: String, at: Vector3, yaw: float, size: Vector2, thick: float, m: Material,
+		key: StringName, ink: Color, px: int, font: Font = null) -> MeshInstance3D:
+	var bd := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(size.x, size.y, thick)
+	bd.mesh = bm
+	bd.material_override = m
+	bd.rotation_degrees = Vector3(0, yaw, 0)
+	bd.position = at + Basis.from_euler(bd.rotation) * Vector3(0, 0, thick * 0.5 + 0.002)
+	add(parent, bd, nm)
+	var lab := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
+	lab.font = font if font != null else load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf") as Font
+	lab.font_size = px
+	lab.pixel_size = 0.001
+	lab.modulate = ink
+	lab.outline_size = 0
+	lab.shaded = true
+	lab.double_sided = false
+	lab.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	lab.line_spacing = -2.0
+	lab.position = Vector3(0, 0, thick * 0.5 + 0.0015)
+	add(bd, lab, "Writing")
+	return bd
+
+
+## Things that say "Japan" at the road end and the shrine: the bus stop post with its name plate and
+## timetable, a bear warning on the pole, the shrine's name plaque, the word on the offering box.
+func bn_japan() -> void:
+	var p := lvl.get_node("Props/Trailhead") as Node3D
+	var sp := lvl.get_node("Props/ShrineProps") as Node3D
+	var plate := pbr2("m_k_sign_plate", PH + "plastered_wall_02/", "plastered_wall_02", 2.0, Color(0.95, 0.95, 0.93))
+	var yellow := pbr2("m_k_sign_yellow", PH + "plastered_wall_02/", "plastered_wall_02", 2.0, Color(1.0, 0.8, 0.22))
+	var noto := load("res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf") as Font
+	var klee := load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf") as Font
+	# the bus stop: a wooden post (the pole model's small pole, alone) by the first chair, facing the road
+	var post := _fit_parts(p, PH + "modular_electricity_poles/modular_electricity_poles.gltf", "BusPost", Vector3(4.75, 0.0, 7.75), 2.5, 0.0, 1, "pole_small")
+	var pb := aabb_of(post)
+	print("bus post ", pb)
+	box_body(p, "BusPost_Body", Vector3(pb.get_center().x, 1.25, pb.get_center().z), Vector3(pb.size.x, 2.5, pb.size.z), L_WALL)
+	var west := Vector3(pb.position.x, 0.0, pb.get_center().z)
+	bn_board(p, "BusStopSign", west + Vector3(0, 2.18, 0), -90.0, Vector2(0.46, 0.3), 0.02, plate, &"binoculars_busstop_name",
+		Color(0.06, 0.16, 0.42), 58, noto)
+	bn_board(p, "BusTimetable", west + Vector3(0, 1.5, 0), -90.0, Vector2(0.26, 0.5), 0.012, plate, &"binoculars_busstop_times",
+		Color(0.08, 0.08, 0.1), 33, noto)
+	# the bear warning, on the pole's side that faces the way in
+	var pole_b := aabb_of(p.get_node("Pole").find_child("preset_03_pole", true, false))
+	print("pole trunk ", pole_b)
+	bn_board(p, "BearSign", Vector3(pole_b.get_center().x + minf(pole_b.size.x, pole_b.size.z) * 0.5, 2.42, pole_b.get_center().z), 90.0, Vector2(0.36, 0.22), 0.01, yellow, &"binoculars_bear_sign",
+		Color(0.05, 0.04, 0.03), 46, noto)
+	# the shrine's name plaque (gaku) under the front gable, gold letters on dark wood
+	var yb := PLAT_Y + 0.35
+	bn_board(lvl.get_node("Shrine") as Node3D, "Plaque", Vector3(0, yb + 2.5, -266.0), 0.0, Vector2(0.34, 0.78), 0.03, hm["roof"],
+		&"binoculars_shrine_plaque", Color(0.85, 0.68, 0.32), 140, klee)
+	# 奉納 painted on the offering box's front
+	var bx := aabb_of(sp.get_node("OfferingBox"))
+	var lab := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": &"binoculars_offering_box", "locale": "ja"}) as Label3D
+	lab.font = klee
+	lab.font_size = 110
+	lab.pixel_size = 0.001
+	lab.modulate = Color(0.85, 0.82, 0.74)
+	lab.outline_size = 0
+	lab.shaded = true
+	lab.double_sided = false
+	lab.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	lab.position = Vector3(bx.get_center().x, bx.position.y + bx.size.y * 0.55, bx.end.z + 0.004)
+	add(sp, lab, "OfferingWord")
+	# an old oden stall left at the road end past the chairs, gone to moss
+	var od := standing(p, BN_ODEN, "OdenStall", Vector3(6.9, 0.0, 15.6), 2.6, -90.0, -1)
+	print("oden stall ", aabb_of(od))
+	_marker(markers, "Shot_Oden", Vector3(3.0, 0, 13.0), -120.0)
+	_marker(markers, "Shot_BusPost", Vector3(2.4, 0, 7.8), -90.0)
+	_marker(markers, "Shot_Plaque", Vector3(0.0, PLAT_Y, -261.0), 0.0)
+
+
+## Writing in blood that has run: wet dark letters, a darker smear of the same words behind them, and
+## drips (the shared blood_drip shader) running down from under the letters. Japanese, one line.
+func bn_blood(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, chars: int, drip_h: float, seed_v: float) -> void:
+	var l := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
+	l.font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
+	l.font_size = px
+	l.pixel_size = 0.0022
+	l.modulate = Color(0.3, 0.012, 0.01, 0.97)
+	l.outline_size = 12
+	l.outline_modulate = Color(0.18, 0.0, 0.0, 0.9)
+	l.double_sided = false
+	l.shaded = true
+	l.render_priority = 3
+	l.outline_render_priority = 2
+	l.rotation_degrees = Vector3(0, yaw, -3.0)
+	l.position = at + Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 0.0045)
+	add(parent, l, nm)
+	var r := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
+	r.font = l.font
+	r.font_size = px
+	r.pixel_size = 0.0022
+	r.modulate = Color(0.15, 0.0, 0.0, 0.85)
+	r.outline_size = 20
+	r.outline_modulate = Color(0.1, 0.0, 0.0, 0.7)
+	r.double_sided = false
+	r.shaded = true
+	r.render_priority = 1
+	r.outline_render_priority = 0
+	r.position = Vector3(0.006, -0.012, -0.001)
+	r.rotation_degrees = Vector3(0, 0, 1.5)
+	add(l, r, "Run")
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	var w := chars * px * l.pixel_size * 0.95
+	qm.size = Vector2(w, drip_h)
+	q.mesh = qm
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://game/shaders/blood_drip.gdshader")
+	sm.set_shader_parameter("blood", Color(0.2, 0.008, 0.006, 0.94))  # the shader is unshaded: kept dark for the night
+	sm.set_shader_parameter("columns", roundf(w * 46.0))
+	sm.set_shader_parameter("density", 0.5)
+	sm.set_shader_parameter("min_len", 0.2)
+	sm.set_shader_parameter("max_len", 1.0)
+	sm.set_shader_parameter("width", 0.3)
+	sm.set_shader_parameter("speed", 0.05)
+	sm.set_shader_parameter("start_time", -1.0)
+	sm.set_shader_parameter("seed", seed_v)
+	sm.set_shader_parameter("band_strength", 0.5)  # a thin wet line under the letters, broken in places
+	sm.set_shader_parameter("band_width", 0.04)
+	q.material_override = sm
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.rotation_degrees = Vector3(0, 0, 3.0)  # hang straight down, whatever the tilt of the words
+	q.position = Vector3(0, -drip_h * 0.5 - 0.02 * px / 100.0, -0.0025)
+	add(l, q, "Drips")
+
+
+## Two warnings in blood: over the way into the rock at the back of the storehouse ("don't look back"), and
+## on the rock in the first stretch of the womb path ("give it back").
+func bn_blood_all() -> void:
+	var s := lvl.get_node("Kura") as Node3D
+	bn_blood(s, "BloodLookBack", &"binoculars_blood_lookback", Vector3(-13.0, 2.34, BN_KZ0 + 0.1), 0.0, 80, 5, 0.26, 3.0)
+	bn_blood(lvl.get_node("Cave") as Node3D, "BloodGiveBack", &"binoculars_blood_giveback", Vector3(-14.0, 1.6, -248.6), 90.0, 130, 4, 0.9, 7.0)
+	_marker(markers, "Shot_BloodKura", Vector3(-13.0, 0, -241.2), 0.0)
+	_marker(markers, "Shot_BloodCave", Vector3(-12.5, 0, -246.4), 34.0)

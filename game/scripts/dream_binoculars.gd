@@ -174,6 +174,10 @@ var _glass_sight: OmniLight3D
 var _moon: DirectionalLight3D
 var _env: Environment
 var _base_ambient: float = 0.07
+## The goal now (shown again after a catch, after a checkpoint, and when the player has had no new goal for a while).
+var _cur_obj: StringName = &""
+var _obj_t: float = 0.0
+const OBJ_REMIND := 75.0
 
 const VIGNETTE := """
 shader_type canvas_item;
@@ -294,11 +298,27 @@ func _node(p: NodePath) -> Node3D:
 
 
 func dream_ready() -> void:
+	_cur_obj = first_objective
+	checkpoint_reached.connect(func(_m: Node3D) -> void: _reshow_obj(3.5))
 	await get_tree().create_timer(1.5).timeout
 	hud.show_thought(&"binoculars_thought_start", 5.0)
 	await get_tree().create_timer(6.5).timeout
 	if phase == Phase.TRAILHEAD:
 		hud.show_thought(&"binoculars_hint_binoculars", 6.0)
+
+
+## Show a goal and remember it.
+func _obj(key: StringName) -> void:
+	_cur_obj = key
+	_obj_t = 0.0
+	hud.show_objective(key)
+
+
+## Show the current goal again after `delay` seconds, unless it was just shown.
+func _reshow_obj(delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	if not _ended and _cur_obj != &"" and _obj_t > 5.0:
+		_obj(_cur_obj)
 
 
 func _once(id: String) -> bool:
@@ -328,6 +348,9 @@ func _process(delta: float) -> void:
 		return
 	_tick_cave(delta)
 	_tick_lantern(delta)
+	_obj_t += delta
+	if _obj_t > OBJ_REMIND and _cur_obj != &"" and not _busy:
+		_obj(_cur_obj)
 	if _busy:
 		_vig_mat.set_shader_parameter(&"strength", 0.0)
 		return
@@ -595,7 +618,7 @@ func _tick_girl(delta: float) -> void:
 			_play_at(giggle_sound, head, -16.0, 1.1)
 		elif bino != null and bino.is_seeing(head, 10.0) and _once("cave_girl"):
 			hud.show_thought(&"binoculars_thought_cave_girl", 4.0)
-			hud.show_objective(&"binoculars_obj_cave_girl")
+			_obj(&"binoculars_obj_cave_girl")
 		return
 	if bino != null and bino.is_seeing(head, 8.0):
 		girl_seen_t += delta
@@ -654,7 +677,7 @@ func _tick_glass(delta: float) -> void:
 			if _sign_t > 0.6:
 				_fired["far_sign"] = true
 				hud.show_thought(&"binoculars_thought_far_sign", 7.0)
-				hud.show_objective(&"binoculars_obj_kura")
+				_obj(&"binoculars_obj_kura")
 		else:
 			_sign_t = 0.0
 	# the Custodian at the top of the steps
@@ -800,14 +823,14 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			if _once("j1"):
 				_runner()
 				_place_girl("J1")
-				hud.show_objective(&"binoculars_obj_charms")
+				_obj(&"binoculars_obj_charms")
 		"zone_enter:bino_d1":
 			if _once("d1"):
 				_play_at(giggle_sound, Vector3(-25.0, 1.0, -96.0), -6.0)
 		"zone_enter:bino_fallen":
 			if _once("fallen"):
 				hud.show_thought(&"binoculars_thought_fallen", 4.0)
-				hud.show_objective(&"binoculars_obj_detour")
+				_obj(&"binoculars_obj_detour")
 		"zone_enter:bino_bank":
 			if _once("bank"):
 				_play_at(cry_sound, Vector3(-12.0, 0.0, -127.0), -4.0)
@@ -822,7 +845,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 				l.light_energy = 1.1
 		"zone_enter:bino_camp":
 			if _once("camp"):
-				hud.show_objective(&"binoculars_obj_camp")
+				_obj(&"binoculars_obj_camp")
 		"zone_enter:bino_loop_far":
 			loop_started = true
 		"zone_enter:bino_loop_back":
@@ -830,12 +853,12 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 				_camp_changed()
 		"zone_enter:bino_grove":
 			if _once("grove"):
-				hud.show_objective(&"binoculars_obj_grove")
+				_obj(&"binoculars_obj_grove")
 				hud.show_thought(&"binoculars_hint_grove", 5.0)
 				_place_girl("Grove")
 		"zone_enter:bino_upper":
 			if _once("upper"):
-				hud.show_objective(&"binoculars_obj_shrine")
+				_obj(&"binoculars_obj_shrine")
 				_play_at(chant_sound, Vector3(0, 4.0, -268.0), -10.0)
 				var ca := _node(cust_glass_path)
 				if ca != null and cust_glass_state == 0:
@@ -889,7 +912,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		"zone_enter:bino_platform":
 			if _once("platform"):
 				_ema_clatter()
-				hud.show_objective(&"binoculars_obj_return")
+				_obj(&"binoculars_obj_return")
 				_place_girl("Shrine")
 		"zone_enter:bino_chase_mid":
 			if phase == Phase.CHASE and _once("chase_mid"):
@@ -932,7 +955,7 @@ func _on_lore_closed(id: StringName) -> void:
 				_play_at(whisper_sound, player.global_position - player.global_basis.z * -1.5 + Vector3(0, 1.6, 0), -12.0)
 		"bn_ledger":
 			if _once("ledger_after") and not Story.has(&"bn_phone_done"):
-				hud.show_objective(&"binoculars_obj_cave")
+				_obj(&"binoculars_obj_cave")
 
 
 func _light_waymark(i: int) -> void:
@@ -969,7 +992,7 @@ func _start_following() -> void:
 	await get_tree().create_timer(4.0).timeout
 	hud.show_thought(&"binoculars_thought_steps_behind", 5.0)
 	await get_tree().create_timer(5.5).timeout
-	hud.show_objective(&"binoculars_obj_dont_look")
+	_obj(&"binoculars_obj_dont_look")
 	hud.show_thought(&"binoculars_hint_dont_look", 6.0)
 
 
@@ -1047,7 +1070,7 @@ func _steps_blocked() -> void:
 	if not _fired.has("far_sign") and not kura_open:
 		# fair play: whoever cannot read it still gets where to go
 		_fired["far_sign"] = true
-		hud.show_objective(&"binoculars_obj_kura")
+		_obj(&"binoculars_obj_kura")
 
 
 func _turn_dial(i: int) -> void:
@@ -1077,7 +1100,7 @@ func _unlock_kura() -> void:
 		var tw := create_tween()
 		tw.tween_property(door, "rotation:y", door.rotation.y + deg_to_rad(96.0), 1.6).set_trans(Tween.TRANS_SINE)
 	hud.show_thought(&"binoculars_thought_kura_open", 3.5)
-	hud.show_objective(&"binoculars_obj_kura_in")
+	_obj(&"binoculars_obj_kura_in")
 	var ca := _node(cust_glass_path)
 	if ca != null and cust_glass_state < 3:
 		cust_glass_state = 3
@@ -1100,7 +1123,7 @@ func _enter_kura() -> void:
 	hud.show_thought(&"binoculars_thought_phone_ring", 3.5)
 	await get_tree().create_timer(25.0).timeout
 	if not Story.has(&"bn_phone_done"):
-		hud.show_objective(&"binoculars_obj_cave")
+		_obj(&"binoculars_obj_cave")
 
 
 func aabb_centre(n: Node3D) -> Vector3:
@@ -1132,7 +1155,7 @@ func _answer_phone() -> void:
 	_play_at(dead_line_sound, aabb_centre(ph) if ph != null else player.global_position, -8.0)
 	await get_tree().create_timer(1.5).timeout
 	hud.show_thought(&"binoculars_thought_phone_dead", 4.5)
-	hud.show_objective(&"binoculars_obj_cave")
+	_obj(&"binoculars_obj_cave")
 
 
 func _dead_tags() -> void:
@@ -1193,7 +1216,7 @@ func _return_binoculars() -> void:
 	oil = maxf(oil, 0.8)
 	await get_tree().create_timer(1.0).timeout
 	hud.show_thought(&"binoculars_thought_returned", 5.0)
-	hud.show_objective(&"binoculars_obj_pray")
+	_obj(&"binoculars_obj_pray")
 
 
 func _pray() -> void:
@@ -1234,7 +1257,7 @@ func _pray() -> void:
 		block.queue_free()
 	_start_chase()
 	player.controls_enabled = true
-	hud.show_objective(&"binoculars_obj_run")
+	_obj(&"binoculars_obj_run")
 	hud.show_thought(&"binoculars_thought_run", 3.0)
 
 
@@ -1331,7 +1354,7 @@ func _reach_bottom() -> void:
 	await get_tree().create_timer(1.5).timeout
 	player.controls_enabled = true
 	hud.show_thought(&"binoculars_thought_bus", 5.0)
-	hud.show_objective(&"binoculars_obj_bus")
+	_obj(&"binoculars_obj_bus")
 	bus_t = 0.0
 
 
@@ -1357,7 +1380,7 @@ func _bench() -> void:
 			_cust_t = 0.0
 		hud.show_thought(&"binoculars_thought_true_bench", 5.0)
 		await get_tree().create_timer(5.5).timeout
-		hud.show_objective(&"binoculars_obj_true_look")
+		_obj(&"binoculars_obj_true_look")
 		return
 	bus_stage = 1
 	hud.show_thought(&"binoculars_thought_bench", 4.5)
@@ -1406,7 +1429,7 @@ func _tick_true(delta: float) -> void:
 func _true_allow_put() -> void:
 	await get_tree().create_timer(6.0).timeout
 	Story.set_flag(&"bn_true_put_ok", true)
-	hud.show_objective(&"binoculars_obj_true_put")
+	_obj(&"binoculars_obj_true_put")
 
 
 func _true_put() -> void:
@@ -1487,6 +1510,7 @@ func _final(forced: bool) -> void:
 # ------------------------------------------------------------------------------------------------ retry
 
 func on_retry() -> void:
+	_reshow_obj(3.2)
 	_breath.stop()
 	_heart.stop()
 	_vig_mat.set_shader_parameter(&"strength", 0.0)
