@@ -1242,7 +1242,7 @@ func _on_console_closed() -> void:
 			_armed.erase(k)
 			var l := get_node_or_null("Booth/" + k) as Node3D
 			if l != null:
-				l.visible = true
+				_blood_show(l as Label3D)
 				_play_at(glass_sound, l.global_position, -6.0)
 				_play_at(soft_sting, player.global_position + Vector3(0, 1.6, 0), -6.0)
 				if _emit_once(&"blood_line"):
@@ -1258,6 +1258,22 @@ func _on_console_closed() -> void:
 		_play_at(sting, player.global_position + Vector3(0, 1.6, -1.0), -4.0)
 		_delayed_say(&"booth_line_chair", 1.5)
 		_chair_back()
+
+
+## Writing on the glass appears wet: its drips (shared blood-drip shader, on a quad under the words) are sized
+## to the words as they read in this language and start running now.
+func _blood_show(l: Label3D) -> void:
+	l.visible = true
+	var q := l.get_node_or_null("Drips") as MeshInstance3D
+	if q == null:
+		return
+	var words := tr(l.text)
+	var w := l.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x * l.pixel_size
+	var qm := q.mesh as QuadMesh
+	qm.size = Vector2(maxf(w * 0.9, 0.1), qm.size.y)
+	var sm := q.material_override as ShaderMaterial
+	var roll := float(ProjectSettings.get_setting("rendering/limits/time/time_rollover_secs", 3600.0))
+	sm.set_shader_parameter("start_time", fmod(Time.get_ticks_msec() / 1000.0, roll))
 
 
 func _chair_back() -> void:
@@ -1355,6 +1371,10 @@ func on_retry() -> void:
 			if minutes >= 135.0:
 				_place(0)
 				move_in = _interval() + 6.0
+			if phase == Phase.WATCH2:
+				hud.show_objective(&"booth_obj_watch2")
+			else:
+				hud.show_objective(&"obj_booth_light" if minutes >= 135.0 else &"obj_booth_watch")
 
 
 # ------------------------------------------------------------------------------------------------ round 2

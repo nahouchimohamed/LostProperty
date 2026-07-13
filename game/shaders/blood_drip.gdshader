@@ -17,6 +17,8 @@ uniform float start_time = 0.0;    // -1: fully run at once
 uniform float seed = 1.0;
 uniform sampler2D mask_tex : hint_default_white, filter_linear;
 uniform bool use_mask = false;
+uniform float band_strength : hint_range(0.0, 1.0) = 1.0;  // the wet band along the top edge (0: none)
+uniform float band_width : hint_range(0.0, 0.3) = 0.04;
 
 float h1(float n) { return fract(sin(n * 127.1 + seed * 311.7) * 43758.5453); }
 
@@ -39,7 +41,10 @@ void fragment() {
 	// the bead at the end of the drip
 	float bead = step(length(vec2(fx * 1.0, (y - run) * columns * 0.25)), width * 0.55);
 	// a ragged wet band along the top edge, where the words were written
-	float band = step(y, 0.04 + 0.03 * h1(col + 3.0));
+	float band = step(y, band_width + 0.03 * h1(col + 3.0)) * step(h1(col + 61.0), band_strength);
+	if (use_mask) {
+		band *= step(0.3, texture(mask_tex, vec2((col + 0.5) / columns, 0.02)).a);
+	}
 	float a = max(max(body, bead) * on, band * step(0.15, h1(col + 41.0)));
 	if (a < 0.5) {
 		discard;

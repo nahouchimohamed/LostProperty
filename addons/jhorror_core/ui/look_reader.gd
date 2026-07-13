@@ -1,7 +1,7 @@
 class_name JHLookReader
 extends Node
-## Reading at a glance: when the player looks straight at Japanese writing for a moment (a JHLocaleLabel3D,
-## a Label3D whose text is Japanese, or anything carrying the meta "read_key"), its translation appears
+## Reading at a glance: when the player looks straight at Japanese writing for a moment (a JHLocaleLabel3D
+## in Japanese, or any node carrying the meta "read_key" = a text key), its translation appears
 ## as the HUD's translation subtitle (EventBus.translation_requested), as if the character read it out.
 ## Nothing to press. Off while the game itself is in Japanese. Runs as an autoload on every level.
 
@@ -20,7 +20,6 @@ extends Node
 
 var _scene: Node
 var _items: Array[Dictionary] = []  # {node: Node3D, key: StringName, size: float}
-var _ja_to_key: Dictionary = {}
 var _best: Node3D
 var _held: float = 0.0
 var _last: Dictionary = {}  # key -> time read
@@ -96,8 +95,6 @@ func _pick(cam: Camera3D) -> Dictionary:
 func _scan() -> void:
 	if _scene == null or not is_instance_valid(_scene):
 		return
-	if _ja_to_key.is_empty():
-		_build_reverse()
 	for n: Node in _scene.find_children("*", "Node3D", true, false):
 		var key := _key_of(n)
 		if key != &"" and JHLoc.ja(key).length() <= max_chars:
@@ -111,28 +108,7 @@ func _key_of(n: Node) -> StringName:
 	if n is JHLocaleLabel3D:
 		var l := n as JHLocaleLabel3D
 		return l.key if l.locale.begins_with("ja") else &""
-	if n is Label3D:
-		var t := (n as Label3D).text.strip_edges()
-		if not _is_japanese(t):
-			return &""
-		return _ja_to_key.get(t, &"")
 	return &""
-
-
-## Japanese text -> its key, so a Label3D holding the Japanese words themselves can be read too.
-func _build_reverse() -> void:
-	var ja := TranslationServer.get_translation_object("ja")
-	if ja == null:
-		return
-	for k: StringName in ja.get_message_list():
-		var t := String(ja.get_message(k)).strip_edges()
-		if t != "" and not _ja_to_key.has(t):
-			_ja_to_key[t] = k
-		# a label may show one line of a longer text
-		for line: String in t.split("\n"):
-			line = line.strip_edges()
-			if line != "" and not _ja_to_key.has(line):
-				_ja_to_key[line] = k
 
 
 static func _is_japanese(t: String) -> bool:

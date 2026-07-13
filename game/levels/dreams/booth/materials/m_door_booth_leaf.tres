@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/peeling_painted_wall/peeling_painted_wall_diffuse_1k.jpg" id="1_xy51c"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/peeling_painted_wall/peeling_painted_wall_ao_1k.jpg" id="2_3xpkl"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/peeling_painted_wall/peeling_painted_wall_nor_gl_1k.jpg" id="3_0py0w"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/peeling_painted_wall/peeling_painted_wall_rough_1k.jpg" id="4_qymqw"]
+
+[resource]
+resource_name = "m_door_booth_leaf"
+cull_mode = 2
+albedo_color = Color(0.56, 0.64, 0.68, 1)
+albedo_texture = ExtResource("1_xy51c")
+roughness_texture = ExtResource("4_qymqw")
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("3_0py0w")
+ao_enabled = true
+ao_texture = ExtResource("2_3xpkl")
+uv1_scale = Vector3(0.0008766446, 0.0008766446, 0.0008766446)
+uv1_triplanar = true

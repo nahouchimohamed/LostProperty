@@ -43,6 +43,7 @@ const KEEPER_FACE_N := 180.0
 var feeds_b: Array[SubViewport] = []
 var floods: Array[Node3D] = []
 var stages: Node3D
+var rd_fonts: Dictionary = {}
 
 
 func _build() -> void:
@@ -68,6 +69,7 @@ func _build() -> void:
 	_booth()
 	_park_props()
 	_far_side()
+	rd_japan()
 	_park_lights()
 	_cams()
 	rd_stairs()
@@ -80,6 +82,7 @@ func _build() -> void:
 	_zones_b()
 	_systems_b(woman, behind, other)
 	rd_light_masks()
+	rd_read_keys()
 
 	get_root().remove_child(lvl)
 	for e: Array in pending:
@@ -205,6 +208,8 @@ func _lift() -> void:
 	var z1 := db.end.z
 	var top := db.end.y
 	var col := box_body(p, "LiftDoorCol", db.get_center(), db.size, L_WALL)
+	# an old goods lift's swing door: ribbed steel gone dull, a rusted green frame
+	rd_skin_door(door, "lift", ["worn_corrugated_iron", 0.9, Color(0.5, 0.5, 0.47)], ["green_metal_rust", 1.2, Color(0.42, 0.46, 0.4)])
 	_hinge(p, "LiftPivot", door, col, false, true)
 	# the west wall round the opening, and the yellow band
 	slab(s, "WallW1", Vector3(-20.2, 0, -30.0), Vector3(-20.0, HB, z0), hm["wall"])
@@ -221,7 +226,7 @@ func _lift() -> void:
 	slab(s, "LiftSideN", Vector3(-22.4, 0, cz0 - 0.2), Vector3(-20.2, 2.5, cz0), hm["lift"])
 	slab(s, "LiftSideS", Vector3(-22.4, 0, cz1), Vector3(-20.2, 2.5, cz1 + 0.2), hm["lift"])
 	omni2(p, "LiftLight", Vector3(-21.3, 2.2, LIFT_Z), Color(0.95, 0.9, 0.75), 0.0, 4.0)
-	_paint(s, "LiftSign", "LIFT  エレベーター", Vector3(-19.98, 2.45, LIFT_Z), 90.0, 50)
+	_paint(s, "LiftSign", "荷物用エレベーター", Vector3(-19.98, 2.45, LIFT_Z), 90.0, 50)
 	level_cfg["lift_pivot"] = "Props/Lift/LiftPivot"
 	level_cfg["lift_light"] = "Props/Lift/LiftLight"
 
@@ -356,6 +361,8 @@ func _booth() -> void:
 	var door := against(b, SF + "house_entrance_door/scene.gltf", "Door", Vector3(0, 0, z1), Vector3(0, 0, -1), 2.08, 1, "", false, 90.0)
 	var db := aabb_of(door)
 	var dcol := box_body(b, "DoorCol", db.get_center(), db.size + Vector3(0, 0, 0.05), L_WALL)
+	# the guard room's door: steel painted a pale institutional blue, flaking to rust, a filmed little window
+	rd_skin_door(door, "booth", ["peeling_painted_wall", 1.1, Color(0.56, 0.64, 0.68)], ["rusty_metal_02", 0.9, Color(0.6, 0.55, 0.5)])
 	var du := use_body(it_root, "DoorUse", db.get_center() + Vector3(0, 0, -0.1), Vector3(0.9, 1.9, 0.2))
 	interact(du, "Door", {"prompt_key": &"prompt_booth_door", "emit_event": &"booth_door_try", "use_sound": load(CREEPY + "door key.wav")})
 	_hinge(b, "DoorPivot", door, dcol, true, true)
@@ -395,6 +402,7 @@ func _booth() -> void:
 	var stb := aabb_of(st)
 	var bk := fit(b, PH + "binder_notebook/binder_notebook.gltf", "Ledger", Vector3(stb.get_center().x, stb.end.y, stb.get_center().z), 0.26, 75.0, -1)
 	var bkb := aabb_of(bk)
+	fit(b, SF + "coffee_machine/scene.gltf", "CoffeeMaker", Vector3(stb.get_center().x, stb.end.y, stb.position.z + 0.1), 0.26, 90.0, 1)
 	var bku := use_body(it_root, "LedgerUse", bkb.get_center(), bkb.size + Vector3(0.12, 0.12, 0.12))
 	interact(bku, "Read", {"prompt_key": &"radio_prompt_ledger", "emit_event": &"lore:radio_ledger", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
 	# the handover log (a lore note)
@@ -439,9 +447,10 @@ func _booth() -> void:
 	var nu := use_body(it_root, "RulesUse", Vector3(-1.2, 1.55, z1 - 0.06), Vector3(0.4, 0.48, 0.12))
 	interact(nu, "Read", {"prompt_key": &"booth_prompt_rules", "emit_event": &"lore:radio_rules", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
 	# what she writes on the glass, from the inside (hidden until the script shows it)
-	_blood(b, "Blood1", &"booth_blood_1", Vector3(-0.55, 1.95, z0 - 0.04), 0.0, 150)
-	_blood(b, "Blood2", &"booth_blood_2", Vector3(1.05, 1.5, z0 - 0.04), 0.0, 90)
-	_blood(b, "Blood3", &"booth_blood_3", Vector3(x0 - t * 0.5 + 0.02, 1.7, 4.9), 90.0, 130)
+	# (the glass's inner face is at z0 - 0.05 and x0 - t * 0.5 + 0.01: the writing sits 4 mm off it, the drips 2 mm)
+	_blood(b, "Blood1", &"booth_blood_1", Vector3(-0.55, 1.95, z0 - 0.046), 0.0, 150, 0.6, 1.0)
+	_blood(b, "Blood2", &"booth_blood_2", Vector3(1.05, 1.5, z0 - 0.046), 0.0, 90, 0.36, 2.0)
+	_blood(b, "Blood3", &"booth_blood_3", Vector3(x0 - t * 0.5 + 0.014, 1.7, 4.9), 90.0, 130, 0.5, 3.0)
 	_marker(markers, "Start", Vector3(0, 0.05, 5.4), 0.0)
 	for c: String in ["Start", "H3", "Cut", "H330", "H4", "H5"]:
 		_marker(cps, c, Vector3(0, 0.05, 5.4), 0.0)
@@ -450,22 +459,62 @@ func _booth() -> void:
 	level_cfg["lamp_light"] = ll
 
 
-## Writing on the glass in something dark red, smeared (a Label3D in a handwritten font).
-func _blood(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int) -> void:
+## Writing on the glass in something dark red, still wet: the letters (a Label3D in a handwritten font), a
+## darker copy a few millimetres lower and off to the side where it has run, and the shared blood-drip shader
+## on a quad behind the words (the script sizes it to the words and starts the drips when the writing shows).
+## `drip_h`: how far the drips may run (metres, stopping above the glass's bottom edge).
+func _blood(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, drip_h: float, seed_v: float) -> void:
 	var l := Label3D.new()
 	l.text = String(key)
 	l.font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
 	l.font_size = px
 	l.pixel_size = 0.0022
-	l.modulate = Color(0.3, 0.01, 0.01, 0.95)
-	l.outline_size = 22
-	l.outline_modulate = Color(0.22, 0.0, 0.0, 0.85)
+	l.modulate = Color(0.34, 0.015, 0.012, 0.96)
+	l.outline_size = 14
+	l.outline_modulate = Color(0.2, 0.0, 0.0, 0.9)
 	l.double_sided = false
 	l.shaded = true
+	l.render_priority = 3
+	l.outline_render_priority = 2
 	l.position = at
 	l.rotation_degrees = Vector3(0, yaw, -4.0)
 	l.visible = false
 	add(parent, l, nm)
+	# the run: the same words again, darker and a little lower, behind the fresh ones
+	var r := l.duplicate() as Label3D
+	r.modulate = Color(0.16, 0.0, 0.0, 0.85)
+	r.outline_size = 22
+	r.outline_modulate = Color(0.12, 0.0, 0.0, 0.7)
+	r.render_priority = 1
+	r.outline_render_priority = 0
+	r.visible = true
+	r.position = Vector3(0.006, -0.012, -0.001)
+	r.rotation_degrees = Vector3(0, 0, 1.5)
+	add(l, r, "Run")
+	# the drips: a quad 1 mm behind the run (2 mm off the glass); its top (the shader's wet band) sits along the
+	# feet of the letters, where the blood pooled as it was written
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.0, drip_h)
+	q.mesh = qm
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://game/shaders/blood_drip.gdshader")
+	sm.render_priority = 0
+	sm.set_shader_parameter("blood", Color(0.3, 0.012, 0.01, 0.94))
+	sm.set_shader_parameter("columns", 46.0)
+	sm.set_shader_parameter("density", 0.5)
+	sm.set_shader_parameter("min_len", 0.2)
+	sm.set_shader_parameter("max_len", 1.0)
+	sm.set_shader_parameter("width", 0.3)
+	sm.set_shader_parameter("speed", 0.05)
+	sm.set_shader_parameter("start_time", -1.0)
+	sm.set_shader_parameter("seed", seed_v)
+	q.material_override = sm
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.rotation_degrees = Vector3(0, 0, 4.0)  # hang straight down, whatever the tilt of the words
+	q.position = Vector3(0, -drip_h * 0.5 - 0.058 * px / 100.0, -0.002)
+	q.set_meta(&"drip_h", drip_h)
+	add(l, q, "Drips")
 
 
 func _park_props() -> void:
@@ -533,7 +582,7 @@ func _park_lights() -> void:
 	# emergency lamps (dim red, battery): on only when the power is out
 	var em := node3d(lvl, "Emergency")
 	var eml: Array = []
-	var list := [["Ramp", Vector3(-16.0, 2.35, -30.0), Vector3(0, 0, 1)], ["Lift", Vector3(-20.0, 2.3, -7.0), Vector3(1, 0, 0)],
+	var list := [["Ramp", Vector3(-13.3, 2.3, -30.0), Vector3(0, 0, 1)], ["Lift", Vector3(-20.0, 2.3, -7.0), Vector3(1, 0, 0)],
 		["East", Vector3(20.0, 2.3, 2.4), Vector3(-1, 0, 0)], ["Booth", Vector3(-1.2, 2.2, BOOTH_Z1 + 0.12), Vector3(0, 0, 1)],
 		["North", Vector3(4.0, 2.35, -30.0), Vector3(0, 0, 1)]]
 	for e: Array in list:
@@ -927,6 +976,11 @@ func rd_stairs() -> void:
 	# the door: a leaf hung in the 1 m gap, a plain frame round it
 	var p := node3d(props, "StairDoor")
 	var pv := rd_swing_door(p, "Pivot", STAIR_X, 10.1, 0.0)
+	# a fire-stair door: grey-green steel, rust coming through, a stencil on it
+	rd_skin_door(pv.get_node("Leaf") as Node3D, "stair", ["green_metal_rust", 0.8, Color(0.46, 0.5, 0.46)], ["rusty_metal_02", 0.6, Color(0.45, 0.42, 0.4)])
+	var lfb := aabb_of(pv.get_node("Leaf").find_child("Object_12", true, false) as Node3D)  # the leaf itself, not its handles
+	rd_label(pv, "Stencil", &"radio_sign_stairdoor", Vector3(STAIR_X, 1.62, lfb.position.z - 0.004) - pv.position, 180.0, 26, Color(0.86, 0.84, 0.78, 0.8))
+	rd_exit_sign(s, "ExitStair", Vector3(STAIR_X, 2.58, 9.996), 180.0)
 	var t := 0.116
 	slab(s, "JambA", Vector3(STAIR_X - 0.5, 0, 10.1 - t), Vector3(STAIR_X - 0.45, 2.1, 10.1 + t), hm["trim"], false)
 	slab(s, "JambB", Vector3(STAIR_X + 0.45, 0, 10.1 - t), Vector3(STAIR_X + 0.5, 2.1, 10.1 + t), hm["trim"], false)
@@ -1116,6 +1170,160 @@ func rd_keeper() -> void:
 	kl.shadow_enabled = true
 	level_cfg["keeper_path"] = "Keeper"
 	level_cfg["keeper_light"] = "KeeperLight"
+
+
+# ------------------------------------------------------------------------------------------------ round 3 (doors, Japan)
+
+## A Poly Haven texture set as a material whose texture is fixed to the model (object-space triplanar), so it
+## does not slide over a door while the door swings. `tile_m`: metres per repeat; `unit_m`: metres per model unit.
+func rd_local_pbr(nm: String, base: String, tile_m: float, tint: Color, unit_m: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var f := PH + base + "/" + base
+	m.albedo_texture = tex(f + "_diffuse_1k.jpg")
+	m.albedo_color = tint
+	m.normal_enabled = true
+	m.normal_texture = tex(f + "_nor_gl_1k.jpg")
+	m.normal_scale = 0.8
+	m.roughness_texture = tex(f + "_rough_1k.jpg")
+	m.roughness = 1.0
+	m.ao_enabled = ResourceLoader.exists(f + "_ao_1k.jpg")
+	if m.ao_enabled:
+		m.ao_texture = tex(f + "_ao_1k.jpg")
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = false
+	m.uv1_scale = Vector3.ONE * (unit_m / tile_m)
+	return mat2(nm, m) as StandardMaterial3D
+
+
+## Gives one of the sourced door models (house_entrance_door) its own worn look: `leaf` and `frame` are
+## [texture set, metres per repeat, tint]; its little window gets a film of grime. Same model, three doors that
+## do not look alike (the Lost Property door in the shop is done the same way).
+func rd_skin_door(door: Node3D, key: String, leaf: Array, frame: Array) -> void:
+	lvl.set_editable_instance(door, true)  # or the material changes inside the model are not saved
+	var meshes := door.find_children("*", "MeshInstance3D", true, false)
+	var unit := (meshes[0] as Node3D).global_transform.basis.get_scale().x
+	var lm := rd_local_pbr("m_door_%s_leaf" % key, leaf[0], leaf[1], leaf[2], unit)
+	var fm := rd_local_pbr("m_door_%s_frame" % key, frame[0], frame[1], frame[2], unit)
+	if not hm.has("door_grime"):
+		var g := StandardMaterial3D.new()
+		g.albedo_texture = tex(PH + "rusty_metal_02/rusty_metal_02_diffuse_1k.jpg")
+		g.albedo_color = Color(0.17, 0.14, 0.11, 0.86)
+		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g.roughness = 0.9
+		hm["door_grime"] = mat2("m_door_grime", g)
+	for c: Node in meshes:
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			var on := m.resource_name if m != null else ""
+			mi.set_surface_override_material(i, hm["door_grime"] if on.contains("glass") else (lm if on == "metal-DarkGrey" else fm))
+
+
+## Noto Sans JP at a heavier weight (it is a variable font): painted and printed signs are bold.
+func rd_bold(weight: int) -> Font:
+	if not rd_fonts.has(weight):
+		var fv := FontVariation.new()
+		fv.base_font = load(FONT_JP)
+		fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+		rd_fonts[weight] = fv
+	return rd_fonts[weight]
+
+
+## A green emergency-exit sign (非常口) on a wall: a thin lit plate (trim) with the words on it. It stays lit
+## on its battery when the power goes, like the real ones. `at`: the wall point; `yaw`: which way it faces.
+func rd_exit_sign(parent: Node3D, nm: String, at: Vector3, yaw: float) -> void:
+	if not hm.has("exit_green"):
+		var g := StandardMaterial3D.new()
+		g.albedo_color = Color(0.1, 0.62, 0.32)
+		g.emission_enabled = true
+		g.emission = Color(0.12, 0.8, 0.4)
+		g.emission_energy_multiplier = 0.9
+		g.roughness = 0.5
+		hm["exit_green"] = mat2("m_b_exit_green", g)
+	var h := node3d(parent, nm, at, yaw)
+	var plate := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.4, 0.15, 0.02)
+	plate.mesh = bm
+	plate.material_override = hm["exit_green"]
+	plate.position = Vector3(0, 0, 0.01)
+	add(h, plate, "Plate")
+	var l := rd_label(h, "Words", &"radio_sign_exit", Vector3(0, 0, 0.0225), 0.0, 22, Color(0.97, 1.0, 0.97, 1.0))
+	l.font = rd_bold(700)
+	l.shaded = false
+
+
+## Paint on the floor (止まれ, 徐行, arrows): Japanese, lying flat, its top towards `yaw`'s forward (yaw 0 = north).
+func rd_floor_mark(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int) -> void:
+	var l := rd_label(parent, nm, key, at + Vector3(0, 0.004, 0), 0.0, px, Color(0.86, 0.86, 0.8, 0.8))
+	l.rotation_degrees = Vector3(-90.0, yaw, 0)
+	l.pixel_size = 0.006
+	l.font = rd_bold(800)
+
+
+## A printed notice board (white plate with dark Japanese print), flat on a wall.
+func rd_plate(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, size: Vector2, px: int, ink: Color = Color(0.12, 0.12, 0.14)) -> void:
+	if not hm.has("plate"):
+		hm["plate"] = flat2("m_b_plate", Color(0.78, 0.78, 0.74), 0.8)
+	var h := node3d(parent, nm, at, yaw)
+	var plate := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(size.x, size.y, 0.006)
+	plate.mesh = bm
+	plate.material_override = hm["plate"]
+	plate.position = Vector3(0, 0, 0.003)
+	add(h, plate, "Plate")
+	var l := rd_label(h, "Words", key, Vector3(0, 0, 0.0075), 0.0, px, ink)
+	l.pixel_size = 0.0015
+	l.font = rd_bold(500)
+	l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	l.width = size.x * 0.88 / l.pixel_size
+
+
+## What makes the car park read as a Japanese one: green exit signs, 止まれ and 徐行 painted on the floor,
+## the guard-room plate over the booth glass, the usual "we accept no responsibility" board, the speed limit,
+## no smoking in the booth, the headroom bar at the foot of the ramp.
+func rd_japan() -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	var j := node3d(lvl, "Japan")
+	# the headroom beam across the mouth of the ramp (the exit sign used to hang in the air there)
+	slab(s, "RampBeam", Vector3(-18.0, 2.35, -30.2), Vector3(-14.0, HB, -30.0), hm["trim"])
+	var rs := s.get_node("RampSign") as Label3D
+	rs.position = Vector3(-16.0, 2.58, -29.996)
+	rs.modulate = Color(0.1, 0.1, 0.1, 0.9)
+	rs.font_size = 46
+	rs.font = rd_bold(700)
+	var hr := rd_label(j, "Headroom", &"radio_sign_height", Vector3(-16.0, 2.43, -29.996), 0.0, 26, Color(0.1, 0.1, 0.1, 0.9))
+	hr.font = rd_bold(700)
+	rd_exit_sign(j, "ExitRamp", Vector3(-18.6, 2.45, -29.998), 0.0)
+	# the floor
+	rd_floor_mark(j, "Stop", &"radio_floor_stop", Vector3(-16.0, 0, -27.3), 0.0, 80)
+	rd_floor_mark(j, "SlowN", &"radio_floor_slow", Vector3(0.0, 0, -20.0), 90.0, 80)
+	rd_floor_mark(j, "SlowE", &"radio_floor_slow", Vector3(12.8, 0, -2.0), 0.0, 80)
+	rd_floor_mark(j, "ExitArrow", &"radio_floor_exit", Vector3(-8.0, 0, -19.5), 0.0, 70)
+	rd_floor_mark(j, "ExitArrow2", &"radio_floor_exit_n", Vector3(-16.0, 0, -22.0), 0.0, 70)
+	# the guard room's plate, over its glass, outside
+	rd_label(j, "GuardPlate", &"radio_sign_guard", Vector3(0, 2.4, BOOTH_Z0 - 0.12 - 0.004), 180.0, 36, Color(0.92, 0.92, 0.88, 0.9))
+	# boards on the walls
+	rd_plate(j, "Liability", &"radio_notice_liability", Vector3(-20.0 + 0.002, 1.55, 2.6), 90.0, Vector2(0.6, 0.42), 21)
+	rd_plate(j, "Speed", &"radio_notice_speed", Vector3(-4.0, 1.75, -30.0 + 0.002), 0.0, Vector2(0.55, 0.3), 36, Color(0.65, 0.08, 0.06))
+	rd_plate(j, "SpeedE", &"radio_notice_speed", Vector3(20.0 - 0.002, 1.75, -4.6), -90.0, Vector2(0.55, 0.3), 36, Color(0.65, 0.08, 0.06))
+	rd_plate(j, "NoSmoking", &"radio_notice_nosmoking", Vector3(-1.2, 2.05, BOOTH_Z1 - 0.002), 180.0, Vector2(0.24, 0.12), 44, Color(0.7, 0.06, 0.05))
+	rd_plate(j, "Arrears", &"radio_notice_monthly", Vector3(-20.0 + 0.002, 1.55, 5.6), 90.0, Vector2(0.5, 0.36), 21)
+
+
+## The signs painted as plain Japanese text get the text key they say (meta "read_key"), so a glance at them
+## shows the English (core JHLookReader). The long boards get a "Read" that shows the English as a thought.
+func rd_read_keys() -> void:
+	for e: Array in [["Shell/HospitalSign", "radio_sign_hospital"], ["Shell/HospitalSignN", "radio_sign_hospital_b2"],
+			["Shell/StairSign", "radio_sign_stairs"], ["Shell/RampSign", "radio_sign_ramp"], ["Shell/LiftSign", "radio_sign_lift"],
+			["B3/Shell/ElecSign", "radio_sign_elec"]]:
+		lvl.get_node(e[0]).set_meta(&"read_key", e[1])
+	for e: Array in [["Liability", &"radio_notice_liability"], ["Arrears", &"radio_notice_monthly"]]:
+		var h := lvl.get_node("Japan/" + e[0]) as Node3D
+		var face := h.global_basis.z
+		var u := use_body(it_root, e[0] + "Use", h.global_position + face * 0.04, Vector3(0.6, 0.45, 0.6))
+		interact(u, "Read", {"prompt_key": &"radio_prompt_board", "thought_key": e[1], "thought_seconds": 7.0})
 
 
 ## Light layers: B3's lamps light only B3 (render layer L_B3); the car park's lamps leave B3 alone.
