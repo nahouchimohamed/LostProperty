@@ -62,6 +62,7 @@ func _build() -> void:
 	_kitchen()
 	_back_room()
 	_genkan()
+	wt_room_doors()
 	_loop4_dressing()
 	wt_lost_door()
 	wt_alcove()
@@ -125,6 +126,7 @@ func _wmats() -> void:
 	w.metallic = 0.6
 	wm["water"] = mat2("m_w_water", w)
 	mats["paper"] = flat2("m_w_paper", Color(0.84, 0.81, 0.72), 0.95)
+	wt_door_mats()
 
 
 # ------------------------------------------------------------------------------------------------ walls
@@ -194,7 +196,7 @@ func _house_shell() -> void:
 	# genkan
 	ww(s, "GenkanW", false, -1.8, 9.07, 12.07, wm["plaster"])
 	ww(s, "GenkanE", false, 1.8, 9.07, 12.07, wm["plaster"])
-	ww(s, "GenkanS", true, 12.0, -1.87, 1.87, wm["plaster"], [[-0.48, 0.48, 2.12]])
+	ww(s, "GenkanS", true, 12.0, -1.87, 1.87, wm["plaster"], [[-0.9, 0.9, 2.12]])
 	# corridor walls with the doorways
 	ww(s, "CorrW", false, -0.9, -9.93, 8.93, wm["woodwall"], [[-7.4, -6.0], [-2.8, -1.0], [5.0, 6.4]])
 	ww(s, "CorrE", false, 0.9, -9.93, 8.93, wm["woodwall"], [[-7.7, -6.2], [-2.6, -1.0], [3.0, 4.4]])
@@ -327,32 +329,43 @@ func _bedroom() -> void:
 	_marker(markers, "Start", Vector3(2.5, 0.05, 6.1), 62.0)
 
 
-## A wardrobe to hide in (JHHideSpot): its own collision is taken away, only the use box stays (as the
-## hospital's lockers).
+## A closet to hide in (JHHideSpot). Round 3: an oshiire, the built-in closet of a Japanese room, in place of
+## a western wardrobe: room-shell sides and header standing out from the wall, a pair of fusuma across its
+## front with a finger's-width gap between them (he can see out through it when hidden).
 func _hide_wardrobe(p: Node3D, nm: String, at: Vector3, nrm: Vector3) -> void:
 	var hs := node3d(p, nm)
-	var w := against(hs, PH + "vintage_cabinet_01/vintage_cabinet_01.gltf", "Wardrobe", at, nrm, 2.0, 1)
-	var b := aabb_of(w)
 	var yaw := rad_to_deg(atan2(nrm.x, nrm.z))
-	var inside := b.get_center()
+	var w := 1.5
+	var dp := 0.85
+	var cl := node3d(hs, "Oshiire", at, yaw)  # local +z points into the room; z 0 is the wall's face
+	slab(cl, "SideL", Vector3(-w * 0.5, 0.0, 0.0), Vector3(-w * 0.5 + 0.06, WH, dp), wm["plaster"])
+	slab(cl, "SideR", Vector3(w * 0.5 - 0.06, 0.0, 0.0), Vector3(w * 0.5, WH, dp), wm["plaster"])
+	slab(cl, "Header", Vector3(-w * 0.5 + 0.06, 2.08, dp - 0.06), Vector3(w * 0.5 - 0.06, WH, dp), wm["plaster"])
+	slab(cl, "Kamoi", Vector3(-w * 0.5 - 0.01, 2.0, dp - 0.075), Vector3(w * 0.5 + 0.01, 2.08, dp + 0.012), wm["post"], false)
+	slab(cl, "Sill", Vector3(-w * 0.5 + 0.06, 0.0, dp - 0.07), Vector3(w * 0.5 - 0.06, 0.018, dp + 0.005), wm["post"], false)
+	slab(cl, "PostL", Vector3(-w * 0.5 - 0.01, 0.0, dp - 0.075), Vector3(-w * 0.5 + 0.07, 2.0, dp + 0.012), wm["post"], false)
+	slab(cl, "PostR", Vector3(w * 0.5 - 0.07, 0.0, dp - 0.075), Vector3(w * 0.5 + 0.01, 2.0, dp + 0.012), wm["post"], false)
+	var la := node3d(cl, "LeafA", Vector3(0, 0, dp - 0.035), 0.0)
+	wt_leaf(la, "fusuma", -w * 0.5 + 0.06, -0.011, 1.994, "fus_cream", -0.08)
+	var lb := node3d(cl, "LeafB", Vector3(0, 0, dp - 0.035), 0.0)
+	wt_leaf(lb, "fusuma", 0.011, w * 0.5 - 0.06, 1.994, "fus_cream", 0.08)
+	var bs := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0))
+	var inside := at + bs * Vector3(0, 0, dp * 0.45)
 	inside.y = 0.05
 	_marker(hs, "Inside", inside, yaw + 180.0)
-	_marker(hs, "Out", inside + nrm * 0.95, yaw + 180.0)
-	var u := use_body(hs, "Use", b.get_center() + nrm * 0.05, b.size + Vector3(0.06, 0, 0.06))
+	_marker(hs, "Out", at + bs * Vector3(0, 0, dp + 0.6) + Vector3(0, 0.05, 0), yaw + 180.0)
+	var u := use_body(hs, "Use", at + bs * Vector3(0, 1.0, dp + 0.04), Vector3(w - 0.1, 1.9, 0.12), yaw)
 	interact(u, "Hide", {"prompt_key": &"watch_prompt_hide", "require_flags": PackedStringArray(["watch_L5"])})
 	scripted(hs, "res://addons/jhorror_core/interaction/hide_spot.gd", {"enter_sound": load(CREEPY + "closing wood door.wav"),
 		"exit_sound": load(CREEPY + "open door.wav"), "look_limit_deg": 30.0})
-	var col := hs.get_node_or_null("Wardrobe_Body")
-	if col != null:
-		col.free()
 
 
 func _study() -> void:
 	var p := node3d(props, "Study")
-	var desk := standing(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Desk", Vector3(5.2, 0.0, -1.0), 1.5, 90.0, 0)
+	# round 3: a low writing desk on the tatami, his cushion before it
+	var desk := wt_low(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Desk", Vector3(5.2, 0.0, -1.0), 1.4, 90.0, 0, 0.34)
 	var db := aabb_of(desk)
 	var top := db.end.y
-	standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair", Vector3(db.position.x - 0.3, 0.0, -1.1), 0.95, -90.0, 1)
 	var diary := fit(p, PH + "binder_notebook/binder_notebook.gltf", "Diary", Vector3(db.get_center().x - 0.05, top, -1.25), 0.3, 80.0, -1, null, "binder_notebook_closed")
 	var dib := aabb_of(diary)
 	var du := use_body(it_root, "DiaryUse", dib.get_center(), dib.size + Vector3(0.2, 0.12, 0.2))
@@ -363,7 +376,10 @@ func _study() -> void:
 	_lit(sl, [0.5, 0.0, 0.4, 0.5, 0.2, 0.5])
 	level_cfg["study_light"] = sl
 	against(p, PH + "wooden_bookshelf_worn/wooden_bookshelf_worn.gltf", "Books", Vector3(3.6, 0.0, 2.0 - WT * 0.5), Vector3(0, 0, -1), 2.0, 1)
-	var phone := against(p, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "Phone", Vector3(1.75, 1.15, -4.0 + WT * 0.5), Vector3(0, 0, 1), 0.5, 1, "", false)
+	# round 3: the house phone, an old rotary one on a little stand in the corner (a Showa house's denwa-dai)
+	var pst := standing(p, PH + "side_table_01/side_table_01.gltf", "PhoneStand", Vector3(1.5, 0.0, -3.55), 0.55, 0.0, 1)
+	var psb := aabb_of(pst)
+	var phone := fit(p, SF + "rotary_telephone/scene.gltf", "Phone", Vector3(psb.get_center().x, psb.end.y, psb.get_center().z), 0.22, WT_PHONE_YAW)
 	var pb := aabb_of(phone)
 	var pu := use_body(it_root, "PhoneUse", pb.get_center(), pb.size + Vector3(0.15, 0.1, 0.15))
 	interact(pu, "Listen", {"prompt_key": &"watch_prompt_listen", "emit_event": &"watch_phone", "use_sound": sfx(KN + "interface_sounds/Audio/click_004.ogg")})
@@ -386,37 +402,35 @@ func _fumiko_room() -> void:
 	standing(p, PH + "vintage_suitcase/vintage_suitcase.gltf", "Bag", Vector3(1.55, 0.0, -9.6), 0.5, 0.0, -1, "vintage_suitcase_02*")
 	# her screen across the doorway (loops 1-3); folded against the wall after
 	var sg := gate(p, "ScreenClosed", [], ["watch_L5", "watch_ajar", "watch_her_open"])
-	var scr := standing(sg, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(1.22, 0.0, -6.95), 1.95, 90.0, 1)
-	var sb := aabb_of(scr)
+	# round 3: her fusuma, shut, in the doorway itself (it slides as he holds E in the last loop)
 	var su := use_body(sg, "ScreenUse", Vector3(0.95, 1.0, -6.95), Vector3(0.3, 1.9, 1.5))
 	interact(su, "Screen", {"prompt_key": &"watch_prompt_screen", "emit_event": &"watch_screen", "forbid_flags": PackedStringArray(["watch_L4", "watch_gauntlet"])})
 	# loop 6: hold to slide it open (the progress stays if he lets go to look back down the corridor)
 	interact(su, "ScreenHold", {"prompt_key": &"watch_prompt_open_screen", "mode": 1, "hold_time": 7.0, "keep_progress": true,
 		"require_flags": PackedStringArray(["watch_gauntlet"]), "emit_event": &"watch_her_open_done",
 		"hold_loop_sound": sfx(KN + "rpg_audio/Audio/creak3.ogg")})
+	var shut := wt_slider(sg, "Fusuma", 0.9, -7.7, -6.2, "fusuma", "fus_her", {"rest": 0.0})
+	cfgs[shut]["hold_source"] = shut.get_path_to(su.get_node("ScreenHold"))
+	wt_her_blood(shut)
 	# loop 4 (her side, thirteen years ago): the screen slides a hand's width open by itself
 	var sa := gate(p, "ScreenAjar", ["watch_ajar"])
-	standing(sa, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(1.22, 0.0, -7.4), 1.95, 90.0, 1)
+	# (the south leaf slides north a hand's width, opening a gap at the south jamb, where he can be seen)
+	wt_slider(sa, "Fusuma", 0.9, -7.7, -6.2, "fusuma", "fus_her", {"rest": 1.0, "open_on_show": true,
+		"travel": [Vector3.ZERO, Vector3(0.26, 0, 0)] as Array[Vector3]})
 	for k: String in ["watch_L5", "watch_her_open"]:
 		var so := gate(p, "ScreenOpen_" + k, [k])
-		standing(so, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(2.0, 0.0, -9.62), 1.95, 0.0, 1)
-	print("her screen box ", sb)
+		wt_slider(so, "Fusuma", 0.9, -7.7, -6.2, "fusuma", "fus_her", {"rest": 1.0})
 
 
 func _living() -> void:
 	var p := node3d(props, "Living")
-	var table := standing(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Table", Vector3(-3.5, 0.0, -0.4), 1.7, 0.0, 0)
+	# round 3: a low table on the tatami (the table model with its legs cut down), cushions round it
+	var table := wt_low(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Table", Vector3(-3.5, 0.0, -0.4), 1.5, 0.0, 0, 0.36)
 	var tb := aabb_of(table)
 	var tea := fit(p, PH + "tea_set_01/tea_set_01.gltf", "TeaSet", Vector3(-3.5, tb.end.y, -0.4), 0.62, 15.0)
 	lvl.set_editable_instance(tea, true)
 	level_cfg["tea_cup_path"] = tea.find_children("tea_set_01_cup_small_02", "", true, false)[0]
-	# chairs at the table (loops 1, 3, 5); pushed into the corner facing the wall (2, 4)
-	var cn := gate(p, "ChairsAtTable", [], ["watch_L2", "watch_L5"])
-	standing(cn, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair1", Vector3(-4.0, 0.0, tb.end.z + 0.3), 0.95, 180.0, 1)
-	standing(cn, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair2", Vector3(-3.0, 0.0, tb.position.z - 0.3), 0.95, 0.0, 1)
-	var cw := gate(p, "ChairsToWall", ["watch_ge2"], ["watch_L3", "watch_L4", "watch_L6"])
-	standing(cw, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair1", Vector3(-1.6, 0.0, 2.55), 0.95, 0.0, 1)
-	standing(cw, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair2", Vector3(-2.3, 0.0, 2.55), 0.95, 0.0, 1)
+	# (round 3: the western chairs are gone; no floor-cushion model yet, see the wanted list)
 	# the family altar: a cabinet against the west wall, candles, a vase, their photographs
 	var alt := against(p, PH + "painted_wooden_cabinet/painted_wooden_cabinet.gltf", "Altar", Vector3(-6.0 + WT * 0.5, 0.0, -0.6), Vector3(1, 0, 0), 1.19, 0)
 	var ab := aabb_of(alt)
@@ -491,28 +505,32 @@ func _back_room() -> void:
 	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "Shelves", Vector3(-3.0, 0.0, -10.0 + WT * 0.5), Vector3(0, 0, 1), 1.13, 1)
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-1.6, 0.0, -9.5), 0.45, 0.0, 1)
 	var sg := gate(p, "ScreenClosed", [], ["watch_ge5"])
-	standing(sg, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(-1.22, 0.0, -6.7), 1.95, 90.0, 1)
+	# round 3: the storeroom's old wooden sliding door (itado), shut until loop 5
+	wt_slider(sg, "Itado", -0.9, -7.4, -6.0, "itado", "boards_old", {"rest": 0.0})
 	var su := use_body(sg, "ScreenUse", Vector3(-0.95, 1.0, -6.7), Vector3(0.3, 1.9, 1.4))
 	interact(su, "Store", {"prompt_key": &"watch_prompt_store", "thought_key": &"watch_t_store"})
 	var so := gate(p, "ScreenOpen", ["watch_ge5"])
-	standing(so, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(-1.9, 0.0, -4.3), 1.95, 180.0, 1)
+	wt_slider(so, "Itado", -0.9, -7.4, -6.0, "itado", "boards_old", {"rest": 1.0})
 
 
 func _genkan() -> void:
 	var p := node3d(props, "Genkan")
-	var door := against(p, SF + "house_entrance_door/scene.gltf", "Door", Vector3(0.0, 0.0, 12.0 + 0.115), Vector3(0, 0, -1), 2.12, 1, "", true, -90.0)
-	var db := aabb_of(door)
-	print("front door box ", db)
-	var du := use_body(it_root, "DoorUse", db.get_center() + Vector3(0, 0, -0.12), Vector3(0.9, 1.9, 0.2))
+	# round 3: the old sliding genkan door (frosted glass, wooden bars) in place of a modern swing door
+	var door := wt_genkan_door()
+	var du := use_body(it_root, "DoorUse", Vector3(0.0, 1.0, 11.86), Vector3(1.6, 1.9, 0.2))
 	interact(du, "Door", {"prompt_key": &"watch_prompt_door", "emit_event": &"watch_front", "use_sound": load(CREEPY + "door key.wav")})
 	level_cfg["front_door"] = door
 	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "ShoeShelf", Vector3(1.8 - WT * 0.5, 0.0, 10.4), Vector3(-1, 0, 0), 1.0, 1)
+	# shoes left on the earth floor, slippers waiting on the step up (round 3: a Japanese entrance)
+	fit(p, PP + "shoes/shoes.glb", "Shoes", Vector3(0.45, 0.0, 9.45), 0.3, 170.0)
+	fit(p, PP + "slippers/slippers.glb", "Slippers", Vector3(-0.35, 0.0, 8.7), 0.28, 180.0)
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-1.45, 0.0, 11.6), 0.45, 0.0, 1)
 	fit(p, PH + "wicker_basket_01/wicker_basket_01.gltf", "Basket", Vector3(-1.4, 0.0, 9.6), 0.38, 10.0)
 	_lit(_bulb(p, "GenkanBulb", Vector3(0, 0, 10.0), 0.55, 4.0), [0.55, 0.4, 0.4, 0.5, 0.15, 0.55])
 	# loop 2 on: the neighbour's note, stuck in the door frame
 	var ng := gate(p, "NeighbourNote", ["watch_ge2"], ["watch_L4"])
-	var nn := note(ng, "Note_neighbour", Vector3(0.62, 1.35, db.position.z - 0.003), 180.0, Vector2(0.18, 0.24), &"watch_paper_neighbour", 40, 4.0)
+	# on the inner leaf's bars (their inner face is at z 11.954)
+	var nn := note(ng, "Note_neighbour", Vector3(-0.6, 1.35, 11.951), 180.0, Vector2(0.18, 0.24), &"watch_paper_neighbour", 40, 4.0)
 	var nu := use_body(ng, "NoteUse", nn.position, Vector3(0.26, 0.32, 0.1))
 	interact(nu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:neighbour", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")})
 
@@ -603,6 +621,7 @@ func _fumiko() -> Node3D:
 		"step_volume_db": -20.0}) as Node3D
 	f.position = Vector3(0.0, -20.0, 30.0)
 	add(ppl, f, "Fumiko")
+	f.add_to_group(&"watch_door_opener", true)  # sliding doors open by themselves for her
 	_pale(kc_person(f, "granny/granny.glb", "granny/granny.png", 1.5, ["Cane"], Color(0.78, 0.8, 0.86)), 0.13)
 	return f
 
@@ -627,6 +646,7 @@ func _pale(m: Node3D, glow: float) -> void:
 func _hunter() -> Node3D:
 	var ppl := lvl.get_node("People") as Node3D
 	var h := node3d(ppl, "FumikoHunter", Vector3(2.4, 0.0, -6.9), 90.0)
+	h.add_to_group(&"watch_door_opener", true)
 	_pale(kc_person(h, "granny/granny.glb", "granny/granny.png", 1.5, ["Cane"], Color(0.7, 0.72, 0.78)), 0.08)
 	var steps: Array[AudioStream] = []
 	for i in 5:
@@ -800,6 +820,7 @@ func wt_lost_door() -> void:
 	mats["wt_string"] = flat2("m_w_string", Color(0.62, 0.12, 0.1), 0.9)
 	var e := lvl.get_node("Extension") as Node3D
 	var door := against(e, SF + "house_entrance_door/scene.gltf", "LostDoor", Vector3(0.0, 0.0, -26.0 - 0.115), Vector3(0, 0, 1), 2.12, 1, "", true, -90.0)
+	_rusty_door(door)  # the very door from the shop's back corridor: rusted steel, grimy window
 	var db := aabb_of(door)
 	print("lost property door box ", db)
 	var du := use_body(it_root, "LostDoorUse", db.get_center() + Vector3(0, 0, 0.12), Vector3(0.9, 1.9, 0.2))
@@ -970,5 +991,231 @@ func wt_custodians() -> void:
 	level_cfg["custodian_keeper"] = made[1]
 
 
+## Which way the rotary phone's model faces (turned so its dial looks into the study).
+const WT_PHONE_YAW := 135.0
 const WT_FOLD := {"upper_arm.L": Vector3(15, 0, 10), "upper_arm.R": Vector3(15, 0, -10),
 	"forearm.L": Vector3(75, -40, 0), "forearm.R": Vector3(75, 40, 0)}
+
+
+# ------------------------------------------------------------------------------------------------ round 3
+
+## Sliding-door materials. The leaves move, so their textures are mapped in the leaf's own space (not the
+## world's) or the paper would swim as the door slides. All from sourced Poly Haven textures.
+func wt_door_mats() -> void:
+	var defs := {
+		# fusuma paper: plaster texture, warm cream / faded grey-green / her pale faded one
+		"fus_cream": [PH + "white_stucco_02/", "white_stucco_02", 3.0, Color(0.84, 0.77, 0.6)],
+		"fus_green": [PH + "white_stucco_02/", "white_stucco_02", 3.0, Color(0.66, 0.7, 0.56)],
+		"fus_her": [PH + "white_stucco_02/", "white_stucco_02", 2.6, Color(0.82, 0.8, 0.74)],
+		# shoji paper: fine white stucco, ivory
+		"shoji_paper": [PH + "white_stucco_02/", "white_stucco_02", 3.4, Color(0.92, 0.9, 0.82)],
+		# lacquered fusuma edges, plain hinoki for shoji, old boards for the wooden doors
+		"lacquer": [PH + "hinoki_planks/", "hinoki_planks", 1.4, Color(0.13, 0.085, 0.06)],
+		"hinoki": [PH + "hinoki_planks/", "hinoki_planks", 1.2, Color(0.66, 0.54, 0.4)],
+		"boards": [PH + "japanese_wooden_wall/", "japanese_wooden_wall", 0.8, Color(0.62, 0.52, 0.42)],
+		"boards_old": [PH + "japanese_wooden_wall/", "japanese_wooden_wall", 0.8, Color(0.42, 0.36, 0.3)],
+		"stile": [PH + "hinoki_planks/", "hinoki_planks", 1.2, Color(0.34, 0.25, 0.18)],
+	}
+	for k: String in defs:
+		var d: Array = defs[k]
+		var m := pbr2("m_w_door_" + k, d[0], d[1], d[2], d[3])
+		m.uv1_world_triplanar = false
+		if k.begins_with("fus") or k.begins_with("shoji"):
+			m.normal_scale = 0.18  # paper: barely any grain
+		wm["d_" + k] = mat2("m_w_door_" + k, m)
+	var hk := StandardMaterial3D.new()
+	hk.albedo_color = Color(0.05, 0.045, 0.04)
+	hk.metallic = 0.5
+	hk.roughness = 0.45
+	wm["d_hikite"] = mat2("m_w_door_hikite", hk)
+	# the genkan's frosted glass: moonlight behind it
+	var fg := StandardMaterial3D.new()
+	fg.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fg.albedo_color = Color(0.5, 0.56, 0.64, 0.86)
+	fg.roughness = 0.7
+	fg.emission_enabled = true
+	fg.emission = Color(0.16, 0.2, 0.28)
+	wm["d_frosted"] = mat2("m_w_door_frosted", fg)
+
+
+## One sliding leaf, built in its own space: x from x0 to x1 along the track, y 0..h, centred on z = 0.
+## `style`: fusuma (paper on a lacquered edge, round pulls), shoji (paper on a lattice, a board at the foot),
+## itado (wooden boards, battens), genkan (frosted glass behind thin horizontal bars, a board at the foot).
+## `pull_at`: where along x the pulls (hikite) go; NAN = none. Room-shell work: thin boxes, sourced textures.
+func wt_leaf(leaf: Node3D, style: String, x0: float, x1: float, h: float, paper: String, pull_at: float) -> void:
+	var t := 0.03  # leaf thickness
+	var y0 := 0.006
+	var fw := 0.03  # edge width
+	match style:
+		"fusuma", "itado":
+			var face: Material = wm["d_" + paper]
+			var edge: Material = wm["d_lacquer"] if style == "fusuma" else wm["d_stile"]
+			slab(leaf, "Face", Vector3(x0 + 0.01, y0 + 0.01, -t * 0.4), Vector3(x1 - 0.01, h - 0.01, t * 0.4), face, false)
+			_wt_frame(leaf, x0, x1, y0, h, fw, t, edge)
+			if style == "itado":
+				for i in 3:
+					var yy := y0 + 0.35 + i * (h - 0.7) * 0.5
+					slab(leaf, "Batten%d" % i, Vector3(x0 + fw, yy - 0.02, -t * 0.5 - 0.004), Vector3(x1 - fw, yy + 0.02, t * 0.5 + 0.004), edge, false)
+		"shoji", "genkan":
+			var foot := 0.34 if style == "shoji" else 0.3
+			var wood: Material = wm["d_hinoki"] if style == "shoji" else wm["d_stile"]
+			var pane: Material = wm["d_shoji_paper"] if style == "shoji" else wm["d_frosted"]
+			slab(leaf, "Foot", Vector3(x0 + 0.01, y0 + 0.01, -t * 0.4), Vector3(x1 - 0.01, y0 + foot, t * 0.4), wm["d_boards"] if style == "shoji" else wood, false)
+			slab(leaf, "Pane", Vector3(x0 + 0.01, y0 + foot, -0.006), Vector3(x1 - 0.01, h - 0.01, 0.006), pane, false)
+			_wt_frame(leaf, x0, x1, y0, h, fw, t, wood)
+			slab(leaf, "Rail", Vector3(x0 + fw, y0 + foot - 0.015, -t * 0.5), Vector3(x1 - fw, y0 + foot + 0.015, t * 0.5), wood, false)
+			var s := 0.014  # bar width
+			var bt := t * 0.8
+			if style == "shoji":
+				# kumiko: two uprights and a row of cross bars every ~25 cm
+				for i in 2:
+					var xx := lerpf(x0, x1, (i + 1) / 3.0)
+					slab(leaf, "KumikoV%d" % i, Vector3(xx - s * 0.5, y0 + foot + 0.015, -bt * 0.5), Vector3(xx + s * 0.5, h - fw, bt * 0.5), wood, false)
+				var rows := int((h - fw - foot) / 0.25)
+				for i in range(1, rows + 1):
+					var yy := y0 + foot + i * (h - fw - foot - y0) / float(rows + 1)
+					slab(leaf, "KumikoH%d" % i, Vector3(x0 + fw, yy - s * 0.5, -bt * 0.5 + 0.001), Vector3(x1 - fw, yy + s * 0.5, bt * 0.5 - 0.001), wood, false)
+			else:
+				# yokoshige: thin horizontal bars close together over the glass, one upright down the middle
+				var xm := (x0 + x1) * 0.5
+				slab(leaf, "Upright", Vector3(xm - 0.012, y0 + foot + 0.015, -bt * 0.5), Vector3(xm + 0.012, h - fw, bt * 0.5), wood, false)
+				var n := int((h - fw - foot) / 0.11)
+				for i in range(1, n):
+					var yy := y0 + foot + i * (h - fw - foot - y0) / float(n)
+					slab(leaf, "Bar%d" % i, Vector3(x0 + fw, yy - 0.008, -bt * 0.5 + 0.001), Vector3(x1 - fw, yy + 0.008, bt * 0.5 - 0.001), wood, false)
+	if not is_nan(pull_at):
+		# a recessed pull on both faces (proud of the face, not of the edge: the leaves pass each other)
+		for side: float in [-1.0, 1.0]:
+			var zf := side * (t * 0.4 + 0.003)
+			slab(leaf, "Pull%d" % int(side), Vector3(pull_at - 0.025, 0.86, zf - 0.002), Vector3(pull_at + 0.025, 0.94, zf + 0.002), wm["d_hikite"], false)
+	# one collision box for the whole leaf
+	box_body(leaf, "Col", Vector3((x0 + x1) * 0.5, h * 0.5, 0.0), Vector3(x1 - x0, h, t), L_WALL)
+
+
+func _wt_frame(leaf: Node3D, x0: float, x1: float, y0: float, h: float, fw: float, t: float, m: Material) -> void:
+	slab(leaf, "EdgeL", Vector3(x0, y0, -t * 0.5), Vector3(x0 + fw, h, t * 0.5), m, false)
+	slab(leaf, "EdgeR", Vector3(x1 - fw, y0, -t * 0.5), Vector3(x1, h, t * 0.5), m, false)
+	slab(leaf, "EdgeT", Vector3(x0 + fw, h - fw, -t * 0.5 + 0.001), Vector3(x1 - fw, h, t * 0.5 - 0.001), m, false)
+	slab(leaf, "EdgeB", Vector3(x0 + fw, y0, -t * 0.5 + 0.001), Vector3(x1 - fw, y0 + fw, t * 0.5 - 0.001), m, false)
+
+
+## A pair of sliding leaves across a doorway in a corridor wall at x = `wall_x`, from z `a` to `b`: they meet
+## in the middle when shut and slide into the wall either side when open (a pocket, so the doorway stays as
+## wide as it was; a hand's breadth of each leaf stays out at the jamb, with its pull). Returns the root
+## (a dream_watch_slider.gd). `cfg` goes to the slider (rest, interactive, open_on_show, hold_source, travel).
+func wt_slider(parent: Node3D, nm: String, wall_x: float, a: float, b: float, style: String, paper: String, cfg: Dictionary) -> Node3D:
+	var root := node3d(parent, nm, Vector3(wall_x, 0.0, (a + b) * 0.5), 90.0)
+	# local +x runs towards -z (north); the two tracks sit 2.2 cm either side of the wall's middle
+	var w := b - a
+	var half := w * 0.5
+	var h := W_DOOR_TOP - 0.006
+	var la := node3d(root, "LeafA", Vector3(0, 0, -0.022), 0.0)  # north half, shut position
+	wt_leaf(la, style, -0.015, half, h, paper, half - 0.07)
+	var lb := node3d(root, "LeafB", Vector3(0, 0, 0.022), 0.0)  # south half
+	wt_leaf(lb, style, -half, 0.015, h, paper, -half + 0.07)
+	var keep := 0.1  # what stays out at the jamb when open
+	var travel: Array[Vector3] = [Vector3(half - keep + 0.015, 0, 0), Vector3(-(half - keep + 0.015), 0, 0)]
+	if cfg.has("travel"):
+		travel = cfg["travel"]
+	var leaves: Array[NodePath] = [root.get_path_to(la), root.get_path_to(lb)]
+	var sc := {"leaves": leaves, "travel": travel, "slide_sound": sfx(KN + "rpg_audio/Audio/creak3.ogg")}
+	for k: String in cfg:
+		if k != "travel":
+			sc[k] = cfg[k]
+	if bool(cfg.get("interactive", false)):
+		# the pull at the free edge of the north leaf: there shut and open
+		var u := use_body(la, "Use", Vector3(half - 0.08, 1.0, 0.0), Vector3(0.22, 1.8, 0.32))
+		interact(u, "Slide", {"prompt_key": &"watch_prompt_slide"})
+	scripted(root, "res://game/scripts/dream_watch_slider.gd", sc)
+	return root
+
+
+## Round 3 (user, 27 Dec): every room off the corridor has a Japanese sliding door now, each kind its own:
+## fusuma (living room, his room, her room), shoji (the study), wooden itado (kitchen, storeroom).
+## They start open (his room shut: he wakes behind it), slide when used, and open by themselves when Fumiko
+## or the one who walks the house comes up to them.
+func wt_room_doors() -> void:
+	var d := node3d(lvl, "SlidingDoors")
+	wt_slider(d, "Living", -0.9, -2.8, -1.0, "fusuma", "fus_cream", {"rest": 0.5, "interactive": true})
+	wt_slider(d, "Kitchen", -0.9, 5.0, 6.4, "itado", "boards", {"rest": 1.0, "interactive": true})
+	wt_slider(d, "Study", 0.9, -2.6, -1.0, "shoji", "shoji_paper", {"rest": 0.5, "interactive": true})
+	wt_slider(d, "Bedroom", 0.9, 3.0, 4.4, "fusuma", "fus_green", {"rest": 0.0, "interactive": true})
+
+
+## The genkan: an old two-leaf sliding door of frosted glass behind thin wooden bars (shut; it does not open).
+func wt_genkan_door() -> Node3D:
+	var root := node3d(props.get_node("Genkan"), "FrontDoor", Vector3(0.0, 0.0, 12.0), 0.0)
+	var h := 2.12 - 0.006
+	var la := node3d(root, "LeafA", Vector3(0, 0, -0.022), 0.0)
+	wt_leaf(la, "genkan", -0.9, 0.015, h, "", -0.07)
+	var lb := node3d(root, "LeafB", Vector3(0, 0, 0.022), 0.0)
+	wt_leaf(lb, "genkan", -0.015, 0.9, h, "", 0.07)
+	# the track in the floor (dark wood, just proud of the earth floor)
+	slab(root, "Sill", Vector3(-0.9, 0.0, -0.06), Vector3(0.9, 0.012, 0.06), wm["d_stile"], false)
+	return root
+
+
+## Loop 6: "あけて" (open it) written wet and dark red across her fusuma, on the corridor side, when the cold
+## one comes; it runs (the shared blood-drip shader; the level starts the drips when the writing shows).
+## Child of the north leaf, so it slides with the door. The leaf's corridor face is at local z -0.015.
+func wt_her_blood(shut: Node3D) -> void:
+	var leaf := shut.get_node("LeafA") as Node3D
+	var g := gate(leaf, "Blood", ["watch_gauntlet"])
+	var l := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": &"watch_blood_open", "locale": "ja"}) as Label3D
+	l.font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
+	l.font_size = 90
+	l.pixel_size = 0.0022
+	l.modulate = Color(0.32, 0.012, 0.01, 0.97)
+	l.outline_size = 12
+	l.outline_modulate = Color(0.18, 0.0, 0.0, 0.9)
+	l.double_sided = false
+	l.shaded = true
+	l.render_priority = 3
+	l.outline_render_priority = 2
+	l.position = Vector3(0.36, 1.5, -0.015 - 0.004)
+	l.rotation_degrees = Vector3(0, 180, -5.0)
+	add(g, l, "Words")
+	var r := l.duplicate() as Label3D
+	r.modulate = Color(0.15, 0.0, 0.0, 0.85)
+	r.outline_size = 20
+	r.outline_modulate = Color(0.1, 0.0, 0.0, 0.7)
+	r.render_priority = 1
+	r.outline_render_priority = 0
+	r.position = Vector3(0.006, -0.012, -0.001)
+	r.rotation_degrees = Vector3(0, 0, 1.5)
+	scripted(r, "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": &"watch_blood_open", "locale": "ja"})
+	add(l, r, "Run")
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.56, 0.9)
+	q.mesh = qm
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://game/shaders/blood_drip.gdshader")
+	sm.set_shader_parameter("blood", Color(0.3, 0.012, 0.01, 0.94))
+	sm.set_shader_parameter("columns", 34.0)
+	sm.set_shader_parameter("density", 0.55)
+	sm.set_shader_parameter("min_len", 0.25)
+	sm.set_shader_parameter("max_len", 1.0)
+	sm.set_shader_parameter("width", 0.32)
+	sm.set_shader_parameter("speed", 0.06)
+	sm.set_shader_parameter("start_time", -1.0)
+	sm.set_shader_parameter("seed", 7.0)
+	sm.set_shader_parameter("band_strength", 0.3)  # only a thin wet edge under the letters, not a stripe
+	sm.set_shader_parameter("band_width", 0.025)
+	q.material_override = sm
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.rotation_degrees = Vector3(0, 0, 5.0)
+	q.position = Vector3(0, -0.45 + 0.03, -0.002)  # its wet top edge hides behind the letters
+	add(l, q, "Drips")
+
+
+## A table model made low (its height squashed to `height`), standing on the floor, solid.
+func wt_low(parent: Node3D, path: String, nm: String, at: Vector3, size_m: float, yaw: float, axis: int, height: float) -> Node3D:
+	var n := fit(parent, path, nm, at, size_m, yaw, axis)
+	var b := aabb_of(n)
+	n.scale.y *= height / b.size.y
+	b = aabb_of(n)
+	n.global_position.y += at.y - b.position.y
+	b = aabb_of(n)
+	box_body(parent, nm + "_Body", b.get_center(), b.size, L_WALL)
+	return n

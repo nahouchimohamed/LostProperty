@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_diffuse_1k.jpg" id="1_7cw2g"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_nor_gl_1k.jpg" id="2_by1w8"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_rough_1k.jpg" id="3_dykjk"]
+
+[resource]
+resource_name = "m_w_door_fus_cream"
+cull_mode = 2
+albedo_color = Color(0.84, 0.77, 0.6, 1)
+albedo_texture = ExtResource("1_7cw2g")
+roughness_texture = ExtResource("3_dykjk")
+normal_enabled = true
+normal_scale = 0.18
+normal_texture = ExtResource("2_by1w8")
+uv1_scale = Vector3(3, 3, 3)
+uv1_triplanar = true

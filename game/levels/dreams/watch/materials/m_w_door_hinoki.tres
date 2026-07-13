@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_diffuse_1k.jpg" id="1_nkxjh"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_nor_gl_1k.jpg" id="2_bc40w"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_rough_1k.jpg" id="3_ui73a"]
+
+[resource]
+resource_name = "m_w_door_hinoki"
+cull_mode = 2
+albedo_color = Color(0.66, 0.54, 0.4, 1)
+albedo_texture = ExtResource("1_nkxjh")
+roughness_texture = ExtResource("3_ui73a")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_bc40w")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true

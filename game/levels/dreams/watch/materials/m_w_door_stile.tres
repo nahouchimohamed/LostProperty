@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_diffuse_1k.jpg" id="1_wes6m"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_nor_gl_1k.jpg" id="2_118tk"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/hinoki_planks/hinoki_planks_rough_1k.jpg" id="3_cagrx"]
+
+[resource]
+resource_name = "m_w_door_stile"
+cull_mode = 2
+albedo_color = Color(0.34, 0.25, 0.18, 1)
+albedo_texture = ExtResource("1_wes6m")
+roughness_texture = ExtResource("3_cagrx")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_118tk")
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+uv1_triplanar = true

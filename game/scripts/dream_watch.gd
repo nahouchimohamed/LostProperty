@@ -186,6 +186,8 @@ func _apply_loop(n: int, keep_item: bool = false) -> void:
 		Story.clear_flag(f)
 	_done.clear()
 	_final_stage = 0
+	# the sliding doors back where they stand at the start of a loop (his own shut, the others open)
+	get_tree().call_group(&"watch_slider", &"reset_open")
 	checkpoint = get_node(checkpoints_root).get_node("Loop%d" % n) as Node3D
 	# the clock: no hands in loop 1, the hour hand from 2, both from 3 (and spinning until the end); thirteen
 	# years ago (4) it is only a clock
@@ -902,6 +904,7 @@ func _start_gauntlet() -> void:
 	checkpoint = get_node(checkpoints_root).get_node("Loop6b") as Node3D
 	_say(&"watch_f_call2", Vector3(2.4, 1.3, -6.9))
 	Story.set_flag(&"watch_gauntlet", true)
+	_blood_runs()
 	await get_tree().create_timer(3.0).timeout
 	hud.show_objective(&"watch_obj_gauntlet")
 	_place_fumiko(&"Genkan")
@@ -930,6 +933,7 @@ func _resume_gauntlet() -> void:
 	if hold != null:
 		hold.set(&"kept_progress", 0.0)
 	Story.set_flag(&"watch_gauntlet", true)
+	_blood_runs()
 	_gauntlet_again.call_deferred()
 
 
@@ -1273,3 +1277,11 @@ func _play_at(s: AudioStream, at: Vector3, db: float, pitch: float = 1.0) -> voi
 	p.global_position = at
 	p.play()
 	p.finished.connect(p.queue_free)
+
+
+## The writing on her door (loop 6) starts to run now: the drip shader's clock is the render clock, which
+## starts with the game and rolls over each hour.
+func _blood_runs() -> void:
+	var q := get_node_or_null("Props/FumikoRoom/ScreenClosed/Fusuma/LeafA/Blood/Words/Drips") as MeshInstance3D
+	if q != null and q.material_override is ShaderMaterial:
+		(q.material_override as ShaderMaterial).set_shader_parameter(&"start_time", fmod(Time.get_ticks_msec() / 1000.0, 3600.0))

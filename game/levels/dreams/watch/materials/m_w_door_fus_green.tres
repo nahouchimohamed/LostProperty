@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_diffuse_1k.jpg" id="1_ywlry"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_nor_gl_1k.jpg" id="2_8f74n"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_rough_1k.jpg" id="3_idlgh"]
+
+[resource]
+resource_name = "m_w_door_fus_green"
+cull_mode = 2
+albedo_color = Color(0.66, 0.7, 0.56, 1)
+albedo_texture = ExtResource("1_ywlry")
+roughness_texture = ExtResource("3_idlgh")
+normal_enabled = true
+normal_scale = 0.18
+normal_texture = ExtResource("2_8f74n")
+uv1_scale = Vector3(3, 3, 3)
+uv1_triplanar = true
