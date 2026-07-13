@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rusty_metal_02/rusty_metal_02_diffuse_1k.jpg" id="1_5rr11"]
+
+[resource]
+resource_name = "m_h_door_glass_light"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.3, 0.33, 0.32, 0.62)
+albedo_texture = ExtResource("1_5rr11")
+roughness = 0.9
+uv1_scale = Vector3(0.0009, 0.0009, 0.0009)
+uv1_triplanar = true

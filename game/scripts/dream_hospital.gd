@@ -33,6 +33,10 @@ extends LPDreamLevel
 @export var sec_phone_point: Vector3 = Vector3(7.6, 1.4, 0.3)
 @export var arrow_point: Vector3 = Vector3(-8.6, -0.98, -37.88)
 @export var playback_path: NodePath
+## The red "surgery" lamp over the operating theatre's door (lit when the power comes back).
+@export var surgery_lamp_path: NodePath
+## Seconds without a new objective before the current one is shown again.
+@export var objective_remind_seconds: float = 150.0
 ## How many of the dream's notes and tapes (the kept tag among them) open the true ending.
 @export var true_lore_needed: int = 10
 
@@ -99,6 +103,7 @@ var _arrow_seen: float = 0.0
 var _ld_t: float = -1.0  # the doctor behind you at the cold locker: seconds left
 var _ld_hit: bool = false
 var _tv_glow: bool = false
+var _obj_age: float = 0.0
 
 
 func _ready() -> void:
@@ -156,6 +161,13 @@ func _ready() -> void:
 		_lights_below(true, false)
 	if player.global_position.y < -1.5:
 		_where = 2
+	# blood that has already appeared (a dream started partway)
+	if Story.has(&"tape_played_back"):
+		_blood("SecSaw", false)
+	if Story.has(&"tape_power"):
+		_blood("B1Keep", false)
+		_surgery_lamp(true)
+	checkpoint_reached.connect(func(_m: Node3D) -> void: _remind_objective(1.5))
 	EventBus.event.connect(_on_event)
 
 
@@ -342,7 +354,46 @@ func _update_objective() -> void:
 	var o := _objective()
 	if o != _obj:
 		_obj = o
+		_obj_age = 0.0
 		hud.show_objective(o)
+
+
+## Show the current objective again after `delay` (after a catch, at a checkpoint, after a long while).
+func _remind_objective(delay: float) -> void:
+	var g := _gen
+	_obj_age = 0.0
+	await get_tree().create_timer(delay).timeout
+	if _ended or _busy or g != _gen:
+		return
+	_obj = _objective()
+	_obj_age = 0.0
+	hud.show_objective(_obj)
+
+
+## Writing in blood that appears (TapeWritings/Scrawl_<nm>): shown, its drips start running now (`live`) or
+## have already run.
+func _blood(nm: String, live: bool) -> void:
+	var l := get_node_or_null("TapeWritings/Scrawl_" + nm) as Label3D
+	if l == null:
+		return
+	l.visible = true
+	var d := l.get_node_or_null("Drips") as MeshInstance3D
+	if d != null and d.material_override is ShaderMaterial:
+		var t := fmod(Time.get_ticks_msec() / 1000.0, 3600.0) if live else -1.0
+		(d.material_override as ShaderMaterial).set_shader_parameter(&"start_time", t)
+
+
+func _surgery_lamp(on: bool) -> void:
+	var lamp := get_node_or_null(surgery_lamp_path) as MeshInstance3D
+	if lamp == null:
+		return
+	var m := lamp.material_override as StandardMaterial3D
+	if m != null:
+		m.emission_energy_multiplier = 2.2 if on else 0.0
+	var tx := lamp.get_node_or_null("Text") as Label3D
+	if tx != null:
+		tx.shaded = not on
+		tx.modulate = Color(1.0, 0.85, 0.8) if on else Color(0.3, 0.08, 0.06)
 
 
 # ------------------------------------------------------------------------------------------------ the doctors
@@ -449,6 +500,7 @@ func _lift_arrive(g: int, wait: float, speed: float) -> void:
 func _power_on() -> void:
 	_play_at(S_BUZZ, Vector3(-1.0, -1.5, -34.6), 0.0, 6.0)
 	_lights_below(true, true)
+	_surgery_lamp(true)
 	_swing(theatre_door_path, 100.0, 1.2)
 	_play_at(S_OPEN, Vector3(3.6, -2.2, -31.4), 0.0)
 	EventBus.event.emit(&"noise", {"position": Vector3(-1.0, -3.2, -33.0), "radius": 40.0})
@@ -458,6 +510,7 @@ func _power_on() -> void:
 	_show("Scares/LiftFigure", true)
 	await get_tree().create_timer(0.45).timeout
 	_show("Scares/LiftFigure", false)
+	_blood("B1Keep", true)
 	_lift_arrive(_gen, 14.0, 2.2)
 
 
@@ -687,6 +740,9 @@ func _process(delta: float) -> void:
 		var g := get_node_or_null("Lights/TVGlow") as OmniLight3D
 		if g != null and Engine.get_process_frames() % 3 == 0:
 			g.light_energy = randf_range(0.15, 0.55)
+	_obj_age += delta
+	if _obj_age > objective_remind_seconds and not _busy:
+		_remind_objective(0.0)
 	_tick_chair()
 	_tick_arrow(delta)
 	_tick_locker_doctor(delta)
@@ -845,6 +901,7 @@ func _reset_after_catch() -> void:
 		doctor.active = false
 		_doctor_at_back(g, 3.0)
 	_objective_later()
+	_remind_objective(3.4)
 
 
 # ------------------------------------------------------------------------------------------------ round 2
@@ -912,6 +969,7 @@ func _start_playback() -> void:
 		tw.tween_property(sl, "light_energy", 0.3, 0.1)
 		tw.tween_callback(func() -> void: sl.set_process(true))
 	Story.set_flag(&"tape_played_back", true)
+	_blood("SecSaw", true)
 	EventBus.event.emit(&"noise", {"position": Vector3(5.0, 0, 4.5), "radius": 16.0})
 	await get_tree().create_timer(0.6).timeout
 	player.controls_enabled = true

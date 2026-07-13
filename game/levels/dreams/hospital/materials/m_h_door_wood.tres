@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/old_wood_floor/old_wood_floor_diffuse_1k.jpg" id="1_1ogke"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/old_wood_floor/old_wood_floor_nor_gl_1k.jpg" id="2_eha75"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/old_wood_floor/old_wood_floor_rough_1k.jpg" id="3_gfqm5"]
+
+[resource]
+resource_name = "m_h_door_wood"
+cull_mode = 2
+albedo_color = Color(0.78, 0.62, 0.48, 1)
+albedo_texture = ExtResource("1_1ogke")
+roughness_texture = ExtResource("3_gfqm5")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_eha75")
+uv1_scale = Vector3(0.00117, 0.00117, 0.00117)
+uv1_triplanar = true

@@ -21,6 +21,13 @@ const TP_LEAF := "Object_12|Object_7|Object_14|Object_16"  # the door model's le
 const TP_VOC := "res://game/assets/itch/threshold/VOC/"
 const TP_OBJ_S := "res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/"
 const TP_INK := Color(0.42, 0.05, 0.04)
+## The woman in Room 4's bed: where her feet are, and how she lies (JHBonePose turns, character space).
+const TP_SAYO_AT := Vector3(12.65, 0.66, -7.4)
+const TP_SAYO_LIE := {"spine": Vector3(-3, 0, 2), "chest": Vector3(-2, 0, 0),
+	"upper_arm.L": Vector3(14, 0, -84), "forearm.L": Vector3(6, 0, -4),
+	"upper_arm.R": Vector3(30, 0, 62), "forearm.R": Vector3(0, -80, 0),
+	"thigh.L": Vector3(9, 0, -2), "shin.L": Vector3(-15, 0, 0), "thigh.R": Vector3(5, 0, 3), "shin.R": Vector3(-8, 0, 0),
+	"neck": Vector3(0, -12, 0), "head": Vector3(-6, -28, 6)}
 
 var hm: Dictionary = {}  # materials
 var props: Node3D
@@ -66,6 +73,8 @@ func _build() -> void:
 	tp_tape_doorways()
 	tp_tape_writings()
 	tp_tape_scare_props()
+	tp_tape_doors_r3()
+	tp_tape_japan()
 	_lights_env()
 	tp_tape_lights()
 	_sounds_h()
@@ -226,8 +235,9 @@ func _shell() -> void:
 func _lobby() -> void:
 	var p := node3d(props, "Lobby")
 	# the way in: the front tp_doors, chained shut behind the explorer
-	against(p, SF + "house_entrance_door/scene.gltf", "FrontDoorL", Vector3(-0.55, 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false, 90.0)
-	against(p, SF + "house_entrance_door/scene.gltf", "FrontDoorR", Vector3(0.55, 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false, 90.0)
+	for e: Array in [["FrontDoorL", -0.55], ["FrontDoorR", 0.55]]:
+		var fd := against(p, SF + "house_entrance_door/scene.gltf", e[0], Vector3(e[1], 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false, 90.0)
+		tp_door_skin(fd, "entrance")
 	# reception desk, a shelf of files behind it, papers left on it
 	var desk := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Reception", Vector3(-3.4, 0, 2.6), 0.76, 180.0, 1)
 	var top := aabb_of(desk).end.y
@@ -275,7 +285,7 @@ func _rooms() -> void:
 		var cx := (x0 + x1) * 0.5
 		var r := node3d(p, "Room%d" % n)
 		# a room plate by the door, on the corridor side
-		note(r, "Note_room_plate_%d" % n, Vector3(cx + 0.85, 1.75, -3 + T * 0.5 + 0.002), 0.0, Vector2(0.22, 0.14), StringName("room_plate_%d" % n), 60, 0.0)
+		tp_sign(r, "Plate_room_%d" % n, Vector3(cx + 0.85, 1.75, -3 + T * 0.5), 0.0, Vector2(0.24, 0.1), StringName("room_plate_%d" % n), "plate")
 		# the bed against the back wall, a cabinet beside it
 		standing(r, PH + "old_bed_frame/old_bed_frame.gltf", "Bed", Vector3(cx - 0.6, 0, -7.4), 2.0, 90.0 if n != 3 else 75.0, -1)
 		against(r, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(x1 - T * 0.5 - 0.02, 0, -7.6), Vector3(-1, 0, 0), 0.8, 1)
@@ -342,7 +352,8 @@ func _ward_and_records() -> void:
 func _back_corridor_exit() -> void:
 	var p := node3d(props, "Back")
 	# the back door at the west end, a green exit glow over it; chained from outside
-	against(p, SF + "house_entrance_door/scene.gltf", "BackDoor", Vector3(-15 + T * 0.5, 0, -27.5), Vector3(1, 0, 0), 2.1, 1, "", false, 90.0)
+	var bdm := against(p, SF + "house_entrance_door/scene.gltf", "BackDoor", Vector3(-15 + T * 0.5, 0, -27.5), Vector3(1, 0, 0), 2.1, 1, "", false, 90.0)
+	tp_door_skin(bdm, "steel")
 	omni2(p, "ExitGlow", Vector3(-14.6, 2.5, -27.5), Color(0.3, 1.0, 0.45), 0.5, 3.0, true)
 	var bd := use_body(it_root, "BackDoorUse", Vector3(-14.82, 1.05, -27.5), Vector3(0.2, 2.0, 0.95))
 	interact(bd, "Try", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_bag"]), "emit_event": &"tape_door_try",
@@ -356,7 +367,7 @@ func _back_corridor_exit() -> void:
 	var kb := standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "KenjiBox", Vector3(-14.2, 0, -28.4), 0.5, 10.0, -1)
 	tp_recorder(p, "KenjiRecorder", Vector3(-14.2, aabb_of(kb).end.y, -28.4), -20.0, "kenji")
 	# the fire door's plate on the corridor side
-	note(p, "Note_b1_plate_c", Vector3(-11.0, 1.75, -26 - T * 0.5 - 0.002), 180.0, Vector2(0.26, 0.14), &"tape_plate_b1", 60, 0.0)
+	tp_sign(p, "Plate_b1_c", Vector3(-11.0, 1.75, -26 - T * 0.5), 180.0, Vector2(0.26, 0.1), &"tape_plate_b1", "plate")
 	_marker(cps, "Records", Vector3(16.5, 0, -24.0), 180.0)
 	_marker(markers, "Shot_Back", Vector3(-12.0, 0, -27.5), -90.0)
 
@@ -375,7 +386,8 @@ func tp_hide_locker(p: Node3D, nm: String, at: Vector3, nrm: Vector3) -> Node3D:
 	var hs := node3d(p, nm)
 	var lk := against(hs, SF + "metal_locker/scene.gltf", "Locker", at, nrm, 1.9, 1)
 	var b := aabb_of(lk)
-	var yaw := rad_to_deg(atan2(nrm.x, nrm.z))
+	# the player looks along its -Z: turned this way it faces out of the locker's door
+	var yaw := rad_to_deg(atan2(nrm.x, nrm.z)) + 180.0
 	# inside: in the locker, looking out through its door; out: just in front of it
 	var inside := b.get_center()
 	inside.y = at.y + 0.05
@@ -434,16 +446,12 @@ func tp_recorder(p: Node3D, nm: String, at: Vector3, yaw: float, id: String) -> 
 
 # ------------------------------------------------------------------------------------------------ the new wing
 
-## A door leaf (the entrance door model's leaf only) hung in a 1 m doorway centred on (cx, cz) whose wall runs
-## along x (`along_x`) or z; its hinge is at the low end of the gap. Returns the hinge node: turn it to open
-## (+yaw swings a door in an x wall towards -z). Solid while shut (its body turns with it).
-func tp_swing_door(nm: String, cx: float, cz: float, along_x: bool, base: float = 0.0) -> Node3D:
+## A door leaf hung in a 1 m doorway centred on (cx, cz) whose wall runs along x (`along_x`) or z; its hinge is
+## at the low end of the gap. Returns the hinge node: turn it to open (+yaw swings a door in an x wall towards
+## -z). Solid while shut (its body turns with it). `kind` picks the finish (tp_door_skin).
+func tp_swing_door(nm: String, cx: float, cz: float, along_x: bool, base: float = 0.0, kind: String = "fire") -> Node3D:
 	var hinge := Vector3(cx - 0.45, base, cz) if along_x else Vector3(cx, base, cz - 0.45)
-	var pv := node3d(tp_doors, nm, hinge, 0.0)
-	var leaf := _fit_parts(pv, TP_DOOR_M, "Leaf", Vector3(cx, base + 0.01, cz), 2.02, 90.0 if along_x else 0.0, 1, TP_LEAF)
-	var b := aabb_of(leaf)
-	box_body(pv, "LeafBody", b.get_center() - hinge, b.size, L_WALL)
-	return pv
+	return tp_leaf(nm, hinge, Vector3(1, 0, 0) if along_x else Vector3(0, 0, 1), 0.92, 2.12 if base >= 0.0 else 2.08, kind)
 
 
 ## Corridor D and the six rooms off it.
@@ -473,14 +481,14 @@ func tp_tape_central() -> void:
 	tp_store_room()
 	# the stairwell: its door from corridor D (locked: the director's key) and the fire door to corridor C
 	var sw := node3d(props, "Stairwell")
-	note(sw, "Note_b1_plate", Vector3(-11.6, 1.75, -20 + T * 0.5 + 0.002), 0.0, Vector2(0.26, 0.14), &"tape_plate_b1", 60, 0.0)
-	var sd := tp_swing_door("StairDoor", -10.5, -20, true)
+	tp_sign(sw, "Plate_b1", Vector3(-11.6, 1.75, -20 + T * 0.5), 0.0, Vector2(0.26, 0.1), &"tape_plate_b1", "plate")
+	var sd := tp_swing_door("StairDoor", -10.5, -20, true, 0.0, "fire")
 	var su := use_body(it_root, "StairDoorUse", Vector3(-10.5, 1.05, -19.8), Vector3(0.95, 2.0, 0.25))
 	interact(su, "Locked", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_key"]), "thought_key": &"tape_thought_stair_locked",
 		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	interact(su, "Unlock", {"prompt_key": &"tape_prompt_unlock", "require_flags": PackedStringArray(["tape_key"]), "forbid_flags": PackedStringArray(["tape_stairs_open"]),
 		"set_flags": PackedStringArray(["tape_stairs_open"]), "emit_event": &"tape_stairs_open", "use_sound": load(CREEPY + "door key.wav")})
-	var fd := tp_swing_door("FireDoor", -10.0, -26, true)
+	var fd := tp_swing_door("FireDoor", -10.0, -26, true, 0.0, "fire")
 	var fu := use_body(it_root, "FireDoorUse", Vector3(-10.0, 1.05, -25.75), Vector3(0.95, 2.0, 0.2))
 	interact(fu, "Push", {"prompt_key": &"tape_prompt_push", "forbid_flags": PackedStringArray(["tape_firedoor_open"]),
 		"set_flags": PackedStringArray(["tape_firedoor_open"]), "emit_event": &"tape_firedoor"})
@@ -750,7 +758,7 @@ func tp_theatre(b: Node3D) -> void:
 	# a shot nobody asked for: the corner (night vision)
 	var f := _film(p, "corner", Vector3(8.2, TP_BY + 1.5, -37.3), &"tape_film_corner", &"tape_filmed_corner", 9.0)
 	setp(f, "needs_night_vision", true)
-	var td := tp_swing_door("TheatreDoor", 3.6, -31.4, true, TP_BY)
+	var td := tp_swing_door("TheatreDoor", 3.6, -31.4, true, TP_BY, "theatre")
 	var tu := use_body(it_root, "TheatreDoorUse", Vector3(3.6, TP_BY + 1.05, -31.2), Vector3(0.95, 2.0, 0.25))
 	interact(tu, "Locked", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_power"]), "emit_event": &"tape_theatre_locked",
 		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
@@ -791,20 +799,7 @@ func tp_tape_writings() -> void:
 
 
 func tp_scrawl(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int) -> void:
-	var lab := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
-	lab.font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
-	lab.font_size = px
-	lab.pixel_size = 0.004
-	lab.modulate = TP_INK
-	lab.outline_size = 0
-	lab.shaded = true
-	lab.double_sided = false
-	lab.layers = 1 << 15
-	lab.width = 900.0
-	lab.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	lab.position = at
-	lab.rotation_degrees = Vector3(0, yaw, randf_range(-6.0, 6.0))
-	add(p, lab, "Scrawl_" + nm)
+	tp_blood_writing(p, nm, key, at, yaw, px, 1 << 15, false)
 
 
 ## The figures the tp_scares show and hide.
@@ -816,9 +811,12 @@ func tp_tape_scare_props() -> void:
 	var ef := node3d(tp_scares, "EndFigure", Vector3(-14.3, 0, -19.0), 90.0)
 	vx_figure(ef, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, 1, true)
 	# and lying in Room 4's bed, only on tape
-	var ts := node3d(tp_scares, "TapeSayo", Vector3(11.5, 0.62, -6.75), 0.0)
-	ts.rotation_degrees = Vector3(-90, 0, 0)
-	vx_figure(ts, "secretary_psx/scene.gltf", 1.6, Color(0.75, 0.78, 0.8), ARMS_DOWN, 1 << 15, true)
+	# (flat along the bed, head at the headboard end, face turned towards the door; she breathes, and her face
+	# turns towards the dreamer while unwatched: game/scripts/dream_tape_sleeper.gd)
+	var ts := node3d(tp_scares, "TapeSayo", TP_SAYO_AT, 0.0)
+	ts.basis = Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0))
+	vx_figure(ts, "secretary_psx/scene.gltf", 1.6, Color(0.75, 0.78, 0.8), TP_SAYO_LIE, 1 << 15, true)
+	scripted(ts, "res://game/scripts/dream_tape_sleeper.gd", {})
 	# at the end of the basement corridor when the lights come back
 	var lf := node3d(tp_scares, "LiftFigure", Vector3(7.6, TP_BY, -30.2), -90.0)
 	vx_figure(lf, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, 1, true)
@@ -1159,6 +1157,8 @@ func tp_tape_systems(doctor: Node3D, below: Node3D) -> void:
 		v.set(&"phone", e[4])
 		voices.append(save_res(v, DATA_H + "voice_%s.tres" % e[0]))
 	add(lvl, scripted(Node.new(), "res://addons/jhorror_core/audio/talk_sounds.gd", {"voices": voices}), "TalkSounds")
+	# the view from inside a locker: the door's vent slits over the screen (game/scripts/dream_tape_locker_view.gd)
+	add(lvl, scripted(CanvasLayer.new(), "res://game/scripts/dream_tape_locker_view.gd"), "LockerView")
 
 
 # ------------------------------------------------------------------------------------------------ round 2
@@ -1171,10 +1171,10 @@ func tp_tape_security() -> void:
 	var s := lvl.get_node("Shell") as Node3D
 	slab(s, "SecFloor", Vector3(6.1, 0.0, 0.1), Vector3(11.5, 0.01, 6.1), hm["lino"], false)
 	tp_lintel("LSec", 6, 4.0, 6, 5.0)
-	note(lvl.get_node("Shell"), "Note_sec_plate", Vector3(6 - T * 0.5 - 0.002, 1.75, 5.45), -90.0, Vector2(0.24, 0.12), &"tape_plate_security", 60, 0.0)
+	tp_sign(lvl.get_node("Shell"), "Plate_security", Vector3(6 - T * 0.5, 1.75, 5.45), -90.0, Vector2(0.24, 0.1), &"tape_plate_security", "plate")
 	var p := node3d(props, "Security")
 	# the door stands open; during the playback it shuts by itself
-	var sd := tp_swing_door("SecDoor", 6, 4.5, false)
+	var sd := tp_swing_door("SecDoor", 6, 4.5, false, 0.0, "wood")
 	sd.rotation_degrees.y = 95.0
 	level_cfg["sec_door_path"] = NodePath("Doors/" + sd.name)
 	var du := use_body(it_root, "SecDoorUse", Vector3(6.0, 1.05, 4.5), Vector3(0.3, 2.0, 0.95))
@@ -1366,3 +1366,345 @@ func tp_tape_playback() -> void:
 func tp_layer(n: Node, mask: int) -> void:
 	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
 		(c as MeshInstance3D).layers = mask
+
+
+# ------------------------------------------------------------------------------------------------ round 3
+
+const TP_SIGN_FONT := "res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf"
+const TP_DRIP_SHADER := "res://game/shaders/blood_drip.gdshader"
+
+
+## A material from a sourced texture set, like pbr2 but with a choice of world or model-space triplanar mapping
+## (model space for things that move, like door leaves), an optional glow and see-through.
+func tp_tex_mat(nm: String, folder: String, base: String, scale: float, tint: Color, world: bool = true, emit: Color = Color.BLACK,
+		emit_e: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex(folder + base + "_diffuse_1k.jpg")
+	m.albedo_color = tint
+	if tint.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.normal_enabled = true
+	m.normal_texture = tex(folder + base + "_nor_gl_1k.jpg")
+	m.normal_scale = 0.7
+	m.roughness_texture = tex(folder + base + "_rough_1k.jpg")
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = world
+	m.uv1_scale = Vector3.ONE * scale
+	if emit_e > 0.0 or emit != Color.BLACK:
+		m.emission_enabled = true
+		m.emission = emit
+		m.emission_energy_multiplier = emit_e
+	return mat2(nm, m) as StandardMaterial3D
+
+
+## The door finishes: every door in the dream is the one sourced door model, repainted per place with sourced
+## textures (model-space mapping: the door model's own units are millimetres, so 0.0009 is about once a metre).
+func tp_door_mats() -> void:
+	if hm.has("door_ward"):
+		return
+	var u := 0.0009
+	hm["door_ward"] = tp_tex_mat("m_h_door_ward", PH + "peeling_painted_wall/", "peeling_painted_wall", u, Color(0.6, 0.78, 0.66), false)
+	hm["door_steel"] = tp_tex_mat("m_h_door_steel", PH + "rusty_metal_02/", "rusty_metal_02", u, Color(0.56, 0.56, 0.54), false)
+	hm["door_fire"] = tp_tex_mat("m_h_door_fire", PH + "rusty_metal_02/", "rusty_metal_02", u, Color(0.5, 0.58, 0.52), false)
+	hm["door_theatre"] = tp_tex_mat("m_h_door_theatre", PH + "peeling_painted_wall/", "peeling_painted_wall", u, Color(0.86, 0.88, 0.84), false)
+	hm["door_wood"] = tp_tex_mat("m_h_door_wood", PH + "old_wood_floor/", "old_wood_floor", u * 1.3, Color(0.78, 0.62, 0.48), false)
+	hm["door_entrance"] = tp_tex_mat("m_h_door_entrance", PH + "rusty_metal_02/", "rusty_metal_02", u, Color(0.72, 0.73, 0.72), false)
+	hm["door_frame"] = tp_tex_mat("m_h_door_frame", PH + "rusty_metal_02/", "rusty_metal_02", u, Color(0.45, 0.46, 0.44), false)
+	var grime := StandardMaterial3D.new()
+	grime.albedo_texture = tex(PH + "rusty_metal_02/rusty_metal_02_diffuse_1k.jpg")
+	grime.albedo_color = Color(0.17, 0.15, 0.12, 0.86)
+	grime.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	grime.roughness = 0.9
+	grime.uv1_triplanar = true
+	grime.uv1_scale = Vector3.ONE * u
+	hm["door_glass"] = mat2("m_h_door_glass", grime)
+	var wired := grime.duplicate() as StandardMaterial3D
+	wired.albedo_color = Color(0.3, 0.33, 0.32, 0.62)
+	hm["door_glass_light"] = mat2("m_h_door_glass_light", wired)
+	hm["door_handle"] = flat2("m_h_door_handle", Color(0.32, 0.32, 0.3), 0.55, 0.6)
+
+
+## Repaint a door model (its glass, its leaf, its handles and frame) for the place it is in: "ward" (peeling pale
+## green paint), "steel" (grey rusted steel), "fire" (green-grey rusted steel), "theatre" (peeling cream paint),
+## "wood" (old worn wood), "entrance" (pale worn metal, lighter glass).
+func tp_door_skin(door: Node3D, kind: String) -> void:
+	tp_door_mats()
+	lvl.set_editable_instance(door, true)  # or the material changes inside the model are not saved
+	var leaf: Material = hm["door_" + kind]
+	var glass: Material = hm["door_glass_light"] if kind == "entrance" else hm["door_glass"]
+	for c: Node in door.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var is_handle := String(mi.name) in ["Object_14", "Object_16"]
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			var on := m.resource_name if m != null else ""
+			var put: Material = hm["door_frame"]
+			if on.contains("glass"):
+				put = glass
+			elif on == "metal-DarkGrey":
+				put = leaf
+			elif is_handle:
+				put = hm["door_handle"]
+			mi.set_surface_override_material(i, put)
+
+
+## A door leaf (the door model's leaf, its narrow window, and for some kinds its pull handles) `width` wide and
+## `height` tall, its hinge edge at `hinge` (on the floor), reaching along `dir` from there. Returns the hinge
+## node (turn it to open); solid (its body turns with it).
+func tp_leaf(nm: String, hinge: Vector3, dir: Vector3, width: float, height: float, kind: String) -> Node3D:
+	var pv := node3d(tp_doors, nm, hinge, 0.0)
+	var holder := node3d(pv, "Holder")
+	var along_x := absf(dir.x) > 0.5
+	var parts := TP_LEAF if kind in ["steel", "fire", "wood"] else "Object_12|Object_7"
+	var leaf := _fit_parts(holder, TP_DOOR_M, "Leaf", hinge + Vector3(0, 0.01, 0), height, 90.0 if along_x else 0.0, 1, parts)
+	var b := aabb_of(leaf)
+	var nat := b.size.x if along_x else b.size.z
+	leaf.global_position += dir * nat * 0.5
+	var f := width / maxf(nat, 0.01)
+	holder.scale = Vector3(f, 1, 1) if along_x else Vector3(1, 1, f)
+	tp_door_skin(leaf, kind)
+	b = aabb_of(holder)
+	box_body(pv, "LeafBody", b.get_center() - hinge, b.size, L_WALL)
+	return pv
+
+
+## A leaf left standing open `deg` degrees towards `side` (the room it opens into).
+func tp_open_leaf(nm: String, hinge: Vector3, dir: Vector3, width: float, height: float, kind: String, side: Vector3, deg: float) -> Node3D:
+	var pv := tp_leaf(nm, hinge, dir, width, height, kind)
+	pv.rotation_degrees.y = deg * (1.0 if dir.cross(side).y > 0.0 else -1.0)
+	return pv
+
+
+## Two leaves filling the gap from `a` to `b` (the inner faces of its jambs), both standing open towards `side`.
+func tp_open_double(nm: String, a: Vector3, b: Vector3, height: float, kind: String, side: Vector3, deg: Vector2) -> void:
+	var w := a.distance_to(b) * 0.5
+	var d := (b - a).normalized()
+	tp_open_leaf(nm + "L", a, d, w, height, kind, side, deg.x)
+	tp_open_leaf(nm + "R", b, -d, w, height, kind, side, deg.y)
+
+
+## The doors that stand open round the hospital (the patients' rooms, the ward and records, the side rooms, the
+## morgue and the boiler room).
+func tp_tape_doors_r3() -> void:
+	var j := 0.05  # the jambs' width (tp_lintel)
+	# the patients' rooms 1-4: pale green ward doors, standing open into the rooms
+	var rooms := [[-13.0, 96.0], [-8.0, 104.0], [7.0, 92.0], [12.0, 100.0]]
+	for i in rooms.size():
+		var x0: float = rooms[i][0]
+		tp_open_leaf("RoomDoor%d" % (i + 1), Vector3(x0 + j, 0, -3), Vector3(1, 0, 0), 0.9, 2.12, "ward", Vector3(0, 0, -1), rooms[i][1])
+	# the big ward and records: double doors standing open
+	tp_open_double("WardDoor", Vector3(15, 0, -13 + j), Vector3(15, 0, -11.5 - j), 2.12, "ward", Vector3(-1, 0, 0), Vector2(94.0, 88.0))
+	tp_open_double("RecDoor", Vector3(15, 0, -24 + j), Vector3(15, 0, -22.5 - j), 2.12, "steel", Vector3(-1, 0, 0), Vector2(90.0, 97.0))
+	# corridor D's side rooms (1.2 m doorways)
+	tp_open_leaf("OfficeDoor", Vector3(3.4 + j, 0, -20), Vector3(1, 0, 0), 1.1, 2.12, "wood", Vector3(0, 0, -1), 95.0)
+	tp_open_leaf("ChapelDoor", Vector3(-3.6 + j, 0, -20), Vector3(1, 0, 0), 1.1, 2.12, "wood", Vector3(0, 0, -1), 100.0)
+	tp_open_leaf("StoreDoor", Vector3(-11.6 + j, 0, -18), Vector3(1, 0, 0), 1.1, 2.12, "steel", Vector3(0, 0, 1), 97.0)
+	tp_open_leaf("DayDoor", Vector3(-4.4 - j, 0, -18), Vector3(-1, 0, 0), 1.1, 2.12, "ward", Vector3(0, 0, 1), 93.0)
+	tp_open_leaf("TreatDoor", Vector3(3.4 + j, 0, -18), Vector3(1, 0, 0), 1.1, 2.12, "ward", Vector3(0, 0, 1), 99.0)
+	# B1: the morgue's steel double doors, the boiler room's steel door
+	tp_open_double("MorgueDoor", Vector3(-9.6 + j, TP_BY, -31.4), Vector3(-8.4 - j, TP_BY, -31.4), 2.08, "steel", Vector3(0, 0, -1), Vector2(92.0, 100.0))
+	tp_open_leaf("BoilerDoor", Vector3(-1.6 + j, TP_BY, -31.4), Vector3(1, 0, 0), 1.1, 2.08, "steel", Vector3(0, 0, -1), 105.0)
+
+
+## The Japanese text of a strings key (signs and writing are always in Japanese).
+func tp_ja(key: StringName) -> String:
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("ja")
+	var t := String(TranslationServer.translate(key))
+	TranslationServer.set_locale(was)
+	return "" if t == String(key) else t
+
+
+## Sign plates (sourced white stucco texture under the paint): "plate" white room plate, "blue" navy lettering
+## on white (the direction signs), "exit" glowing green (the emergency exit light), "notice" a printed paper notice, "lamp" the dark
+## red glass of the operating lamp (lit by the level when the power is back).
+func tp_sign_mat(style: String) -> Material:
+	var k := "sign_" + style
+	if hm.has(k):
+		return hm[k]
+	var f := PH + "white_stucco_02/"
+	var t := "white_stucco_02"
+	match style:
+		"plate":
+			hm[k] = tp_tex_mat("m_h_sign_plate", f, t, 3.0, Color(0.86, 0.86, 0.82))
+		"blue":
+			hm[k] = tp_tex_mat("m_h_sign_blue", f, t, 3.0, Color(0.8, 0.84, 0.86))
+		"exit":
+			hm[k] = tp_tex_mat("m_h_sign_exit", f, t, 3.0, Color(0.1, 0.55, 0.26), true, Color(0.1, 0.75, 0.32), 0.9)
+		"notice":
+			hm[k] = tp_tex_mat("m_h_sign_notice", f, t, 4.0, Color(0.86, 0.84, 0.76))
+		"lamp":
+			hm[k] = tp_tex_mat("m_h_sign_lamp", f, t, 3.0, Color(0.22, 0.03, 0.03), true, Color(1.0, 0.12, 0.08), 0.0)
+	return hm[k]
+
+
+## A sign on a wall at `at` (the wall's surface), facing `yaw`, `size` metres, its text the Japanese of `key`,
+## printed. style: see tp_sign_mat; "paint" is lettering painted straight on the wall (no plate).
+func tp_sign(p: Node, nm: String, at: Vector3, yaw: float, size: Vector2, key: StringName, style: String, tilt: float = 0.0) -> Node3D:
+	var nrm := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 1)
+	var depth := 0.0 if style == "paint" else (0.002 if style == "notice" else 0.012)
+	var root: Node3D
+	if style == "paint":
+		root = node3d(p, nm, at + nrm * 0.004, yaw)
+	else:
+		var plate := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(size.x, size.y, depth)
+		plate.mesh = bm
+		plate.material_override = tp_sign_mat(style)
+		plate.position = at + nrm * (depth * 0.5 + 0.001)
+		plate.rotation_degrees = Vector3(0, yaw, tilt)
+		root = add(p, plate, nm) as Node3D
+	var lab := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
+	lab.font = load(TP_SIGN_FONT)
+	lab.pixel_size = 0.0005 if style != "paint" else 0.002
+	var w := size.x * 0.88 / lab.pixel_size
+	var h := size.y * 0.72 / lab.pixel_size
+	var jt := tp_ja(key)
+	if jt.contains("\n"):
+		lab.font_size = _fit_font_px(lab.font, key, int(h * 0.42), w, h, 2.0)
+	else:
+		# one line: as big as fits the plate's height and width
+		var px := int(h * 0.85)
+		while px > 8 and lab.font.get_string_size(jt, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > w:
+			px -= 2
+		lab.font_size = px
+	lab.width = w
+	lab.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lab.outline_size = 0
+	lab.double_sided = false
+	lab.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+	var ink := {"plate": Color(0.1, 0.12, 0.16), "blue": Color(0.06, 0.14, 0.34), "exit": Color(0.92, 1.0, 0.94),
+		"notice": Color(0.06, 0.06, 0.07), "lamp": Color(0.3, 0.08, 0.06), "paint": Color(0.16, 0.17, 0.16)}
+	lab.modulate = ink[style]
+	lab.shaded = style != "exit"
+	lab.position = Vector3(0, 0, depth * 0.5 + 0.0012)
+	add(root, lab, "Text")
+	return root
+
+
+## Writing in blood at `at` (on the wall's surface), facing `yaw`: wet dark letters over a darker smear, and blood
+## running down from them (the shared drip shader). `mask`: render layers (1 << 15 = only the camcorder's tape).
+## `live`: hidden until the level shows it (its drips start running then).
+func tp_blood_writing(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, mask: int, live: bool) -> Label3D:
+	var font: Font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
+	var nrm := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 1)
+	var mk := func(k: StringName, col: Color) -> Label3D:
+		var l := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": k, "locale": "ja"}) as Label3D
+		l.font = font
+		l.font_size = px
+		l.pixel_size = 0.004
+		l.modulate = col
+		l.outline_size = 0
+		l.shaded = true
+		l.double_sided = false
+		l.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+		l.layers = mask
+		l.width = 900.0
+		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		return l
+	var lab: Label3D = mk.call(key, Color(0.3, 0.012, 0.01))
+	lab.position = at + nrm * 0.012
+	lab.rotation_degrees = Vector3(0, yaw, randf_range(-6.0, 6.0))
+	add(p, lab, "Scrawl_" + nm)
+	# the smear under the letters: a darker copy, a little lower and to one side
+	var smear: Label3D = mk.call(key, Color(0.13, 0.0, 0.0))
+	smear.position = Vector3(0.007, -0.011, -0.004)
+	smear.font_size = px + 2
+	add(lab, smear, "Smear")
+	# the drips, from the bottom of the words down the wall (4 mm off it)
+	var text := tp_ja(key)
+	var sz := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 900.0, px)
+	var tw := minf(sz.x, 900.0) * 0.004 * 0.92
+	var th := sz.y * 0.004
+	var floor_y := TP_BY if at.y < -0.5 else 0.0
+	var qh := clampf(at.y - th * 0.35 - floor_y - 0.08, 0.2, randf_range(0.55, 0.9))
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(tw, qh)
+	q.mesh = qm
+	var sm := ShaderMaterial.new()
+	sm.shader = load(TP_DRIP_SHADER)
+	sm.set_shader_parameter(&"blood", Color(0.13, 0.007, 0.006, 0.94))
+	sm.set_shader_parameter(&"columns", maxf(8.0, roundf(tw / 0.022)))
+	sm.set_shader_parameter(&"density", 0.38)
+	sm.set_shader_parameter(&"width", 0.4)
+	sm.set_shader_parameter(&"min_len", 0.15)
+	sm.set_shader_parameter(&"max_len", 0.95)
+	sm.set_shader_parameter(&"speed", 0.05)
+	sm.set_shader_parameter(&"seed", randf_range(1.0, 50.0))
+	sm.set_shader_parameter(&"band_strength", 0.35)
+	sm.set_shader_parameter(&"band_width", 0.03)
+	sm.set_shader_parameter(&"start_time", 1.0e7 if live else -1.0)
+	q.material_override = sm
+	q.layers = mask
+	q.position = Vector3(0, -th * 0.35 - qh * 0.5, -0.008)
+	add(lab, q, "Drips")
+	if live:
+		lab.visible = false
+	return lab
+
+
+## Japan: the entrance (shoe shelf and slippers, a drinks machine), printed signs on every door, the green
+## emergency exit lights, floor numbers on the stairs, notices, the operating lamp, the blood that appears.
+func tp_tape_japan() -> void:
+	var p := node3d(props, "Japan")
+	var top: float
+	# the entrance: a shoe shelf with the hospital's slippers, a few pairs left on the floor; the notice above
+	var sh := against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "ShoeShelf", Vector3(-6 + T * 0.5, 0, 6.9), Vector3(1, 0, 0), 1.05, 1)
+	var sb := aabb_of(sh)
+	top = sb.end.y
+	for i in 3:
+		fit(p, PP + "slippers/slippers.glb", "SlippersTop%d" % i, Vector3(sb.get_center().x, top, sb.position.z + 0.2 + i * 0.3), 0.27, 90.0 + i * 6.0)
+	for i in 4:
+		var tipped := i == 2
+		fit(p, PP + "slippers/slippers.glb", "SlippersFloor%d" % i, Vector3(-4.9 + i * 0.36, 0.0, 8.35 + (0.08 if i % 2 == 1 else 0.0)), 0.27,
+			180.0 + randf_range(-8.0, 8.0), -1, null, "", Vector3(0, 0, 160.0) if tipped else Vector3.ZERO)
+	tp_sign(p, "Notice_slippers", Vector3(-3.4, 1.45, 9 - T * 0.5), 180.0, Vector2(0.42, 0.3), &"tape_sign_slippers", "notice", 1.5)
+	# a drinks machine against the lobby's south wall, dead
+	var vm := against(p, PP + "vending_machine/vending_machine.glb", "Vending", Vector3(4.3, 0, 9 - T * 0.5), Vector3(0, 0, -1), 1.8, 1)
+	vm.name = "Vending"
+	# printed signs
+	tp_sign(p, "Sign_reception", Vector3(-6 + T * 0.5, 2.42, 2.4), 90.0, Vector2(0.9, 0.22), &"tape_sign_reception", "blue")
+	tp_sign(p, "Sign_rooms", Vector3(0, 2.52, T * 0.5), 0.0, Vector2(1.5, 0.22), &"tape_sign_rooms", "blue")
+	tp_sign(p, "Sign_nurse", Vector3(0, 2.52, -3 + T * 0.5), 0.0, Vector2(1.5, 0.22), &"tape_sign_nurse", "blue")
+	tp_sign(p, "Sign_ward", Vector3(15 + T * 0.5, 2.48, -12.25), 90.0, Vector2(0.8, 0.2), &"tape_sign_ward", "blue")
+	tp_sign(p, "Sign_records", Vector3(15 + T * 0.5, 2.48, -23.25), 90.0, Vector2(0.8, 0.2), &"tape_sign_records", "blue")
+	tp_sign(p, "Plate_office", Vector3(5.2, 1.75, -20 + T * 0.5), 0.0, Vector2(0.28, 0.1), &"tape_sign_office", "plate")
+	tp_sign(p, "Plate_chapel", Vector3(-1.85, 1.75, -20 + T * 0.5), 0.0, Vector2(0.3, 0.1), &"tape_sign_chapel", "plate")
+	tp_sign(p, "Plate_store", Vector3(-12.2, 1.75, -18 - T * 0.5), 180.0, Vector2(0.24, 0.1), &"tape_sign_store", "plate")
+	tp_sign(p, "Plate_day", Vector3(-6.2, 1.75, -18 - T * 0.5), 180.0, Vector2(0.24, 0.1), &"tape_sign_day", "plate")
+	tp_sign(p, "Plate_treat", Vector3(5.2, 1.75, -18 - T * 0.5), 180.0, Vector2(0.24, 0.1), &"tape_sign_treat", "plate")
+	tp_sign(p, "Plate_morgue", Vector3(-10.2, TP_BY + 1.7, -31.4 + T * 0.5), 0.0, Vector2(0.26, 0.1), &"tape_sign_morgue", "plate")
+	tp_sign(p, "Plate_boiler", Vector3(-2.2, TP_BY + 1.7, -31.4 + T * 0.5), 0.0, Vector2(0.28, 0.1), &"tape_sign_boiler", "plate")
+	tp_sign(p, "Plate_theatre", Vector3(4.6, TP_BY + 1.7, -31.4 + T * 0.5), 0.0, Vector2(0.26, 0.1), &"tape_sign_theatre", "plate")
+	# the operating lamp over the theatre door: dark until the power comes back
+	tp_sign(p, "SurgeryLamp", Vector3(3.6, TP_BY + 2.36, -31.4 + T * 0.5), 0.0, Vector2(0.44, 0.16), &"tape_sign_surgery", "lamp")
+	level_cfg["surgery_lamp_path"] = NodePath("Props/Japan/SurgeryLamp")
+	# the green emergency exit lights (on their own battery, still glowing)
+	tp_sign(p, "Exit_back", Vector3(-15 + T * 0.5, 2.42, -27.5), 90.0, Vector2(0.42, 0.15), &"tape_sign_exit", "exit")
+	tp_sign(p, "Exit_stairs", Vector3(-10.0, 2.42, -26 - T * 0.5), 180.0, Vector2(0.5, 0.15), &"tape_sign_exit_stairs", "exit")
+	tp_sign(p, "Exit_b1", Vector3(-13.9, TP_BY + 2.25, -31.4 + T * 0.5), 0.0, Vector2(0.42, 0.15), &"tape_sign_exit", "exit")
+	var eg := omni2(p, "ExitB1Glow", Vector3(-13.9, TP_BY + 2.1, -31.0), Color(0.3, 1.0, 0.45), 0.25, 2.2)
+	eg.shadow_enabled = false
+	# floor numbers painted on the stairwell walls
+	tp_sign(p, "Floor_1F", Vector3(-15 + T * 0.5, 1.75, -20.55), 90.0, Vector2(0.5, 0.45), &"tape_sign_1f", "paint")
+	tp_sign(p, "Floor_B1", Vector3(-15 + T * 0.5, TP_BY + 1.55, -27.6), 90.0, Vector2(0.5, 0.45), &"tape_sign_b1", "paint")
+	# notices
+	tp_sign(p, "Notice_smoking", Vector3(-6 + T * 0.5, 1.5, 5.7), 90.0, Vector2(0.3, 0.4), &"tape_sign_nosmoking", "notice", -2.0)
+	tp_sign(p, "Notice_visiting", Vector3(6 - T * 0.5, 1.5, 0.9), -90.0, Vector2(0.3, 0.4), &"tape_sign_visiting", "notice", 1.0)
+	tp_sign(p, "Notice_quiet", Vector3(4.0, 1.5, -T * 0.5), 180.0, Vector2(0.3, 0.4), &"tape_sign_quiet", "notice", 2.5)
+	tp_sign(p, "Notice_lightsout", Vector3(9.6, 1.5, -10 - T * 0.5), 180.0, Vector2(0.3, 0.4), &"tape_sign_lightsout", "notice", -1.5)
+	tp_sign(p, "Notice_hands", Vector3(-2.4, 1.5, -8.5 + T * 0.5), 0.0, Vector2(0.28, 0.38), &"tape_sign_hands", "notice", 2.0)
+	# an old rotary phone on the nurse station's counter
+	var c2 := lvl.get_node_or_null("Props/NurseStation/Counter2") as Node3D
+	if c2 != null:
+		fit(p, SF + "rotary_telephone/scene.gltf", "NursePhone", Vector3(1.75, aabb_of(c2).end.y, -3.85), 0.24, 160.0)
+	# blood that appears: on the security office wall after the playback, in B1 when the power comes back
+	var w := lvl.get_node("TapeWritings") as Node3D
+	tp_blood_writing(w, "SecSaw", &"tape_blood_saw", Vector3(11.6 - T * 0.5, 2.15, 2.5), -90.0, 130, 1, true)
+	tp_blood_writing(w, "B1Keep", &"tape_blood_keep", Vector3(5.6, TP_BY + 1.55, -29 - T * 0.5), 180.0, 110, 1, true)
+	# and some that has always been there, where the eye can see it: Room 4, over the bed
+	tp_blood_writing(w, "Room4", &"tape_scrawl_sleep", Vector3(12.55, 1.85, -8.5 + T * 0.5), 0.0, 80, 1, false)

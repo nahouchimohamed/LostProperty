@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_diffuse_1k.jpg" id="1_dobry"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_nor_gl_1k.jpg" id="2_01pjd"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_rough_1k.jpg" id="3_yxw8a"]
+
+[resource]
+resource_name = "m_h_sign_notice"
+cull_mode = 2
+albedo_color = Color(0.86, 0.84, 0.76, 1)
+albedo_texture = ExtResource("1_dobry")
+roughness_texture = ExtResource("3_yxw8a")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_01pjd")
+uv1_scale = Vector3(4, 4, 4)
+uv1_triplanar = true
+uv1_world_triplanar = true

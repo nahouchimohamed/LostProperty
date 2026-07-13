@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rusty_metal_02/rusty_metal_02_diffuse_1k.jpg" id="1_txchp"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg" id="2_3qsg7"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rusty_metal_02/rusty_metal_02_rough_1k.jpg" id="3_5ylqm"]
+
+[resource]
+resource_name = "m_h_door_steel"
+cull_mode = 2
+albedo_color = Color(0.56, 0.56, 0.54, 1)
+albedo_texture = ExtResource("1_txchp")
+roughness_texture = ExtResource("3_5ylqm")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_3qsg7")
+uv1_scale = Vector3(0.0009, 0.0009, 0.0009)
+uv1_triplanar = true

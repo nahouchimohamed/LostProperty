@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_diffuse_1k.jpg" id="1_d684v"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_nor_gl_1k.jpg" id="2_fnnn6"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/white_stucco_02/white_stucco_02_rough_1k.jpg" id="3_mpj6l"]
+
+[resource]
+resource_name = "m_h_sign_exit"
+cull_mode = 2
+albedo_color = Color(0.1, 0.55, 0.26, 1)
+albedo_texture = ExtResource("1_d684v")
+roughness_texture = ExtResource("3_mpj6l")
+emission_enabled = true
+emission = Color(0.1, 0.75, 0.32, 1)
+emission_energy_multiplier = 0.9
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_fnnn6")
+uv1_scale = Vector3(3, 3, 3)
+uv1_triplanar = true
+uv1_world_triplanar = true
