@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/green_metal_rust/green_metal_rust_diffuse_1k.jpg" id="1_3j4ji"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/green_metal_rust/green_metal_rust_nor_gl_1k.jpg" id="2_wyqfn"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/green_metal_rust/green_metal_rust_rough_1k.jpg" id="3_vb0ep"]
+
+[resource]
+resource_name = "m_c_door_green"
+cull_mode = 2
+albedo_color = Color(0.66, 0.74, 0.64, 1)
+albedo_texture = ExtResource("1_3j4ji")
+roughness_texture = ExtResource("3_vb0ep")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_wyqfn")
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+uv1_triplanar = true
+uv1_world_triplanar = true

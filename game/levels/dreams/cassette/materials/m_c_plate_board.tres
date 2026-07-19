@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "m_c_plate_board"
+cull_mode = 2
+albedo_color = Color(0.8, 0.79, 0.74, 1)
+roughness = 0.7

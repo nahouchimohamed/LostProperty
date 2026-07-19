@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rusty_metal_02/rusty_metal_02_diffuse_1k.jpg" id="1_dtugi"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg" id="2_bvvek"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/rusty_metal_02/rusty_metal_02_rough_1k.jpg" id="3_dyd4c"]
+
+[resource]
+resource_name = "m_c_slide_steel"
+cull_mode = 2
+albedo_color = Color(0.62, 0.58, 0.52, 1)
+albedo_texture = ExtResource("1_dtugi")
+roughness_texture = ExtResource("3_dyd4c")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_bvvek")
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+uv1_triplanar = true

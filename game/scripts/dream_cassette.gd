@@ -92,6 +92,8 @@ extends LPDreamLevel
 @export var gym_chase_speed: float = 3.8
 @export var see_distance: float = 11.0
 @export var true_lore: int = 9
+## The objective comes back on its own after this long with nothing new.
+@export var obj_remind_seconds: float = 150.0
 
 const TAPE_ROOM_DOOR := {1: "B1", 2: "M1", 3: "L1", 4: "N1"}
 
@@ -125,6 +127,8 @@ var _step_t: float = 0.0
 var _lit_now: bool = false
 
 var points: Dictionary = {}  # name -> Vector3
+var _obj_key: StringName = &""
+var _obj_t: float = 0.0
 var links: Dictionary = {}  # name -> PackedStringArray
 var gates: Dictionary = {}  # name -> PackedStringArray (flag needed on that link, "" none)
 var rooms: Dictionary = {}  # id -> {"box": AABB, "lights": Array[OmniLight3D], "left": float, "cool": float}
@@ -197,6 +201,63 @@ func _ready() -> void:
 
 func dream_ready() -> void:
 	hud.show_thought(&"cassette_hint_torch", 6.0)
+	if _obj_key == &"":
+		_obj_key = first_objective
+	checkpoint_reached.connect(func(_m: Node3D) -> void: _reshow_obj(1.0))
+
+
+# ------------------------------------------------------------------------------------------------ objectives
+
+## Show an objective and remember it: it comes back after a catch, at each new checkpoint, and as a quiet
+## reminder when nothing has changed for a long while.
+func _obj(key: StringName) -> void:
+	_obj_key = key
+	_obj_t = 0.0
+	hud.show_objective(key)
+
+
+func _reshow_obj(after: float) -> void:
+	await get_tree().create_timer(after).timeout
+	if _obj_key != &"" and not _ended:
+		_obj_t = 0.0
+		hud.show_objective(_obj_key)
+
+
+func _tick_obj(delta: float) -> void:
+	_obj_t += delta
+	if _obj_t > obj_remind_seconds and _obj_key != &"" and not lore.is_open():
+		_obj_t = 0.0
+		hud.show_objective(_obj_key)
+
+
+## The tapes still hidden: none found yet = the first line; after that, how many are left and where.
+func _obj_tapes() -> void:
+	var have := tapes()
+	if have <= 0:
+		_obj(&"cassette_obj_tapes")
+		return
+	var left: PackedStringArray = []
+	for n in range(1, 5):
+		if not Story.has(StringName("cassette_tape_%d" % n)):
+			left.append(tr(StringName("cassette_place_%d" % n)))
+	if left.is_empty():
+		return
+	var sep := tr(&"cassette_obj_sep")
+	if sep == "/":
+		sep = " / "
+	var fmt := tr(&"cassette_obj_tapes_left")
+	if not fmt.contains("%d"):
+		_obj(&"cassette_obj_tapes")
+		return
+	_obj(StringName(fmt % [left.size(), sep.join(left)]))
+
+
+## Blood that appears now starts running now (the blood_drip shader counts from start_time, in shader TIME).
+func _start_drips(n: Node) -> void:
+	for c: Node in n.find_children("Drip", "MeshInstance3D", true, false):
+		var m := (c as MeshInstance3D).material_override as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter(&"start_time", fmod(Time.get_ticks_msec() / 1000.0, 3600.0))
 
 
 # ------------------------------------------------------------------------------------------------ torch
@@ -295,6 +356,7 @@ func _process(delta: float) -> void:
 	_tick_yui(delta)
 	_tick_scares(delta)
 	_tick_round2(delta)
+	_tick_obj(delta)
 
 
 # ------------------------------------------------------------------------------------------------ rooms
@@ -582,7 +644,7 @@ func _wake_it(door_point: String) -> void:
 	_woke = true
 	_freeze = 2.0
 	JHJumpscare.hit(self, [sting_big] as Array[AudioStream], 0.0, 0.6)
-	hud.show_objective(&"cassette_obj_tapes")
+	_obj_tapes()
 	hud.show_thought(&"cassette_thought_wake", 4.5)
 
 
@@ -738,8 +800,7 @@ func _library_door_shuts() -> void:
 	if d == null:
 		return
 	_play(creak_sound, d.global_position + Vector3(0, 1.2, 0), -2.0, 0.6)
-	var tw := create_tween().set_trans(Tween.TRANS_SINE)
-	tw.tween_property(d, "rotation_degrees:y", 0.0, 4.5)
+	var tw := _move_door(d, 0.0, 4.5, Tween.EASE_IN_OUT)
 	await tw.finished
 	_play(door_close_sound, d.global_position + Vector3(0, 1.2, 0), -4.0)
 	Story.set_flag(&"cassette_lib_shut")
@@ -751,8 +812,20 @@ func _open_door(path: NodePath, flag: StringName) -> void:
 	if d == null:
 		return
 	_play(door_sound, d.global_position + Vector3(0, 1.2, 0), -3.0)
-	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_property(d, "rotation_degrees:y", float(d.get_meta(&"open_deg", 90.0)), 1.4)
+	_move_door(d, 1.0, 1.4, Tween.EASE_OUT)
+
+
+## Moves a door to `frac` open (0 shut, 1 open): sliding doors (meta "slide") run along their track, hinged
+## doors turn to that share of their "open_deg".
+func _move_door(d: Node3D, frac: float, sec: float, ease: Tween.EaseType) -> Tween:
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(ease)
+	if d.has_meta(&"slide"):
+		var closed: Vector3 = d.get_meta(&"closed")
+		var sv: Vector3 = d.get_meta(&"slide")
+		tw.tween_property(d, "position", closed + sv * frac, sec)
+	else:
+		tw.tween_property(d, "rotation_degrees:y", float(d.get_meta(&"open_deg", 90.0)) * frac, sec)
+	return tw
 
 
 func _stop_ring() -> void:
@@ -801,7 +874,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 		&"cassette_door:lib":
 			_open_door(lib_door, &"cassette_lib_open")
 		&"cassette_key":
-			hud.show_objective(&"cassette_obj_nurse")
+			_obj(&"cassette_obj_nurse")
 			_ring_later()
 		&"cassette_phone":
 			_stop_ring()
@@ -854,7 +927,7 @@ func _books_fall() -> void:
 func _on_lore_closed(id: StringName) -> void:
 	var s := String(id)
 	if s == "mio":
-		hud.show_objective(&"cassette_obj_tapes")
+		_obj_tapes()
 		return
 	if s == "cassette_kept":
 		_after_kept_tag()
@@ -878,10 +951,10 @@ func _on_lore_closed(id: StringName) -> void:
 			_freeze = 1.0
 			JHJumpscare.hit(self, [sting_big] as Array[AudioStream], -2.0, 0.5)
 	if have >= 4:
-		hud.show_objective(&"cassette_obj_pa")
+		_obj(&"cassette_obj_pa")
 	elif have >= 1 and n != 4:
 		await get_tree().create_timer(4.0).timeout
-		hud.show_objective(&"cassette_obj_tapes")
+		_obj_tapes()
 
 
 # ------------------------------------------------------------------------------------------------ the end
@@ -911,7 +984,7 @@ func _pa_sequence() -> void:
 	power_cut = true
 	climax = true
 	_all_rooms_off()
-	hud.show_objective(&"cassette_obj_hold")
+	_obj(&"cassette_obj_hold")
 	_play(static_sound, player.global_position + Vector3(0, 2.6, 0), -12.0)
 	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -8.0, 0.8)
 	# she comes from the far end of the school
@@ -956,6 +1029,7 @@ func _pa_sequence() -> void:
 	var shut := get_node_or_null(shutter_writing) as Node3D
 	if shut != null:
 		shut.visible = true
+		_start_drips(shut)
 	var chalk := get_node_or_null(chalk_path) as Label3D
 	if chalk != null:
 		chalk.set(&"key", &"cassette_chalk_found")
@@ -963,11 +1037,12 @@ func _pa_sequence() -> void:
 		(l as Node3D).visible = true
 		l.set_process(true)
 	_play(sting, player.global_position + Vector3(0, 1.6, 0), -4.0)
-	hud.show_objective(&"cassette_obj_gym")
+	_obj(&"cassette_obj_gym")
 
 
 func on_retry() -> void:
 	add_battery(maxf(0.0, 0.5 - battery))
+	_reshow_obj(3.4)
 	_retry_round2()
 	if gym_on:
 		return
@@ -1186,6 +1261,7 @@ func _toilet_door() -> void:
 
 func _after_kept_tag() -> void:
 	hud.show_thought(&"cassette_thought_kept", 5.0)
+	_kept_objective()
 	if not _first(&"stall_creak"):
 		return
 	await get_tree().create_timer(2.5).timeout
@@ -1197,6 +1273,18 @@ func _after_kept_tag() -> void:
 	tw.tween_property(d, "rotation_degrees:y", 34.0, 3.0)
 	await tw.finished
 	_play(giggle, d.global_position + Vector3(0.45, 1.3, 0.6), -14.0, 1.2)
+
+
+## After the kept tag: a hint at the true ending (read what the school remembers), then the goal before it.
+func _kept_objective() -> void:
+	var before := _obj_key
+	await get_tree().create_timer(5.5).timeout
+	if _ended:
+		return
+	_obj(&"cassette_obj_kept")
+	await get_tree().create_timer(9.0).timeout
+	if _obj_key == &"cassette_obj_kept" and before != &"" and not _ended:
+		_obj(before)
 
 
 func _open_exit() -> void:
@@ -1280,12 +1368,11 @@ func _enter_gym() -> void:
 	Story.set_flag(&"cassette_in_gym")
 	var d := get_node_or_null(gym_door) as Node3D
 	if d != null:
-		var tw := create_tween()
-		tw.tween_property(d, "rotation_degrees:y", 0.0, 0.35).set_ease(Tween.EASE_IN)
+		var tw := _move_door(d, 0.0, 0.35, Tween.EASE_IN)
 		await tw.finished
 		_play(slam_sound, d.global_position + Vector3(0, 1.2, 0.45), 0.0)
 	_play(chime_sound, Vector3(50.0, 4.5, -1.5), -4.0, 0.8)
-	hud.show_objective(&"cassette_obj_gym_rules")
+	_obj(&"cassette_obj_gym_rules")
 	await get_tree().create_timer(1.5).timeout
 	_line(&"cassette_line_gym_1", &"cassette_speaker_girl", 4.5)
 	_line(&"cassette_line_gym_2", &"cassette_speaker_girl", 4.5)
@@ -1571,9 +1658,9 @@ func _gym_key(n: int) -> void:
 	else:
 		hud.show_thought(&"cassette_thought_key2", 4.5)
 	if Story.has(&"cassette_gym_key1") and Story.has(&"cassette_gym_key2"):
-		hud.show_objective(&"cassette_obj_back")
+		_obj(&"cassette_obj_back")
 	elif Story.has(&"cassette_padlocks_seen"):
-		hud.show_objective(&"cassette_obj_key2" if Story.has(&"cassette_gym_key1") else &"cassette_obj_key1")
+		_obj(&"cassette_obj_key2" if Story.has(&"cassette_gym_key1") else &"cassette_obj_key1")
 
 
 func _stop_store_ring() -> void:
@@ -1610,7 +1697,7 @@ func _back_door() -> void:
 		if not Story.has(&"cassette_padlocks_seen"):
 			Story.set_flag(&"cassette_padlocks_seen")
 		hud.show_thought(&"cassette_thought_padlock_one" if (k1 or k2) else &"cassette_thought_padlocks", 4.5)
-		hud.show_objective(&"cassette_obj_key2" if k1 else &"cassette_obj_key1")
+		_obj(&"cassette_obj_key2" if k1 else &"cassette_obj_key1")
 		return
 	if _ending:
 		return

@@ -226,21 +226,19 @@ func _c_shell() -> void:
 	_paint(s, "ExitSign", "非常口", Vector3(21.89, 2.35, -1.5), -90.0, 50)
 
 
-## A door (Sketchfab house door) centred in its gap at (cx, cz): on a wall along x (`along_x`) or along z.
+## A hinged door (Sketchfab house door) centred in its gap at (cx, cz): on a wall along x (`along_x`) or along z.
 ## It turns on a hinge at one edge; `open_deg` is the turn that opens it into the room. Returns the hinge.
-func _door(parent: Node3D, nm: String, cx: float, cz: float, along_x: bool, open_deg: float, start_open: bool = false, from_plus: bool = false) -> Node3D:
+## `style` picks its paint (cs_door_mats): every door in the school is a little different.
+func _door(parent: Node3D, nm: String, cx: float, cz: float, along_x: bool, open_deg: float, start_open: bool = false, from_plus: bool = false, style: String = "green") -> Node3D:
 	# the model's good side faces the way it is seen from: -z or -x by default, +z or +x with from_plus
 	var yaw := (90.0 if from_plus else 270.0) if along_x else (180.0 if from_plus else 0.0)
 	var m := fit(parent, DOOR, nm + "Model", Vector3(cx, 0.0, cz), DOOR_W, yaw, 0 if along_x else 2)
-	# the model is all mirror metal, which shows black without reflections: paint it (school steel doors)
+	# the model is clean black mirror metal: repaint it with worn, scratched textures (round 3: "too clean")
 	lvl.set_editable_instance(m, true)
-	if not hm.has("door_leaf"):
-		hm["door_leaf"] = flat2("m_c_door_leaf", Color(0.36, 0.42, 0.4), 0.55, 0.25)
-		hm["door_frame"] = flat2("m_c_door_frame", Color(0.6, 0.6, 0.58), 0.45, 0.3)
-		hm["door_glass"] = flat2("m_c_door_glass", Color(0.12, 0.14, 0.16), 0.1, 0.2)
+	var dm := cs_door_mats(style)
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
 		var cn := String(c.name)
-		(c as MeshInstance3D).material_override = hm["door_glass"] if cn == "Object_7" else (hm["door_leaf"] if cn == "Object_12" else hm["door_frame"])
+		(c as MeshInstance3D).material_override = dm[2] if cn == "Object_7" else (dm[0] if cn == "Object_12" else dm[1])
 	var b := aabb_of(m)
 	m.global_position += Vector3(cx - b.get_center().x, -b.position.y, cz - b.get_center().z)
 	b = aabb_of(m)
@@ -258,6 +256,184 @@ func _door(parent: Node3D, nm: String, cx: float, cz: float, along_x: bool, open
 	return hinge
 
 
+## Leaf, frame and window materials for a door style, from sourced Poly Haven textures (CC0):
+## rust = the Lost Property look (rusty steel, green rusted frame), green = old painted steel gone to rust,
+## grey = peeling grey-blue paint, pink = the girls' toilet (peeling pink paint), stall = peeling blue-grey.
+func cs_door_mats(style: String) -> Array:
+	var key := "door_" + style
+	if hm.has(key):
+		return hm[key]
+	if not hm.has("door_grime"):
+		var g := StandardMaterial3D.new()
+		g.albedo_texture = tex(PH + "rusty_metal_02/rusty_metal_02_diffuse_1k.jpg")
+		g.albedo_color = Color(0.13, 0.12, 0.1, 0.88)
+		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g.roughness = 0.9
+		hm["door_grime"] = mat2("m_c_door_grime", g)
+		hm["door_rustframe"] = pbr2("m_c_door_rustframe", PH + "rusty_metal_02/", "rusty_metal_02", 1.2, Color(0.46, 0.42, 0.38))
+	var leaf: Material
+	var frame: Material = hm["door_rustframe"]
+	match style:
+		"rust":
+			leaf = pbr2("m_c_door_rust", PH + "rusty_metal_02/", "rusty_metal_02", 0.9, Color(0.78, 0.7, 0.62))
+			frame = pbr2("m_c_door_rust_frame", PH + "green_metal_rust/", "green_metal_rust", 1.4, Color(0.6, 0.62, 0.55))
+		"grey":
+			leaf = pbr2("m_c_door_grey", PH + "peeling_painted_wall/", "peeling_painted_wall", 0.8, Color(0.62, 0.68, 0.7))
+		"pink":
+			leaf = pbr2("m_c_door_pink", PH + "peeling_painted_wall/", "peeling_painted_wall", 0.8, Color(0.86, 0.62, 0.62))
+		"stall":
+			leaf = pbr2("m_c_door_stall", PH + "peeling_painted_wall/", "peeling_painted_wall", 0.9, Color(0.6, 0.68, 0.72))
+		_:
+			leaf = pbr2("m_c_door_green", PH + "green_metal_rust/", "green_metal_rust", 0.8, Color(0.66, 0.74, 0.64))
+	hm[key] = [leaf, frame, hm["door_grime"]]
+	return hm[key]
+
+
+## A copy of a Poly Haven material whose texture is fixed to the object (not the world), for parts that slide.
+func cs_local_mat(nm: String, folder: String, base: String, scale: float, tint: Color) -> Material:
+	var m := pbr2(nm, folder, base, scale, tint)
+	m.uv1_world_triplanar = false
+	ResourceSaver.save(m, m.resource_path)
+	return m
+
+
+## A sliding door, Japanese school style (round 3). There is no sourced sliding-door model, so it is built as
+## part of the room shell from sourced textures only: kind "wood" = a wooden classroom door (hinoki planks frame,
+## a painted plywood lower panel, a glass window above, a recessed finger pull); "glass" = the entrance's
+## aluminium-framed glass doors; "steel" = the gym's heavy rusted steel door. It runs in a track on the face
+## of the wall on `side` (+1/-1 along the wall's normal) and opens by sliding along the wall towards `slide`
+## (+1/-1). `open_frac` is how far it starts open. Returns the leaf (metas: "closed" position, "slide" offset).
+func cs_slide_door(parent: Node3D, nm: String, cx: float, cz: float, along_x: bool, side: float, slide: float, w: float, top: float,
+		open_frac: float = 0.0, kind: String = "wood", layer: float = 0.0, track: bool = true, track_extra: float = 0.0) -> Node3D:
+	cs_door_mats("green")  # makes the shared grimy window glass too
+	if not hm.has("slide_wood"):
+		hm["slide_wood"] = cs_local_mat("m_c_slide_wood", PH + "hinoki_planks/", "hinoki_planks", 1.2, Color(0.5, 0.38, 0.27))
+		hm["slide_panel"] = cs_local_mat("m_c_slide_panel", PH + "peeling_painted_wall/", "peeling_painted_wall", 0.9, Color(0.7, 0.64, 0.52))
+		hm["slide_steel"] = cs_local_mat("m_c_slide_steel", PH + "rusty_metal_02/", "rusty_metal_02", 0.8, Color(0.62, 0.58, 0.52))
+		hm["slide_rib"] = cs_local_mat("m_c_slide_rib", PH + "green_metal_rust/", "green_metal_rust", 1.0, Color(0.5, 0.54, 0.48))
+		hm["slide_alu"] = flat2("m_c_slide_alu", Color(0.56, 0.57, 0.56), 0.45, 0.2)
+		hm["slide_pull"] = flat2("m_c_slide_pull", Color(0.08, 0.08, 0.08), 0.6, 0.3)
+		hm["slide_track"] = flat2("m_c_slide_track", Color(0.22, 0.2, 0.18), 0.7, 0.2)
+	var lw := w + 0.06
+	var lh := top + 0.03
+	var th := 0.04
+	var face := T * 0.5 + 0.006 + th * 0.5 + layer
+	var closed := Vector3(cx, 0.0, cz + side * face) if along_x else Vector3(cx + side * face, 0.0, cz)
+	var leaf := node3d(parent, nm, closed, 0.0 if along_x else 90.0)
+	var ls := slide if along_x else -slide  # the slide direction in the leaf's own x
+	var hx := lw * 0.5
+	var parts: Array = []  # [name, from, to, material]
+	if kind == "glass":
+		var a: Material = hm["slide_alu"]
+		parts = [["StileL", Vector3(-hx, 0, -th * 0.5), Vector3(-hx + 0.06, lh, th * 0.5), a], ["StileR", Vector3(hx - 0.06, 0, -th * 0.5), Vector3(hx, lh, th * 0.5), a],
+			["RailB", Vector3(-hx + 0.06, 0, -th * 0.5), Vector3(hx - 0.06, 0.12, th * 0.5), a], ["RailT", Vector3(-hx + 0.06, lh - 0.07, -th * 0.5), Vector3(hx - 0.06, lh, th * 0.5), a],
+			["Bar", Vector3(-hx + 0.06, 0.95, -th * 0.5 - 0.01), Vector3(hx - 0.06, 1.0, th * 0.5 + 0.01), a],
+			["Glass", Vector3(-hx + 0.06, 0.12, -0.004), Vector3(hx - 0.06, lh - 0.07, 0.004), hm["door_grime"]]]
+	elif kind == "steel":
+		var st: Material = hm["slide_steel"]
+		parts = [["Leaf", Vector3(-hx, 0, -th * 0.5), Vector3(hx, lh, th * 0.5), st]]
+		for i in 3:
+			var y := 0.45 + i * 0.6
+			parts.append(["RibA%d" % i, Vector3(-hx + 0.05, y, th * 0.5), Vector3(hx - 0.05, y + 0.07, th * 0.5 + 0.008), hm["slide_rib"]])
+			parts.append(["RibB%d" % i, Vector3(-hx + 0.05, y, -th * 0.5 - 0.008), Vector3(hx - 0.05, y + 0.07, -th * 0.5), hm["slide_rib"]])
+	else:
+		var wd: Material = hm["slide_wood"]
+		parts = [["StileL", Vector3(-hx, 0, -th * 0.5), Vector3(-hx + 0.07, lh, th * 0.5), wd], ["StileR", Vector3(hx - 0.07, 0, -th * 0.5), Vector3(hx, lh, th * 0.5), wd],
+			["RailB", Vector3(-hx + 0.07, 0, -th * 0.5), Vector3(hx - 0.07, 0.2, th * 0.5), wd], ["RailM", Vector3(-hx + 0.07, 0.95, -th * 0.5), Vector3(hx - 0.07, 1.03, th * 0.5), wd],
+			["RailT", Vector3(-hx + 0.07, lh - 0.08, -th * 0.5), Vector3(hx - 0.07, lh, th * 0.5), wd],
+			["RailG", Vector3(-hx + 0.07, 1.62, -th * 0.3), Vector3(hx - 0.07, 1.66, th * 0.3), wd],
+			["Panel", Vector3(-hx + 0.07, 0.2, -0.011), Vector3(hx - 0.07, 0.95, 0.011), hm["slide_panel"]],
+			["Glass", Vector3(-hx + 0.07, 1.03, -0.004), Vector3(hx - 0.07, lh - 0.08, 0.004), hm["glass"]]]
+	# the finger pulls, on both faces near the edge that leads out of the open doorway
+	var px := -ls * (hx - (0.035 if kind == "wood" else 0.12))
+	for f: float in [1.0, -1.0]:
+		parts.append(["Pull%d" % int(f + 1.0), Vector3(px - 0.016, 0.9, f * th * 0.5 - 0.001), Vector3(px + 0.016, 1.04, f * (th * 0.5 + 0.003)), hm["slide_pull"]])
+	for e: Array in parts:
+		var a0: Vector3 = e[1]
+		var a1: Vector3 = e[2]
+		slab(leaf, e[0], a0.min(a1), a0.max(a1), e[3], false)
+	if leaf.has_node("Glass"):
+		(leaf.get_node("Glass") as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	box_body(leaf, "Body", Vector3(0, lh * 0.5, 0), Vector3(lw, lh, th + 0.01), L_WALL)
+	# the track: a rail over the doorway and a low sill, both as long as the door runs (room-shell trim)
+	var sv := Vector3(slide * w, 0, 0) if along_x else Vector3(0, 0, slide * w)
+	if track:
+		var d0 := T * 0.5 + 0.002
+		var d1 := face + th * 0.5 + 0.012 + track_extra
+		var c0 := cx if along_x else cz
+		var lo := minf(c0 - hx, c0 - hx + slide * w)
+		var hi := maxf(c0 + hx, c0 + hx + slide * w)
+		var wall := cz if along_x else cx
+		var n0 := wall + side * d0
+		var n1 := wall + side * d1
+		for e: Array in [["Top", lh, lh + 0.06], ["Sill", 0.0, 0.012]]:
+			var f0 := Vector3(lo, e[1], minf(n0, n1)) if along_x else Vector3(minf(n0, n1), e[1], lo)
+			var f1 := Vector3(hi, e[2], maxf(n0, n1)) if along_x else Vector3(maxf(n0, n1), e[2], hi)
+			slab(parent, nm + "Track" + e[0], f0, f1, hm["slide_track"], false)
+	leaf.set_meta(&"closed", closed)
+	leaf.set_meta(&"slide", sv)
+	leaf.position = closed + sv * open_frac
+	return leaf
+
+
+## A class plate over a doorway (room-shell trim: a cream board with the room's name painted on it).
+func cs_plate(parent: Node3D, nm: String, text: String, at: Vector3, yaw: float, w: float = 0.62) -> void:
+	if not hm.has("plate_board"):
+		hm["plate_board"] = flat2("m_c_plate_board", Color(0.8, 0.79, 0.74), 0.7)
+	var n := Vector3(sin(deg_to_rad(yaw)), 0, cos(deg_to_rad(yaw)))
+	var board := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(w, 0.17, 0.014)
+	board.mesh = bm
+	board.material_override = hm["plate_board"]
+	board.position = at + n * 0.007
+	board.rotation_degrees.y = yaw
+	add(parent, board, nm + "Board")
+	_paint(parent, nm, text, at + n * 0.0155, yaw, 34, Color(0.12, 0.12, 0.14, 0.95))
+
+
+## Blood writing that is still wet (round 3): dark uneven letters (a darker copy just behind, a little off) and
+## blood running down from them (the shared blood_drip shader on a quad 3 mm in front of the wall, under the
+## letters). `label` is already made; `w`/`h` = the run quad; `start` = -1 for drips that have already run.
+func cs_bleed(label: Label3D, nm: String, w: float, h: float, top_y: float, start: float, seed: float, columns: float, density: float, under: Label3D) -> void:
+	label.modulate = Color(0.36, 0.02, 0.02, 0.96)
+	label.outline_size = 3
+	label.outline_modulate = Color(0.14, 0.0, 0.0, 0.85)
+	if under != null:
+		under.modulate = Color(0.2, 0.0, 0.0, 0.8)
+		under.outline_size = 0
+		under.position = Vector3(0.006, -0.008, -0.0015)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://game/shaders/blood_drip.gdshader")
+	sm.set_shader_parameter(&"blood", Color(0.3, 0.015, 0.015, 0.93))
+	sm.set_shader_parameter(&"columns", columns)
+	sm.set_shader_parameter(&"density", density)
+	sm.set_shader_parameter(&"min_len", 0.12)
+	sm.set_shader_parameter(&"max_len", 0.95)
+	sm.set_shader_parameter(&"width", 0.45)
+	sm.set_shader_parameter(&"speed", 0.06)
+	sm.set_shader_parameter(&"start_time", start)
+	sm.set_shader_parameter(&"seed", seed)
+	sm.set_shader_parameter(&"band_strength", 0.0)
+	var mat := mat2("m_c_drip_" + nm, sm)
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(w, h)
+	q.mesh = qm
+	q.material_override = mat
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3(0, top_y - h * 0.5, 0.003)
+	add(label, q, "Drip")
+
+
+## Text keys of the Japanese painted on the walls (round 3): looking at it shows the English (core JHLookReader
+## reads the node's meta "read_key").
+const CS_READ := {"2年A組": "cassette_sign_2a", "2年B組": "cassette_sign_2b", "2年C組": "cassette_sign_2c", "音楽室": "cassette_sign_music",
+	"放送室": "cassette_sign_bcast", "保健室": "cassette_sign_nurse", "職員室": "cassette_sign_staff", "図書室": "cassette_sign_lib",
+	"女子トイレ": "cassette_sign_toilet", "体育館": "cassette_sign_gym", "体育倉庫": "cassette_sign_store", "非常口": "cassette_sign_exit",
+	"影原市立南高等学校": "cassette_sign_school", "落とし物": "cassette_sign_lostbox", "もういいよ": "cassette_blood_ready", "もういいかい": "cassette_blood_ready_q"}
+
+
 ## Stencilled or chalked letters (Label3D, not a prop).
 func _paint(parent: Node3D, nm: String, text: String, at: Vector3, yaw: float, px: int, col: Color = Color(0.3, 0.95, 0.45, 0.9)) -> Label3D:
 	var l := Label3D.new()
@@ -271,6 +447,8 @@ func _paint(parent: Node3D, nm: String, text: String, at: Vector3, yaw: float, p
 	l.shaded = false
 	l.position = at
 	l.rotation_degrees = Vector3(0, yaw, 0)
+	if CS_READ.has(text):
+		l.set_meta(&"read_key", CS_READ[text])
 	return add(parent, l, nm) as Label3D
 
 
@@ -320,8 +498,9 @@ func _room(id: String, x0: float, z0: float, x1: float, z1: float, tubes: Array)
 
 func _genkan() -> void:
 	var p := node3d(props, "Genkan")
-	var f0 := _door(p, "FrontDoorL", -DOOR_W * 0.5, 9.0, true, 0.0)
-	var f1 := _door(p, "FrontDoorR", DOOR_W * 0.5, 9.0, true, 0.0)
+	# the entrance: two aluminium-framed glass doors in one track (shell-built; they never open tonight)
+	var f0 := cs_slide_door(p, "FrontDoorL", -DOOR_W * 0.5, 9.0, true, -1.0, 1.0, DOOR_W, DTOP, 0.0, "glass", 0.0, true, 0.05)
+	var f1 := cs_slide_door(p, "FrontDoorR", DOOR_W * 0.5, 9.0, true, -1.0, -1.0, DOOR_W, DTOP, 0.0, "glass", 0.05, false)
 	var fu := use_body(it_root, "FrontDoorUse", Vector3(0, 1.1, 8.85), Vector3(1.9, 2.0, 0.2))
 	interact(fu, "Front", {"prompt_key": &"cassette_prompt_front", "emit_event": &"cassette_front", "use_sound": load(CREEPY + "door key.wav")})
 	level_cfg["front_doors"] = [lvl.get_path_to(f0), lvl.get_path_to(f1)] as Array[NodePath]
@@ -342,7 +521,8 @@ func _genkan() -> void:
 	var cu := use_body(it_root, "CassettePlayerUse", Vector3(-1.8, sb.end.y + 0.08, sb.get_center().z), Vector3(0.35, 0.25, 0.3))
 	interact(cu, "Take", {"prompt_key": &"cassette_prompt_player", "forbid_flags": PackedStringArray(["cassette_player"]),
 		"set_flags": PackedStringArray(["cassette_player"]), "emit_event": &"cassette_took_player", "use_sound": sfx(KN + "rpg_audio/Audio/handleSmallLeather.ogg")})
-	standing(p, PH + "WetFloorSign_01/WetFloorSign_01.gltf", "WetSign", Vector3(1.6, 0, 1.2), 0.6, 30.0, 1)
+	# the notice by the shoe lockers (written by the student council)
+	note(p, "Note_shoes", Vector3(-3.0 + T * 0.5, 1.5, 6.0), 90.0, Vector2(0.36, 0.5), &"cassette_poster_shoes", 40, 1.0)
 	fit(p, PZ + "shoes/shoes.glb", "Shoes", Vector3(1.2, 0, 7.6), 0.28, -70.0)
 	fit(p, PH + "potted_plant_02/potted_plant_02.gltf", "Plant", Vector3(2.4, 0, 8.4), 1.0, 0.0)
 	_marker(markers, "Start", Vector3(0, 0, 7.3), 0.0)
@@ -356,21 +536,28 @@ func _genkan() -> void:
 func _corridor() -> void:
 	var p := node3d(props, "Corridor")
 	# class plates over the doorways (paint on the wall)
-	for e: Array in [[-23.4, "2-A"], [-14.4, "2-B"], [-5.4, "2-C"], [5.7, "音楽室"], [16.6, "放送室"]]:
-		_paint(p, "Plate_" + e[1], e[1], Vector3(e[0], 2.5, -3.0 + T * 0.5 + 0.01), 0.0, 40, Color(0.2, 0.2, 0.24, 0.9))
-	for e: Array in [[5.7, "保健室"], [12.6, "職員室"]]:
-		_paint(p, "Plate_" + e[1], e[1], Vector3(e[0], 2.5, -T * 0.5 - 0.01), 180.0, 40, Color(0.2, 0.2, 0.24, 0.9))
-	_paint(p, "Plate_lib", "図書室", Vector3(-30.0 - T * 0.5 - 0.01, 2.4, 12.6), -90.0, 40, Color(0.2, 0.2, 0.24, 0.9))
+	for e: Array in [[-23.4, "2A", "2年A組"], [-14.4, "2B", "2年B組"], [-5.4, "2C", "2年C組"], [5.7, "music", "音楽室"], [16.6, "bcast", "放送室"]]:
+		cs_plate(p, "Plate_" + e[1], e[2], Vector3(e[0], 2.5, -3.0 + T * 0.5), 0.0)
+	for e: Array in [[5.7, "nurse", "保健室"], [12.6, "staff", "職員室"]]:
+		cs_plate(p, "Plate_" + e[1], e[2], Vector3(e[0], 2.5, -T * 0.5), 180.0)
+	cs_plate(p, "Plate_lib", "図書室", Vector3(-30.0 - T * 0.5, 2.4, 12.6), -90.0)
 	# a few things along the walls, never in the walking line
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin1", Vector3(-19.5, 0, -2.6), 0.6, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
-	standing(p, PH + "WetFloorSign_01/WetFloorSign_01.gltf", "WetSign", Vector3(9.5, 0, -0.5), 0.6, -20.0, 1)
+	# notices on the corridor walls
+	note(p, "Note_run", Vector3(-18.0, 1.5, -3.0 + T * 0.5), 0.0, Vector2(0.36, 0.5), &"cassette_poster_run", 40, -1.0)
+	note(p, "Note_lostposter", Vector3(8.6, 1.5, -T * 0.5), 180.0, Vector2(0.36, 0.5), &"cassette_poster_lost", 40, 1.5)
+	# sliding doors (shell-built): the classrooms and the music room stand open, 2-C only part way
+	for e: Array in [["2A", -23.4, 1.2, 1.0], ["2B", -14.4, 1.2, 1.0], ["2C", -5.4, 1.2, 0.72], ["Music", 5.7, 1.4, 0.92]]:
+		cs_slide_door(p, "SlideDoor" + e[0], e[1], -3.0, true, 1.0, -1.0, e[2], WAY_TOP, e[3])
+	for e: Array in [["Staff1", 12.6], ["Staff2", 19.6]]:
+		cs_slide_door(p, "SlideDoor" + e[0], e[1], 0.0, true, -1.0, -1.0, 1.2, WAY_TOP, 1.0)
 	for i in 3:
 		standing(p, PH + "potted_plant_02/potted_plant_02.gltf", "WinPlant%d" % i, Vector3(-27.0 + i * 9.0, 0, -0.45), 0.9, 30.0 * i, 1)
 	against(p, PH + "fire_alarm/fire_alarm.gltf", "Alarm", Vector3(-9.9, 1.4, -3.0 + T * 0.5), Vector3(0, 0, 1), 0.14, 1, "", false)
 	var clock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(0, 2.3, -3.0 + T * 0.5 + 0.03), 0.34, 0.0, -1)
 	clock.global_position.z = -3.0 + T * 0.5 + 0.01
 	# the emergency door at the east end, chained
-	var ed := _door(p, "ExitDoor", 22.0, -1.5, false, 95.0)
+	var ed := _door(p, "ExitDoor", 22.0, -1.5, false, 95.0, false, false, "rust")
 	level_cfg["exit_door"] = lvl.get_path_to(ed)
 	var eu := use_body(it_root, "ExitDoorUse", Vector3(21.8, 1.1, -1.5), Vector3(0.2, 2.0, 1.0))
 	interact(eu, "Exit", {"prompt_key": &"cassette_prompt_door", "thought_key": &"cassette_thought_chained", "forbid_flags": PackedStringArray(["cassette_exit_open"]),
@@ -454,6 +641,9 @@ func _classrooms() -> void:
 	var chair := standing(c, PH + "SchoolChair_01/SchoolChair_01.gltf", "LoneChair", Vector3(-7.5, 0, -7.0), 0.82, CHAIR_YAW, 1)
 	level_cfg["lone_chair"] = lvl.get_path_to(chair)
 	_battery_c(c, "Bat2C", Vector3(-10.6, 0.84, -10.5))
+	# written on the side wall of the store room, long ago, and never dry
+	var mk := _paint(c, "Scrawl2C", "もういいかい", Vector3(-3.0 - T * 0.5 - 0.003, 1.75, -7.4), -90.0, 60)
+	cs_bleed(mk, "2c", 1.5, 0.9, -0.03, -1.0, 11.0, 44.0, 0.5, _paint(mk, "Under", "もういいかい", Vector3.ZERO, 0.0, 60))
 	_switch("2C", Vector3(-5.4 + 0.85, 1.25, -3.0 - T * 0.5), 180.0)
 	_room("2C", -12.0, -11.0, -3.0, -3.0, [Vector2(-7.5, -7.0)])
 	_marker(markers, "Shot_2A", Vector3(-22.0, 0, -4.0), 125.0)
@@ -483,14 +673,16 @@ func _stairs() -> void:
 	for i in 4:
 		standing(p, PH + "SchoolDesk_01/SchoolDesk_01.gltf", "Pile%d" % i, Vector3(-1.6 + i * 0.95, 0, -9.9 + (i % 2) * 0.3), 0.72, 15.0 * i, 1)
 	fit(p, PH + "SchoolChair_01/SchoolChair_01.gltf", "PileChair", Vector3(-0.6, 0.72, -9.8), 0.82, 40.0, 1, null, "", Vector3(0, 0, 100))
-	standing(p, PH + "WetFloorSign_01/WetFloorSign_01.gltf", "Sign", Vector3(1.8, 0, -7.6), 0.6, -30.0, 1)
 	# the vice principal's notice, taped to the side wall
 	note(p, "Note_notice", Vector3(-3.0 + T * 0.5, 1.5, -6.5), 90.0, Vector2(0.42, 0.56), &"cassette_paper_notice", 40, 0.0)
 	var nu := use_body(it_root, "NoticeUse", Vector3(-2.75, 1.5, -6.5), Vector3(0.3, 0.6, 0.5))
 	interact(nu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:notice", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	# what is written on the shutter at the end (shown by the script)
-	var found := _chalk(p, "ShutterWriting", &"cassette_chalk_found", Vector3(0, 1.5, shb.end.z + 0.02), 0.0, 220)
-	found.modulate = Color(0.6, 0.06, 0.05, 0.95)
+	# kept inside the shutter's width, 4 mm off its ribs
+	var found := _chalk(p, "ShutterWriting", &"cassette_chalk_found", Vector3(shb.get_center().x, 1.55, shb.end.z + 0.004), 0.0, 130)
+	var fu := _chalk(found, "Under", &"cassette_chalk_found", Vector3.ZERO, 0.0, 130)
+	# still wet: it runs down the shutter from the moment it appears (the script sets start_time)
+	cs_bleed(found, "shutter", 1.1, 1.1, -0.04, 0.0, 3.0, 36.0, 0.5, fu)
 	found.visible = false
 	level_cfg["shutter_writing"] = lvl.get_path_to(found)
 	_marker(markers, "Shot_Stairs", Vector3(0, 0, -3.6), 0.0)
@@ -528,7 +720,7 @@ func _music_room() -> void:
 
 func _broadcast_room() -> void:
 	var p := node3d(props, "Broadcast")
-	var d := _door(p, "Door", 16.6, -3.0, true, 95.0, false, true)
+	var d := _door(p, "Door", 16.6, -3.0, true, 95.0, false, true, "grey")
 	level_cfg["bcast_door"] = lvl.get_path_to(d)
 	var du := use_body(it_root, "BcastDoorUse", Vector3(16.6, 1.1, -2.85), Vector3(1.0, 2.0, 0.2))
 	interact(du, "Door", {"prompt_key": &"cassette_prompt_door", "emit_event": &"cassette_door:bcast", "forbid_flags": PackedStringArray(["cassette_bcast_open"]),
@@ -568,7 +760,7 @@ func _broadcast_room() -> void:
 
 func _nurse_office() -> void:
 	var p := node3d(props, "Nurse")
-	var d := _door(p, "Door", 5.7, 0.0, true, -95.0)
+	var d := cs_slide_door(p, "Door", 5.7, 0.0, true, -1.0, -1.0, DOOR_W, DTOP)
 	level_cfg["nurse_door"] = lvl.get_path_to(d)
 	var du := use_body(it_root, "NurseDoorUse", Vector3(5.7, 1.1, -0.15), Vector3(1.0, 2.0, 0.2))
 	interact(du, "Door", {"prompt_key": &"cassette_prompt_door", "emit_event": &"cassette_door:nurse", "forbid_flags": PackedStringArray(["cassette_nurse_open"]),
@@ -641,12 +833,12 @@ func _c_staff_room() -> void:
 
 func _west_wing() -> void:
 	var p := node3d(props, "West")
-	var td := _door(p, "ToiletDoor", -31.5, 17.0, true, -95.0)
+	var td := _door(p, "ToiletDoor", -31.5, 17.0, true, -95.0, false, false, "pink")
 	level_cfg["toilet_door"] = lvl.get_path_to(td)
 	var tu := use_body(it_root, "ToiletDoorUse", Vector3(-31.5, 1.1, 16.85), Vector3(1.0, 2.0, 0.2))
 	interact(tu, "Door", {"prompt_key": &"cassette_prompt_door", "emit_event": &"cassette_toilet", "forbid_flags": PackedStringArray(["cassette_toilet_open"]),
 		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
-	_paint(p, "ToiletSign", "女子トイレ", Vector3(-31.5, 2.4, 17.0 - T * 0.5 - 0.01), 180.0, 40, Color(0.2, 0.2, 0.24, 0.9))
+	cs_plate(p, "ToiletSign", "女子トイレ", Vector3(-31.5, 2.4, 17.0 - T * 0.5), 180.0)
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(-32.5, 0, 16.4), 0.55, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	_battery_c(p, "BatWest", Vector3(-32.6, 0.0, 6.0))
 	standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box", Vector3(-32.55, 0, 5.4), 0.45, 25.0, 1)
@@ -657,7 +849,7 @@ func _west_wing() -> void:
 
 func _library() -> void:
 	var p := node3d(props, "Library")
-	var d := _door(p, "Door", -30.0, 12.6, false, 92.0, true)
+	var d := cs_slide_door(p, "Door", -30.0, 12.6, false, -1.0, -1.0, DOOR_W, DTOP, 1.0)
 	level_cfg["lib_door"] = lvl.get_path_to(d)
 	var du := use_body(it_root, "LibDoorUse", Vector3(-30.15, 1.1, 12.6), Vector3(0.2, 2.0, 1.0))
 	interact(du, "Door", {"prompt_key": &"cassette_prompt_door", "emit_event": &"cassette_door:lib", "require_flags": PackedStringArray(["cassette_lib_shut"]),
@@ -1064,8 +1256,10 @@ func cs_hung_tag(parent: Node3D, nm: String, top: Vector3, drop: float, yaw: flo
 func cs_leaf_door(parent: Node3D, nm: String, cx: float, cz: float, open_deg: float, start_deg: float = 0.0) -> Node3D:
 	var hinge := node3d(parent, nm, Vector3(cx - 0.46, 0.0, cz), 0.0)
 	var leaf := _fit_parts(hinge, DOOR, "Leaf", Vector3(cx, 0.01, cz), 2.0, 90.0, 1, "Object_12|Object_7|Object_14|Object_16")
+	var dm := cs_door_mats("stall")
 	for c: Node in leaf.find_children("*", "MeshInstance3D", true, false):
-		(c as MeshInstance3D).material_override = hm["door_glass"] if String(c.name) == "Object_7" else hm["door_leaf"]
+		var cn := String(c.name)
+		(c as MeshInstance3D).material_override = dm[2] if cn == "Object_7" else (dm[0] if cn == "Object_12" else dm[1])
 	var b := aabb_of(leaf)
 	box_body(hinge, "Body", b.get_center() - hinge.position, b.size, L_WALL)
 	hinge.set_meta(&"open_deg", open_deg)
@@ -1132,7 +1326,7 @@ func cs_toilet_room() -> void:
 	# three stalls along the far wall: partitions, front panels, leaf doors (the third ajar)
 	var fz := 20.5
 	if not hm.has("stall"):
-		hm["stall"] = flat2("m_c_stall", Color(0.52, 0.58, 0.6), 0.6, 0.1)
+		hm["stall"] = pbr2("m_c_stall", PH + "peeling_painted_wall/", "peeling_painted_wall", 0.9, Color(0.56, 0.63, 0.67))
 	for x: float in [-31.3, -29.7]:
 		slab(s, "StallPart%d" % int(-x * 10), Vector3(x - 0.02, 0.12, fz), Vector3(x + 0.02, 2.15, 21.9), hm["stall"])
 	var doors: Array[Node3D] = []
@@ -1154,7 +1348,10 @@ func cs_toilet_room() -> void:
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(-28.5, 0, 17.6), 0.5, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	fit(p, PP + "toilet_paper/toilet_paper.glb", "Roll", Vector3(-30.6, 0, 19.6), 0.12, 40.0, -1, null, "", Vector3(0, 0, 90))
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-32.4, 0, 19.9), 0.32, 0.0, 1)
-	_paint(p, "Scrawl", "もういいよ", Vector3(-30.5, 1.75, fz - 0.1), 180.0, 34, Color(0.5, 0.06, 0.05, 0.85))
+	# on the middle stall's door (it moves with the door): just off its face
+	var lb := aabb_of(doors[1])
+	var sc := _paint(doors[1], "Scrawl", "もういいよ", Vector3(-30.5, 1.75, lb.position.z - 0.003) - doors[1].position, 180.0, 34)
+	cs_bleed(sc, "scrawl", 0.72, 0.5, -0.045, -1.0, 7.0, 34.0, 0.5, _paint(sc, "Under", "もういいよ", Vector3.ZERO, 0.0, 34))
 	var l := omni2(p, "Bulb", Vector3(-30.5, H - 0.3, 18.5), Color(0.8, 0.9, 0.85), 0.0, 5.5, true)
 	level_cfg["toilet_light"] = lvl.get_path_to(l)
 	_marker(markers, "Shot_ToiletIn", Vector3(-31.5, 0, 17.6), 180.0)
@@ -1185,7 +1382,7 @@ func cs_walkway() -> void:
 	fit(p, PP + "street_light/street_light.glb", "StreetLight", Vector3(29.0, -0.06, 11.5), 4.5, 180.0, 1)
 	omni2(p, "StreetGlow", Vector3(29.0, 4.2, 11.0), Color(0.95, 0.75, 0.45), 0.6, 9.0)
 	omni2(p, "WalkMoon", Vector3(28.0, 4.0, -6.0), Color(0.45, 0.55, 0.85), 0.35, 14.0)
-	_paint(p, "GymPlate", "体育館", Vector3(34.0 - T * 0.5 - 0.01, 2.45, -1.5), -90.0, 40, Color(0.2, 0.2, 0.24, 0.9))
+	cs_plate(p, "GymPlate", "体育館", Vector3(34.0 - T * 0.5, 2.45, -1.5), -90.0, 0.5)
 	_paint(p, "WalkExit", "非常口", Vector3(22.0 + T * 0.5 + 0.01, 2.35, -1.5), 90.0, 50)
 	omni2(p, "WalkExitGlow", Vector3(22.4, 2.3, -1.5), Color(0.3, 1.0, 0.45), 0.25, 2.4)
 	_marker(markers, "Shot_Walk", Vector3(22.8, 0, -1.5), -90.0)
@@ -1238,9 +1435,9 @@ func cs_gym() -> void:
 	cs_ramp("RampN", 47.8, 50.0, -9.0, -7.8, CS_STAGE, hm["stage"])
 	cs_ramp("RampS", 47.8, 50.0, 4.8, 6.0, CS_STAGE, hm["stage"])
 	# the doors: in from the walkway (open; it slams behind her), out the back (two padlocks)
-	var gd := _door(p, "GymDoor", 34.0, -1.5, false, 95.0, true)
+	var gd := cs_slide_door(p, "GymDoor", 34.0, -1.5, false, -1.0, 1.0, DOOR_W, DTOP, 1.0, "steel")
 	level_cfg["gym_door"] = lvl.get_path_to(gd)
-	var xd := _door(p, "BackDoor", 46.0, 9.0, true, -95.0)
+	var xd := _door(p, "BackDoor", 46.0, 9.0, true, -95.0, false, false, "green")
 	level_cfg["back_door"] = lvl.get_path_to(xd)
 	var xu := use_body(it_root, "BackDoorUse", Vector3(46.0, 1.1, 8.85), Vector3(1.0, 2.0, 0.2))
 	interact(xu, "Door", {"prompt_key": &"cassette_prompt_back_door", "emit_event": &"cassette_back_door", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
@@ -1252,7 +1449,7 @@ func cs_gym() -> void:
 	cs_wall("StoreSHead", 38.2, -7.0, 39.4, -7.0, WAY_TOP, CS_GH, hm["wall"])
 	cs_wall("StoreE", 40.0, -12.0, 40.0, -7.0, 0.0, CS_GH, hm["wall"])
 	slab(s, "StoreCeil", Vector3(34.0, 2.9, -12.0), Vector3(40.0, 3.0, -7.0), hm["ceiling"], false)
-	_paint(p, "StorePlate", "体育倉庫", Vector3(38.8, 2.45, -7.0 + T * 0.5 + 0.01), 0.0, 36, Color(0.2, 0.2, 0.24, 0.9))
+	cs_plate(p, "StorePlate", "体育倉庫", Vector3(38.8, 2.45, -7.0 + T * 0.5), 0.0, 0.56)
 	_cs_store(p)
 	_cs_gym_props(p)
 	_cs_stage_props(p)
