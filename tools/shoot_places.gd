@@ -53,8 +53,9 @@ func _go() -> void:
 		cs.add_child(cam)
 		cam.make_current()
 		var lamp := OmniLight3D.new()
-		lamp.light_energy = 1.2
-		lamp.omni_range = 9.0
+		lamp.light_energy = 2.2
+		lamp.omni_range = 14.0
+		lamp.omni_attenuation = 0.6
 		lamp.light_color = Color(1.0, 0.95, 0.88)
 		cam.add_child(lamp)
 		var marks: Array[Node3D] = []
@@ -82,6 +83,9 @@ func _go() -> void:
 			fwd.y = 0.0
 			fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
 			var at := m.global_position + Vector3(0, 1.6, 0)
+			fwd = _open_way(cam, at, fwd)
+			# step back from the spot a little, so the view is not pressed against what it looks at
+			at -= fwd * minf(1.2, _clear(cam, at, -fwd) - 0.3)
 			cam.global_position = at
 			cam.look_at(at + fwd * 5.0 + Vector3(0, -0.4, 0), Vector3.UP)
 			await create_timer(0.5).timeout
@@ -92,3 +96,25 @@ func _go() -> void:
 			print("shot ", _n, " ", p[0], " ", m.name)
 		cam.queue_free()
 	quit()
+
+
+## How far the view can see from `at` along `dir` before a wall (up to 20 m).
+func _clear(cam: Camera3D, at: Vector3, dir: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(at, at + dir * 20.0)
+	var hit := cam.get_world_3d().direct_space_state.intersect_ray(q)
+	return 20.0 if hit.is_empty() else at.distance_to(hit["position"])
+
+
+## The marker's own direction, unless it faces a wall within 2.5 m: then the most open way round.
+func _open_way(cam: Camera3D, at: Vector3, fwd: Vector3) -> Vector3:
+	if _clear(cam, at, fwd) >= 2.5:
+		return fwd
+	var best := fwd
+	var best_d := 0.0
+	for i in 16:
+		var d := fwd.rotated(Vector3.UP, TAU * i / 16.0)
+		var c := _clear(cam, at, d)
+		if c > best_d + 0.5:
+			best_d = c
+			best = d
+	return best
