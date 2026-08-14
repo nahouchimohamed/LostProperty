@@ -1121,7 +1121,7 @@ watch_prompt_open,Open,開ける,needs_native_review
 watch_prompt_take,Take,取る,needs_native_review
 watch_prompt_hide,Hide,隠れる,needs_native_review
 watch_prompt_door,Front door,玄関,needs_native_review
-watch_prompt_screen,Her screen,妻の屏風,needs_native_review
+watch_prompt_screen,Her door,妻の部屋の襖,needs_native_review
 watch_prompt_store,The storeroom,納戸,needs_native_review
 watch_prompt_play,Play the tape,テープを再生する,needs_native_review
 watch_prompt_set,Set it to 3:12,三時十二分に合わせる,needs_native_review
@@ -1130,7 +1130,7 @@ watch_t_wake1,Three o'clock. That clock has not struck in thirteen years.,三時
 watch_t_wake2,The same night. The same three strokes.,同じ夜。同じ三つの音。,needs_native_review
 watch_t_wake3,The corridor goes on further than the house.,廊下が、家よりも先へ続いている。,needs_native_review
 watch_t_wake4,My head. And he is still sulking in his room.,頭が痛い。あの人はまだ自分の部屋でむくれている。,needs_native_review
-watch_t_wake5,Water on the tatami. Her screen is standing open.,畳に水。妻の屏風が開いたままだ。,needs_native_review
+watch_t_wake5,Water on the tatami. Her door is standing open.,畳に水。妻の襖が開いたままだ。,needs_native_review
 watch_t_retry,The clock strikes three. Again.,時計が三つ鳴る。また。,needs_native_review
 watch_t_nohands,No hands. And still it strikes.,針がない。それでも鳴る。,needs_native_review
 watch_t_needhour,Not without the hour hand.,短針がなければ。,needs_native_review
@@ -1145,7 +1145,7 @@ watch_t_key,"Her key, still on its red string. And a letter.",妻の鍵。赤い
 watch_t_key_put,The little door opens. Inside it smells of her.,小扉が開く。中から妻の匂いがする。,needs_native_review
 watch_t_watch,Her watch. Still 3:12.,妻の時計。まだ三時十二分。,needs_native_review
 watch_t_final,3:12. The pendulum stops in my hand.,三時十二分。振り子が手の中で止まる。,needs_native_review
-watch_t_screen,Her screen. She closed it that night. I have never opened it.,妻の屏風。あの夜、妻が閉めた。私は一度も開けていない。,needs_native_review
+watch_t_screen,Her door. She slid it shut that night. I have never opened it.,妻の襖。あの夜、妻が閉めた。私は一度も開けていない。,needs_native_review
 watch_t_store,The storeroom. Her things. Not yet.,納戸。妻の物。まだだ。,needs_native_review
 watch_t_front,It won't open. Nothing opens at this hour.,開かない。この時間は何も開かない。,needs_native_review
 watch_t_peek,Fumiko?,文子？,needs_native_review
@@ -1389,13 +1389,13 @@ tape_prompt_clock_open,Open the clock case,時計の扉を開ける,needs_native
 tape_prompt_open,Open the locker,ロッカーを開ける,needs_native_review
 tape_prompt_power,Throw the main switch (hold),主電源を入れる（長押し）,needs_native_review
 tape_prompt_bag,Take Kenji's bag,ケンジのバッグを取る,needs_native_review
-tape_obj_tape,Play the tape Kenji left by the door,ケンジがドアのそばに残したテープを聞く,needs_native_review
-tape_obj_chapel,Find the prayer room and film its wall in night vision,祈りの部屋を探して、壁を暗視で撮る,needs_native_review
+tape_obj_tape,Kenji left something by the back door,ケンジが裏口のそばに何か残していった,needs_native_review
+tape_obj_chapel,"The prayer room: look at its walls through the camera, in night vision",祈りの部屋。カメラの暗視で壁を見る,needs_native_review
 tape_obj_clock,Find the director's clock,院長の時計を探す,needs_native_review
-tape_obj_stairs,Unlock the B1 stairs off corridor D,廊下DのB1階段の鍵を開ける,needs_native_review
+tape_obj_stairs,Open the way down to B1,B1へ降りる道を開ける,needs_native_review
 tape_obj_below,Go down to B1 and find Kenji,B1に降りてケンジを探す,needs_native_review
-tape_obj_power,Get the power back on,電気を戻す,needs_native_review
-tape_obj_find,Find Kenji (the operating theatre),ケンジを探す（手術室）,needs_native_review
+tape_obj_power,The lock needs power. Find where it comes from,鍵には電気が要る。電気の元を探す,needs_native_review
+tape_obj_find,Something unlocked down here. Find Kenji,下で何かの鍵が開いた。ケンジを探す,needs_native_review
 tape_obj_run,Get back up the stairs,階段を上がって逃げる,needs_native_review
 tape_obj_chain,Cut the chain on the back door,裏口の鎖を切る,needs_native_review
 tape_film_writing,THE WALL,壁,needs_native_review
@@ -2219,7 +2219,7 @@ radio_line_car2,"A notice under the wiper: ""This vehicle has not been moved sin
 radio_staff_sign,"夜明けマート
 従業員専用","夜明けマート
 従業員専用",needs_native_review
-radio_sign_hospital,影原総合病院　地下駐車場,影原総合病院　地下駐車場,needs_native_review
+radio_sign_hospital,Kagehara General Hospital: underground car park,影原総合病院　地下駐車場,needs_native_review
 radio_sign_b3,B3　関係者以外立入禁止,B3　関係者以外立入禁止,needs_native_review
 radio_sign_store,白鷺病院　在庫,白鷺病院　在庫,needs_native_review
 radio_chair_no,白鷺 No.49,白鷺 No.49,needs_native_review
@@ -2434,7 +2434,7 @@ watch_obj_her_call2,Call him again.,もう一度呼ぶ。,needs_native_review
 watch_obj_her_go,Go to him yourself.,自分で行く。,needs_native_review
 watch_obj_her_gap,Look through the gap.,隙間からのぞく。,needs_native_review
 watch_obj_her_time,Sit down. What time is it?,座る。今、何時？,needs_native_review
-watch_obj_gauntlet,"Slide her screen open (hold E). When you hear steps, look back down the corridor.",妻の屏風を開ける（Eを長押し）。足音がしたら、廊下を振り返れ。,needs_native_review
+watch_obj_gauntlet,"Slide her door open (hold E). When you hear steps, look back down the corridor.",妻の部屋の襖を開ける（Eを長押し）。足音がしたら、廊下を振り返れ。,needs_native_review
 watch_prompt_photo,Look at the photograph,写真を見る,needs_native_review
 watch_prompt_lp,The door,扉,needs_native_review
 watch_prompt_tag,Read the tag,札を読む,needs_native_review
@@ -2687,7 +2687,7 @@ tape_prompt_climb_out,Climb back out,くぐって戻る,needs_native_review
 tape_scrawl_arrow,↓,↓,needs_native_review
 tape_scrawl_behind,うしろ,うしろ,needs_native_review
 tape_scrawl_kept,わすれないで,わすれないで,needs_native_review
-tape_obj_playback,Play your tape back in the security office (by the front entrance),正面入口横の警備室でテープを再生する,needs_native_review
+tape_obj_playback,Watch the tape back on a screen somewhere near the entrance,入口の近くのどこかで、テープを再生して見る,needs_native_review
 tape_obj_goback,Go back down for Kenji,ケンジを迎えに下へ戻る,needs_native_review
 tape_thought_rattle,The front doors. Someone's trying them... from outside.,正面のドア。誰かが開けようとしている……外から。,needs_native_review
 tape_line_playback,That last one... that was this room. That was now.,最後のやつ……この部屋だった。今の。,needs_native_review
@@ -2883,17 +2883,16 @@ radio_notice_monthly,Monthly bays: contract holders only. Unauthorised vehicles 
 binoculars_busstop_name,"Mt. Kagehara Trailhead
 Kagehara Bus","影原山登山口
 影原バス",needs_native_review
-binoculars_busstop_times,"Line 7, to Kagehara Station
-6:12   8:05   11:30
-15:10   17:45   19:35 (last)
-At the bottom, in pencil: 3:33","7系統　影原駅前行
- 6｜12
- 8｜05
-11｜30
-15｜10
+binoculars_busstop_times,"To Kagehara Station
+6:12   8:05   13:40
+17:45   19:35 (last)
+At the bottom, in pencil: 3:33","影原駅前行
+6｜12
+8｜05
+13｜40
 17｜45
-19｜35　最終
- 3｜33",needs_native_review
+19｜35最終
+3｜33",needs_native_review
 binoculars_bear_sign,"Beware of bears!
 Kagehara Village","熊出没注意！
 影原村",needs_native_review
@@ -2904,3 +2903,89 @@ binoculars_shrine_plaque,Kagehara Shrine,"影
 binoculars_offering_box,Offering,奉納,needs_native_review
 binoculars_blood_lookback,DON'T LOOK BACK,振り返るな,needs_native_review
 binoculars_blood_giveback,GIVE IT BACK,かえして,needs_native_review
+cassette_obj_tapes_left,Yui's tapes: %d still hidden. Not yet: %s.,結のテープ、あと%d本。まだ：%s。,needs_native_review
+cassette_place_1,our classroom,私たちの教室,needs_native_review
+cassette_place_2,the music room,音楽室,needs_native_review
+cassette_place_3,the library,図書室,needs_native_review
+cassette_place_4,the nurse's office,保健室,needs_native_review
+cassette_obj_sep,/,・,needs_native_review
+cassette_obj_kept,Something here keeps what is lost. Remember everything this school forgot.,ここには、なくしたものを預かる何かがいる。この学校が忘れたことを、全部思い出す。,needs_native_review
+cassette_poster_shoes,"Change into your indoor shoes here.
+- Student Council","ここで上履きに
+はきかえましょう
+生徒会",needs_native_review
+cassette_poster_run,"Don't run in the corridors.
+Walk quietly.
+- Discipline Committee","廊下は
+走らない
+静かに歩こう
+風紀委員会",needs_native_review
+cassette_poster_lost,"Found something?
+Take lost property
+to the staff room.","落とし物は
+職員室まで
+とどけましょう",needs_native_review
+watch_prompt_slide,Slide the door,戸を引く,needs_native_review
+watch_blood_open,Open it,あけて,needs_native_review
+tape_sign_reception,Reception / Payment,受付・会計,needs_native_review
+tape_sign_rooms,Patient rooms / Nurse station,病室・ナースステーション,needs_native_review
+tape_sign_nurse,Nurse station,ナースステーション,needs_native_review
+tape_sign_ward,Ward,病棟,needs_native_review
+tape_sign_records,Medical records,カルテ室,needs_native_review
+tape_sign_office,Director's office,院長室,needs_native_review
+tape_sign_chapel,Prayer room,祈りの部屋,needs_native_review
+tape_sign_store,Storeroom,倉庫,needs_native_review
+tape_sign_day,Day room,談話室,needs_native_review
+tape_sign_treat,Treatment room,処置室,needs_native_review
+tape_sign_morgue,Mortuary,霊安室,needs_native_review
+tape_sign_boiler,Boiler room,ボイラー室,needs_native_review
+tape_sign_theatre,Operating theatre,手術室,needs_native_review
+tape_sign_surgery,Surgery in progress,手術中,needs_native_review
+tape_sign_exit,Emergency exit,非常口,needs_native_review
+tape_sign_exit_stairs,Emergency stairs,非常階段,needs_native_review
+tape_sign_1f,1F,1F,needs_native_review
+tape_sign_b1,B1,B1,needs_native_review
+tape_sign_slippers,"Please change into the slippers provided.
+Outdoor shoes go on the shelf.","備え付けのスリッパに
+お履き替えください。
+靴は靴箱へお入れください。",needs_native_review
+tape_sign_nosmoking,No smoking anywhere in the hospital,"院内禁煙
+ご協力をお願いします",needs_native_review
+tape_sign_visiting,"Visiting hours
+Weekdays 14:00-20:00
+Weekends 10:00-20:00","面会時間
+平日　14:00〜20:00
+土日祝　10:00〜20:00",needs_native_review
+tape_sign_quiet,Quiet please. Patients are resting.,"お静かに
+入院患者さんが
+休んでいます",needs_native_review
+tape_sign_lightsout,Lights out at 21:00,消灯　21時,needs_native_review
+tape_sign_hands,Wash your hands and gargle,"手洗い・うがいを
+忘れずに",needs_native_review
+tape_blood_saw,You saw,みたね,needs_native_review
+tape_blood_keep,I won't give him back,かえさない,needs_native_review
+binoculars_charm_ja,Charm: a safe road,"御
+道
+守",needs_native_review
+radio_sign_hospital_b2,"Kagehara General Hospital: underground car park, B2",影原総合病院　地下駐車場　B2,needs_native_review
+radio_sign_stairs,"Emergency stairs, B3 ↓",非常階段　B3 ↓,needs_native_review
+radio_sign_ramp,↑ Exit,↑ 出口,needs_native_review
+radio_sign_lift,Goods lift,荷物用エレベーター,needs_native_review
+radio_sign_elec,Electrical room,電気室,needs_native_review
+radio_prompt_board,Read the board,掲示を読む,needs_native_review
+cassette_sign_2a,Class 2-A,2年A組,needs_native_review
+cassette_sign_2b,Class 2-B,2年B組,needs_native_review
+cassette_sign_2c,Class 2-C,2年C組,needs_native_review
+cassette_sign_music,Music Room,音楽室,needs_native_review
+cassette_sign_bcast,Broadcast Room,放送室,needs_native_review
+cassette_sign_nurse,Nurse's Office,保健室,needs_native_review
+cassette_sign_staff,Staff Room,職員室,needs_native_review
+cassette_sign_lib,Library,図書室,needs_native_review
+cassette_sign_toilet,Girls' Toilet,女子トイレ,needs_native_review
+cassette_sign_gym,Gym,体育館,needs_native_review
+cassette_sign_store,PE Store,体育倉庫,needs_native_review
+cassette_sign_exit,Emergency Exit,非常口,needs_native_review
+cassette_sign_school,Kagehara Municipal Minami High School,影原市立南高等学校,needs_native_review
+cassette_sign_lostbox,Lost Property,落とし物,needs_native_review
+cassette_blood_ready,Ready now.,もういいよ,needs_native_review
+cassette_blood_ready_q,Ready or not?,もういいかい,needs_native_review
