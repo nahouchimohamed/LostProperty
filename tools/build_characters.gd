@@ -5,6 +5,7 @@ extends SceneTree
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_characters.gd
 
 const OUT := "res://game/levels/characters/characters.tscn"
+const OUT_PLACES := "res://game/levels/characters/places.tscn"
 const TX := "res://game/assets/polyhaven/concrete_floor_worn_001/concrete_floor_worn_001_"
 
 
@@ -73,6 +74,12 @@ func _initialize() -> void:
 	var err := ps.pack(root)
 	err = ResourceSaver.save(ps, OUT) if err == OK else err
 	print("saved ", OUT, " err=", err)
+	# the same stage opening on the places (title > Places)
+	root.set(&"start_in_places", true)
+	var ps2 := PackedScene.new()
+	err = ps2.pack(root)
+	err = ResourceSaver.save(ps2, OUT_PLACES) if err == OK else err
+	print("saved ", OUT_PLACES, " err=", err)
 	root.free()
 	quit()
 

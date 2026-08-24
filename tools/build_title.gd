@@ -40,9 +40,9 @@ func _initialize() -> void:
 	menus.set("title_font", load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf"))
 	menus.set("title_key", &"title_game")
 	menus.set("extras_title_key", &"menu_dreams")
-	var lk: Array[StringName] = [&"menu_characters"]
+	var lk: Array[StringName] = [&"menu_characters", &"menu_places"]
 	menus.set("title_link_keys", lk)
-	menus.set("title_link_scenes", PackedStringArray(["res://game/levels/characters/characters.tscn"]))
+	menus.set("title_link_scenes", PackedStringArray(["res://game/levels/characters/characters.tscn", "res://game/levels/characters/places.tscn"]))
 	_own(root, menus)
 	root.set("menus_path", NodePath("Menus"))
 	var ps := PackedScene.new()

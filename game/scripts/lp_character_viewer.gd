@@ -45,6 +45,8 @@ const ROSTER: Array[Dictionary] = [
 @export var camera_path: NodePath
 ## Places: screenshots of every place in the game, "<nn>_<key>.jpg" in this folder (caption key
 ## "cv_place_<key>"), made by tools/shoot_places.gd. Tab switches between characters and places.
+## Open on the places screenshots instead of the characters (the title's "Places" button).
+@export var start_in_places: bool = false
 @export_dir var places_dir: String = "res://game/levels/characters/places"
 
 var _i: int = 0
@@ -72,6 +74,8 @@ var _help: Label
 func _ready() -> void:
 	_build_ui()
 	_show(0)
+	if start_in_places:
+		_toggle_places()
 
 
 func _build_ui() -> void:
