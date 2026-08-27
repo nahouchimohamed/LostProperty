@@ -1,0 +1,11 @@
+効果音ラボ (Sound Effect Lab), https://soundeffect-lab.info/  terms: https://soundeffect-lab.info/agreement/ (read 2026-12-27)
+「個人、法人、公的機関問わず無料で使用可能（商用利用無料）」 free for commercial use.
+「使用にあたっての報告、リンク、クレジット表記不要（禁止ではなく任意）」 no credit required.
+「再配布禁止」 no redistribution of the files themselves (using them inside a game is allowed:
+「アプリに操作音として効果音を組み込む（音源ファイルむき出しでも可）」, and RPG Maker games may be sold).
+「AI学習用のデータとして利用することは禁止」 not to be used as AI training data.
+Files (downloaded by the project owner 2026-12-27, converted to Ogg Vorbis):
+crows_evening.ogg = カラスが鳴く夕方 (https://soundeffect-lab.info/sound/environment/)
+crow_jungle.ogg = ハシブトガラスの鳴き声 (https://soundeffect-lab.info/sound/animal/)
+higurashi.ogg = ヒグラシの鳴き声1 (https://soundeffect-lab.info/sound/animal/)
+wall_clock_bell.ogg = 柱時計の鐘 (https://soundeffect-lab.info/sound/various/various2.html)

@@ -1,0 +1,259 @@
+extends SceneTree
+## Writes how each monster kills (core JHKillStyle, played by core JHKillSequence) to game/data/kills/*.tres.
+##   tools\godot.cmd --headless --path . -s res://tools/build_kill_styles.gd
+## Each kill first tries the clips an animated model (Mixamo) would have ("Zombie Attack", "Zombie Neck Bite",
+## "Zombie Scream") and the clips The Wrapped has, and falls back to bending the posed skeleton.
+
+const OUT := "res://game/data/kills/"
+const CREEPY := "res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/"
+const TH := "res://game/assets/itch/threshold/"
+const KN := "res://game/assets/kenney/impact_sounds/Audio/"
+## The death sound (the user chose it): 0.4 s of silence, then everything at once. Started 0.4 s before the
+## monster reaches the lens, so the silence is the held breath and the hit lands on the impact.
+const DEATH := "res://game/assets/made_here/death/death_hit.wav"
+
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	_save("custodian", _custodian())
+	_save("tape_doctor", _doctor())
+	_save("radio_woman", _woman())
+	_save("watch_fumiko", _fumiko())
+	_save("cassette_it", _it())
+	_save("binoculars_follower", _follower())
+	quit()
+
+
+func _save(nm: String, s: JHKillStyle) -> void:
+	var err := ResourceSaver.save(s, OUT + nm + ".tres")
+	print("kill style ", nm, " -> ", error_string(err))
+
+
+func _a(path: String) -> AudioStream:
+	return load(path) as AudioStream
+
+
+## The Custodian (The Wrapped): it freezes, its head snaps round to her, it screams, then the lunge; she is
+## knocked back and falls, and it stands over her.
+func _custodian() -> JHKillStyle:
+	var s := JHKillStyle.new()
+	s.place = "keep"
+	s.start_distance = 1.5
+	s.min_gap = 0.4
+	s.face_light = 0.6
+	s.face_light_color = Color(0.85, 0.82, 0.78)
+	s.look_offset = Vector3(0, -0.05, 0)
+	s.steps = [
+		{"do": "turn", "t": 0.2},
+		{"do": "clip", "names": ["Idle_Watchful", "Zombie Idle"], "speed": 0.0},
+		{"do": "pose", "turns": {"@head": Vector3(0, 0, 34)}, "t": 0.07},
+		{"do": "sound", "stream": _a(KN + "impactPunch_medium_001.ogg"), "db": -6.0, "pitch": 0.6},
+		{"do": "wait", "t": 0.55},
+		{"do": "clip", "names": ["Zombie Scream", "Scream"], "speed": 1.2, "else": [
+			{"do": "pose", "turns": {"@head": Vector3(-30, 0, 30), "@arm_l": Vector3(0, 0, 20), "@arm_r": Vector3(0, 0, -20)}, "t": 0.25}]},
+		{"do": "sound", "stream": _a(TH + "STING/STING_08.wav"), "db": 4.0, "cut": 1.6},
+		{"do": "approach", "to": 1.0, "t": 1.0, "ease": "inout"},
+		{"do": "shake", "amount": 0.03, "t": 1.0},
+		{"do": "fov", "by": -6.0, "t": 0.8},
+		{"do": "wait", "t": 0.81},
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.24},
+		{"do": "clip", "names": ["Zombie Attack", "Attack_Lunge"], "speed": 1.5, "else": [
+			{"do": "pose", "turns": {"@arm_l": Vector3(0, -70, 10), "@arm_r": Vector3(0, 70, -10)}, "t": 0.12}]},
+		{"do": "approach", "to": 0.45, "t": 0.2, "ease": "in"},
+		{"do": "wait", "t": 0.16},
+		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.9},
+		{"do": "knock", "back": 0.3, "down": 0.15, "t": 0.12},
+		{"do": "wait", "t": 0.15},
+		{"do": "fall", "t": 0.45, "height": 0.28, "roll": 55.0, "back": 0.35},
+		{"do": "wait", "t": 0.42},
+		{"do": "sound", "stream": _a(KN + "impactSoft_heavy_002.ogg"), "db": 2.0},
+		{"do": "shake", "amount": 0.05, "t": 0.35},
+		{"do": "wait", "t": 0.4},
+		# it stands over her and bends down, its head on one side
+		{"do": "approach", "to": 0.15, "t": 0.9, "ease": "inout"},
+		{"do": "pose", "turns": {"@spine": Vector3(25, 0, 0), "@chest": Vector3(30, 0, 0), "@neck": Vector3(25, 0, 0), "@head": Vector3(20, 0, 38)}, "t": 1.0},
+		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 0.0, "at": "monster", "cut": 1.5},
+		{"do": "wait", "t": 1.3},
+		{"do": "black", "t": 0.3},
+		{"do": "wait", "t": 0.35},
+	]
+	return s
+
+
+## Dr. Kagami (the thing in the doctor's coat): it bends down close, its broken head tilting further over, its
+## long arms reaching out past both sides of her face; then the grab.
+func _doctor() -> JHKillStyle:
+	var s := JHKillStyle.new()
+	s.place = "keep"
+	s.start_distance = 1.5
+	s.min_gap = 0.3
+	s.face_light = 0.2
+	s.face_light_color = Color(0.7, 0.78, 0.74)
+	s.look_offset = Vector3(0, 0.06, 0)
+	s.steps = [
+		{"do": "turn", "t": 0.3},
+		{"do": "sound", "stream": _a(TH + "STING/STING_08.wav"), "db": 0.0, "cut": 1.2},
+		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 2.0, "at": "monster", "cut": 3.2},
+		{"do": "approach", "to": 0.72, "t": 1.0, "ease": "inout"},
+		{"do": "clip", "names": ["Zombie Neck Bite", "Zombie Attack"], "speed": 1.0, "wait": 1.4, "else": [
+			{"do": "pose", "turns": {"@spine": Vector3(22, 0, 0), "@chest": Vector3(30, 0, 0), "@neck": Vector3(26, 0, -10),
+				"@head": Vector3(8, 0, -48)}, "t": 1.3},
+			{"do": "pose", "turns": {"@arm_l": Vector3(-10, -62, 6), "@arm_r": Vector3(-10, 62, -6),
+				"@forearm_l": Vector3(0, -14, 0), "@forearm_r": Vector3(0, 14, 0)}, "t": 1.4},
+			{"do": "wait", "t": 1.3},
+			{"do": "pose", "turns": {"@head": Vector3(6, 14, -78)}, "t": 0.9, "ease": "out"},
+			{"do": "sound", "stream": _a(KN + "impactPunch_medium_003.ogg"), "db": -10.0, "pitch": 0.45},
+			{"do": "wait", "t": 0.5}]},
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.4},
+		{"do": "pose", "turns": {"@arm_l": Vector3(-6, -92, 0), "@arm_r": Vector3(-6, 92, 0)}, "t": 0.12, "ease": "in"},
+		{"do": "approach", "to": 0.3, "t": 0.12, "ease": "in"},
+		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.9},
+		{"do": "knock", "back": 0.12, "down": 0.05, "t": 0.1},
+		{"do": "wait", "t": 0.3},
+		{"do": "black", "t": 0.06},
+		{"do": "wait", "t": 0.4},
+	]
+	return s
+
+
+## The woman in the car park: she stands quite still, the lamps go out one by one towards the booth, and in
+## the dark her face is suddenly right there.
+func _woman() -> JHKillStyle:
+	var s := JHKillStyle.new()
+	s.place = "keep"
+	s.start_distance = 3.2
+	s.min_gap = 0.26
+	s.face_light = 0.0
+	s.face_light_color = Color(0.85, 0.88, 0.95)
+	s.face_light_range = 1.6
+	s.look_offset = Vector3(0, 0.07, 0)
+	s.steps = [
+		{"do": "light", "energy": 0.12, "t": 0.0},
+		{"do": "turn", "t": 0.55},
+		{"do": "sound", "stream": _a(TH + "STING/STING_05.wav"), "db": -4.0, "cut": 2.5},
+		{"do": "wait", "t": 0.9},
+		{"do": "lights_out", "radius": 11.0, "t": 1.9, "sound": _a(KN + "impactGlass_light_002.ogg"), "db": -2.0},
+		{"do": "wait", "t": 1.9},
+		{"do": "light", "energy": 0.0, "t": 0.1},
+		{"do": "hide"},
+		{"do": "wait", "t": 0.5},
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.4},
+		{"do": "approach", "to": 0.3, "t": 0.0},
+		{"do": "pose", "turns": {"@neck": Vector3(14, 0, 16), "@head": Vector3(12, 0, 34)}, "t": 0.0},
+		{"do": "show"},
+		{"do": "light", "energy": 0.12, "t": 0.0},
+		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.8},
+		{"do": "wait", "t": 0.7},
+		{"do": "black", "t": 0.05},
+		{"do": "wait", "t": 0.4},
+	]
+	return s
+
+
+## Fumiko, the cold one: she rises out of the floor right in front of him, her hands come up to his face,
+## everything goes cold and blue, then black.
+func _fumiko() -> JHKillStyle:
+	var s := JHKillStyle.new()
+	s.place = "front"
+	s.start_distance = 0.62
+	s.min_gap = 0.27
+	s.face_light = 0.5
+	s.face_light_color = Color(0.6, 0.75, 1.0)
+	s.steps = [
+		{"do": "offset", "y": -1.25, "t": 0.0},
+		{"do": "rest"},
+		{"do": "pose", "turns": {"@arm_l": Vector3(-40, 0, 10), "@arm_r": Vector3(-40, 0, -10), "@head": Vector3(-6, 0, 12)}, "t": 0.0},
+		{"do": "turn", "t": 0.45},
+		{"do": "tint", "color": Color(0.35, 0.55, 1.0, 0.18), "t": 1.2},
+		{"do": "sound", "stream": _a(TH + "VOC/VOC_04.wav"), "db": 0.0, "cut": 3.0},
+		{"do": "sound", "stream": _a(CREEPY + "strong breathe person.wav"), "db": -2.0, "at": "monster"},
+		{"do": "offset", "y": 0.0, "t": 1.8, "ease": "out"},
+		{"do": "wait", "t": 1.6},
+		{"do": "pose", "turns": {"@arm_l": Vector3(-118, 0, -30), "@arm_r": Vector3(-118, 0, 30),
+			"@forearm_l": Vector3(-25, 0, -10), "@forearm_r": Vector3(-25, 0, 10), "@head": Vector3(-12, 0, 24)}, "t": 0.7, "ease": "out"},
+		{"do": "approach", "to": 0.42, "t": 0.7},
+		{"do": "tint", "color": Color(0.3, 0.5, 1.0, 0.5), "t": 1.0},
+		{"do": "light", "energy": 0.9, "t": 0.8},
+		{"do": "fov", "by": -8.0, "t": 1.0},
+		{"do": "wait", "t": 0.4},
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.4},
+		{"do": "jumpscare", "sounds": [], "db": 3.0, "strength": 0.6},
+		{"do": "flash", "color": Color(0.7, 0.85, 1.0, 0.8), "t": 0.5},
+		{"do": "wait", "t": 0.35},
+		{"do": "black", "t": 0.6},
+		{"do": "wait", "t": 0.6},
+	]
+	return s
+
+
+## "It" (cassette): found you. It is behind him; his head is turned round to it; it crouches down to look
+## him in the eye, giggles, and comes.
+func _it() -> JHKillStyle:
+	var s := JHKillStyle.new()
+	s.place = "behind"
+	s.start_distance = 0.95
+	s.min_gap = 0.3
+	s.face_light = 0.4
+	s.face_light_color = Color(0.9, 0.86, 0.78)
+	s.steps = [
+		{"do": "sound", "stream": _a(TH + "VOC/VOC_01.wav"), "db": 0.0, "at": "monster", "cut": 2.0},
+		{"do": "wait", "t": 0.35},
+		{"do": "turn", "t": 1.1},
+		{"do": "clip", "names": ["Idle_Watchful", "Zombie Idle"], "speed": 0.4},
+		{"do": "wait", "t": 0.9},
+		{"do": "eye_level", "t": 0.9, "extra": 0.05},
+		{"do": "pose", "turns": {"@head": Vector3(0, 0, 32)}, "t": 0.9},
+		{"do": "sound", "stream": _a(TH + "VOC/VOC_01.wav"), "db": 3.0, "pitch": 1.25, "at": "monster", "cut": 2.2},
+		{"do": "approach", "to": 0.55, "t": 1.4, "ease": "lin"},
+		{"do": "wait", "t": 1.2},
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.3},
+		{"do": "clip", "names": ["Zombie Attack", "Attack_Lunge"], "speed": 1.6, "else": [
+			{"do": "pose", "turns": {"@arm_l": Vector3(0, -80, 10), "@arm_r": Vector3(0, 80, -10)}, "t": 0.1}]},
+		{"do": "approach", "to": 0.28, "t": 0.12, "ease": "in"},
+		{"do": "wait", "t": 0.1},
+		{"do": "jumpscare", "sounds": [], "db": 4.0, "strength": 0.8},
+		{"do": "wait", "t": 0.25},
+		{"do": "black", "t": 0.05},
+		{"do": "wait", "t": 0.4},
+	]
+	return s
+
+
+## The one who walks behind (binoculars): his head is turned to look back, slowly; it is there, the wind
+## takes his lantern out, and in the dark it comes.
+func _follower() -> JHKillStyle:
+	var s := JHKillStyle.new()
+	s.place = "keep"
+	s.start_distance = 1.15
+	s.min_gap = 0.36
+	s.face_light = 0.35
+	s.face_light_color = Color(1.0, 0.75, 0.45)
+	s.face_light_range = 2.0
+	s.steps = [
+		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 0.0, "at": "monster", "cut": 2.5},
+		{"do": "turn", "t": 1.7},
+		{"do": "clip", "names": ["Idle_Watchful", "Zombie Idle"], "speed": 0.5},
+		{"do": "wait", "t": 1.9},
+		{"do": "pose", "turns": {"@head": Vector3(0, 0, -30)}, "t": 0.5},
+		{"do": "wait", "t": 0.6},
+		{"do": "sound", "stream": _a("res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE WIND.wav"), "db": 4.0, "cut": 1.4},
+		{"do": "lights_out", "radius": 4.0, "interval": 0.0, "player": true},
+		{"do": "cue", "name": "lantern_out"},
+		{"do": "light", "energy": 0.0, "t": 0.08},
+		{"do": "wait", "t": 0.6},
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.4},
+		{"do": "clip", "names": ["Zombie Attack", "Attack_Lunge"], "speed": 1.6},
+		{"do": "approach", "to": 0.35, "t": 0.14, "ease": "in"},
+		{"do": "light", "energy": 0.3, "t": 0.05},
+		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.8},
+		{"do": "wait", "t": 0.3},
+		{"do": "black", "t": 0.05},
+		{"do": "wait", "t": 0.4},
+	]
+	return s

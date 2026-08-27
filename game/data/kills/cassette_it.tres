@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="JHKillStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_o6y4l"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/VOC/VOC_01.wav" id="2_30pba"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="3_5oyn7"]
+
+[resource]
+script = ExtResource("1_o6y4l")
+place = "behind"
+start_distance = 0.95
+min_gap = 0.3
+face_light = 0.4
+face_light_color = Color(0.9, 0.86, 0.78, 1)
+steps = Array[Dictionary]([{
+"at": "monster",
+"cut": 2.0,
+"db": 0.0,
+"do": "sound",
+"stream": ExtResource("2_30pba")
+}, {
+"do": "wait",
+"t": 0.35
+}, {
+"do": "turn",
+"t": 1.1
+}, {
+"do": "clip",
+"names": ["Idle_Watchful", "Zombie Idle"],
+"speed": 0.4
+}, {
+"do": "wait",
+"t": 0.9
+}, {
+"do": "eye_level",
+"extra": 0.05,
+"t": 0.9
+}, {
+"do": "pose",
+"t": 0.9,
+"turns": {
+"@head": Vector3(0, 0, 32)
+}
+}, {
+"at": "monster",
+"cut": 2.2,
+"db": 3.0,
+"do": "sound",
+"pitch": 1.25,
+"stream": ExtResource("2_30pba")
+}, {
+"do": "approach",
+"ease": "lin",
+"t": 1.4,
+"to": 0.55
+}, {
+"do": "wait",
+"t": 1.2
+}, {
+"db": 2.0,
+"do": "sound",
+"keep": true,
+"stream": ExtResource("3_5oyn7")
+}, {
+"do": "wait",
+"t": 0.3
+}, {
+"do": "clip",
+"else": [{
+"do": "pose",
+"t": 0.1,
+"turns": {
+"@arm_l": Vector3(0, -80, 10),
+"@arm_r": Vector3(0, 80, -10)
+}
+}],
+"names": ["Zombie Attack", "Attack_Lunge"],
+"speed": 1.6
+}, {
+"do": "approach",
+"ease": "in",
+"t": 0.12,
+"to": 0.28
+}, {
+"do": "wait",
+"t": 0.1
+}, {
+"db": 4.0,
+"do": "jumpscare",
+"sounds": [],
+"strength": 0.8
+}, {
+"do": "wait",
+"t": 0.25
+}, {
+"do": "black",
+"t": 0.05
+}, {
+"do": "wait",
+"t": 0.4
+}])

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="JHKillStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_egq0r"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/demon breathing.wav" id="2_m7afs"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE WIND.wav" id="3_rvb04"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="4_uikoc"]
+
+[resource]
+script = ExtResource("1_egq0r")
+start_distance = 1.15
+min_gap = 0.36
+face_light = 0.35
+face_light_color = Color(1, 0.75, 0.45, 1)
+face_light_range = 2.0
+steps = Array[Dictionary]([{
+"at": "monster",
+"cut": 2.5,
+"db": 0.0,
+"do": "sound",
+"stream": ExtResource("2_m7afs")
+}, {
+"do": "turn",
+"t": 1.7
+}, {
+"do": "clip",
+"names": ["Idle_Watchful", "Zombie Idle"],
+"speed": 0.5
+}, {
+"do": "wait",
+"t": 1.9
+}, {
+"do": "pose",
+"t": 0.5,
+"turns": {
+"@head": Vector3(0, 0, -30)
+}
+}, {
+"do": "wait",
+"t": 0.6
+}, {
+"cut": 1.4,
+"db": 4.0,
+"do": "sound",
+"stream": ExtResource("3_rvb04")
+}, {
+"do": "lights_out",
+"interval": 0.0,
+"player": true,
+"radius": 4.0
+}, {
+"do": "cue",
+"name": "lantern_out"
+}, {
+"do": "light",
+"energy": 0.0,
+"t": 0.08
+}, {
+"do": "wait",
+"t": 0.6
+}, {
+"db": 2.0,
+"do": "sound",
+"keep": true,
+"stream": ExtResource("4_uikoc")
+}, {
+"do": "wait",
+"t": 0.4
+}, {
+"do": "clip",
+"names": ["Zombie Attack", "Attack_Lunge"],
+"speed": 1.6
+}, {
+"do": "approach",
+"ease": "in",
+"t": 0.14,
+"to": 0.35
+}, {
+"do": "light",
+"energy": 0.3,
+"t": 0.05
+}, {
+"db": 5.0,
+"do": "jumpscare",
+"sounds": [],
+"strength": 0.8
+}, {
+"do": "wait",
+"t": 0.3
+}, {
+"do": "black",
+"t": 0.05
+}, {
+"do": "wait",
+"t": 0.4
+}])

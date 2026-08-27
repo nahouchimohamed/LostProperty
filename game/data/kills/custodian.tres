@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="JHKillStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_qmka4"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactPunch_medium_001.ogg" id="2_x76ms"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/STING/STING_08.wav" id="3_1dq53"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="4_4f1a1"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactSoft_heavy_002.ogg" id="5_n862b"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/demon breathing.wav" id="6_mk8h5"]
+
+[resource]
+script = ExtResource("1_qmka4")
+start_distance = 1.5
+look_offset = Vector3(0, -0.05, 0)
+min_gap = 0.4
+face_light = 0.6
+face_light_color = Color(0.85, 0.82, 0.78, 1)
+steps = Array[Dictionary]([{
+"do": "turn",
+"t": 0.2
+}, {
+"do": "clip",
+"names": ["Idle_Watchful", "Zombie Idle"],
+"speed": 0.0
+}, {
+"do": "pose",
+"t": 0.07,
+"turns": {
+"@head": Vector3(0, 0, 34)
+}
+}, {
+"db": -6.0,
+"do": "sound",
+"pitch": 0.6,
+"stream": ExtResource("2_x76ms")
+}, {
+"do": "wait",
+"t": 0.55
+}, {
+"do": "clip",
+"else": [{
+"do": "pose",
+"t": 0.25,
+"turns": {
+"@arm_l": Vector3(0, 0, 20),
+"@arm_r": Vector3(0, 0, -20),
+"@head": Vector3(-30, 0, 30)
+}
+}],
+"names": ["Zombie Scream", "Scream"],
+"speed": 1.2
+}, {
+"cut": 1.6,
+"db": 4.0,
+"do": "sound",
+"stream": ExtResource("3_1dq53")
+}, {
+"do": "approach",
+"ease": "inout",
+"t": 1.0,
+"to": 1.0
+}, {
+"amount": 0.03,
+"do": "shake",
+"t": 1.0
+}, {
+"by": -6.0,
+"do": "fov",
+"t": 0.8
+}, {
+"do": "wait",
+"t": 0.81
+}, {
+"db": 2.0,
+"do": "sound",
+"keep": true,
+"stream": ExtResource("4_4f1a1")
+}, {
+"do": "wait",
+"t": 0.24
+}, {
+"do": "clip",
+"else": [{
+"do": "pose",
+"t": 0.12,
+"turns": {
+"@arm_l": Vector3(0, -70, 10),
+"@arm_r": Vector3(0, 70, -10)
+}
+}],
+"names": ["Zombie Attack", "Attack_Lunge"],
+"speed": 1.5
+}, {
+"do": "approach",
+"ease": "in",
+"t": 0.2,
+"to": 0.45
+}, {
+"do": "wait",
+"t": 0.16
+}, {
+"db": 5.0,
+"do": "jumpscare",
+"sounds": [],
+"strength": 0.9
+}, {
+"back": 0.3,
+"do": "knock",
+"down": 0.15,
+"t": 0.12
+}, {
+"do": "wait",
+"t": 0.15
+}, {
+"back": 0.35,
+"do": "fall",
+"height": 0.28,
+"roll": 55.0,
+"t": 0.45
+}, {
+"do": "wait",
+"t": 0.42
+}, {
+"db": 2.0,
+"do": "sound",
+"stream": ExtResource("5_n862b")
+}, {
+"amount": 0.05,
+"do": "shake",
+"t": 0.35
+}, {
+"do": "wait",
+"t": 0.4
+}, {
+"do": "approach",
+"ease": "inout",
+"t": 0.9,
+"to": 0.15
+}, {
+"do": "pose",
+"t": 1.0,
+"turns": {
+"@chest": Vector3(30, 0, 0),
+"@head": Vector3(20, 0, 38),
+"@neck": Vector3(25, 0, 0),
+"@spine": Vector3(25, 0, 0)
+}
+}, {
+"at": "monster",
+"cut": 1.5,
+"db": 0.0,
+"do": "sound",
+"stream": ExtResource("6_mk8h5")
+}, {
+"do": "wait",
+"t": 1.3
+}, {
+"do": "black",
+"t": 0.3
+}, {
+"do": "wait",
+"t": 0.35
+}])

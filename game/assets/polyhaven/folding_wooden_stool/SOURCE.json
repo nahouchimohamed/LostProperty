@@ -1,0 +1,56 @@
+{
+ "donated": true,
+ "name": "Folding Wooden Stool",
+ "categories": [
+  "seating",
+  "furniture"
+ ],
+ "type": 2,
+ "tags": [
+  "workshop",
+  "garage",
+  "woodwork",
+  "camping",
+  "folding stool",
+  "portable",
+  "compact",
+  "outdoor",
+  "garden"
+ ],
+ "authors": {
+  "Ulan Cabanilla": "All"
+ },
+ "info": null,
+ "date_published": 1713139200,
+ "staging": null,
+ "max_resolution": [
+  4096,
+  4096
+ ],
+ "polycount": 6324,
+ "texel_density": 2534.0743853509653,
+ "dimensions": [
+  527.8338193893433,
+  547.0837950706482,
+  441.96850061416626
+ ],
+ "sponsors": [
+  "82322099"
+ ],
+ "files_hash": "3892e7a739a932db568f2493f78dabfd162416c3",
+ "description": "Free 4K model of a folding wooden stool with X-frame legs, slatted top, visible hardware and weathered, hand-finished wood textures; compact and portable.",
+ "category_id": "302a40f3-e544-5721-b63b-ca3574e9975a",
+ "category": "Furniture/Seating/Stools & Bar Seating",
+ "attributes": {
+  "condition": [
+   "weathered"
+  ],
+  "material": [
+   "wood",
+   "metal"
+  ]
+ },
+ "img_version": "1215f1ef",
+ "download_count": 13205,
+ "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/folding_wooden_stool.png?width=256&height=256&format=webp&v=1215f1ef"
+}

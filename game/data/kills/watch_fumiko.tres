@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="JHKillStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_dcdxn"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/VOC/VOC_04.wav" id="2_l0khn"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/strong breathe person.wav" id="3_3tx5r"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="4_b4nbq"]
+
+[resource]
+script = ExtResource("1_dcdxn")
+place = "front"
+start_distance = 0.62
+min_gap = 0.27
+face_light = 0.5
+face_light_color = Color(0.6, 0.75, 1, 1)
+steps = Array[Dictionary]([{
+"do": "offset",
+"t": 0.0,
+"y": -1.25
+}, {
+"do": "rest"
+}, {
+"do": "pose",
+"t": 0.0,
+"turns": {
+"@arm_l": Vector3(-40, 0, 10),
+"@arm_r": Vector3(-40, 0, -10),
+"@head": Vector3(-6, 0, 12)
+}
+}, {
+"do": "turn",
+"t": 0.45
+}, {
+"color": Color(0.35, 0.55, 1, 0.18),
+"do": "tint",
+"t": 1.2
+}, {
+"cut": 3.0,
+"db": 0.0,
+"do": "sound",
+"stream": ExtResource("2_l0khn")
+}, {
+"at": "monster",
+"db": -2.0,
+"do": "sound",
+"stream": ExtResource("3_3tx5r")
+}, {
+"do": "offset",
+"ease": "out",
+"t": 1.8,
+"y": 0.0
+}, {
+"do": "wait",
+"t": 1.6
+}, {
+"do": "pose",
+"ease": "out",
+"t": 0.7,
+"turns": {
+"@arm_l": Vector3(-118, 0, -30),
+"@arm_r": Vector3(-118, 0, 30),
+"@forearm_l": Vector3(-25, 0, -10),
+"@forearm_r": Vector3(-25, 0, 10),
+"@head": Vector3(-12, 0, 24)
+}
+}, {
+"do": "approach",
+"t": 0.7,
+"to": 0.42
+}, {
+"color": Color(0.3, 0.5, 1, 0.5),
+"do": "tint",
+"t": 1.0
+}, {
+"do": "light",
+"energy": 0.9,
+"t": 0.8
+}, {
+"by": -8.0,
+"do": "fov",
+"t": 1.0
+}, {
+"do": "wait",
+"t": 0.4
+}, {
+"db": 2.0,
+"do": "sound",
+"keep": true,
+"stream": ExtResource("4_b4nbq")
+}, {
+"do": "wait",
+"t": 0.4
+}, {
+"db": 3.0,
+"do": "jumpscare",
+"sounds": [],
+"strength": 0.6
+}, {
+"color": Color(0.7, 0.85, 1, 0.8),
+"do": "flash",
+"t": 0.5
+}, {
+"do": "wait",
+"t": 0.35
+}, {
+"do": "black",
+"t": 0.6
+}, {
+"do": "wait",
+"t": 0.6
+}])

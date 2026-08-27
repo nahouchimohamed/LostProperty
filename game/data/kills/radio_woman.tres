@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="JHKillStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_iy2ol"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/STING/STING_05.wav" id="2_77210"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactGlass_light_002.ogg" id="3_04bs3"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="4_j7v3u"]
+
+[resource]
+script = ExtResource("1_iy2ol")
+start_distance = 3.2
+look_offset = Vector3(0, 0.07, 0)
+min_gap = 0.26
+face_light_color = Color(0.85, 0.88, 0.95, 1)
+face_light_range = 1.6
+steps = Array[Dictionary]([{
+"do": "light",
+"energy": 0.12,
+"t": 0.0
+}, {
+"do": "turn",
+"t": 0.55
+}, {
+"cut": 2.5,
+"db": -4.0,
+"do": "sound",
+"stream": ExtResource("2_77210")
+}, {
+"do": "wait",
+"t": 0.9
+}, {
+"db": -2.0,
+"do": "lights_out",
+"radius": 11.0,
+"sound": ExtResource("3_04bs3"),
+"t": 1.9
+}, {
+"do": "wait",
+"t": 1.9
+}, {
+"do": "light",
+"energy": 0.0,
+"t": 0.1
+}, {
+"do": "hide"
+}, {
+"do": "wait",
+"t": 0.5
+}, {
+"db": 2.0,
+"do": "sound",
+"keep": true,
+"stream": ExtResource("4_j7v3u")
+}, {
+"do": "wait",
+"t": 0.4
+}, {
+"do": "approach",
+"t": 0.0,
+"to": 0.3
+}, {
+"do": "pose",
+"t": 0.0,
+"turns": {
+"@head": Vector3(12, 0, 34),
+"@neck": Vector3(14, 0, 16)
+}
+}, {
+"do": "show"
+}, {
+"do": "light",
+"energy": 0.12,
+"t": 0.0
+}, {
+"db": 5.0,
+"do": "jumpscare",
+"sounds": [],
+"strength": 0.8
+}, {
+"do": "wait",
+"t": 0.7
+}, {
+"do": "black",
+"t": 0.05
+}, {
+"do": "wait",
+"t": 0.4
+}])
