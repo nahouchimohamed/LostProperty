@@ -165,9 +165,10 @@ func test_night_5_blackout() -> void:
 	check(c.global_position.distance_to(p0) < 0.05, "while Haru watches it on the camcorder, it does not move")
 	# walking up to it brings it into her face; afterwards the lights stutter back
 	put(c.global_position + Vector3(0, 0.05, 1.6))
-	await wait(func() -> bool: return not c.visible, 3.0)
+	# its kill (core JHKillSequence, custodian.tres) plays first: up to ~8 s
+	await wait(func() -> bool: return not c.visible, 10.0)
 	check(not c.visible, "close up it lunges, then it is gone")
-	await wait(func() -> bool: return (lvl.get_node("Alley/Lamps/DoorLampLight") as Light3D).visible, 4.0)
+	await wait(func() -> bool: return (lvl.get_node("Alley/Lamps/DoorLampLight") as Light3D).visible, 6.0)
 	check((lvl.get_node("Alley/Lamps/DoorLampLight") as Light3D).visible, "the lights come back")
 	_cam().lower()
 

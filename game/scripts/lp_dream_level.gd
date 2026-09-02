@@ -7,6 +7,8 @@ extends Node3D
 
 signal checkpoint_reached(marker: Node3D)
 
+const LORE_STYLES := "res://game/data/lore/note_styles.tres"
+
 @export var player_path: NodePath
 @export var hud_path: NodePath
 @export var menus_path: NodePath
@@ -21,6 +23,8 @@ signal checkpoint_reached(marker: Node3D)
 @export var catch_sounds: Array[AudioStream] = []
 ## Allow running in this dream (JHPlayer.sprint_speed).
 @export var sprint_speed: float = 2.9
+## How the hunters kill (core JHKillSequence); dreams set it in _ready. Null = the plain jump scare.
+var kill_style: JHKillStyle
 
 var player: JHPlayer
 var hud: JHHud
@@ -36,6 +40,11 @@ func _ready() -> void:
 	menus = get_node_or_null(menus_path) as JHMenus
 	player.sprint_speed = sprint_speed
 	checkpoint = get_node_or_null(start_marker) as Node3D
+	# every dream's notes and tapes: their paper, hand, backs and players (tools/build_lore_styles.gd)
+	for c: Node in get_children():
+		var lore_node := c as JHLoreReader
+		if lore_node != null and lore_node.style_set == null and ResourceLoader.exists(LORE_STYLES):
+			lore_node.set_style_set(load(LORE_STYLES) as JHLoreStyleSet)
 	EventBus.event.connect(_on_event_base)
 	for p: NodePath in hunters:
 		var h := get_node_or_null(p) as JHNoiseHunter
@@ -81,11 +90,39 @@ func _on_event_base(id: StringName, _d: Dictionary) -> void:
 
 func _caught(h: JHNoiseHunter) -> void:
 	h.active = false
-	catch_at(h.global_position + Vector3(0, h.eye_height, 0))
+	if kill_style != null:
+		catch_by(h, kill_style)
+	else:
+		catch_at(h.global_position + Vector3(0, h.eye_height, 0))
+
+
+## The dreamer is caught by `monster`: its kill (core JHKillSequence playing `style`: the view is pulled to
+## it and it does what it does), black, then back to the checkpoint. `from` = where it came from when it is
+## not standing there yet (a door).
+func catch_by(monster: Node3D, style: JHKillStyle, from: Variant = null) -> void:
+	if _busy or _ended:
+		return
+	if monster == null or style == null:
+		catch_at(player.global_position + player.global_basis.z * -1.0 + Vector3(0, 1.5, 0))
+		return
+	_busy = true
+	player.controls_enabled = false
+	player.set_meta(&"hidden", false)
+	var k := JHKillSequence.start(self, player, monster, style, [hud], on_kill_cue, from)
+	await k.finished
+	hud.fade_to(1.0, 0.0)
+	k.release()
+	await get_tree().create_timer(1.0).timeout
+	_back_after_catch()
+
+
+## Dreams override: a {"do": "cue"} step in one of their kills (a lantern, a door).
+func on_kill_cue(_cue: StringName) -> void:
+	pass
 
 
 ## The dreamer is caught by whatever is at `face` (the view snaps to it): jump scare, then back to the
-## checkpoint. Dreams whose threat is not a JHNoiseHunter call this themselves.
+## checkpoint. Used when there is no monster to play a kill with.
 func catch_at(face: Vector3) -> void:
 	if _busy or _ended:
 		return
@@ -97,6 +134,10 @@ func catch_at(face: Vector3) -> void:
 	await get_tree().create_timer(0.7).timeout
 	hud.fade_to(1.0, 0.25)
 	await get_tree().create_timer(1.4).timeout
+	_back_after_catch()
+
+
+func _back_after_catch() -> void:
 	_reset_after_catch()
 	await get_tree().create_timer(0.4).timeout
 	hud.fade_to(0.0, 1.6)

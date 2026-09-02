@@ -1,0 +1,695 @@
+[gd_resource type="Resource" script_class="JHLoreStyleSet" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/ui/lore_style_set.gd" id="1_54ffg"]
+
+[resource]
+script = ExtResource("1_54ffg")
+paper_dir = "res://game/assets/made_here/paper"
+papers = {
+"chart": {
+"lift": 0.3,
+"rect": Rect2(0.215, 0.125, 0.735, 0.82),
+"rules": Color(0.4, 0.55, 0.7, 0.4),
+"size": Vector2(0.21, 0.297)
+},
+"diary": {
+"lift": 0.6,
+"rect": Rect2(0.1, 0.08, 0.82, 0.86),
+"rules": Color(0.5, 0.42, 0.36, 0.32),
+"size": Vector2(0.128, 0.182)
+},
+"ema": {
+"lift": 0.05,
+"rect": Rect2(0.1, 0.32, 0.8, 0.62),
+"size": Vector2(0.24, 0.164)
+},
+"folded": {
+"lift": 0.9,
+"rect": Rect2(0.09, 0.08, 0.82, 0.84),
+"rules": Color(0.42, 0.58, 0.8, 0.5),
+"size": Vector2(0.15, 0.2)
+},
+"ledger": {
+"lift": 0.5,
+"rect": Rect2(0.215, 0.1, 0.73, 0.86),
+"rules": Color(0.55, 0.28, 0.22, 0.3),
+"size": Vector2(0.18, 0.25)
+},
+"letter": {
+"lift": 0.6,
+"rect": Rect2(0.1, 0.085, 0.8, 0.83),
+"rules": Color(0.66, 0.3, 0.25, 0.3),
+"size": Vector2(0.18, 0.25)
+},
+"memo": {
+"lift": 0.8,
+"rect": Rect2(0.08, 0.17, 0.84, 0.77),
+"size": Vector2(0.076, 0.076)
+},
+"newsprint": {
+"lift": 0.6,
+"rect": Rect2(0.07, 0.065, 0.86, 0.89),
+"size": Vector2(0.14, 0.2)
+},
+"notebook": {
+"lift": 0.4,
+"rect": Rect2(0.12, 0.07, 0.8, 0.86),
+"rules": Color(0.42, 0.58, 0.8, 0.5),
+"size": Vector2(0.182, 0.257)
+},
+"notice": {
+"lift": 0.3,
+"rect": Rect2(0.1, 0.08, 0.8, 0.86),
+"size": Vector2(0.21, 0.297)
+},
+"receipt": {
+"lift": 1.6,
+"rect": Rect2(0.08, 0.05, 0.84, 0.9),
+"size": Vector2(0.058, 0.16)
+},
+"tag": {
+"lift": 0.5,
+"rect": Rect2(0.1, 0.18, 0.8, 0.78),
+"size": Vector2(0.07, 0.135)
+},
+"washi": {
+"lift": 0.7,
+"rect": Rect2(0.1, 0.07, 0.8, 0.86),
+"size": Vector2(0.16, 0.24)
+}
+}
+fonts = {
+"klee": {
+"embolden": 0.3,
+"path": "res://game/assets/googlefonts/klee_one/KleeOne-Regular.ttf"
+},
+"klee_bold": {
+"embolden": 0.45,
+"path": "res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf"
+},
+"noto": {
+"path": "res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf",
+"weight": 500
+},
+"noto_bold": {
+"path": "res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf",
+"weight": 800
+},
+"yomogi": {
+"embolden": 0.35,
+"path": "res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf"
+}
+}
+models = {
+"boombox": {
+"rot": Vector3(0, 0, 0),
+"scene": "res://game/assets/polyhaven/boombox/boombox.gltf",
+"shake": 0.0006,
+"size": 0.36
+},
+"cassette": {
+"hide": ["portable_cassette_player", "portable_cassette_player_lid"],
+"rot": Vector3(0, 0, 90),
+"scene": "res://game/assets/polyhaven/portable_cassette_player/portable_cassette_player.gltf",
+"shake": 0.0003,
+"size": 0.16
+},
+"cassette_player": {
+"hide": ["portable_cassette_player_casette"],
+"rot": Vector3(0, 0, 0),
+"scene": "res://game/assets/polyhaven/portable_cassette_player/portable_cassette_player.gltf",
+"shake": 0.0004,
+"size": 0.26
+},
+"mobile": {
+"rot": Vector3(90, 0, 0),
+"scene": "res://game/assets/polypizza/cell_phone/cell_phone.glb",
+"shake": 0.0003,
+"size": 0.15
+},
+"phone": {
+"rot": Vector3(0, -75, 0),
+"scene": "res://game/assets/sketchfab/rotary_telephone/scene.gltf",
+"shake": 0.0003,
+"size": 0.26
+},
+"radio": {
+"axis": Vector3(0, 0, 1),
+"rot": Vector3(0, 0, 0),
+"scene": "res://game/assets/polyhaven/vintage_radio_transceiver/vintage_radio_transceiver.gltf",
+"shake": 0.0002,
+"size": 0.34,
+"speed": 0.8,
+"spin": "vintage_radio_transceiver_dial"
+},
+"wallphone": {
+"rot": Vector3(0, 0, 0),
+"scene": "res://game/assets/polyhaven/vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf",
+"shake": 0.0002,
+"size": 0.36
+}
+}
+styles = {
+"binoculars_lore_bag_text": {
+"back_font": "yomogi",
+"back_from": "（鉛筆で",
+"back_ink": Color(0.27, 0.27, 0.29, 1),
+"back_size": 56,
+"back_tilt": -1.5,
+"cut": ["影原バス　7系統", "影原駅前 ― 影原総合病院前 ― 南高前 ― 白鷺 ― 影原山登山口", "上り最終　駅前18:52発　下り始発　6:12"],
+"font": "noto",
+"from": "レシート
+",
+"grain": 0.35,
+"ink": Color(0.26, 0.22, 0.32, 1),
+"paper": "receipt",
+"size": 36,
+"stains": [["damp", Vector2(0.6, 0.75), 0.9, 30.0, 0.5]],
+"turn": -4.0
+},
+"binoculars_lore_diary_text": {
+"back": "binoculars_back_diary",
+"back_at": Vector2(0.5, 0.42),
+"back_font": "klee_bold",
+"back_ink": Color(0.04, 0.04, 0.05, 1),
+"back_size": 150,
+"back_tilt": -3.0,
+"font": "klee_bold",
+"gap": 14,
+"grain": 0.12,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "washi",
+"secret": true,
+"size": 56,
+"stains": [["damp", Vector2(0.8, 0.85), 0.7, 0.0, 0.6]]
+},
+"binoculars_lore_ema_text": {
+"font": "klee_bold",
+"gap": 6,
+"grain": 0.15,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "ema",
+"size": 48
+},
+"binoculars_lore_hiker_text": {
+"font": "yomogi",
+"grain": 0.5,
+"ink": Color(0.27, 0.27, 0.29, 1),
+"paper": "notebook",
+"size": 60,
+"stains": [["damp", Vector2(0.3, 0.2), 0.8, 0.0, 0.7], ["blood_print", Vector2(0.85, 0.9), 0.22, 20.0, 0.55]],
+"tilt": -1.2,
+"turn": 2.0
+},
+"binoculars_lore_keeper_text": {
+"font": "klee_bold",
+"grain": 0.3,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "washi",
+"size": 54,
+"stains": [["damp", Vector2(0.25, 0.8), 0.8, 0.0, 0.7], ["water", Vector2(0.7, 0.25), 0.5, 40.0, 0.6]],
+"tilt": 1.6
+},
+"binoculars_lore_kept_text": {
+"font": "klee_bold",
+"grain": 0.08,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "tag",
+"size": 62,
+"turn": 3.0
+},
+"binoculars_lore_ledger_text": {
+"aside_from": "（最後の数行は新しい",
+"aside_ink": Color(0.04, 0.04, 0.05, 1),
+"font": "klee",
+"grain": 0.2,
+"head": true,
+"ink": Color(0.24, 0.17, 0.12, 1),
+"paper": "ledger",
+"size": 48
+},
+"binoculars_lore_notebook1_text": {
+"font": "yomogi",
+"grain": 0.45,
+"ink": Color(0.27, 0.27, 0.29, 1),
+"paper": "notebook",
+"size": 56,
+"tilt": -0.5
+},
+"binoculars_lore_notebook2_text": {
+"font": "yomogi",
+"grain": 0.6,
+"ink": Color(0.36, 0.34, 0.33, 1),
+"paper": "diary",
+"size": 56,
+"stains": [["water", Vector2(0.5, 0.5), 0.9, 10.0, 0.8], ["damp", Vector2(0.3, 0.7), 0.9, 0.0, 0.7]],
+"tilt": -0.5
+},
+"binoculars_lore_poster_text": {
+"aside_ink": Color(0.27, 0.27, 0.29, 1),
+"font": "noto",
+"grain": 0.15,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "notice",
+"size": 78,
+"stains": [["water", Vector2(0.75, 0.8), 0.6, 0.0, 0.7], ["rust", Vector2(0.5, 0.05), 0.12, 90.0, 0.6]]
+},
+"binoculars_lore_warning_text": {
+"font": "noto",
+"grain": 0.35,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "notice",
+"size": 66,
+"stains": [["water", Vector2(0.3, 0.75), 0.8, 0.0, 0.8], ["rust", Vector2(0.9, 0.05), 0.12, 0.0, 0.7]]
+},
+"booth_lore_call_b": {
+"model": "wallphone"
+},
+"booth_lore_kept_b": {
+"back_from": "（裏に、小さく）",
+"back_size": 70,
+"font": "klee_bold",
+"grain": 0.08,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "tag",
+"size": 62,
+"turn": -2.0
+},
+"booth_lore_lastcall_b": {
+"model": "boombox"
+},
+"booth_lore_ledger_b": {
+"aside_from": "（最後の一行は",
+"aside_ink": Color(0.04, 0.04, 0.05, 1),
+"font": "klee",
+"grain": 0.2,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "ledger",
+"size": 48
+},
+"booth_lore_letter_b": {
+"back": "booth_back_letter",
+"back_at": Vector2(0.62, 0.7),
+"back_size": 170,
+"back_tilt": 5.0,
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.1, 0.12, 0.27, 1),
+"paper": "letter",
+"secret": true,
+"size": 52,
+"stains": [["coffee", Vector2(0.78, 0.18), 0.4, 0.0, 0.8]]
+},
+"booth_lore_log_b": {
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "notebook",
+"size": 48,
+"stains": [["coffee", Vector2(0.2, 0.86), 0.42, 80.0, 0.9]],
+"tilt": 0.4
+},
+"booth_lore_manifest_b": {
+"aside_ink": Color(0.27, 0.27, 0.29, 1),
+"font": "noto",
+"grain": 0.12,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "chart",
+"size": 46,
+"stains": [["rust", Vector2(0.12, 0.05), 0.14, 0.0, 0.7]]
+},
+"booth_lore_memo_b": {
+"model": "mobile"
+},
+"booth_lore_news_b": {
+"font": "noto",
+"grain": 0.25,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "newsprint",
+"size": 54
+},
+"booth_lore_notice_b": {
+"font": "noto",
+"grain": 0.12,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "notice",
+"size": 52
+},
+"booth_lore_report_b": {
+"aside_ink": Color(0.27, 0.27, 0.29, 1),
+"font": "noto",
+"grain": 0.3,
+"ink": Color(0.2, 0.2, 0.3, 1),
+"paper": "chart",
+"size": 46
+},
+"booth_lore_rollcall_b": {
+"model": "radio"
+},
+"booth_lore_rules_b": {
+"aside_from": "（鉛筆の書き足し",
+"aside_ink": Color(0.27, 0.27, 0.29, 1),
+"font": "klee_bold",
+"grain": 0.1,
+"head": true,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "notice",
+"size": 70,
+"stains": [["damp", Vector2(0.85, 0.15), 0.5, 0.0, 0.5]],
+"tilt": -0.8
+},
+"booth_lore_slip_b": {
+"back_font": "yomogi",
+"back_from": "（裏に、薄れた鉛筆で）",
+"back_ink": Color(0.42, 0.42, 0.44, 1),
+"back_size": 56,
+"back_tilt": -2.0,
+"font": "noto",
+"grain": 0.15,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "chart",
+"size": 42
+},
+"cassette_lore_bcastlog_b": {
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "chart",
+"size": 48
+},
+"cassette_lore_diary_b": {
+"font": "yomogi",
+"grain": 0.2,
+"ink": Color(0.16, 0.2, 0.55, 1),
+"paper": "diary",
+"size": 56,
+"stains": [["water", Vector2(0.65, 0.62), 0.35, 0.0, 0.7]],
+"tilt": 0.8
+},
+"cassette_lore_kept_b": {
+"back_font": "klee_bold",
+"back_from": "裏に小さく：",
+"back_ink": Color(0.04, 0.04, 0.05, 1),
+"back_size": 50,
+"cut": ["とてもきれいな字。店員が書くような字だ。糸は丁寧に蝶結びにしてある。", "その下に、別の人の鉛筆の字で、紙が破れるほど強く：", "裏に小さく："],
+"font": "klee_bold",
+"grain": 0.08,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "tag",
+"size": 62,
+"turn": 2.5
+},
+"cassette_lore_lostfound_b": {
+"font": "klee",
+"grain": 0.15,
+"head": true,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "ledger",
+"size": 46
+},
+"cassette_lore_news_b": {
+"font": "noto",
+"grain": 0.3,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "newsprint",
+"size": 54,
+"stains": [["damp", Vector2(0.2, 0.9), 0.7, 0.0, 0.6]]
+},
+"cassette_lore_notice_b": {
+"aside_ink": Color(0.62, 0.09, 0.08, 1),
+"font": "noto",
+"grain": 0.12,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "notice",
+"size": 54
+},
+"cassette_lore_nurselog_b": {
+"aside_ink": Color(0.27, 0.27, 0.29, 1),
+"font": "klee",
+"grain": 0.18,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "chart",
+"size": 48
+},
+"cassette_lore_passed_b": {
+"aside_ink": Color(0.27, 0.27, 0.29, 1),
+"back_font": "yomogi",
+"back_from": "（裏に澪の字で",
+"back_ink": Color(0.27, 0.27, 0.29, 1),
+"back_size": 70,
+"font": "yomogi",
+"grain": 0.1,
+"ink": Color(0.55, 0.14, 0.4, 1),
+"paper": "folded",
+"size": 68,
+"tilt": -2.0,
+"turn": -3.0
+},
+"cassette_lore_register_b": {
+"cut": ["十月二十九日から、名前の行が線で消されている。ペン先が紙を突き破るほど強く。欄外に赤で", "最後のページに、先生のものではない鉛筆の字で", "。店員が書くような、とてもきれいな字。それも線で消してある。鉛筆の跡はまだ新しい。"],
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "ledger",
+"size": 56,
+"strike": ["藤村結：出、出、出……", "「神崎 澪」"]
+},
+"cassette_lore_tape1_b": {
+"model": "cassette"
+},
+"cassette_lore_tape2_b": {
+"model": "cassette"
+},
+"cassette_lore_tape3_b": {
+"model": "cassette"
+},
+"cassette_lore_tape4_b": {
+"model": "cassette"
+},
+"tape_lore_closure_b": {
+"aside_ink": Color(0.1, 0.15, 0.45, 1),
+"font": "noto",
+"grain": 0.12,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "notice",
+"size": 54,
+"stains": [["water", Vector2(0.3, 0.85), 0.6, 0.0, 0.8]]
+},
+"tape_lore_director_b": {
+"font": "klee",
+"grain": 0.12,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "letter",
+"size": 52
+},
+"tape_lore_file_b": {
+"font": "klee",
+"grain": 0.2,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "chart",
+"size": 48,
+"stains": [["coffee", Vector2(0.8, 0.85), 0.38, 200.0, 0.85]]
+},
+"tape_lore_kept_b": {
+"cut": ["紐はカウンターの縁に、何もないまま結ばれている。その横に、ちょうどビデオカメラほどの場所が空けてある。"],
+"font": "klee_bold",
+"grain": 0.08,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "tag",
+"size": 62,
+"turn": -2.0
+},
+"tape_lore_nurselog_b": {
+"font": "klee",
+"grain": 0.2,
+"head": true,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "chart",
+"size": 48
+},
+"tape_lore_prayer_b": {
+"font": "klee",
+"grain": 0.2,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "folded",
+"size": 70,
+"tilt": 1.0
+},
+"tape_lore_register_b": {
+"aside_from": "（最後の行だけ",
+"aside_ink": Color(0.1, 0.15, 0.45, 1),
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "ledger",
+"size": 52,
+"stains": [["blood_drops", Vector2(0.75, 0.82), 0.3, 0.0, 0.6]]
+},
+"tape_lore_rounds_b": {
+"font": "klee_bold",
+"grain": 0.1,
+"head": true,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "chart",
+"size": 74,
+"tilt": -0.6
+},
+"tape_lore_shotlist_b": {
+"font": "yomogi",
+"grain": 0.15,
+"head": true,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "notebook",
+"size": 54,
+"tilt": 0.6
+},
+"tape_lore_sorabag_b": {
+"back_font": "yomogi",
+"back_from": "（裏にケンジの字で）",
+"back_ink": Color(0.1, 0.15, 0.45, 1),
+"back_size": 48,
+"back_tilt": -3.0,
+"back_to": "これ？？」",
+"font": "noto",
+"from": "レシート：",
+"grain": 0.35,
+"ink": Color(0.26, 0.22, 0.32, 1),
+"paper": "receipt",
+"size": 36,
+"to": "缶コーヒー×2。",
+"turn": 5.0
+},
+"tape_lore_tags_b": {
+"cut": ["紐で結ばれた紙の荷札。すべて同じ筆の字で、どれも「預かり」で始まる。", "どの札も最後は同じ：", "カウンターの上に、まだどこにも結ばれていない札がもう一枚。筆は途中で止まっている："],
+"font": "klee_bold",
+"grain": 0.08,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "tag",
+"size": 54
+},
+"tape_lore_visitors_b": {
+"aside_from": "（白紙が九ページ",
+"aside_ink": Color(0.07, 0.07, 0.09, 1),
+"cut": ["　（ケンジがふたり分書いた。「幽霊さんへのご挨拶」だそうだ）"],
+"font": "klee",
+"grain": 0.15,
+"head": true,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "ledger",
+"size": 46
+},
+"watch_lore_calendar_b": {
+"cut": ["一日から六日まで、鉛筆で一つずつ消してある。", "七日から先は、何も消されていない。", "二重丸。", "。横に小さな時計の絵。針は三時。"],
+"font": "klee",
+"grain": 0.35,
+"head": true,
+"ink": Color(0.27, 0.27, 0.29, 1),
+"paper": "notice",
+"size": 78
+},
+"watch_lore_diary_b": {
+"font": "klee",
+"grain": 0.3,
+"ink": Color(0.07, 0.07, 0.09, 1),
+"paper": "diary",
+"size": 52,
+"tilt": 0.7
+},
+"watch_lore_doctor_b": {
+"font": "noto",
+"grain": 0.1,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "notice",
+"size": 54
+},
+"watch_lore_kept_b": {
+"cut": ["店の人のような、ひどく几帳面な字。紐は二重に結んであって、ほどけない。"],
+"font": "klee_bold",
+"grain": 0.08,
+"ink": Color(0.04, 0.04, 0.05, 1),
+"paper": "tag",
+"size": 62,
+"turn": 2.0
+},
+"watch_lore_letter_b": {
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.1, 0.12, 0.27, 1),
+"paper": "letter",
+"size": 54,
+"stains": [["water", Vector2(0.4, 0.62), 0.22, 0.0, 0.7], ["water", Vector2(0.58, 0.7), 0.16, 60.0, 0.6]]
+},
+"watch_lore_neighbour_b": {
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "memo",
+"size": 54,
+"turn": -4.0
+},
+"watch_lore_news_b": {
+"font": "noto",
+"grain": 0.25,
+"head": true,
+"ink": Color(0.1, 0.1, 0.11, 1),
+"paper": "newsprint",
+"size": 54
+},
+"watch_lore_old_b": {
+"font": "klee",
+"grain": 0.4,
+"ink": Color(0.2, 0.18, 0.18, 1),
+"paper": "diary",
+"size": 54,
+"stains": [["water", Vector2(0.5, 0.55), 0.5, 0.0, 0.8], ["damp", Vector2(0.8, 0.2), 0.6, 0.0, 0.6]],
+"tilt": -0.8
+},
+"watch_lore_receipt_b": {
+"back_font": "klee",
+"back_from": "裏に鉛筆で、彼の字：",
+"back_ink": Color(0.27, 0.27, 0.29, 1),
+"back_size": 50,
+"cut": ["裏に鉛筆で、彼の字："],
+"font": "noto",
+"grain": 0.35,
+"ink": Color(0.26, 0.22, 0.32, 1),
+"paper": "receipt",
+"size": 36,
+"turn": -3.0
+},
+"watch_lore_sonoda_b": {
+"font": "klee",
+"grain": 0.15,
+"ink": Color(0.22, 0.13, 0.32, 1),
+"paper": "letter",
+"size": 52
+},
+"watch_rec_machine1_b": {
+"model": "phone"
+},
+"watch_rec_machine2_b": {
+"model": "phone"
+},
+"watch_rec_machine3_b": {
+"model": "phone"
+}
+}
+default_note = {
+"font": "klee",
+"grain": 0.2,
+"ink": Color(0.1, 0.15, 0.45, 1),
+"paper": "notebook",
+"size": 56
+}
+default_tape = {
+"model": "cassette_player"
+}

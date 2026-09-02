@@ -95,6 +95,8 @@ extends LPDreamLevel
 ## The objective comes back on its own after this long with nothing new.
 @export var obj_remind_seconds: float = 150.0
 
+## How It kills (core JHKillSequence): found you. Behind him, it crouches to his eyes and giggles.
+const KILL := preload("res://game/data/kills/cassette_it.tres")
 const TAPE_ROOM_DOOR := {1: "B1", 2: "M1", 3: "L1", 4: "N1"}
 
 var lore: JHLoreReader
@@ -252,12 +254,13 @@ func _obj_tapes() -> void:
 	_obj(StringName(fmt % [left.size(), sep.join(left)]))
 
 
-## Blood that appears now starts running now (the blood_drip shader counts from start_time, in shader TIME).
+## Blood that appears now runs now (LPBloodWriting nodes, this one or under it).
 func _start_drips(n: Node) -> void:
-	for c: Node in n.find_children("Drip", "MeshInstance3D", true, false):
-		var m := (c as MeshInstance3D).material_override as ShaderMaterial
-		if m != null:
-			m.set_shader_parameter(&"start_time", fmod(Time.get_ticks_msec() / 1000.0, 3600.0))
+	var all: Array[Node] = [n]
+	all.append_array(n.find_children("*", "MeshInstance3D", true, false))
+	for c: Node in all:
+		if c.has_method(&"run"):
+			c.call(&"run")
 
 
 # ------------------------------------------------------------------------------------------------ torch
@@ -525,7 +528,7 @@ func _tick_it(delta: float) -> void:
 		return
 	if dist < catch_distance:
 		it_on = false
-		catch_at(it.global_position + Vector3(0, 1.6, 0))
+		catch_by(it, KILL)
 		return
 	_repath -= delta
 	if _repath <= 0.0:
@@ -1510,7 +1513,7 @@ func _tick_chase(delta: float) -> void:
 	to.y = 0.0
 	if to.length() < catch_distance + 0.2:
 		gym_phase = Gym.OFF
-		catch_at(it.global_position + Vector3(0, 1.8, 0))
+		catch_by(it, KILL)
 		return
 	var step := to.normalized() * minf(gym_chase_speed * delta, to.length())
 	it.global_position += step

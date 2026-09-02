@@ -653,7 +653,7 @@ She comes back every year on the ninth of December. She knocks. She has learned 
 If you ever hear me on the radio after I'm gone, believe me about the lights. Don't believe anyone about the door.
 - Sakamoto Isamu, Dec 2019
 
-P.S. If the radio goes quiet on 46.5, don't go hunting up and down the dial. Not 49, above all. That one isn't anybody.","僕の後に夜勤に入る人へ
+P.S. If the radio goes quiet on 46.5, don't go hunting up and down the dial. Above all, not the number on the back of this letter. That one isn't anybody.","僕の後に夜勤に入る人へ
 壁の規則は僕が書いた。会社の規則じゃない。僕のだ。
 十年前の今夜、女の人が14番に座って、朝の四時までこのガラスを叩いていた。会社は言った。零時を過ぎたら、誰であっても扉は開けるな。だから開けなかった。三番カメラで彼女を見ながら、誰かが迎えに来ると自分に言い聞かせた。
 朝になっても、彼女は車椅子に座ったままだった。
@@ -661,7 +661,7 @@ P.S. If the radio goes quiet on 46.5, don't go hunting up and down the dial. Not
 もし僕がいなくなった後で無線から僕の声が聞こえたら、ライトのことは信じていい。扉のことは誰の言うことも信じるな。
 ――坂本勇　2019年12月
 
-追伸　46.5が静かになっても、ダイヤルを回して探すな。特に49はだめだ。あれは誰でもない。",needs_native_review
+追伸　46.5が静かになっても、ダイヤルを回して探すな。特に、この手紙の裏に書いた番号はだめだ。あれは誰でもない。",needs_native_review
 booth_lore_report_t,"Incident report (copy), 9 Dec 2009",事故報告書（写し）　2009年12月9日,needs_native_review
 booth_lore_report_b,"Site: B2 car park, Kagehara General. Reported by: night guard I. Sakamoto.
 05:10 Woman found seated in a wheelchair in bay 14. Not breathing. Nishimura Chiyo (78).
@@ -1807,23 +1807,23 @@ binoculars_lore_diary_body,"Onodera Genzō, keeper of the shrine, 1974. Two year
 binoculars_lore_diary_title,A page from the shrine keeper's diary,宮守の日記の一頁,needs_native_review
 binoculars_lore_diary_text,"From the diary of Onodera Genzō, keeper of the shrine. 1974.
 
-Two years since the third of November. Chizuru followed me up at dusk, and I called to her from the steps, and she turned round to answer. That was all it took.
+Two years since that night. Chizuru followed me up at dusk, and I called to her from the steps, and she turned round to answer. That was all it took.
 
 Through my glass I see her between the cedars, always a little way off. When I lower it she is gone.
 
 The steps behind me are not hers. Whatever walks behind you only wants to be seen. Do not give it that.
 
-I have locked the storehouse with her day, so that I cannot forget it. Four numbers: the month, then the day.
+I have locked the storehouse with her day, so that I cannot forget it. Four numbers: the month, then the day. I have written them on the back of this page.
 
 If the glass ever leaves this mountain, it must be brought back to the shrine, or the mountain will come down to fetch it.","宮守　小野寺源蔵の日記より　昭和四十九年
 
-十一月三日から二年。千鶴は夕暮れに私の後をついて登ってきた。石段から名を呼ぶと、あの子は返事をしようと振り返った。それだけのことだった。
+あの晩から二年。千鶴は夕暮れに私の後をついて登ってきた。石段から名を呼ぶと、あの子は返事をしようと振り返った。それだけのことだった。
 
 遠眼鏡を覗くと、杉の間にあの子が見える。いつも少し離れたところに。下ろすと、いない。
 
 後ろの足音はあの子のものではない。後ろを歩くものは、ただ見られたいのだ。見てやってはならない。
 
-蔵には、あの子の日で錠をかけた。忘れることのないように。数字は四つ、月と、日。
+蔵には、あの子の日で錠をかけた。忘れることのないように。数字は四つ、月と、日。この紙の裏に書いておく。
 
 この遠眼鏡が山を下りることがあれば、必ず社に返すこと。さもなくば、山が取りに下りてくる。",needs_native_review
 binoculars_lore_ema_title,Prayer plaques on the shrine wall,社の壁の絵馬,needs_native_review
@@ -2292,7 +2292,7 @@ binoculars_kura_sign_ja,Keeper's storehouse,"宮守
 binoculars_prompt_kura_door,Open the door,戸を開ける,needs_native_review
 binoculars_thought_kura_locked,Locked. An old dial lock: four numbers.,鍵がかかっている。古いダイヤル錠。数字が四つ。,needs_native_review
 binoculars_prompt_dial,Turn the dial,ダイヤルを回す,needs_native_review
-binoculars_thought_dial_hint,Four numbers. The keeper wrote something about her day...,数字が四つ。宮守は、あの子の日がどうとか書いていた……,needs_native_review
+binoculars_thought_dial_hint,Four numbers. The keeper wrote her day down somewhere... on the back of a page?,数字が四つ。宮守は、あの子の日をどこかに書いていた……紙の裏に？,needs_native_review
 binoculars_thought_kura_open,Click. The third of November.,カチリ。十一月三日。,needs_native_review
 binoculars_obj_kura_in,Search the storehouse.,蔵の中を調べる,needs_native_review
 binoculars_thought_kura_in,A candle. Burning. Somebody lit it tonight.,蝋燭が燃えている。誰かが今夜、火をつけたんだ。,needs_native_review
@@ -2990,3 +2990,10 @@ cassette_sign_lostbox,Lost Property,落とし物,needs_native_review
 cassette_blood_ready,Ready now.,もういいよ,needs_native_review
 cassette_blood_ready_q,Ready or not?,もういいかい,needs_native_review
 menu_places,Places,場所,needs_native_review
+binoculars_back_diary,11・03,11・03,needs_native_review
+booth_back_letter,49.0,49.0,needs_native_review
+cv_help_kill,K: see its kill,K：殺し方を見る,needs_native_review
+cv_it_name,It,鬼,needs_native_review
+cv_it_role,"The Cassette: the girl who hid in 1987, still wrapped in the curtain she hid in. It moves only in the dark, and when it finds you, it says so.",カセット：一九八七年に隠れた少女。隠れたカーテンに包まれたまま。暗い所でしか動かず、見つけると、そう言う。,needs_native_review
+cv_follower_name,The one who walks behind,後ろを歩くもの,needs_native_review
+cv_follower_role,"The Binoculars: it follows up the mountain path, closer each time you look back. When the lantern goes out, it comes.",双眼鏡：山道をついて来る。振り返るたびに近くなる。提灯が消えると、来る。,needs_native_review

@@ -64,6 +64,9 @@ const ANSWERS := {
 }
 const OWN_NAME := ["haru", "minase", "minaseharu", "haruminase", "水瀬", "水瀬ハル", "ハル", "はる", "みなせ", "みなせはる", "水瀬晴"]
 
+## How the Custodian kills when it reaches her (core JHKillSequence).
+const CUSTODIAN_KILL := preload("res://game/data/kills/custodian.tres")
+
 var player: JHPlayer
 var hud: JHHud
 var menus: JHMenus
@@ -535,13 +538,17 @@ func _caught() -> void:
 		return
 	Story.add_count(&"maze_caught")
 	if c != null:
-		player.look_toward(c.global_position + Vector3(0, 2.0, 0), 0.14)
-		_animate(c, &"Attack_Lunge", 1.3)
-	await _wait(0.12)
-	JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 6.0)
-	await _wait(0.7)
-	hud.fade_to(1.0, 0.08)
-	await _wait(1.6)
+		# its kill (core JHKillSequence): it freezes, its head snaps round, the scream, the lunge, she falls
+		var k := JHKillSequence.start(self, player, c, CUSTODIAN_KILL, [hud])
+		await k.finished
+		hud.fade_to(1.0, 0.0)
+		k.release()
+		await _wait(0.9)
+	else:
+		JHJumpscare.hit(self, [scare_impact, scare_hit, shriek] as Array[AudioStream], 6.0)
+		await _wait(0.7)
+		hud.fade_to(1.0, 0.08)
+		await _wait(1.6)
 	if Story.count(&"maze_caught") >= catches_allowed:
 		_ending(&"handover")
 		return

@@ -83,3 +83,8 @@ ctl_k_note,Tab,Tab,
 ctl_note,Tonight's jobs,今夜の仕事,needs_native_review
 ctl_k_pause,Esc,Esc,
 ctl_pause,"Pause, settings, save",一時停止・設定・セーブ,needs_native_review
+lore_kind_note,NOTE,メモ,needs_native_review
+lore_kind_tape,RECORDING,録音,needs_native_review
+lore_inspect_hint,Drag / W A S D: turn    Wheel: zoom    F: turn over    E / Esc: close,ドラッグ／WASD：回す　ホイール：拡大　F：裏返す　E／Esc：閉じる,needs_native_review
+lore_tape_hint,Drag: turn    Click / Space: skip    E / Esc: close,ドラッグ：回す　クリック／スペース：早送り　E／Esc：閉じる,needs_native_review
+lore_back_label,On the back:,裏に：,needs_native_review

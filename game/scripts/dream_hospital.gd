@@ -108,6 +108,7 @@ var _obj_age: float = 0.0
 
 func _ready() -> void:
 	super._ready()
+	kill_style = preload("res://game/data/kills/tape_doctor.tres")  # it bends close, arms past her face, the grab
 	doctor = get_node_or_null(doctor_path) as JHNoiseHunter
 	below = get_node_or_null(doctor_below_path) as JHNoiseHunter
 	cam = player.get_node_or_null("Camcorder") as JHCamcorder
@@ -370,17 +371,13 @@ func _remind_objective(delay: float) -> void:
 	hud.show_objective(_obj)
 
 
-## Writing in blood that appears (TapeWritings/Scrawl_<nm>): shown, its drips start running now (`live`) or
-## have already run.
+## Writing in blood that appears (TapeWritings/Scrawl_<nm>, an LPBloodWriting): it runs now (`live`) or is
+## shown as it is after it has run.
 func _blood(nm: String, live: bool) -> void:
-	var l := get_node_or_null("TapeWritings/Scrawl_" + nm) as Label3D
+	var l := get_node_or_null("TapeWritings/Scrawl_" + nm)
 	if l == null:
 		return
-	l.visible = true
-	var d := l.get_node_or_null("Drips") as MeshInstance3D
-	if d != null and d.material_override is ShaderMaterial:
-		var t := fmod(Time.get_ticks_msec() / 1000.0, 3600.0) if live else -1.0
-		(d.material_override as ShaderMaterial).set_shader_parameter(&"start_time", t)
+	l.call(&"run" if live else &"show_done")
 
 
 func _surgery_lamp(on: bool) -> void:

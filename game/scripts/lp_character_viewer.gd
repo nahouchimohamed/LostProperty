@@ -8,6 +8,9 @@ extends Node3D
 const KC := "res://game/assets/itch/katcho_free_characters/"
 const VX := "res://game/assets/sketchfab/"
 const WRAPPED := "res://game/assets/itch/the_wrapped/the_wrapped.glb"
+## How each monster kills in the game (core JHKillStyle); K plays it here from the victim's eyes.
+const KILLS := "res://game/data/kills/"
+const VICTIM := "res://addons/jhorror_core/player/fp_player.tscn"
 
 ## Poses copied from the game's builders (tools/build_night_walk.gd), so the figures stand as they do in play.
 const ARMS_DOWN := {"upper_arm.L": Vector3(0, 0, -84), "upper_arm.R": Vector3(0, 0, 84),
@@ -28,12 +31,14 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_customer_f", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_001.png", "h": 1.6, "hide": ["zf_head_02"]},
 	{"key": "cv_cat", "kind": "clips", "file": VX + "black_cat_psx/scene.gltf", "h": 0.45, "scale": Vector3.ONE},
 	{"key": "cv_kenji", "kind": "kc", "file": "john_doe/john_doe.glb", "skin": "john_doe/paintSkin.png", "h": 1.74, "tint": Color(0.55, 0.6, 0.58)},
-	{"key": "cv_fumiko", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.5, "hide": ["Cane"], "tint": Color(0.86, 0.88, 0.92), "glow": 0.13},
+	{"key": "cv_fumiko", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.5, "hide": ["Cane"], "tint": Color(0.86, 0.88, 0.92), "glow": 0.13, "kill": KILLS + "watch_fumiko.tres"},
 	{"key": "cv_yui", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_003.png", "h": 1.58, "hide": ["zf_head_02"], "tint": Color(0.62, 0.66, 0.74)},
-	{"key": "cv_wrapped", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true},
+	{"key": "cv_wrapped", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "custodian.tres"},
+	{"key": "cv_it", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "cassette_it.tres"},
+	{"key": "cv_follower", "kind": "clips", "file": WRAPPED, "scale": Vector3(0.86, 0.96, 0.86), "tint": Color(0.74, 0.7, 0.62), "monster": true, "kill": KILLS + "binoculars_follower.tres"},
 	{"key": "cv_pale", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.63, "tint": Color(0.74, 0.76, 0.8), "pose": PALE_POSE, "ghost": true, "walk": true, "monster": true},
-	{"key": "cv_woman", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.62, "tint": Color(0.5, 0.52, 0.56), "pose": ARMS_DOWN, "ghost": true, "walk": true, "monster": true},
-	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true},
+	{"key": "cv_woman", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.62, "tint": Color(0.5, 0.52, 0.56), "pose": ARMS_DOWN, "ghost": true, "walk": true, "monster": true, "kill": KILLS + "radio_woman.tres"},
+	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres"},
 	{"key": "cv_folded", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.35, "tint": Color(0.3, 0.3, 0.32), "pose": HANDS_FOLDED, "monster": true},
 ]
 
@@ -69,6 +74,8 @@ var _in_places: bool = false
 var _photo: TextureRect
 var _photo_back: ColorRect
 var _help: Label
+var _layer: CanvasLayer
+var _killing: bool = false
 
 
 func _ready() -> void:
@@ -81,6 +88,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	_layer = layer
 	var box := VBoxContainer.new()
 	box.position = Vector2(56, 48)
 	box.add_theme_constant_override(&"separation", 8)
@@ -196,6 +204,8 @@ func _show(i: int) -> void:
 	_ui_count.text = tr(&"cv_count") % [_i + 1, ROSTER.size(), tr(&"cv_monster") if e.get("monster", false) else tr(&"cv_person")]
 	_ui_name.text = tr(StringName(key + "_name"))
 	_ui_role.text = tr(StringName(key + "_role"))
+	_help.text = tr(&"cv_help") + ("    " + tr(&"cv_help_places") if not _places.is_empty() else "") + \
+			("    " + tr(&"cv_help_kill") if e.has("kill") else "")
 
 
 func _play() -> void:
@@ -244,7 +254,7 @@ func _make_clips(e: Dictionary) -> void:
 	if String(e["file"]) == WRAPPED:
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = load("res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png")
-		m.albedo_color = Color(0.86, 0.84, 0.8)
+		m.albedo_color = e.get("tint", Color(0.86, 0.84, 0.8))
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 		m.roughness = 1.0
 		for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
@@ -329,7 +339,7 @@ func _first_player() -> AnimationPlayer:
 
 
 func _process(delta: float) -> void:
-	if _actor == null or _in_places:
+	if _actor == null or _in_places or _killing:
 		return
 	var walking := _walker != null and _clip == 1
 	if walking:
@@ -348,6 +358,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _killing:
+		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		_dragging = (event as InputEventMouseButton).pressed
 	elif event is InputEventMouseMotion and _dragging:
@@ -356,6 +368,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		match (event as InputEventKey).keycode:
 			KEY_TAB:
 				_toggle_places()
+			KEY_K:
+				if not _in_places:
+					play_kill()
 			KEY_D, KEY_RIGHT:
 				if _in_places:
 					_show_place(_pi + 1)
@@ -374,6 +389,52 @@ func _unhandled_input(event: InputEvent) -> void:
 				_play()
 			KEY_ESCAPE:
 				get_tree().change_scene_to_file(back_scene)
+
+
+## K: the monster on the stage kills the one watching, as it does in the game (the same JHKillStyle and core
+## JHKillSequence): the view becomes the victim's, standing in front of it; then back to the stage.
+func play_kill() -> void:
+	var e: Dictionary = ROSTER[_i]
+	if _killing or _actor == null or not e.has("kill"):
+		return
+	var style := load(String(e["kill"])) as JHKillStyle
+	if style == null:
+		return
+	_killing = true
+	if _walker != null and _clip != 0:
+		_clip = 0
+		_play()
+	_actor.position = Vector3.ZERO
+	_actor.rotation.y = 0.0
+	var victim := (load(VICTIM) as PackedScene).instantiate() as JHPlayer
+	victim.name = "Victim"
+	add_child(victim)
+	victim.set_physics_process(false)  # no floor to stand on here: it stays where it is put
+	victim.global_position = _actor.global_position + Vector3(0, 0, 2.6)
+	victim.rotation = Vector3.ZERO  # facing the stage (-Z)
+	victim.camera.make_current()
+	var k := JHKillSequence.start(self, victim, _actor, style, [_layer])
+	await k.finished
+	var cover := CanvasLayer.new()
+	cover.layer = 96
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(black)
+	add_child(cover)
+	k.release()
+	await get_tree().create_timer(0.6).timeout
+	victim.queue_free()
+	var cam := get_node_or_null(camera_path) as Camera3D
+	if cam != null:
+		cam.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_play()
+	var tw := create_tween()
+	tw.tween_property(black, "color:a", 0.0, 0.8)
+	tw.tween_callback(cover.queue_free)
+	_killing = false
 
 
 func _bounds(n: Node3D) -> AABB:

@@ -107,6 +107,8 @@ extends LPDreamLevel
 
 enum Phase { TRAILHEAD, FOLLOWED, SHRINE, CHASE, BUS, END }
 
+## How the one behind kills (core JHKillSequence): he is made to look back, the lantern goes out, it comes.
+const KILL := preload("res://game/data/kills/binoculars_follower.tres")
 var phase: Phase = Phase.TRAILHEAD
 var oil: float = 0.62
 var waymarks: Array[Node3D] = []
@@ -575,7 +577,7 @@ func _tick_follower(delta: float, moved: float) -> void:
 		var c: Vector3 = bp2 if bp2 != null else player.global_position - move_dir * 1.2
 		follower.global_position = c
 		follower.visible = true
-		catch_at(c + Vector3(0, 1.3, 0))
+		catch_by(follower, KILL)
 
 
 func _follower_step(delay: float) -> void:
@@ -1307,7 +1309,7 @@ func _tick_chase(delta: float) -> void:
 		_step_acc = 0.0
 		_play_at(follower_steps.pick_random() if not follower_steps.is_empty() else null, at, lerpf(-14.0, -2.0, near_k), 0.8)
 	if at.distance_to(pos) < 1.3 and chase_wait <= 0.0:
-		catch_at(at + Vector3(0, 1.3, 0))
+		catch_by(follower, KILL)
 
 
 # ------------------------------------------------------------------------------------------------ the bus stop

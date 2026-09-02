@@ -61,6 +61,9 @@ extends Node
 @export var can_drop: AudioStream
 @export var can_drop_hit_at: float = 0.5
 
+## The Custodian's kill (core JHKillSequence), the same as in the maze.
+const CUSTODIAN_KILL := preload("res://game/data/kills/custodian.tres")
+
 var player: JHPlayer
 var hud: JHHud
 var cam: JHCamcorder
@@ -527,15 +530,20 @@ func _custodian_scare(c: Node3D) -> void:
 	_hunt = false
 	var fwd := -player.camera.global_transform.basis.z
 	fwd.y = 0.0
-	c.global_position = Vector3(player.global_position.x, 0.0, player.global_position.z) + fwd.normalized() * 1.0
+	c.global_position = Vector3(player.global_position.x, 0.0, player.global_position.z) + fwd.normalized() * 1.6
 	_face_player(c)
-	_animate(c, &"Attack_Lunge", 1.3)
-	JHJumpscare.hit(self, [impact, hit, shriek] as Array[AudioStream], 6.0)
 	if cam != null:
 		cam.interference(1.0, 1.5)
-	await _wait(0.6)
+	# its kill (core JHKillSequence): she is knocked down in the dark, and comes to on the ground
+	player.controls_enabled = false
+	var k := JHKillSequence.start(self, player, c, CUSTODIAN_KILL, [hud])
+	await k.finished
+	hud.fade_to(1.0, 0.0)
+	k.release()
 	c.visible = false
-	await _wait(1.4)
+	await _wait(1.0)
+	hud.fade_to(0.0, 1.4)
+	player.controls_enabled = true
 	# the lights stutter back
 	for i in 4:
 		for p: NodePath in lights:
