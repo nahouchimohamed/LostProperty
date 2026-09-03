@@ -16,5 +16,5 @@ normal_scale = 0.8
 normal_texture = ExtResource("3_0py0w")
 ao_enabled = true
 ao_texture = ExtResource("2_3xpkl")
-uv1_scale = Vector3(0.0008766446, 0.0008766446, 0.0008766446)
+uv1_scale = Vector3(0.0008954524, 0.0008954524, 0.0008954524)
 uv1_triplanar = true

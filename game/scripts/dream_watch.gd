@@ -79,6 +79,8 @@ extends LPDreamLevel
 ## Papers and tapes to have found (with the kept tag) for the true ending.
 @export var true_lore: int = 10
 
+## How she kills (core JHKillSequence): she rises from the floor in front of him, hands to his face, cold.
+const KILL := preload("res://game/data/kills/watch_fumiko.tres")
 const ITEM := {1: &"watch_has_hour", 2: &"watch_has_minute", 3: &"watch_has_key", 5: &"watch_has_watch"}
 const LOOPS := 6
 const SEEN_COS := 0.80  # about 37 degrees off the centre of the view still counts as looking at her
@@ -1188,7 +1190,7 @@ func _tick_stalk(delta: float, speed: float) -> void:
 	var d := Vector2(pp.x - fumiko.global_position.x, pp.z - fumiko.global_position.z).length()
 	if d < stalk_catch:
 		_f_mode = &""
-		catch_at(head)
+		catch_by(fumiko, KILL)
 		return
 	if seen:
 		_set_anim(fumiko, &"Owalk", 0.0)  # frozen mid-step
@@ -1279,9 +1281,8 @@ func _play_at(s: AudioStream, at: Vector3, db: float, pitch: float = 1.0) -> voi
 	p.finished.connect(p.queue_free)
 
 
-## The writing on her door (loop 6) starts to run now: the drip shader's clock is the render clock, which
-## starts with the game and rolls over each hour.
+## The writing on her door (loop 6) runs now (an LPBloodWriting).
 func _blood_runs() -> void:
-	var q := get_node_or_null("Props/FumikoRoom/ScreenClosed/Fusuma/LeafA/Blood/Words/Drips") as MeshInstance3D
-	if q != null and q.material_override is ShaderMaterial:
-		(q.material_override as ShaderMaterial).set_shader_parameter(&"start_time", fmod(Time.get_ticks_msec() / 1000.0, 3600.0))
+	var w := get_node_or_null("Props/FumikoRoom/ScreenClosed/Fusuma/LeafA/Blood/Words")
+	if w != null:
+		w.call(&"run")

@@ -392,40 +392,6 @@ func cs_plate(parent: Node3D, nm: String, text: String, at: Vector3, yaw: float,
 	_paint(parent, nm, text, at + n * 0.0155, yaw, 34, Color(0.12, 0.12, 0.14, 0.95))
 
 
-## Blood writing that is still wet (round 3): dark uneven letters (a darker copy just behind, a little off) and
-## blood running down from them (the shared blood_drip shader on a quad 3 mm in front of the wall, under the
-## letters). `label` is already made; `w`/`h` = the run quad; `start` = -1 for drips that have already run.
-func cs_bleed(label: Label3D, nm: String, w: float, h: float, top_y: float, start: float, seed: float, columns: float, density: float, under: Label3D) -> void:
-	label.modulate = Color(0.36, 0.02, 0.02, 0.96)
-	label.outline_size = 3
-	label.outline_modulate = Color(0.14, 0.0, 0.0, 0.85)
-	if under != null:
-		under.modulate = Color(0.2, 0.0, 0.0, 0.8)
-		under.outline_size = 0
-		under.position = Vector3(0.006, -0.008, -0.0015)
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://game/shaders/blood_drip.gdshader")
-	sm.set_shader_parameter(&"blood", Color(0.3, 0.015, 0.015, 0.93))
-	sm.set_shader_parameter(&"columns", columns)
-	sm.set_shader_parameter(&"density", density)
-	sm.set_shader_parameter(&"min_len", 0.12)
-	sm.set_shader_parameter(&"max_len", 0.95)
-	sm.set_shader_parameter(&"width", 0.45)
-	sm.set_shader_parameter(&"speed", 0.06)
-	sm.set_shader_parameter(&"start_time", start)
-	sm.set_shader_parameter(&"seed", seed)
-	sm.set_shader_parameter(&"band_strength", 0.0)
-	var mat := mat2("m_c_drip_" + nm, sm)
-	var q := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(w, h)
-	q.mesh = qm
-	q.material_override = mat
-	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	q.position = Vector3(0, top_y - h * 0.5, 0.003)
-	add(label, q, "Drip")
-
-
 ## Text keys of the Japanese painted on the walls (round 3): looking at it shows the English (core JHLookReader
 ## reads the node's meta "read_key").
 const CS_READ := {"2年A組": "cassette_sign_2a", "2年B組": "cassette_sign_2b", "2年C組": "cassette_sign_2c", "音楽室": "cassette_sign_music",
@@ -642,8 +608,7 @@ func _classrooms() -> void:
 	level_cfg["lone_chair"] = lvl.get_path_to(chair)
 	_battery_c(c, "Bat2C", Vector3(-10.6, 0.84, -10.5))
 	# written on the side wall of the store room, long ago, and never dry
-	var mk := _paint(c, "Scrawl2C", "もういいかい", Vector3(-3.0 - T * 0.5 - 0.003, 1.75, -7.4), -90.0, 60)
-	cs_bleed(mk, "2c", 1.5, 0.9, -0.03, -1.0, 11.0, 44.0, 0.5, _paint(mk, "Under", "もういいかい", Vector3.ZERO, 0.0, 60))
+	blood_words(c, "Scrawl2C", &"cassette_blood_ready_q", Vector3(-3.0 - T * 0.5, 1.75, -7.4), -90.0, 60 * 0.004)
 	_switch("2C", Vector3(-5.4 + 0.85, 1.25, -3.0 - T * 0.5), 180.0)
 	_room("2C", -12.0, -11.0, -3.0, -3.0, [Vector2(-7.5, -7.0)])
 	_marker(markers, "Shot_2A", Vector3(-22.0, 0, -4.0), 125.0)
@@ -679,11 +644,8 @@ func _stairs() -> void:
 	interact(nu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:notice", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	# what is written on the shutter at the end (shown by the script)
 	# kept inside the shutter's width, 4 mm off its ribs
-	var found := _chalk(p, "ShutterWriting", &"cassette_chalk_found", Vector3(shb.get_center().x, 1.55, shb.end.z + 0.004), 0.0, 130)
-	var fu := _chalk(found, "Under", &"cassette_chalk_found", Vector3.ZERO, 0.0, 130)
-	# still wet: it runs down the shutter from the moment it appears (the script sets start_time)
-	cs_bleed(found, "shutter", 1.1, 1.1, -0.04, 0.0, 3.0, 36.0, 0.5, fu)
-	found.visible = false
+	# still wet: it runs down the shutter from the moment it appears (the script calls run())
+	var found := blood_words(p, "ShutterWriting", &"cassette_chalk_found", Vector3(shb.get_center().x, 1.55, shb.end.z + 0.002), 0.0, 130 * 0.002, 1, true)
 	level_cfg["shutter_writing"] = lvl.get_path_to(found)
 	_marker(markers, "Shot_Stairs", Vector3(0, 0, -3.6), 0.0)
 
@@ -1162,8 +1124,7 @@ func _c_systems(it: Node3D, yui: Node3D) -> void:
 	level_cfg["checkpoints_root"] = lvl.get_path_to(cps)
 	level_cfg["first_objective"] = &"cassette_obj_player"
 	level_cfg["retry_thought"] = &"cassette_thought_retry"
-	level_cfg["catch_sounds"] = [load(CREEPY + "scary impact.wav"), load("res://game/assets/itch/threshold/HIT/HIT_06.wav"),
-		load("res://game/assets/itch/threshold/STING/STING_08.wav")] as Array[AudioStream]
+	level_cfg["catch_sounds"] = [load("res://game/assets/made_here/death/death_hit.wav")] as Array[AudioStream]  # the death sound the user chose
 	level_cfg["lore_path"] = lvl.get_path_to(lore)
 	level_cfg["it_path"] = lvl.get_path_to(it)
 	level_cfg["yui_path"] = lvl.get_path_to(yui)
@@ -1350,8 +1311,7 @@ func cs_toilet_room() -> void:
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-32.4, 0, 19.9), 0.32, 0.0, 1)
 	# on the middle stall's door (it moves with the door): just off its face
 	var lb := aabb_of(doors[1])
-	var sc := _paint(doors[1], "Scrawl", "もういいよ", Vector3(-30.5, 1.75, lb.position.z - 0.003) - doors[1].position, 180.0, 34)
-	cs_bleed(sc, "scrawl", 0.72, 0.5, -0.045, -1.0, 7.0, 34.0, 0.5, _paint(sc, "Under", "もういいよ", Vector3.ZERO, 0.0, 34))
+	blood_words(doors[1], "Scrawl", &"cassette_blood_ready", Vector3(-30.5, 1.75, lb.position.z - 0.001) - doors[1].position, 180.0, 34 * 0.004)
 	var l := omni2(p, "Bulb", Vector3(-30.5, H - 0.3, 18.5), Color(0.8, 0.9, 0.85), 0.0, 5.5, true)
 	level_cfg["toilet_light"] = lvl.get_path_to(l)
 	_marker(markers, "Shot_ToiletIn", Vector3(-31.5, 0, 17.6), 180.0)

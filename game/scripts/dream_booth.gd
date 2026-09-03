@@ -95,6 +95,8 @@ enum Phase { WATCH1, CUT, WATCH2, EXIT, TRUE_END }
 @export var light_cooldown: float = 20.0
 @export var window_seconds: float = 9.0
 
+## How she kills (core JHKillSequence): still, the lamps die one by one, then her face at the lens.
+const KILL := preload("res://game/data/kills/radio_woman.tres")
 const START_MIN := 120  # 02:00
 const CUT_MIN := 200  # 03:20
 const BACK_MIN := 211  # 03:31
@@ -590,7 +592,7 @@ func _tick_window(delta: float) -> void:
 			window_look += delta
 		if lit or moving or window_look > 1.6:
 			at_window = false
-			catch_at(head)
+			catch_by(woman, KILL)
 			return
 	if window_left <= 0.0:
 		at_window = false
@@ -875,7 +877,7 @@ func _hop() -> void:
 		_play_at(step_sounds[randi() % step_sounds.size()] if not step_sounds.is_empty() else whisper, best + Vector3(0, 0.1, 0), -8.0 + clampf(10.0 - bd, 0.0, 8.0))
 	var in_booth := BOOTH_RECT.has_point(Vector2(pp.x, pp.z)) and lv > -1.0
 	if absf(player.global_position.y - lv) < 1.2 and (bd < 1.9 or (in_booth and bd < 4.2)):
-		catch_at(best + Vector3(0, 1.5, 0))
+		catch_by(woman, KILL)
 
 
 func _face(n: Node3D, at: Vector3) -> void:
@@ -1125,7 +1127,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 				wrong_left = 0.0
 				_door(true, false)
 				var dp := get_node_or_null(door_pivot) as Node3D
-				catch_at((dp.global_position if dp != null else player.global_position) + Vector3(0.5, 1.6, 0.6))
+				catch_by(woman, KILL, (dp.global_position if dp != null else player.global_position) + Vector3(0.5, 0.0, 0.6))
 			elif phase == Phase.CUT or phase == Phase.EXIT:
 				if not _door_open:
 					_door(true, false)
@@ -1242,7 +1244,7 @@ func _on_console_closed() -> void:
 			_armed.erase(k)
 			var l := get_node_or_null("Booth/" + k) as Node3D
 			if l != null:
-				_blood_show(l as Label3D)
+				_blood_show(l)
 				_play_at(glass_sound, l.global_position, -6.0)
 				_play_at(soft_sting, player.global_position + Vector3(0, 1.6, 0), -6.0)
 				if _emit_once(&"blood_line"):
@@ -1260,20 +1262,9 @@ func _on_console_closed() -> void:
 		_chair_back()
 
 
-## Writing on the glass appears wet: its drips (shared blood-drip shader, on a quad under the words) are sized
-## to the words as they read in this language and start running now.
-func _blood_show(l: Label3D) -> void:
-	l.visible = true
-	var q := l.get_node_or_null("Drips") as MeshInstance3D
-	if q == null:
-		return
-	var words := tr(l.text)
-	var w := l.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x * l.pixel_size
-	var qm := q.mesh as QuadMesh
-	qm.size = Vector2(maxf(w * 0.9, 0.1), qm.size.y)
-	var sm := q.material_override as ShaderMaterial
-	var roll := float(ProjectSettings.get_setting("rendering/limits/time/time_rollover_secs", 3600.0))
-	sm.set_shader_parameter("start_time", fmod(Time.get_ticks_msec() / 1000.0, roll))
+## Writing on the glass appears wet and runs (an LPBloodWriting, in the game's language).
+func _blood_show(l: Node3D) -> void:
+	l.call(&"run")
 
 
 func _chair_back() -> void:

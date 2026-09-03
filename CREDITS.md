@@ -227,6 +227,20 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Wooden Candlestick (model)" by Josh Dean (CC0), https://polyhaven.com/a/wooden_candlestick
 - "Wooden Crate 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/wooden_crate_01
 - "Wooden Lantern 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/wooden_lantern_01
+- "Antique Ceramic Vase 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/antique_ceramic_vase_01
+- "Brass Candleholders (model)" by Tina (CC0), https://polyhaven.com/a/brass_candleholders
+- "Ceramic Pot (model)" by Aron Łyczek (CC0), https://polyhaven.com/a/ceramic_pot
+- "Ceramic Vase 03 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/ceramic_vase_03
+- "Chinese Tea Table (model)" by Kirill Sannikov (CC0), https://polyhaven.com/a/chinese_tea_table
+- "Folding Wooden Stool (model)" by Ulan Cabanilla (CC0), https://polyhaven.com/a/folding_wooden_stool
+- "Wooden Broom (model)" by Balen (CC0), https://polyhaven.com/a/wooden_broom
+- "Wooden Bucket 02 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/wooden_bucket_02
+- "Vintage Wooden Drawer 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/vintage_wooden_drawer_01
+- "Hanging Picture Frame 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/hanging_picture_frame_01
+- "Standing Picture Frame 01 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/standing_picture_frame_01
+- "Standing Picture Frame 02 (model)" by James Ray Cock (CC0), https://polyhaven.com/a/standing_picture_frame_02
+- "Potted Plant 01 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/potted_plant_01
+- "Wooden Stool 01 (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/wooden_stool_01
 - "Free Characters + Granny and Gramps (subset: Granny, John Doe, female and male office workers)" by Katcho (CC0 1.0), https://katcho.itch.io/free-characters
 - "Japanese street at night" by AFX/CGMotion 3DModel Maker (https://sketchfab.com/afx_cgmotion), CC BY 4.0
 - "Japan street" by abhayexe (https://sketchfab.com/abhayexe), CC BY 4.0
@@ -259,6 +273,24 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "tap running (sound)" by JacksonML (CC0), https://freesound.org/people/JacksonML/sounds/336368/
 - "plastic bag rustle (sound)" by vladnegrila (CC0), https://freesound.org/people/vladnegrila/sounds/339961/
 - "Vending machine (sound; the can that drops on night 1)" by Emma7073 (CC0), https://freesound.org/people/Emma7073/sounds/250194/
+- "squeaky-floor-loud (sound)" by alienistcog (CC0), https://freesound.org/people/alienistcog/sounds/124289/
+- "Faulty Fluorescent Light Starter & Hum (sound)" by EverydaySounds (CC0), https://freesound.org/people/EverydaySounds/sounds/125064/
+- "wooden-door-creak-slow (sound)" by alienistcog (CC0), https://freesound.org/people/alienistcog/sounds/125310/
+- "Room Tone Ambience Large Parking Garage (sound)" by gchase (CC0), https://freesound.org/people/gchase/sounds/144043/
+- "Heart Monitor Beep (sound)" by samfk360 (CC0), https://freesound.org/people/samfk360/sounds/148897/
+- "OwlsForestApril82012 (sound)" by kvgarlic (CC0), https://freesound.org/people/kvgarlic/sounds/151241/
+- "Old clock tick-tock (sound)" by Duasun (CC0), https://freesound.org/people/Duasun/sounds/323626/
+- "wooden sliding door (sound)" by Diramus (CC0), https://freesound.org/people/Diramus/sounds/346776/
+- "Sliding doors (sound)" by Magnesus (CC0), https://freesound.org/people/Magnesus/sounds/368084/
+- "cassette.wav (sound)" by moxobna (CC0), https://freesound.org/people/moxobna/sounds/40164/
+- "Child_laughing.wav (sound)" by Teumova (CC0), https://freesound.org/people/Teumova/sounds/439667/
+- "parking garage empty quiet underground lobby (sound)" by kyles (CC0), https://freesound.org/people/kyles/sounds/452287/
+- Required: "20180528 - Raigo-in temple bell by LG, freesound.org (CC BY 4.0)"
+- "German Grandfather Clock Tick & Chime x12 (sound)" by 3bagbrew (CC0), https://freesound.org/people/3bagbrew/sounds/609763/
+- "Grandfather clock.wav (sound)" by ollyoldhoff (CC0), https://freesound.org/people/ollyoldhoff/sounds/69976/
+- "Forest At Night Ambience (sound)" by fribergmusic2024 (CC0), https://freesound.org/people/fribergmusic2024/sounds/719558/
+- "cassette tape action 2.wav (sound)" by cognito perceptu (CC0), https://freesound.org/people/cognito%20perceptu/sounds/98329/
+- "Crows at dusk, crow, evening cicadas (higurashi), wall clock bell (sounds)" by 効果音ラボ (Sound Effect Lab) (Custom: free for commercial use, no credit, no redistribution of the raw files), https://soundeffect-lab.info/
 - "light switch click (sound)" by tbrook (CC0), https://freesound.org/people/tbrook/sounds/348224/
 - "slurping ramen (sound)" by macdaddyno1 (CC0), https://freesound.org/people/macdaddyno1/sounds/382576/
 - "phone vibrating (sound)" by mobaudio (CC0), https://freesound.org/people/mobaudio/sounds/384487/
@@ -294,6 +326,9 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 ## Made for this game
 
 - "Konbini store sign, aisle signs, window posters, door plates, the Lost Property door notice" by This project (tools/make_signs.py) (Own work; fonts OFL (Noto Sans JP, Klee One))
+- "Writing in blood in the five dreams (finger-written words, drips, smears; Japanese and English)" by This project (tools/make_blood_writing.py) (Own work; font OFL (Yomogi))
+- As its sources: "PSX Horror Music & SFX Pack by Pablo Alegría" (already credited)
+- "Blank papers for the lore notes (notebook, diary, letter, form, ledger, washi, receipt, memo, tag, newsprint, notice, ema plaque) with back sides and normal maps, plus stain overlays (coffee, water, damp, rust, blood) and a tape strip" by This project (tools/make_paper.py) (Own work, no third-party rights)
 - "Car alarm whoop (the guard-booth dream)" by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres) (Own work, no third-party rights)
 - "Voice recordings of the spoken lines (one WAV per line key)" by The developer, recorded with tools/voice_studio.py (Own work, no third-party rights)
 
@@ -302,6 +337,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 We never made assets with AI ourselves. These third-party assets were made or assisted by AI, or we
 could not confirm that they were not:
 
+- Forest At Night Ambience (sound) by fribergmusic2024: Possibly AI (uploaded 2024, no statement); AI: no evidence of AI; uploaded 2024-01-17 (after 2022: possibly AI, recording described as a field recording)
 - Cash Counter / Checkout by Umar (123umar123): Possibly AI (unknown): published 2024-10-19, no statement either way
 - Scientist PSX style (rigged man; the Custodian's old body, no longer used) by vinrax: Possibly AI (unlikely): published 2022-11-15, 748 faces, one of a long run of hand-made PSX characters by the same author; no statement either way
 - Female Secretary Character PSX (rigged woman; the pale customer / the figure on the cameras) by vinrax: Possibly AI (unknown): published 2024-01-24, same author's long PSX series; no statement either way
@@ -317,6 +353,8 @@ could not confirm that they were not:
 - Child Shoe by desktopdan (https://sketchfab.com/desktopdan): Possibly AI (unlikely): photogrammetry scan of a real shoe (photo texture atlas); publication date not in the download
 - Murmur voices (wordless mumbles, one set per character) by This project (tools/make_murmurs.py): AI: yes
 - Konbini store sign, aisle signs, window posters, door plates, the Lost Property door notice by This project (tools/make_signs.py): AI: yes
+- Writing in blood in the five dreams (finger-written words, drips, smears; Japanese and English) by This project (tools/make_blood_writing.py): AI: yes
+- Blank papers for the lore notes (notebook, diary, letter, form, ledger, washi, receipt, memo, tag, newsprint, notice, ema plaque) with back sides and normal maps, plus stain overlays (coffee, water, damp, rust, blood) and a tape strip by This project (tools/make_paper.py): AI: yes
 - Car alarm whoop (the guard-booth dream) by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres): AI: yes
 
 ## Voices

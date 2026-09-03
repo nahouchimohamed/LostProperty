@@ -1,0 +1,338 @@
+{
+ "binoculars_blood_giveback_en": {
+  "cx": 519.5,
+  "cy": 125.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 582,
+  "w": 1079
+ },
+ "binoculars_blood_giveback_ja": {
+  "cx": 390.0,
+  "cy": 131.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 509,
+  "w": 789
+ },
+ "binoculars_blood_lookback_en": {
+  "cx": 607.0,
+  "cy": 147.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 435,
+  "w": 1254
+ },
+ "binoculars_blood_lookback_ja": {
+  "cx": 400.0,
+  "cy": 153.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 426,
+  "w": 808
+ },
+ "booth_blood_1_en": {
+  "cx": 364.0,
+  "cy": 140.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 464,
+  "w": 814
+ },
+ "booth_blood_1_ja": {
+  "cx": 299.5,
+  "cy": 98.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 313,
+  "w": 597
+ },
+ "booth_blood_2_en": {
+  "cx": 610.5,
+  "cy": 142.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 501,
+  "w": 1210
+ },
+ "booth_blood_2_ja": {
+  "cx": 322.5,
+  "cy": 215.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 476,
+  "w": 716
+ },
+ "booth_blood_3_en": {
+  "cx": 164.5,
+  "cy": 137.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 456,
+  "w": 372
+ },
+ "booth_blood_3_ja": {
+  "cx": 295.5,
+  "cy": 104.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 442,
+  "w": 533
+ },
+ "cassette_blood_ready_en": {
+  "cx": 461.0,
+  "cy": 144.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 575,
+  "w": 871
+ },
+ "cassette_blood_ready_ja": {
+  "cx": 445.0,
+  "cy": 147.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 552,
+  "w": 835
+ },
+ "cassette_blood_ready_q_en": {
+  "cx": 581.5,
+  "cy": 110.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 563,
+  "w": 1174
+ },
+ "cassette_blood_ready_q_ja": {
+  "cx": 527.5,
+  "cy": 140.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 614,
+  "w": 1041
+ },
+ "cassette_chalk_found_en": {
+  "cx": 383.0,
+  "cy": 157.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 552,
+  "w": 780
+ },
+ "cassette_chalk_found_ja": {
+  "cx": 377.0,
+  "cy": 150.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 558,
+  "w": 767
+ },
+ "tape_blood_keep_en": {
+  "cx": 561.0,
+  "cy": 219.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 647,
+  "w": 1073
+ },
+ "tape_blood_keep_ja": {
+  "cx": 423.5,
+  "cy": 155.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 522,
+  "w": 873
+ },
+ "tape_blood_saw_en": {
+  "cx": 342.0,
+  "cy": 116.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 398,
+  "w": 706
+ },
+ "tape_blood_saw_ja": {
+  "cx": 313.5,
+  "cy": 133.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 476,
+  "w": 640
+ },
+ "tape_scrawl_arrow_en": {
+  "cx": 105.5,
+  "cy": 137.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 370,
+  "w": 225
+ },
+ "tape_scrawl_arrow_ja": {
+  "cx": 121.5,
+  "cy": 111.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 363,
+  "w": 253
+ },
+ "tape_scrawl_behind_en": {
+  "cx": 282.0,
+  "cy": 111.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 474,
+  "w": 553
+ },
+ "tape_scrawl_behind_ja": {
+  "cx": 222.0,
+  "cy": 143.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 477,
+  "w": 490
+ },
+ "tape_scrawl_clock_en": {
+  "cx": 707.0,
+  "cy": 211.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 602,
+  "w": 1394
+ },
+ "tape_scrawl_clock_ja": {
+  "cx": 560.0,
+  "cy": 173.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 565,
+  "w": 1110
+ },
+ "tape_scrawl_dontlook_en": {
+  "cx": 445.5,
+  "cy": 169.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 594,
+  "w": 885
+ },
+ "tape_scrawl_dontlook_ja": {
+  "cx": 540.0,
+  "cy": 152.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 483,
+  "w": 1091
+ },
+ "tape_scrawl_down_en": {
+  "cx": 629.0,
+  "cy": 155.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 508,
+  "w": 1273
+ },
+ "tape_scrawl_down_ja": {
+  "cx": 304.5,
+  "cy": 93.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 383,
+  "w": 694
+ },
+ "tape_scrawl_kenji_en": {
+  "cx": 525.0,
+  "cy": 135.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 435,
+  "w": 1113
+ },
+ "tape_scrawl_kenji_ja": {
+  "cx": 457.0,
+  "cy": 226.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 636,
+  "w": 878
+ },
+ "tape_scrawl_kept_en": {
+  "cx": 537.5,
+  "cy": 156.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 538,
+  "w": 1016
+ },
+ "tape_scrawl_kept_ja": {
+  "cx": 527.5,
+  "cy": 135.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 455,
+  "w": 1007
+ },
+ "tape_scrawl_rounds_en": {
+  "cx": 641.5,
+  "cy": 148.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 483,
+  "w": 1244
+ },
+ "tape_scrawl_rounds_ja": {
+  "cx": 425.0,
+  "cy": 150.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 405,
+  "w": 824
+ },
+ "tape_scrawl_sleep_en": {
+  "cx": 562.0,
+  "cy": 94.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 382,
+  "w": 1111
+ },
+ "tape_scrawl_sleep_ja": {
+  "cx": 470.5,
+  "cy": 149.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 438,
+  "w": 929
+ },
+ "tape_scrawl_watch_en": {
+  "cx": 583.5,
+  "cy": 154.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 487,
+  "w": 1226
+ },
+ "tape_scrawl_watch_ja": {
+  "cx": 380.0,
+  "cy": 86.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 389,
+  "w": 833
+ },
+ "watch_blood_open_en": {
+  "cx": 330.0,
+  "cy": 108.5,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 423,
+  "w": 677
+ },
+ "watch_blood_open_ja": {
+  "cx": 274.5,
+  "cy": 141.0,
+  "em": 160,
+  "font": "Yomogi-Regular.ttf",
+  "h": 494,
+  "w": 592
+ }
+}

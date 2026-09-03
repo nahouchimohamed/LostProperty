@@ -17,6 +17,7 @@ const T := 0.2  # wall thickness
 const TP_BY := -3.2  # basement floor
 const TP_BH := 2.6  # basement ceiling height
 const TP_DOOR_M := "res://game/assets/sketchfab/house_entrance_door/scene.gltf"
+const TP_DOOR_H := 2.132  # a whole door model (frame without its sill) set in a wall gap: its height
 const TP_LEAF := "Object_12|Object_7|Object_14|Object_16"  # the door model's leaf and handles, without its frame
 const TP_VOC := "res://game/assets/itch/threshold/VOC/"
 const TP_OBJ_S := "res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/"
@@ -162,7 +163,7 @@ func tp_bwall(nm: String, x0: float, z0: float, x1: float, z1: float, m: Materia
 func tp_lintel(nm: String, x0: float, z0: float, x1: float, z1: float, base: float = 0.0, ceil_h: float = H, top: float = 2.2, m: Material = null) -> void:
 	var mat: Material = m if m != null else (hm["wall"] if base >= 0.0 else hm["base_wall"])
 	var p := lvl.get_node("Shell") as Node3D
-	var d := T * 0.5 + 0.016
+	var d := T * 0.5 + 0.001  # flush with both faces of the wall (1 mm over, so no seam shows)
 	var w := 0.05
 	if is_equal_approx(z0, z1):
 		var a := minf(x0, x1)
@@ -195,7 +196,9 @@ func _shell() -> void:
 	slab(s, "FloorNN", Vector3(-14.9, -0.1, -29.2), Vector3(-12.9, 0.0, -25.9), hm["floor"])
 	slab(s, "Ceiling", Vector3(-15.2, H, -29.2), Vector3(18.2, H + 0.15, 9.2), hm["ceiling"], false)
 	# lobby
-	hwall("LobbyS", -6, 9, 6, 9)
+	hwall("LobbyS1", -6, 9, -0.96, 9)  # the front doors fill the gap (tp_wall_door)
+	hwall("LobbyS2", 0.96, 9, 6, 9)
+	slab(s, "LobbySHead", Vector3(-0.96, TP_DOOR_H, 9 - T * 0.5), Vector3(0.96, H, 9 + T * 0.5), hm["wall"])
 	hwall("LobbyW", -6, 0, -6, 9)
 	hwall("LobbyE", 6, 0, 6, 4.0)
 	hwall("LobbyE2", 6, 5.0, 6, 9)
@@ -229,15 +232,17 @@ func _shell() -> void:
 	hwall("CorrCS2", -9.5, -26, 3.4, -26)
 	hwall("CorrCS3", 4.6, -26, 15, -26)
 	hwall("CorrCN", -15, -29, 18, -29)
-	hwall("CorrCW", -15, -29, -15, -26)
+	hwall("CorrCW1", -15, -29, -15, -27.98)  # the back door fills the gap (tp_wall_door)
+	hwall("CorrCW2", -15, -27.02, -15, -26)
+	slab(s, "CorrCWHead", Vector3(-15 - T * 0.5, TP_DOOR_H, -27.98), Vector3(-15 + T * 0.5, H, -27.02), hm["wall"])
 
 
 func _lobby() -> void:
 	var p := node3d(props, "Lobby")
 	# the way in: the front tp_doors, chained shut behind the explorer
-	for e: Array in [["FrontDoorL", -0.55], ["FrontDoorR", 0.55]]:
-		var fd := against(p, SF + "house_entrance_door/scene.gltf", e[0], Vector3(e[1], 0, 9 - T * 0.5), Vector3(0, 0, -1), 2.1, 1, "", false, 90.0)
-		tp_door_skin(fd, "entrance")
+	for e: Array in [["FrontDoorL", -0.48], ["FrontDoorR", 0.48]]:
+		tp_wall_door(p, e[0], Vector3(e[1], 0, 9), Vector3(0, 0, -1), "entrance")
+	tp_porch("FrontPorch", Vector3(-1.6, 0, 9.2), Vector3(1.6, 2.6, 10.7), Vector3(0, 0, -1))
 	# reception desk, a shelf of files behind it, papers left on it
 	var desk := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Reception", Vector3(-3.4, 0, 2.6), 0.76, 180.0, 1)
 	var top := aabb_of(desk).end.y
@@ -352,8 +357,8 @@ func _ward_and_records() -> void:
 func _back_corridor_exit() -> void:
 	var p := node3d(props, "Back")
 	# the back door at the west end, a green exit glow over it; chained from outside
-	var bdm := against(p, SF + "house_entrance_door/scene.gltf", "BackDoor", Vector3(-15 + T * 0.5, 0, -27.5), Vector3(1, 0, 0), 2.1, 1, "", false, 90.0)
-	tp_door_skin(bdm, "steel")
+	tp_wall_door(p, "BackDoor", Vector3(-15, 0, -27.5), Vector3(1, 0, 0), "steel")
+	tp_porch("BackPorch", Vector3(-16.7, 0, -28.4), Vector3(-15.2, 2.6, -26.6), Vector3(1, 0, 0))
 	omni2(p, "ExitGlow", Vector3(-14.6, 2.5, -27.5), Color(0.3, 1.0, 0.45), 0.5, 3.0, true)
 	var bd := use_body(it_root, "BackDoorUse", Vector3(-14.82, 1.05, -27.5), Vector3(0.2, 2.0, 0.95))
 	interact(bd, "Try", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_bag"]), "emit_event": &"tape_door_try",
@@ -799,7 +804,9 @@ func tp_tape_writings() -> void:
 
 
 func tp_scrawl(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int) -> void:
-	tp_blood_writing(p, nm, key, at, yaw, px, 1 << 15, false)
+	# (the places above are 12 mm off the wall: the writing goes back on to it)
+	var nrm := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 1)
+	tp_blood_writing(p, nm, key, at - nrm * 0.012, yaw, px, 1 << 15, false)
 
 
 ## The figures the tp_scares show and hide.
@@ -1120,8 +1127,7 @@ func _systems_h(doctor: Node3D) -> void:
 	level_cfg["checkpoints_root"] = lvl.get_path_to(cps)
 	level_cfg["hunters"] = [lvl.get_path_to(doctor)] as Array[NodePath]
 	level_cfg["first_objective"] = &"obj_tape_reception"
-	level_cfg["catch_sounds"] = [load(CREEPY + "scary impact.wav"), load("res://game/assets/itch/threshold/HIT/HIT_06.wav"),
-		load("res://game/assets/itch/threshold/STING/STING_08.wav")] as Array[AudioStream]
+	level_cfg["catch_sounds"] = [load("res://game/assets/made_here/death/death_hit.wav")] as Array[AudioStream]  # the death sound the user chose
 	level_cfg["doctor_path"] = lvl.get_path_to(doctor)
 	level_cfg["wake_sound"] = load("res://game/assets/itch/threshold/STING/STING_03.wav")
 
@@ -1371,7 +1377,6 @@ func tp_layer(n: Node, mask: int) -> void:
 # ------------------------------------------------------------------------------------------------ round 3
 
 const TP_SIGN_FONT := "res://game/assets/googlefonts/noto_sans_jp/NotoSansJP-wght.ttf"
-const TP_DRIP_SHADER := "res://game/shaders/blood_drip.gdshader"
 
 
 ## A material from a sourced texture set, like pbr2 but with a choice of world or model-space triplanar mapping
@@ -1466,6 +1471,72 @@ func tp_leaf(nm: String, hinge: Vector3, dir: Vector3, width: float, height: flo
 	b = aabb_of(holder)
 	box_body(pv, "LeafBody", b.get_center() - hinge, b.size, L_WALL)
 	return pv
+
+
+## The sourced door model filling a wall opening exactly: its frame (jambs and head; the sill left out) stretched
+## to the opening `size` (width, height, wall thickness) so it is flush with both faces of the wall, its leaf 1 cm
+## above the floor. `c` = the foot of the opening on the wall's centre line, `normal` = the side the handles face.
+## Returns [frame, leaf]: two copies of the model, one showing the frame, one the leaf (window and handles too),
+## so a hinged leaf can turn without its frame.
+func door_in_gap(parent: Node3D, nm: String, c: Vector3, normal: Vector3, size: Vector3) -> Array[Node3D]:
+	var yaw := rad_to_deg(atan2(normal.x, normal.z)) + 90.0
+	var leaf_parts := ["Object_7", "Object_12", "Object_14", "Object_16"]
+	var frame_parts := ["Object_22", "Object_24", "Object_26"]
+	var out: Array[Node3D] = []
+	for k in 2:
+		var n := _fit_parts(parent, TP_DOOR_M, nm + ("Frame" if k == 0 else ""), c, size.y, yaw, 1, "|".join(PackedStringArray(leaf_parts + frame_parts)))
+		# the model's own axes: x = through the wall (frame 0.2 m deep), z = across the opening (0.96 m)
+		var fb := _parts_box(n, frame_parts)
+		var along_x := absf(normal.z) > 0.5  # the wall runs along world x
+		var deep := fb.size.z if along_x else fb.size.x
+		var wide := fb.size.x if along_x else fb.size.z
+		n.scale = Vector3(n.scale.x * size.z / deep, n.scale.y, n.scale.z * size.x / wide)
+		fb = _parts_box(n, frame_parts)
+		n.global_position += Vector3(c.x - fb.get_center().x, c.y - fb.position.y, c.z - fb.get_center().z)
+		for part: String in (frame_parts if k == 1 else leaf_parts):
+			(n.find_child(part, true, false) as Node3D).visible = false
+		if k == 1:
+			n.global_position.y += 0.01
+		out.append(n)
+	return out
+
+
+## The world box of the named meshes inside a model.
+func _parts_box(n: Node3D, names: Array) -> AABB:
+	var out := AABB()
+	var first := true
+	for nm: String in names:
+		var mi := n.find_child(nm, true, false) as MeshInstance3D
+		var b := mi.global_transform * mi.mesh.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
+## A shut door (frame and leaf, door_in_gap) in a 0.96 m x TP_DOOR_H gap of a hospital wall; solid.
+func tp_wall_door(p: Node3D, nm: String, c: Vector3, normal: Vector3, kind: String) -> void:
+	var d := door_in_gap(p, nm, c, normal, Vector3(0.96, TP_DOOR_H, T))
+	for n: Node3D in d:
+		tp_door_skin(n, kind)
+	var b := aabb_of(d[1])
+	box_body(p, nm + "_Body", b.get_center(), b.size, L_WALL)
+
+
+## A dark porch outside a door with glass in it (room shell: floor, roof, walls on three sides), so the glass does
+## not look out on nothing. `a`..`b` = its inside; `open` = the direction of the building (no wall that side).
+func tp_porch(nm: String, a: Vector3, b: Vector3, open: Vector3) -> void:
+	var s := lvl.get_node("Shell") as Node3D
+	var m: Material = hm["base_wall"]
+	var t := 0.1
+	slab(s, nm + "Floor", Vector3(a.x, -0.1, a.z), Vector3(b.x, 0.0, b.z), hm["floor"], false)
+	slab(s, nm + "Roof", Vector3(a.x - t, b.y, a.z - t), Vector3(b.x + t, b.y + 0.15, b.z + t), m, false)
+	var walls := {Vector3(-1, 0, 0): [Vector3(a.x - t, 0, a.z - t), Vector3(a.x, b.y, b.z + t)],
+		Vector3(1, 0, 0): [Vector3(b.x, 0, a.z - t), Vector3(b.x + t, b.y, b.z + t)],
+		Vector3(0, 0, -1): [Vector3(a.x - t, 0, a.z - t), Vector3(b.x + t, b.y, a.z)],
+		Vector3(0, 0, 1): [Vector3(a.x - t, 0, b.z), Vector3(b.x + t, b.y, b.z + t)]}
+	for d: Vector3 in walls:
+		if d.dot(open) < 0.5:
+			slab(s, nm + "Wall%d%d" % [int(d.x) + 1, int(d.z) + 1], walls[d][0], walls[d][1], m, false)
 
 
 ## A leaf left standing open `deg` degrees towards `side` (the room it opens into).
@@ -1585,66 +1656,66 @@ func tp_sign(p: Node, nm: String, at: Vector3, yaw: float, size: Vector2, key: S
 	return root
 
 
-## Writing in blood at `at` (on the wall's surface), facing `yaw`: wet dark letters over a darker smear, and blood
-## running down from them (the shared drip shader). `mask`: render layers (1 << 15 = only the camcorder's tape).
-## `live`: hidden until the level shows it (its drips start running then).
-func tp_blood_writing(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, mask: int, live: bool) -> Label3D:
-	var font: Font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
+## Writing in blood at `at` (on the wall's surface), facing `yaw`: blood_words, its letters `px` * 4 mm high.
+## `mask`: render layers (1 << 15 = only the camcorder's tape). `live`: hidden until the level runs it.
+func tp_blood_writing(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, mask: int, live: bool) -> MeshInstance3D:
+	return blood_words(p, "Scrawl_" + nm, key, at, yaw, px * 0.004, mask, live)
+
+
+const BLOOD_DIR := "res://game/assets/made_here/blood/"
+var _blood_index: Dictionary = {}
+
+
+## Writing in blood (an image from tools/make_blood_writing.py, Japanese) on a quad 3 mm off the surface at `at`
+## (the middle of the words), facing `yaw`; its letters `em` metres high. Lit by the scene, wet, with drips
+## (game/shaders/blood_writing.gdshader). The node is an LPBloodWriting named `nm`, its meta "read_key" = `key`
+## (a glance at it shows the translation). `mask`: render layers. `live`: hidden, and run by the level later
+## (LPBloodWriting.run). `by_language`: shows the English image when the game is in English (and no read_key).
+func blood_words(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, em: float, mask: int = 1, live: bool = false, by_language: bool = false) -> MeshInstance3D:
+	if _blood_index.is_empty():
+		_blood_index = JSON.parse_string(FileAccess.get_file_as_string(BLOOD_DIR + "blood_index.json"))
 	var nrm := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 1)
-	var mk := func(k: StringName, col: Color) -> Label3D:
-		var l := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": k, "locale": "ja"}) as Label3D
-		l.font = font
-		l.font_size = px
-		l.pixel_size = 0.004
-		l.modulate = col
-		l.outline_size = 0
-		l.shaded = true
-		l.double_sided = false
-		l.alpha_cut = Label3D.ALPHA_CUT_DISCARD
-		l.layers = mask
-		l.width = 900.0
-		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-		return l
-	var lab: Label3D = mk.call(key, Color(0.3, 0.012, 0.01))
-	lab.position = at + nrm * 0.012
-	lab.rotation_degrees = Vector3(0, yaw, randf_range(-6.0, 6.0))
-	add(p, lab, "Scrawl_" + nm)
-	# the smear under the letters: a darker copy, a little lower and to one side
-	var smear: Label3D = mk.call(key, Color(0.13, 0.0, 0.0))
-	smear.position = Vector3(0.007, -0.011, -0.004)
-	smear.font_size = px + 2
-	add(lab, smear, "Smear")
-	# the drips, from the bottom of the words down the wall (4 mm off it)
-	var text := tp_ja(key)
-	var sz := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, 900.0, px)
-	var tw := minf(sz.x, 900.0) * 0.004 * 0.92
-	var th := sz.y * 0.004
-	var floor_y := TP_BY if at.y < -0.5 else 0.0
-	var qh := clampf(at.y - th * 0.35 - floor_y - 0.08, 0.2, randf_range(0.55, 0.9))
-	var q := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(tw, qh)
-	q.mesh = qm
-	var sm := ShaderMaterial.new()
-	sm.shader = load(TP_DRIP_SHADER)
-	sm.set_shader_parameter(&"blood", Color(0.13, 0.007, 0.006, 0.94))
-	sm.set_shader_parameter(&"columns", maxf(8.0, roundf(tw / 0.022)))
-	sm.set_shader_parameter(&"density", 0.38)
-	sm.set_shader_parameter(&"width", 0.4)
-	sm.set_shader_parameter(&"min_len", 0.15)
-	sm.set_shader_parameter(&"max_len", 0.95)
-	sm.set_shader_parameter(&"speed", 0.05)
-	sm.set_shader_parameter(&"seed", randf_range(1.0, 50.0))
-	sm.set_shader_parameter(&"band_strength", 0.35)
-	sm.set_shader_parameter(&"band_width", 0.03)
-	sm.set_shader_parameter(&"start_time", 1.0e7 if live else -1.0)
-	q.material_override = sm
-	q.layers = mask
-	q.position = Vector3(0, -th * 0.35 - qh * 0.5, -0.008)
-	add(lab, q, "Drips")
+	var mi := MeshInstance3D.new()
+	var ja: Array = _blood_quad(key, "ja", em, nm)
+	mi.mesh = ja[0]
+	mi.material_override = ja[1]
+	mi.position = at + nrm * 0.003
+	mi.rotation_degrees = Vector3(0, yaw, 0)
+	mi.layers = mask
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cfg := {"run_seconds": clampf(em * 18.0, 5.0, 9.0)}
+	if by_language:
+		var en: Array = _blood_quad(key, "en", em, nm + "_en")
+		cfg["en_mesh"] = en[0]
+		cfg["en_material"] = en[1]
+	else:
+		mi.set_meta(&"read_key", String(key))
+	scripted(mi, "res://game/scripts/lp_blood_writing.gd", cfg)
 	if live:
-		lab.visible = false
-	return lab
+		mi.visible = false
+		(ja[1] as ShaderMaterial).set_shader_parameter(&"progress", 0.0)
+	add(p, mi, nm)
+	return mi
+
+
+## [QuadMesh, ShaderMaterial] for one blood image: the quad sized so its letters are `em` high, its centre offset
+## so the node's origin is the middle of the words.
+func _blood_quad(key: StringName, lang: String, em: float, nm: String) -> Array:
+	var id := "%s_%s" % [key, lang]
+	var e: Dictionary = _blood_index[id]
+	var s := em / float(e["em"])
+	var w := float(e["w"])
+	var h := float(e["h"])
+	var qm := QuadMesh.new()
+	qm.size = Vector2(w, h) * s
+	qm.center_offset = Vector3((w * 0.5 - float(e["cx"])) * s, (float(e["cy"]) - h * 0.5) * s, 0.0)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://game/shaders/blood_writing.gdshader")
+	sm.set_shader_parameter(&"blood_tex", load(BLOOD_DIR + id + ".png"))
+	sm.set_shader_parameter(&"data_tex", load(BLOOD_DIR + id + "_data.png"))
+	sm.set_shader_parameter(&"progress", 1.0)
+	sm.resource_name = "m_blood_" + nm
+	return [qm, sm]
 
 
 ## Japan: the entrance (shoe shelf and slippers, a drinks machine), printed signs on every door, the green

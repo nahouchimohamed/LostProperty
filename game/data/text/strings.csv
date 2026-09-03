@@ -2685,7 +2685,7 @@ tape_thought_kept,That's my name. That's tonight. ...That's three-twelve.,俺の
 tape_prompt_climb,Climb through the bottom of the locker,ロッカーの底をくぐる,needs_native_review
 tape_prompt_climb_out,Climb back out,くぐって戻る,needs_native_review
 tape_scrawl_arrow,↓,↓,needs_native_review
-tape_scrawl_behind,うしろ,うしろ,needs_native_review
+tape_scrawl_behind,Behind you,うしろ,needs_native_review
 tape_scrawl_kept,わすれないで,わすれないで,needs_native_review
 tape_obj_playback,Watch the tape back on a screen somewhere near the entrance,入口の近くのどこかで、テープを再生して見る,needs_native_review
 tape_obj_goback,Go back down for Kenji,ケンジを迎えに下へ戻る,needs_native_review

@@ -202,14 +202,18 @@ func _hinge(parent: Node3D, nm: String, door: Node3D, body: Node3D, along_x: boo
 func _lift() -> void:
 	var s := lvl.get_node("Shell") as Node3D
 	var p := node3d(props, "Lift")
-	var door := against(p, SF + "house_entrance_door/scene.gltf", "LiftDoor", Vector3(-20.0, 0, LIFT_Z), Vector3(1, 0, 0), 2.1, 1, "", false, 90.0)
-	var db := aabb_of(door)
+	# the frame fills the opening in the 0.2 m wall (flush with both faces); only the leaf swings
+	var dd := door_in_gap(p, "LiftDoor", Vector3(-20.1, 0, LIFT_Z), Vector3(1, 0, 0), Vector3(0.96, 2.1, 0.2))
+	var door := dd[1]
+	var db := aabb_of(dd[0])
 	var z0 := db.position.z
 	var z1 := db.end.z
 	var top := db.end.y
-	var col := box_body(p, "LiftDoorCol", db.get_center(), db.size, L_WALL)
+	var lb := aabb_of(door)
+	var col := box_body(p, "LiftDoorCol", lb.get_center(), lb.size, L_WALL)
 	# an old goods lift's swing door: ribbed steel gone dull, a rusted green frame
-	rd_skin_door(door, "lift", ["worn_corrugated_iron", 0.9, Color(0.5, 0.5, 0.47)], ["green_metal_rust", 1.2, Color(0.42, 0.46, 0.4)])
+	for n: Node3D in dd:
+		rd_skin_door(n, "lift", ["worn_corrugated_iron", 0.9, Color(0.5, 0.5, 0.47)], ["green_metal_rust", 1.2, Color(0.42, 0.46, 0.4)])
 	_hinge(p, "LiftPivot", door, col, false, true)
 	# the west wall round the opening, and the yellow band
 	slab(s, "WallW1", Vector3(-20.2, 0, -30.0), Vector3(-20.0, HB, z0), hm["wall"])
@@ -358,11 +362,14 @@ func _booth() -> void:
 	slab(b, "BackL", Vector3(x0 - t, 0, z1), Vector3(-0.5, BOOTH_H, z1 + t), hm["booth"])
 	slab(b, "BackR", Vector3(0.5, 0, z1), Vector3(x1 + t, BOOTH_H, z1 + t), hm["booth"])
 	slab(b, "BackHead", Vector3(-0.5, 2.1, z1), Vector3(0.5, BOOTH_H, z1 + t), hm["booth"])
-	var door := against(b, SF + "house_entrance_door/scene.gltf", "Door", Vector3(0, 0, z1), Vector3(0, 0, -1), 2.08, 1, "", false, 90.0)
+	# the door's frame fills the opening in the back wall (flush with both faces); only the leaf swings
+	var dd := door_in_gap(b, "Door", Vector3(0, 0, z1 + t * 0.5), Vector3(0, 0, -1), Vector3(1.0, 2.1, t))
+	var door := dd[1]
 	var db := aabb_of(door)
-	var dcol := box_body(b, "DoorCol", db.get_center(), db.size + Vector3(0, 0, 0.05), L_WALL)
+	var dcol := box_body(b, "DoorCol", db.get_center(), db.size + Vector3(0, 0, 0.03), L_WALL)
 	# the guard room's door: steel painted a pale institutional blue, flaking to rust, a filmed little window
-	rd_skin_door(door, "booth", ["peeling_painted_wall", 1.1, Color(0.56, 0.64, 0.68)], ["rusty_metal_02", 0.9, Color(0.6, 0.55, 0.5)])
+	for n: Node3D in dd:
+		rd_skin_door(n, "booth", ["peeling_painted_wall", 1.1, Color(0.56, 0.64, 0.68)], ["rusty_metal_02", 0.9, Color(0.6, 0.55, 0.5)])
 	var du := use_body(it_root, "DoorUse", db.get_center() + Vector3(0, 0, -0.1), Vector3(0.9, 1.9, 0.2))
 	interact(du, "Door", {"prompt_key": &"prompt_booth_door", "emit_event": &"booth_door_try", "use_sound": load(CREEPY + "door key.wav")})
 	_hinge(b, "DoorPivot", door, dcol, true, true)
@@ -459,62 +466,12 @@ func _booth() -> void:
 	level_cfg["lamp_light"] = ll
 
 
-## Writing on the glass in something dark red, still wet: the letters (a Label3D in a handwritten font), a
-## darker copy a few millimetres lower and off to the side where it has run, and the shared blood-drip shader
-## on a quad behind the words (the script sizes it to the words and starts the drips when the writing shows).
-## `drip_h`: how far the drips may run (metres, stopping above the glass's bottom edge).
-func _blood(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, drip_h: float, seed_v: float) -> void:
-	var l := Label3D.new()
-	l.text = String(key)
-	l.font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
-	l.font_size = px
-	l.pixel_size = 0.0022
-	l.modulate = Color(0.34, 0.015, 0.012, 0.96)
-	l.outline_size = 14
-	l.outline_modulate = Color(0.2, 0.0, 0.0, 0.9)
-	l.double_sided = false
-	l.shaded = true
-	l.render_priority = 3
-	l.outline_render_priority = 2
-	l.position = at
-	l.rotation_degrees = Vector3(0, yaw, -4.0)
+## Writing on the glass in blood, from the inside, still wet (blood_words, in the game's language): hidden until
+## the script runs it. `px`: its old label size (letters px * 2.2 mm high); `drip_h` and `seed_v` are no longer
+## used (the drips are in the image).
+func _blood(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, _drip_h: float, _seed_v: float) -> void:
+	var l := blood_words(parent, nm, key, at - Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 0.002), yaw, px * 0.0022, 1, false, true)
 	l.visible = false
-	add(parent, l, nm)
-	# the run: the same words again, darker and a little lower, behind the fresh ones
-	var r := l.duplicate() as Label3D
-	r.modulate = Color(0.16, 0.0, 0.0, 0.85)
-	r.outline_size = 22
-	r.outline_modulate = Color(0.12, 0.0, 0.0, 0.7)
-	r.render_priority = 1
-	r.outline_render_priority = 0
-	r.visible = true
-	r.position = Vector3(0.006, -0.012, -0.001)
-	r.rotation_degrees = Vector3(0, 0, 1.5)
-	add(l, r, "Run")
-	# the drips: a quad 1 mm behind the run (2 mm off the glass); its top (the shader's wet band) sits along the
-	# feet of the letters, where the blood pooled as it was written
-	var q := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(1.0, drip_h)
-	q.mesh = qm
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://game/shaders/blood_drip.gdshader")
-	sm.render_priority = 0
-	sm.set_shader_parameter("blood", Color(0.3, 0.012, 0.01, 0.94))
-	sm.set_shader_parameter("columns", 46.0)
-	sm.set_shader_parameter("density", 0.5)
-	sm.set_shader_parameter("min_len", 0.2)
-	sm.set_shader_parameter("max_len", 1.0)
-	sm.set_shader_parameter("width", 0.3)
-	sm.set_shader_parameter("speed", 0.05)
-	sm.set_shader_parameter("start_time", -1.0)
-	sm.set_shader_parameter("seed", seed_v)
-	q.material_override = sm
-	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	q.rotation_degrees = Vector3(0, 0, 4.0)  # hang straight down, whatever the tilt of the words
-	q.position = Vector3(0, -drip_h * 0.5 - 0.058 * px / 100.0, -0.002)
-	q.set_meta(&"drip_h", drip_h)
-	add(l, q, "Drips")
 
 
 func _park_props() -> void:
@@ -812,8 +769,7 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	level_cfg["checkpoints_root"] = lvl.get_path_to(cps)
 	level_cfg["first_objective"] = &"obj_booth_watch"
 	level_cfg["sprint_speed"] = 0.0
-	level_cfg["catch_sounds"] = [load(CREEPY + "scary impact.wav"), load("res://game/assets/itch/threshold/HIT/HIT_06.wav"),
-		load("res://game/assets/itch/threshold/STING/STING_08.wav")] as Array[AudioStream]
+	level_cfg["catch_sounds"] = [load("res://game/assets/made_here/death/death_hit.wav")] as Array[AudioStream]  # the death sound the user chose
 	level_cfg["console_path"] = lvl.get_path_to(cams)
 	level_cfg["lore_path"] = lvl.get_path_to(lr)
 	var fp: Array[NodePath] = []
@@ -1201,7 +1157,7 @@ func rd_local_pbr(nm: String, base: String, tile_m: float, tint: Color, unit_m: 
 func rd_skin_door(door: Node3D, key: String, leaf: Array, frame: Array) -> void:
 	lvl.set_editable_instance(door, true)  # or the material changes inside the model are not saved
 	var meshes := door.find_children("*", "MeshInstance3D", true, false)
-	var unit := (meshes[0] as Node3D).global_transform.basis.get_scale().x
+	var unit := (meshes[0] as Node3D).global_transform.basis.get_scale().y  # (y: a door fitted to a gap is stretched across)
 	var lm := rd_local_pbr("m_door_%s_leaf" % key, leaf[0], leaf[1], leaf[2], unit)
 	var fm := rd_local_pbr("m_door_%s_frame" % key, frame[0], frame[1], frame[2], unit)
 	if not hm.has("door_grime"):

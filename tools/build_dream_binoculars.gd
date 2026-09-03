@@ -1203,7 +1203,7 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 	player_cfg = {"phone_light_flag": &"bino_no_phone", "stamina_seconds": 5.0}
 	# his lantern in his left hand, low at the edge of the view; its light (dims as the oil goes)
 	var cam := player.get_node("Head/Camera3D") as Node3D
-	var hand := node3d(cam, "HandLantern", Vector3(-0.24, -0.34, -0.5), 0.0)
+	var hand := node3d(cam, "HandLantern", Vector3(-0.26, -0.2, -0.52), 0.0)
 	var hl := fit(hand, LANTERN, "Model", Vector3.ZERO, 0.24, 25.0, 1)
 	var hb := aabb_of(hl)
 	hl.global_position -= Vector3(hb.get_center().x - hand.global_position.x, hb.get_center().y - hand.global_position.y, hb.get_center().z - hand.global_position.z)
@@ -1233,8 +1233,8 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 		"zoom_sound": sfx(KN + "interface_sounds/Audio/tick_001.ogg")}), "Binoculars")
 	var st := res_new("res://addons/jhorror_core/audio/footstep_set.gd")
 	var forest: Array[AudioStream] = []
-	for i in 4:
-		forest.append(load(THRESH + "STEP/STEP_Forest_0%d.wav" % (i + 1)))
+	for i in 5:  # soft earth and leaves (the old forest steps sounded wrong on the mud path)
+		forest.append(sfx(KN + "impact_sounds/Audio/footstep_grass_00%d.ogg" % i))
 	var wood: Array[AudioStream] = []
 	var stone: Array[AudioStream] = []
 	for i in 5:
@@ -1287,7 +1287,7 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 	level_cfg["checkpoints_root"] = lvl.get_path_to(cps)
 	level_cfg["first_objective"] = &"binoculars_obj_path"
 	level_cfg["sprint_speed"] = 2.9
-	level_cfg["catch_sounds"] = [load(CREEPY + "scary impact.wav"), load(THRESH + "HIT/HIT_06.wav"), load(THRESH + "STING/STING_08.wav")] as Array[AudioStream]
+	level_cfg["catch_sounds"] = [load("res://game/assets/made_here/death/death_hit.wav")] as Array[AudioStream]  # the death sound the user chose
 	level_cfg["follower_path"] = lvl.get_path_to(follower)
 	level_cfg["girl_path"] = lvl.get_path_to(girl)
 	level_cfg["ahead_path"] = NodePath("People/AheadFigure")
@@ -1878,60 +1878,10 @@ func bn_japan() -> void:
 	_marker(markers, "Shot_Plaque", Vector3(0.0, PLAT_Y, -261.0), 0.0)
 
 
-## Writing in blood that has run: wet dark letters, a darker smear of the same words behind them, and
-## drips (the shared blood_drip shader) running down from under the letters. Japanese, one line.
-func bn_blood(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, chars: int, drip_h: float, seed_v: float) -> void:
-	var l := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
-	l.font = load("res://game/assets/googlefonts/klee_one/KleeOne-SemiBold.ttf")
-	l.font_size = px
-	l.pixel_size = 0.0022
-	l.modulate = Color(0.3, 0.012, 0.01, 0.97)
-	l.outline_size = 12
-	l.outline_modulate = Color(0.18, 0.0, 0.0, 0.9)
-	l.double_sided = false
-	l.shaded = true
-	l.render_priority = 3
-	l.outline_render_priority = 2
-	l.rotation_degrees = Vector3(0, yaw, -3.0)
-	l.position = at + Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 0.0045)
-	add(parent, l, nm)
-	var r := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": key, "locale": "ja"}) as Label3D
-	r.font = l.font
-	r.font_size = px
-	r.pixel_size = 0.0022
-	r.modulate = Color(0.15, 0.0, 0.0, 0.85)
-	r.outline_size = 20
-	r.outline_modulate = Color(0.1, 0.0, 0.0, 0.7)
-	r.double_sided = false
-	r.shaded = true
-	r.render_priority = 1
-	r.outline_render_priority = 0
-	r.position = Vector3(0.006, -0.012, -0.001)
-	r.rotation_degrees = Vector3(0, 0, 1.5)
-	add(l, r, "Run")
-	var q := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	var w := chars * px * l.pixel_size * 0.95
-	qm.size = Vector2(w, drip_h)
-	q.mesh = qm
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://game/shaders/blood_drip.gdshader")
-	sm.set_shader_parameter("blood", Color(0.2, 0.008, 0.006, 0.94))  # the shader is unshaded: kept dark for the night
-	sm.set_shader_parameter("columns", roundf(w * 46.0))
-	sm.set_shader_parameter("density", 0.5)
-	sm.set_shader_parameter("min_len", 0.2)
-	sm.set_shader_parameter("max_len", 1.0)
-	sm.set_shader_parameter("width", 0.3)
-	sm.set_shader_parameter("speed", 0.05)
-	sm.set_shader_parameter("start_time", -1.0)
-	sm.set_shader_parameter("seed", seed_v)
-	sm.set_shader_parameter("band_strength", 0.5)  # a thin wet line under the letters, broken in places
-	sm.set_shader_parameter("band_width", 0.04)
-	q.material_override = sm
-	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	q.rotation_degrees = Vector3(0, 0, 3.0)  # hang straight down, whatever the tilt of the words
-	q.position = Vector3(0, -drip_h * 0.5 - 0.02 * px / 100.0, -0.0025)
-	add(l, q, "Drips")
+## Writing in blood that has run (blood_words; Japanese, one line). `px`: its old label size (letters
+## px * 2.2 mm high); `chars`, `drip_h` and `seed_v` are no longer used (the drips are in the image).
+func bn_blood(parent: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, px: int, _chars: int, _drip_h: float, _seed_v: float) -> void:
+	blood_words(parent, nm, key, at, yaw, px * 0.0022)
 
 
 ## Two warnings in blood: over the way into the rock at the back of the storehouse ("don't look back"), and

@@ -735,8 +735,7 @@ func _systems_w(fumiko: Node3D, hunter: Node3D) -> void:
 	level_cfg["first_objective"] = &""
 	level_cfg["retry_thought"] = &"watch_t_retry"
 	level_cfg["sprint_speed"] = 2.0
-	level_cfg["catch_sounds"] = [load(CREEPY + "scary impact.wav"), load("res://game/assets/itch/threshold/HIT/HIT_03.wav"),
-		load("res://game/assets/itch/threshold/STING/STING_08.wav")] as Array[AudioStream]
+	level_cfg["catch_sounds"] = [load("res://game/assets/made_here/death/death_hit.wav")] as Array[AudioStream]  # the death sound the user chose
 	level_cfg["lore_path"] = lvl.get_path_to(lore)
 	level_cfg["fumiko_path"] = lvl.get_path_to(fumiko)
 	level_cfg["hunter_path"] = lvl.get_path_to(hunter)
@@ -1155,58 +1154,14 @@ func wt_genkan_door() -> Node3D:
 	return root
 
 
-## Loop 6: "あけて" (open it) written wet and dark red across her fusuma, on the corridor side, when the cold
-## one comes; it runs (the shared blood-drip shader; the level starts the drips when the writing shows).
-## Child of the north leaf, so it slides with the door. The leaf's corridor face is at local z -0.015.
+## Loop 6: "あけて" (open it) written in blood across her fusuma, on the corridor side, when the cold one comes;
+## it runs when it shows (blood_words; the level calls run()). Child of the north leaf, so it slides with the
+## door. The leaf's corridor face is at local z -0.015.
 func wt_her_blood(shut: Node3D) -> void:
 	var leaf := shut.get_node("LeafA") as Node3D
 	var g := gate(leaf, "Blood", ["watch_gauntlet"])
-	var l := scripted(Label3D.new(), "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": &"watch_blood_open", "locale": "ja"}) as Label3D
-	l.font = load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")
-	l.font_size = 90
-	l.pixel_size = 0.0022
-	l.modulate = Color(0.32, 0.012, 0.01, 0.97)
-	l.outline_size = 12
-	l.outline_modulate = Color(0.18, 0.0, 0.0, 0.9)
-	l.double_sided = false
-	l.shaded = true
-	l.render_priority = 3
-	l.outline_render_priority = 2
-	l.position = Vector3(0.36, 1.5, -0.015 - 0.004)
-	l.rotation_degrees = Vector3(0, 180, -5.0)
-	add(g, l, "Words")
-	var r := l.duplicate() as Label3D
-	r.modulate = Color(0.15, 0.0, 0.0, 0.85)
-	r.outline_size = 20
-	r.outline_modulate = Color(0.1, 0.0, 0.0, 0.7)
-	r.render_priority = 1
-	r.outline_render_priority = 0
-	r.position = Vector3(0.006, -0.012, -0.001)
-	r.rotation_degrees = Vector3(0, 0, 1.5)
-	scripted(r, "res://addons/jhorror_core/ui/locale_label_3d.gd", {"key": &"watch_blood_open", "locale": "ja"})
-	add(l, r, "Run")
-	var q := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.56, 0.9)
-	q.mesh = qm
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://game/shaders/blood_drip.gdshader")
-	sm.set_shader_parameter("blood", Color(0.3, 0.012, 0.01, 0.94))
-	sm.set_shader_parameter("columns", 34.0)
-	sm.set_shader_parameter("density", 0.55)
-	sm.set_shader_parameter("min_len", 0.25)
-	sm.set_shader_parameter("max_len", 1.0)
-	sm.set_shader_parameter("width", 0.32)
-	sm.set_shader_parameter("speed", 0.06)
-	sm.set_shader_parameter("start_time", -1.0)
-	sm.set_shader_parameter("seed", 7.0)
-	sm.set_shader_parameter("band_strength", 0.3)  # only a thin wet edge under the letters, not a stripe
-	sm.set_shader_parameter("band_width", 0.025)
-	q.material_override = sm
-	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	q.rotation_degrees = Vector3(0, 0, 5.0)
-	q.position = Vector3(0, -0.45 + 0.03, -0.002)  # its wet top edge hides behind the letters
-	add(l, q, "Drips")
+	var l := blood_words(g, "Words", &"watch_blood_open", Vector3(0.36, 1.45, -0.015), 180.0, 90 * 0.0022, 1, true)
+	l.visible = true  # the gate shows and hides it
 
 
 ## A table model made low (its height squashed to `height`), standing on the floor, solid.
