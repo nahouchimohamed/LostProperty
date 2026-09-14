@@ -292,7 +292,7 @@ func _strike_to(next: int, look: bool = true) -> void:
 	if look:
 		player.look_toward((get_node(clock_face) as Node3D).global_position, 0.9)
 	for i in 3:
-		_play_at(bell_sound, clock.global_position + Vector3(0, 1.8, 0), 4.0, 0.62)
+		_play_at(bell_sound, clock.global_position + Vector3(0, 1.8, 0), 4.0, 0.9)
 		_stutter_lights()
 		await get_tree().create_timer(1.5).timeout
 	hud.fade_to(1.0, 1.0)
@@ -323,7 +323,7 @@ func _stutter_lights() -> void:
 
 ## Caught: the same loop again from its checkpoint, keeping what he had found.
 func on_retry() -> void:
-	_play_at(bell_sound, clock.global_position + Vector3(0, 1.8, 0), 2.0, 0.62)
+	_play_at(bell_sound, clock.global_position + Vector3(0, 1.8, 0), 2.0, 0.9)
 	match loop:
 		3:
 			var had := Story.has(&"watch_has_key")
@@ -757,7 +757,7 @@ func _her_call() -> void:
 	_head_pain(0.6)
 	await get_tree().create_timer(3.6).timeout
 	for i in 3:
-		_play_at(bell_sound, clock.global_position + Vector3(0, 1.8, 0), 0.0, 0.62)
+		_play_at(bell_sound, clock.global_position + Vector3(0, 1.8, 0), 0.0, 0.9)
 		await get_tree().create_timer(1.5).timeout
 	hud.show_thought(&"watch_t_f_nobody", 4.0)
 	_busy = false

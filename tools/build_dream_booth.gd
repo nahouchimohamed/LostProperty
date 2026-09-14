@@ -675,6 +675,13 @@ func _sounds_b() -> void:
 	tubes.autoplay = true
 	tubes.bus = &"SFX"
 	add(s, tubes, "PowerHum")
+	# the car park itself: a big empty concrete room tone
+	var park := AudioStreamPlayer.new()
+	park.stream = load("res://game/assets/freesound/452287_car_park_empty/car_park_empty.ogg")
+	park.volume_db = -13.0
+	park.autoplay = true
+	park.bus = &"SFX"
+	add(s, park, "CarPark")
 	level_cfg["power_hum"] = "Sounds/PowerHum"
 
 
@@ -813,7 +820,7 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	level_cfg["power_down_sound"] = load("res://game/assets/itch/threshold/HIT/HIT_03.wav")
 	level_cfg["power_up_sound"] = load(FS + "574100_switch_fluorescent_start/574100__trp__light-switch-fluorescent-flickering-electric-bulb-banff-190107.wav")
 	level_cfg["lift_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_000.ogg")
-	level_cfg["door_sound"] = load(CREEPY + "open door.wav")
+	level_cfg["door_sound"] = load("res://game/assets/freesound/125310_door_creak_slow/creak_open.ogg")
 	level_cfg["slam_sound"] = load(CREEPY + "slamming door.wav")
 	level_cfg["shutter_sound"] = load("res://game/assets/itch/threshold/ATM/ATM_05.wav")
 	level_cfg["her_voice"] = load("res://game/assets/itch/threshold/VOC/VOC_01.wav")

@@ -328,6 +328,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Konbini store sign, aisle signs, window posters, door plates, the Lost Property door notice" by This project (tools/make_signs.py) (Own work; fonts OFL (Noto Sans JP, Klee One))
 - "Writing in blood in the five dreams (finger-written words, drips, smears; Japanese and English)" by This project (tools/make_blood_writing.py) (Own work; font OFL (Yomogi))
 - As its sources: "PSX Horror Music & SFX Pack by Pablo Alegría" (already credited)
+- "School chime (Westminster quarters)" by This project (ffmpeg: one 効果音ラボ clock-bell strike pitched to each note) (Derived from soundeffect_lab/japan_sounds (free commercial use, no credit; used only inside the game))
 - "Blank papers for the lore notes (notebook, diary, letter, form, ledger, washi, receipt, memo, tag, newsprint, notice, ema plaque) with back sides and normal maps, plus stain overlays (coffee, water, damp, rust, blood) and a tape strip" by This project (tools/make_paper.py) (Own work, no third-party rights)
 - "Car alarm whoop (the guard-booth dream)" by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres) (Own work, no third-party rights)
 - "Voice recordings of the spoken lines (one WAV per line key)" by The developer, recorded with tools/voice_studio.py (Own work, no third-party rights)

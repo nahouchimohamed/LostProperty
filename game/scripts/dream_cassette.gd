@@ -774,7 +774,7 @@ func _pa_crackle() -> void:
 	for at: Vector3 in [Vector3(-14, 2.7, -1.5), Vector3(6, 2.7, -1.5), Vector3(player.global_position.x, 2.7, player.global_position.z)]:
 		_play(static_sound, at, -14.0)
 	await get_tree().create_timer(1.2).timeout
-	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -10.0, 0.82)
+	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -10.0, 1.0)
 	await get_tree().create_timer(2.5).timeout
 	_line(&"cassette_line_pa_crackle", &"cassette_speaker_pa", 4.0)
 
@@ -989,7 +989,7 @@ func _pa_sequence() -> void:
 	_all_rooms_off()
 	_obj(&"cassette_obj_hold")
 	_play(static_sound, player.global_position + Vector3(0, 2.6, 0), -12.0)
-	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -8.0, 0.8)
+	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -8.0, 1.0)
 	# she comes from the far end of the school
 	it_on = true
 	it.visible = false
@@ -1011,7 +1011,7 @@ func _pa_sequence() -> void:
 	await get_tree().create_timer(7.0).timeout
 	if gen != _pa_gen or _ended:
 		return
-	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -6.0, 0.7)
+	_play(chime_sound, player.global_position + Vector3(0, 2.6, 0), -6.0, 0.94)
 	_line(&"cassette_line_ready", &"cassette_speaker_girl", 4.0)
 	await get_tree().create_timer(4.5).timeout
 	if gen != _pa_gen or _ended:
@@ -1374,7 +1374,7 @@ func _enter_gym() -> void:
 		var tw := _move_door(d, 0.0, 0.35, Tween.EASE_IN)
 		await tw.finished
 		_play(slam_sound, d.global_position + Vector3(0, 1.2, 0.45), 0.0)
-	_play(chime_sound, Vector3(50.0, 4.5, -1.5), -4.0, 0.8)
+	_play(chime_sound, Vector3(50.0, 4.5, -1.5), -4.0, 1.0)
 	_obj(&"cassette_obj_gym_rules")
 	await get_tree().create_timer(1.5).timeout
 	_line(&"cassette_line_gym_1", &"cassette_speaker_girl", 4.5)

@@ -1121,6 +1121,17 @@ func _sounds_k() -> void:
 	drone.autoplay = true
 	drone.bus = &"SFX"
 	add(s, drone, "Drone")
+	var night := AudioStreamPlayer.new()
+	night.stream = load("res://game/assets/freesound/719558_forest_night/forest_night_loop.ogg")
+	night.volume_db = -14.0
+	night.autoplay = true
+	night.bus = &"SFX"
+	add(s, night, "ForestNight")
+	var JS := "res://game/assets/soundeffect_lab/japan_sounds/"
+	_snd(s, "Higurashi", JS + "higurashi.ogg", Vector3(4.0, 4.0, -8.0), -6.0, 9.0)
+	_snd(s, "Crows", JS + "crows_evening.ogg", Vector3(-12.0, 9.0, -30.0), -8.0, 10.0)
+	_snd(s, "Owls", "res://game/assets/freesound/151241_owls_forest/owls_loop.ogg", Vector3(-20.0, 8.0, -150.0), -6.0, 14.0)
+	_snd(s, "TempleBell", "res://game/assets/freesound/462757_temple_bell/temple_bell_far_loop.ogg", Vector3(6.5, PLAT_Y + 4.0, -275.0), 0.0, 40.0)
 	# the stream (placeholder: water through pipes, until a proper stream recording is found)
 	for x: float in [-10.0, 8.0, 26.0]:
 		_snd(s, "Stream%d" % int(x + 50), FS + "219372_water_in_pipes/" + _first_file(FS + "219372_water_in_pipes"), Vector3(x, -0.3, -120.5), -10.0, 4.0)

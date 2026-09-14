@@ -754,10 +754,10 @@ func _systems_w(fumiko: Node3D, hunter: Node3D) -> void:
 	for l: Node3D in ext_lights:
 		el.append(lvl.get_path_to(l))
 	level_cfg["ext_lights"] = el
-	level_cfg["tick_sound"] = sfx(KN + "interface_sounds/Audio/tick_002.ogg")
-	level_cfg["tock_sound"] = sfx(KN + "interface_sounds/Audio/tick_004.ogg")
-	level_cfg["bell_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_002.ogg")
-	level_cfg["creak_sound"] = sfx(KN + "rpg_audio/Audio/creak1.ogg")
+	level_cfg["tick_sound"] = load("res://game/assets/freesound/323626_clock_tick/tick.ogg")
+	level_cfg["tock_sound"] = load("res://game/assets/freesound/323626_clock_tick/tock.ogg")
+	level_cfg["bell_sound"] = load("res://game/assets/soundeffect_lab/japan_sounds/wall_clock_bell.ogg")
+	level_cfg["creak_sound"] = load("res://game/assets/freesound/124289_floor_creak/creak_2.ogg")
 	level_cfg["step_sound"] = sfx(KN + "impact_sounds/Audio/footstep_wood_002.ogg")
 	level_cfg["knock_sound"] = load(CREEPY + "knock door.wav")
 	level_cfg["whisper"] = load("res://game/assets/itch/threshold/VOC/VOC_03.wav")
@@ -1117,7 +1117,7 @@ func wt_slider(parent: Node3D, nm: String, wall_x: float, a: float, b: float, st
 	if cfg.has("travel"):
 		travel = cfg["travel"]
 	var leaves: Array[NodePath] = [root.get_path_to(la), root.get_path_to(lb)]
-	var sc := {"leaves": leaves, "travel": travel, "slide_sound": sfx(KN + "rpg_audio/Audio/creak3.ogg")}
+	var sc := {"leaves": leaves, "travel": travel, "slide_sound": load("res://game/assets/freesound/346776_sliding_door_wood/slide_slow.ogg")}
 	for k: String in cfg:
 		if k != "travel":
 			sc[k] = cfg[k]

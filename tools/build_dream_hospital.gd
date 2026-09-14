@@ -943,6 +943,26 @@ func _sounds_h() -> void:
 	drip.autoplay = true
 	drip.position = Vector3(10.8, 1.5, -14.0)
 	add(s, drip, "WardDrone")
+	# strip lights that still buzz, and a heart monitor still beeping in Room 4 (nobody in the bed you can see)
+	for b: Array in [["BuzzLobby", Vector3(0.0, 2.6, 2.0)], ["BuzzCorrA", Vector3(-6.0, 2.6, -5.5)], ["BuzzCorrD", Vector3(-14.0, 2.6, -14.0)]]:
+		var bz := AudioStreamPlayer3D.new()
+		bz.stream = load("res://game/assets/freesound/125064_fluorescent_hum/hum_loop.ogg")
+		bz.volume_db = -16.0
+		bz.unit_size = 1.6
+		bz.max_distance = 9.0
+		bz.autoplay = true
+		bz.position = b[1]
+		bz.bus = &"SFX"
+		add(s, bz, b[0])
+	var hm := AudioStreamPlayer3D.new()
+	hm.stream = load("res://game/assets/freesound/148897_heart_monitor/heart_monitor.ogg")
+	hm.volume_db = -14.0
+	hm.unit_size = 1.4
+	hm.max_distance = 10.0
+	hm.autoplay = true
+	hm.position = TP_SAYO_AT + Vector3(0.8, 0.6, 0.6)
+	hm.bus = &"SFX"
+	add(s, hm, "HeartMonitor")
 	# patients crying in the empty rooms (they stop when someone comes in)
 	for c: Array in [["CryRoom1", "VOC_03.wav", Vector3(-12.6, 1.0, -7.2), 0.72], ["CryRoom3", "VOC_04.wav", Vector3(7.6, 1.0, -7.0), 0.66],
 			["CryTreat", "VOC_06.wav", Vector3(5.4, 1.0, -12.6), 0.78]]:
