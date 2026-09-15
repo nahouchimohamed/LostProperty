@@ -315,7 +315,7 @@ func _bedroom() -> void:
 	var tape := fit(p, PH + "portable_cassette_player/portable_cassette_player.gltf", "Cassette", Vector3(nc.x - 0.02, top, nc.z + 0.13), 0.17, -100.0)
 	var tb := aabb_of(tape)
 	var tu := use_body(it_root, "CassetteUse", tb.get_center(), tb.size + Vector3(0.18, 0.12, 0.18))
-	interact(tu, "Play", {"prompt_key": &"watch_prompt_play", "emit_event": &"lore:tape", "use_sound": sfx(KN + "interface_sounds/Audio/click_002.ogg")})
+	interact(tu, "Play", {"prompt_key": &"watch_prompt_play", "emit_event": &"lore:tape", "use_sound": load("res://game/assets/freesound/98329_cassette_buttons/play_click.ogg")})
 	level_cfg["cassette_path"] = tape
 	fit(p, PH + "wall_clock/wall_clock.gltf", "WallClock", Vector3(4.0, 1.75, 2.0 + WT * 0.5 + 0.03), 0.3, 0.0, 1)
 	_hide_wardrobe(p, "WardrobeBed", Vector3(2.4, 0.0, 9.0 - WT * 0.5), Vector3(0, 0, -1))

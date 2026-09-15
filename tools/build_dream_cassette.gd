@@ -1165,7 +1165,7 @@ func _c_systems(it: Node3D, yui: Node3D) -> void:
 		load("res://game/assets/freesound/508686_cat_high_meows/508686__megrez7274__snd_cathighmeows.wav")] as Array[AudioStream]
 	level_cfg["bounce_sound"] = sfx(KN + "impact_sounds/Audio/impactSoft_heavy_001.ogg")
 	level_cfg["chain_sound"] = sfx(KN + "rpg_audio/Audio/metalPot2.ogg")
-	level_cfg["giggle"] = load("res://game/assets/itch/threshold/VOC/VOC_01.wav")
+	level_cfg["giggle"] = load("res://game/assets/freesound/439667_child_laughing/child_laughing.wav")
 	level_cfg["roof_steps"] = sfx(KN + "impact_sounds/Audio/footstep_concrete_002.ogg")
 	level_cfg["low_sting"] = load("res://game/assets/itch/threshold/STING/STING_05.wav")
 	level_cfg["bell_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_000.ogg")

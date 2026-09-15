@@ -487,7 +487,7 @@ func _park_props() -> void:
 	var bx := fit(p, PH + "boombox/boombox.gltf", "TapePlayer", Vector3(cb.get_center().x, cb.end.y, cb.get_center().z), 0.42, 90.0, 0)
 	var bxb := aabb_of(bx)
 	var bu := use_body(it_root, "TapeUse", bxb.get_center(), bxb.size + Vector3(0.1, 0.1, 0.1))
-	interact(bu, "Play", {"prompt_key": &"booth_prompt_cassette", "emit_event": &"lore:radio_lastcall", "use_sound": sfx(KN + "interface_sounds/Audio/click_004.ogg")})
+	interact(bu, "Play", {"prompt_key": &"booth_prompt_cassette", "emit_event": &"lore:radio_lastcall", "use_sound": load("res://game/assets/freesound/98329_cassette_buttons/play_click.ogg")})
 	level_cfg["tape_player"] = "Props/Clutter/TapePlayer"
 	# the breaker box on the west wall north of the lift, the clipping taped beside it, a notice by the lift
 	var pb := against(p, PH + "power_box_01/power_box_01.gltf", "Breaker", Vector3(-20.0, 1.0, -9.0), Vector3(1, 0, 0), 0.7, 1)
