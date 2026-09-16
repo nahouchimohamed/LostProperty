@@ -24,6 +24,7 @@ const HANDS_FOLDED := {"upper_arm_l": Vector3(-14, 0, -70), "upper_arm_r": Vecto
 	"forearm_l": Vector3(-78, -34, 0), "forearm_r": Vector3(-78, 34, 0), "neck": Vector3(10, 0, 0), "head": Vector3(8, 0, 0)}
 
 ## kind: "kc" (Katcho person, own clips, skin texture), "clips" (a model with its own clips), "vx" (posed).
+const LB := "res://game/assets/itch/lowbit_psx_npcs/"
 const ROSTER: Array[Dictionary] = [
 	{"key": "cv_sasaki", "kind": "kc", "file": "john_doe/john_doe.glb", "skin": "john_doe/paintSkin.png", "h": 1.72},
 	{"key": "cv_sonoda", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.42, "tint": Color(0.62, 0.6, 0.62)},
@@ -40,6 +41,15 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_woman", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.62, "tint": Color(0.5, 0.52, 0.56), "pose": ARMS_DOWN, "ghost": true, "walk": true, "monster": true, "kill": KILLS + "radio_woman.tres"},
 	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres"},
 	{"key": "cv_folded", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.35, "tint": Color(0.3, 0.3, 0.32), "pose": HANDS_FOLDED, "monster": true},
+	# tryouts the user downloaded (27 Dec): two Mixamo monsters with 15 Mixamo clips each, and Lowbit Lab's PS1 people
+	{"key": "cv_mx_parasite", "kind": "clips", "file": "res://game/assets/mixamo/parasite/parasite.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "tape_doctor.tres"},
+	{"key": "cv_mx_zombiegirl", "kind": "clips", "file": "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "radio_woman.tres"},
+	{"key": "cv_lb_nurse", "kind": "clips", "file": LB + "nurse.glb", "scale": Vector3.ONE, "monster": true},
+	{"key": "cv_lb_hooded", "kind": "clips", "file": LB + "hooded_figure.glb", "scale": Vector3.ONE, "monster": true},
+	{"key": "cv_lb_doll", "kind": "clips", "file": LB + "doll.glb", "scale": Vector3.ONE, "monster": true},
+	{"key": "cv_lb_zombie", "kind": "clips", "file": LB + "zombie.glb", "scale": Vector3.ONE, "monster": true},
+	{"key": "cv_lb_cop", "kind": "clips", "file": LB + "cop.glb", "scale": Vector3.ONE},
+	{"key": "cv_lb_dog", "kind": "clips", "file": LB + "dog.glb", "scale": Vector3.ONE, "monster": true},
 ]
 
 @export_file("*.tscn") var back_scene: String = "res://game/levels/title/title.tscn"

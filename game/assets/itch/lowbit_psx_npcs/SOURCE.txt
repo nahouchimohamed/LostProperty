@@ -1,0 +1,5 @@
+"PSX Horror NPCs & Monsters - FREE Sample" by Lowbit Lab, https://lowbitlab.itch.io/free-psx-horror-npcs-sampler
+Downloaded by the project owner on 2026-12-27 (file PSX_Horror_NPCs_and_Monsters_FREE_Sample.zip).
+Licence: CC0 1.0 (LICENSE.txt in this folder, from the zip; README.txt says the same).
+AI: the itch page states the maker used AI assistance (tools/text); treat the pack as AI-assisted.
+Kept: the 6 GLB models (rig + idle/walk/attack clips) and their 128x128 atlases.

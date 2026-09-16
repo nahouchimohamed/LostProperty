@@ -264,6 +264,9 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - This work is based on "Telephone" (https://sketchfab.com/3d-models/telephone-019372d297fc480ca7766cb1f3fec048) by stealth86 (https://sketchfab.com/stealth86) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Landline phone" (https://sketchfab.com/3d-models/landline-phone-85d3fe01f51642d6b3130e602d6633fa) by alixor22 (https://sketchfab.com/alixor22) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Child Shoe" (https://sketchfab.com/3d-models/child-shoe-5ad02ecf7bb34425a8c4a1be2b554be9) by desktopdan (https://sketchfab.com/desktopdan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- "Parasite L Starkie + 15 Mixamo clips (rigged character)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
+- "Zombiegirl W Kurniawan + 15 Mixamo clips (rigged character)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
+- "PSX Horror NPCs & Monsters FREE Sample (6 rigged PS1 characters: nurse, hooded figure, doll, zombie, cop, dog)" by Lowbit Lab (CC0 1.0), https://lowbitlab.itch.io/free-psx-horror-npcs-sampler
 
 ## Music and sound
 
@@ -355,6 +358,7 @@ could not confirm that they were not:
 - Murmur voices (wordless mumbles, one set per character) by This project (tools/make_murmurs.py): AI: yes
 - Konbini store sign, aisle signs, window posters, door plates, the Lost Property door notice by This project (tools/make_signs.py): AI: yes
 - Writing in blood in the five dreams (finger-written words, drips, smears; Japanese and English) by This project (tools/make_blood_writing.py): AI: yes
+- PSX Horror NPCs & Monsters FREE Sample (6 rigged PS1 characters: nurse, hooded figure, doll, zombie, cop, dog) by Lowbit Lab: AI: yes (AI-assisted per the itch page)
 - Blank papers for the lore notes (notebook, diary, letter, form, ledger, washi, receipt, memo, tag, newsprint, notice, ema plaque) with back sides and normal maps, plus stain overlays (coffee, water, damp, rust, blood) and a tape strip by This project (tools/make_paper.py): AI: yes
 - Car alarm whoop (the guard-booth dream) by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres): AI: yes
 

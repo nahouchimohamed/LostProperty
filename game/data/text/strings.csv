@@ -2997,3 +2997,19 @@ cv_it_name,It,鬼,needs_native_review
 cv_it_role,"The Cassette: the girl who hid in 1987, still wrapped in the curtain she hid in. It moves only in the dark, and when it finds you, it says so.",カセット：一九八七年に隠れた少女。隠れたカーテンに包まれたまま。暗い所でしか動かず、見つけると、そう言う。,needs_native_review
 cv_follower_name,The one who walks behind,後ろを歩くもの,needs_native_review
 cv_follower_role,"The Binoculars: it follows up the mountain path, closer each time you look back. When the lantern goes out, it comes.",双眼鏡：山道をついて来る。振り返るたびに近くなる。提灯が消えると、来る。,needs_native_review
+cv_mx_parasite_name,The Parasite (Mixamo tryout),パラサイト（Mixamo試作）,needs_native_review
+cv_mx_parasite_role,Tryout for the hospital's thing in the doctor's coat.,病院の白衣の怪物の試作。,needs_native_review
+cv_mx_zombiegirl_name,The car-park girl (Mixamo tryout),駐車場の女（Mixamo試作）,needs_native_review
+cv_mx_zombiegirl_role,Tryout for the woman on the cameras.,監視カメラの女の試作。,needs_native_review
+cv_lb_nurse_name,Nurse (PS1 pack),看護師（PS1パック）,needs_native_review
+cv_lb_nurse_role,Could walk the hospital's dark wards.,病院の暗い病棟を歩けるかもしれない。,needs_native_review
+cv_lb_hooded_name,Hooded figure (PS1 pack),フードの人影（PS1パック）,needs_native_review
+cv_lb_hooded_role,Could stand at the shrine or in the maze.,神社か迷路に立てるかもしれない。,needs_native_review
+cv_lb_doll_name,Doll (PS1 pack),人形（PS1パック）,needs_native_review
+cv_lb_doll_role,Could sit in the old house or the school.,古い家か学校に座っていられる。,needs_native_review
+cv_lb_zombie_name,Patient (PS1 pack),患者（PS1パック）,needs_native_review
+cv_lb_zombie_role,Could be a patient in the mental ward.,精神科病棟の患者になれる。,needs_native_review
+cv_lb_cop_name,Police officer (PS1 pack),警察官（PS1パック）,needs_native_review
+cv_lb_cop_role,Could be a missing-person poster or a ghost in the car park.,行方不明のポスターか駐車場の幽霊に。,needs_native_review
+cv_lb_dog_name,Dog (PS1 pack),犬（PS1パック）,needs_native_review
+cv_lb_dog_role,Could prowl the forest path.,森の道をうろつけるかもしれない。,needs_native_review
