@@ -633,8 +633,30 @@ func _cams() -> void:
 func _woman() -> Node3D:
 	var ppl := node3d(lvl, "People")
 	var w := node3d(ppl, "Woman", Vector3(-15.8, 0, -28.6), 0.0)
-	vx_figure(w, "secretary_psx/scene.gltf", 1.68, Color(0.9, 0.92, 0.95), PALE_POSE, 1, false)
+	rd_zombiegirl(w)
 	return w
+
+
+## Tryout (user, 27 Dec): the Mixamo Zombiegirl with her own Mixamo clips, in place of the posed PSX woman.
+## Set RD_TRY_ZOMBIEGIRL to false to go back to the old woman.
+const RD_TRY_ZOMBIEGIRL := true
+func rd_zombiegirl(actor: Node3D, height: float = 1.66) -> void:
+	if not RD_TRY_ZOMBIEGIRL:
+		vx_figure(actor, "secretary_psx/scene.gltf", 1.68, Color(0.9, 0.92, 0.95), PALE_POSE, 1, false)
+		return
+	var m := instance(actor, "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "Model", Vector3.ZERO, 0.0)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var chain := Transform3D.IDENTITY
+	var nd: Node = sk
+	while nd != m:
+		chain = (nd as Node3D).transform * chain
+		nd = nd.get_parent()
+	var top := 0.0
+	for bi in sk.get_bone_count():
+		top = maxf(top, (chain * sk.get_bone_global_rest(bi)).origin.y)
+	m.scale = Vector3.ONE * (height / maxf(top, 0.01))
+	add(actor, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": &"Zombie Idle", "walk_clip": &"Zombie Walk", "run_clip": &"Zombie Run", "walk_speed": 0.2}), "Animator")
 
 
 ## Someone standing in the booth behind him: only the booth camera sees them (render layer 20).
@@ -650,7 +672,7 @@ func _behind_figure() -> Node3D:
 ## Her again, for the small scares (standing in bay 14, peeking round a pillar, a face on a monitor).
 func _other_figure() -> Node3D:
 	var f := node3d(lvl.get_node("People"), "Other", Vector3(17.6, 0, -14.6), -90.0)
-	vx_figure(f, "secretary_psx/scene.gltf", 1.68, Color(0.82, 0.84, 0.88), ARMS_DOWN, 1, false)
+	rd_zombiegirl(f)
 	return f
 
 

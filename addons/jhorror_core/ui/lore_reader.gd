@@ -49,6 +49,8 @@ var _reveal: float = 0.0
 var _full: String = ""
 var _is_tape: bool = false
 var _style: Dictionary = {}
+## How much plain mouse movement (no button held) turns the note or tape (holding the left button = 1).
+@export var free_turn: float = 0.5
 var _drag: int = 0  # 0 none, 1 turning the thing, 2 dragging the text
 var _drag_moved: float = 0.0
 
@@ -428,6 +430,9 @@ func _input(event: InputEvent) -> void:
 			_view.rotate_by(mm.relative)
 		else:
 			_scroll_by(-mm.relative.y)
+	elif mm != null and not _panel.get_global_rect().has_point(mm.position):
+		# just moving the mouse over the thing turns it too (gently); holding the button turns it fully
+		_view.rotate_by(mm.relative * free_turn)
 	elif key != null and key.pressed:
 		match key.physical_keycode:
 			KEY_F:
