@@ -49,8 +49,9 @@ var _reveal: float = 0.0
 var _full: String = ""
 var _is_tape: bool = false
 var _style: Dictionary = {}
-## How much plain mouse movement (no button held) turns the note or tape (holding the left button = 1).
-@export var free_turn: float = 0.5
+## How much plain mouse movement (no button held) turns the note or tape (0: only while a mouse button is held,
+## like an orbit camera; holding a button = 1).
+@export var free_turn: float = 0.0
 var _drag: int = 0  # 0 none, 1 turning the thing, 2 dragging the text
 var _drag_moved: float = 0.0
 
@@ -403,8 +404,8 @@ func _input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	var mm := event as InputEventMouseMotion
 	var key := event as InputEventKey
-	if event.is_action_pressed(&"pause") or event.is_action_pressed(&"interact") \
-			or (mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT):
+	# only keys close it (E / Esc): mouse clicks are for turning it, even when "interact" is also a mouse button
+	if key != null and (event.is_action_pressed(&"pause") or event.is_action_pressed(&"interact")):
 		if _is_tape and _reveal < _full.length():
 			_skip()
 		else:
@@ -416,6 +417,10 @@ func _input(event: InputEvent) -> void:
 				_scroll_by(-70.0 if up else 70.0)
 			else:
 				_view.zoom_by(1.0 if up else -1.0, mb.position)
+	elif mb != null and mb.button_index == MOUSE_BUTTON_RIGHT:
+		# right button held turns it too, never closes it
+		_drag = 1 if mb.pressed else 0
+		_drag_moved = 0.0
 	elif mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
 		if mb.pressed:
 			_drag = 2 if _panel.get_global_rect().has_point(mb.position) else 1
