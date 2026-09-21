@@ -1,0 +1,11 @@
+Model Information:
+* title:	Hannya
+* source:	https://sketchfab.com/3d-models/hannya-22d22111d6ad42988363a6c5c7d14f94
+* author:	tadeomosconi (https://sketchfab.com/tadeomosconi)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Hannya" (https://sketchfab.com/3d-models/hannya-22d22111d6ad42988363a6c5c7d14f94) by tadeomosconi (https://sketchfab.com/tadeomosconi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

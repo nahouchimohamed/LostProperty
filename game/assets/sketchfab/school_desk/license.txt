@@ -1,0 +1,11 @@
+Model Information:
+* title:	School_[Desk]
+* source:	https://sketchfab.com/3d-models/school-desk-a40e6100309b4762a8ce339e90523206
+* author:	yuuuusukeeee (https://sketchfab.com/yuuuusukeeee)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "School_[Desk]" (https://sketchfab.com/3d-models/school-desk-a40e6100309b4762a8ce339e90523206) by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

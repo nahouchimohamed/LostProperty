@@ -1,0 +1,11 @@
+Model Information:
+* title:	Chabudai
+* source:	https://sketchfab.com/3d-models/chabudai-3aa2e7ae968844b2b7bb69c334972752
+* author:	moli0000 (https://sketchfab.com/moli0000)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Chabudai" (https://sketchfab.com/3d-models/chabudai-3aa2e7ae968844b2b7bb69c334972752) by moli0000 (https://sketchfab.com/moli0000) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

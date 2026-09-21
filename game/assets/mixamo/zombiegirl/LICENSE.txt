@@ -1,7 +1,9 @@
 Adobe Mixamo (https://www.mixamo.com), downloaded by the project owner with their Adobe account on 2026-12-27.
 Character + the Mixamo animations they downloaded (Zombie Attack, Zombie Biting x2, Zombie Death, Zombie Dying,
 Zombie Idle, Zombie Neck Bite, Zombie Run, Zombie Scream, Zombie Walk, Zombie Crawl, Running Crawl, Crouched Walking,
-Standing Idle, Walking), combined into one GLB with Blender 4.2 (build/tmp/mx_combine.py; walk loops made in place).
+Standing Idle, Walking; added 2026-12-27 evening: Sitting Idle, Sitting Talking, Sitting Laughing, Sitting Disapproval,
+Sitting Idle Patient, Praying, Sleeping Idle, Sad Idle, Sad Idle 2, Dizzy Idle, Looking Around, Zombie Punching),
+27 clips combined into one GLB with Blender 4.2 (build/tmp/mx_combine.py; walk loops made in place).
 
 Licence (Adobe Mixamo FAQ, https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html, read 2026-12-27):
 "Can I use Mixamo characters and animations in commercial projects? Yes, both characters and animations are

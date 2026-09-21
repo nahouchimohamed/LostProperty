@@ -1,0 +1,11 @@
+Model Information:
+* title:	Hokora
+* source:	https://sketchfab.com/3d-models/hokora-3cb1e6261fad4f48a15cf3629a2f76e1
+* author:	Derik_Nicolas (https://sketchfab.com/Derik_Nicolas)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Hokora" (https://sketchfab.com/3d-models/hokora-3cb1e6261fad4f48a15cf3629a2f76e1) by Derik_Nicolas (https://sketchfab.com/Derik_Nicolas) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

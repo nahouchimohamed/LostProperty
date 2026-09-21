@@ -1,0 +1,12 @@
+Pills Bottle PSX, by Codyanka
+Source: https://codyanka.itch.io/pills-bottle-psx  (downloaded by the user 2026-12-27 as "NEUROZAM-9_PSX_PillBottle.zip";
+free, "Name your own price", minimum $0)
+
+Licence as stated on the asset page (read 2026-12-27):
+  CC0, public domain: use for anything, commercial or not, credit optional.
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+AI: the page carries itch.io's tag "No generative AI was used".
+Files kept: SM_PillBottle_PSX.fbx + SM_Pill_PSX.fbx + T_PillBottle_PSX.png (128 px), combined into pills_bottle.glb
+with Blender 4.2 (bottle body, cap and one pill as separate meshes, socket empties kept). The drug name on the label
+("NEUROZAM-9") is invented by the author, not a real product.

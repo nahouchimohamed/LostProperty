@@ -1,0 +1,11 @@
+Model Information:
+* title:	Tansu
+* source:	https://sketchfab.com/3d-models/tansu-48bbd9962cc04725907c14a1a98fb812
+* author:	Museo de Zaragoza (https://sketchfab.com/Virtual_Heritage_Zgz)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Tansu" (https://sketchfab.com/3d-models/tansu-48bbd9962cc04725907c14a1a98fb812) by Museo de Zaragoza (https://sketchfab.com/Virtual_Heritage_Zgz) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

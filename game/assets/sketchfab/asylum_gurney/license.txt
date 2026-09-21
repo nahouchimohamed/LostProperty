@@ -1,0 +1,11 @@
+Model Information:
+* title:	Game Prop: Mental Asylum Gurney
+* source:	https://sketchfab.com/3d-models/game-prop-mental-asylum-gurney-43736bb6a0b64fe8a824542bdbace6bc
+* author:	Ellie (https://sketchfab.com/eymori)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Game Prop: Mental Asylum Gurney" (https://sketchfab.com/3d-models/game-prop-mental-asylum-gurney-43736bb6a0b64fe8a824542bdbace6bc) by Ellie (https://sketchfab.com/eymori) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,11 @@
+Model Information:
+* title:	Jizo Shrine
+* source:	https://sketchfab.com/3d-models/jizo-shrine-a5b25c6de844459ba118fe54e880fde6
+* author:	cornylope (https://sketchfab.com/cornylope)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Jizo Shrine" (https://sketchfab.com/3d-models/jizo-shrine-a5b25c6de844459ba118fe54e880fde6) by cornylope (https://sketchfab.com/cornylope) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

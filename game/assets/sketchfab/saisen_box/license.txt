@@ -1,0 +1,11 @@
+Model Information:
+* title:	Saisen Box - Kyoto Japan - MTSU Animation
+* source:	https://sketchfab.com/3d-models/saisen-box-kyoto-japan-mtsu-animation-f1d25ee242f345429cc011f54f872ef5
+* author:	MTSU Animation Virtual Production (https://sketchfab.com/fusion)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Saisen Box - Kyoto Japan - MTSU Animation" (https://sketchfab.com/3d-models/saisen-box-kyoto-japan-mtsu-animation-f1d25ee242f345429cc011f54f872ef5) by MTSU Animation Virtual Production (https://sketchfab.com/fusion) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

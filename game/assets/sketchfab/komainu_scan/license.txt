@@ -1,0 +1,11 @@
+Model Information:
+* title:	Komainu scans with iPhone12 Pro (WiDAR)
+* source:	https://sketchfab.com/3d-models/komainu-scans-with-iphone12-pro-widar-5a410d85ff6a43d9b3ebea4b9651ae8e
+* author:	seirogan (https://sketchfab.com/seirogan)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Komainu scans with iPhone12 Pro (WiDAR)" (https://sketchfab.com/3d-models/komainu-scans-with-iphone12-pro-widar-5a410d85ff6a43d9b3ebea4b9651ae8e) by seirogan (https://sketchfab.com/seirogan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

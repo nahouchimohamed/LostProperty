@@ -1,0 +1,10 @@
+Creative Commons Attribution 4.0 (CC BY 4.0): credit required
+Sound: 192576__klankbeeld__room-tone-44x22x6m-gym-long-130626_04.flac ("room-tone 44x22x6m gym LONG 130626_04.flac")
+Page: https://freesound.org/people/klankbeeld/sounds/192576/
+Uploader: klankbeeld
+Uploaded: 2013-06-27
+Licence confirmed on the sound page on 2026-12-27 (Freesound shows Attribution 4.0).
+Licence text: https://creativecommons.org/licenses/by/4.0/
+Credit: "room-tone 44x22x6m gym LONG 130626_04.flac" by klankbeeld (freesound.org), CC BY 4.0
+Downloaded by the project owner on 2026-12-27.
+gym_room_tone.ogg is the original file converted to Ogg Vorbis (quality 6); only the first 3 minutes kept (original 19.1 min), 4 s fade-out at the end.

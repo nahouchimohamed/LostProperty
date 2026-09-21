@@ -1,0 +1,11 @@
+Model Information:
+* title:	Old Torii
+* source:	https://sketchfab.com/3d-models/old-torii-34f21f85784a4dcf9e0f9c6b9d772e37
+* author:	NPHoa_Kagoby (https://sketchfab.com/primagenevieve)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Old Torii" (https://sketchfab.com/3d-models/old-torii-34f21f85784a4dcf9e0f9c6b9d772e37) by NPHoa_Kagoby (https://sketchfab.com/primagenevieve) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

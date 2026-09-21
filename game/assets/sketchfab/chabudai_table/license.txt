@@ -1,0 +1,11 @@
+Model Information:
+* title:	Chabudai Table
+* source:	https://sketchfab.com/3d-models/chabudai-table-176eb5a05ea948bb82cb951cb817ab8d
+* author:	jonii (https://sketchfab.com/jonii)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Chabudai Table" (https://sketchfab.com/3d-models/chabudai-table-176eb5a05ea948bb82cb951cb817ab8d) by jonii (https://sketchfab.com/jonii) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

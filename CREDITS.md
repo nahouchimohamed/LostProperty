@@ -264,9 +264,75 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - This work is based on "Telephone" (https://sketchfab.com/3d-models/telephone-019372d297fc480ca7766cb1f3fec048) by stealth86 (https://sketchfab.com/stealth86) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Landline phone" (https://sketchfab.com/3d-models/landline-phone-85d3fe01f51642d6b3130e602d6633fa) by alixor22 (https://sketchfab.com/alixor22) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Child Shoe" (https://sketchfab.com/3d-models/child-shoe-5ad02ecf7bb34425a8c4a1be2b554be9) by desktopdan (https://sketchfab.com/desktopdan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-- "Parasite L Starkie + 15 Mixamo clips (rigged character)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
-- "Zombiegirl W Kurniawan + 15 Mixamo clips (rigged character)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
+- "Parasite L Starkie + 27 Mixamo clips (rigged character; 12 added 27 Dec evening: sitting, praying, sleeping, sad/dizzy idles, looking around, zombie punching)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
+- "Zombiegirl W Kurniawan + 27 Mixamo clips (rigged character; 12 added 27 Dec evening: sitting, praying, sleeping, sad/dizzy idles, looking around, zombie punching)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
 - "PSX Horror NPCs & Monsters FREE Sample (6 rigged PS1 characters: nurse, hooded figure, doll, zombie, cop, dog)" by Lowbit Lab (CC0 1.0), https://lowbitlab.itch.io/free-psx-horror-npcs-sampler
+- This work is based on "Old hospital bed (PBR/GR)" (https://sketchfab.com/3d-models/old-hospital-bed-pbrgr-3b2ccb0cc5fc4dda8c929300ccd3d49c) by tris.blend (https://sketchfab.com/tris09) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Old Style Hospital Bed" (https://sketchfab.com/3d-models/old-style-hospital-bed-016dae4bf4da4c9ca6363e08e5cc96b0) by Connor Wassall (https://sketchfab.com/connorwassall) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "IV Stand and Bag" (https://sketchfab.com/3d-models/iv-stand-and-bag-a93a8e70ecd2459c99e7812c6e09b88c) by Somar52 (https://sketchfab.com/Somar52) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Bed Curtain and Vital Signs Monitor" (https://sketchfab.com/3d-models/bed-curtain-and-vital-signs-monitor-295ed50eeaa249e8bbeed7b305d3da71) by Ethan Cragun (https://sketchfab.com/EDIIIC) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Old Medicine Cabinet" (https://sketchfab.com/3d-models/old-medicine-cabinet-9a092f5d0f3a4373a21fe30bafbe5488) by James Penman (https://sketchfab.com/fallenlemon) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Game Prop: Mental Asylum Gurney" (https://sketchfab.com/3d-models/game-prop-mental-asylum-gurney-43736bb6a0b64fe8a824542bdbace6bc) by Ellie (https://sketchfab.com/eymori) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Hospital Stretcher" (https://sketchfab.com/3d-models/hospital-stretcher-a74239ec0dfe454a906c339071855d87) by Gunnar Correa (https://sketchfab.com/gunnarcorrea) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Rusty medical cart" (https://sketchfab.com/3d-models/rusty-medical-cart-508d17d0d77c4d10a3a9ddc043241d31) by CarlosTorresVFX (https://sketchfab.com/carlostorresvfx) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Operating Table" (https://sketchfab.com/3d-models/operating-table-e3a4512227d34b098e2ef0d11c8a80fd) by shashkinv1ad (https://sketchfab.com/shashkinv1ad) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Morgue Room" (https://sketchfab.com/3d-models/morgue-room-480e1d39395547389da4ac299883e711) by Levi Moresi (https://sketchfab.com/LeviJM) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Autopsy Lab - Assets" (https://sketchfab.com/3d-models/autopsy-lab-assets-5ceaaa4482a84774b9922366cfb228e7) by SeverDoes3D (https://sketchfab.com/SeverDoes3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Doctor's Office - Assets" (https://sketchfab.com/3d-models/doctors-office-assets-3facd48dff0945f7b96f95ad31c4beb5) by SeverDoes3D (https://sketchfab.com/SeverDoes3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Zombie (Game Ready / LowPoly / PSX / PS2)" (https://sketchfab.com/3d-models/zombie-game-ready-lowpoly-psx-ps2-9a1ea69da99843c2b9e3c1821e6728c0) by xqspx (https://sketchfab.com/xqspx) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese parking machine" (https://sketchfab.com/3d-models/japanese-parking-machine-a93161d5bafb4d83a73c766aadb97416) by AndreiVNK (https://sketchfab.com/AndreiVNK) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Parking Barrier free" (https://sketchfab.com/3d-models/parking-barrier-free-b63f8eed56bc46a3bf7ba06ce8c7adab) by Forest Run Forever (https://sketchfab.com/2w) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Barrier & Traffic Cone Pack" (https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a) by Sabri Ayeş (https://sketchfab.com/sabriayes) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Worn Traffic Cone" (https://sketchfab.com/3d-models/worn-traffic-cone-1cbffb4169684e5a84ba186882bd55d7) by Kuutti Siitonen (https://sketchfab.com/kuuttisiitonen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Old red rusty garage door" (https://sketchfab.com/3d-models/old-red-rusty-garage-door-4d9d1fb3b69f46139ce05d4f6b9fd13e) by matousekfoto (https://sketchfab.com/matousekfoto) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Parking garage [FREE DOWNLOAD]" (https://sketchfab.com/3d-models/parking-garage-free-download-5310b7d77b70427d936ec4253fff679c) by Idmenthal (https://sketchfab.com/idmental.id) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Tatami Room Set" (https://sketchfab.com/3d-models/japanese-tatami-room-set-8b5108dde0f24f76bda2313750e80134) by Geraldo Pratama Wahyu Teddy (https://sketchfab.com/juyo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Tea Table" (https://sketchfab.com/3d-models/japanese-tea-table-c59fbfc80a7f4cc7b691934359eb4b9e) by Geraldo Pratama Wahyu Teddy (https://sketchfab.com/juyo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Shoji Screen" (https://sketchfab.com/3d-models/shoji-screen-d3dec406af444af7b5025134005a9696) by Geraldo Pratama Wahyu Teddy (https://sketchfab.com/juyo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Zabuton" (https://sketchfab.com/3d-models/japanese-zabuton-016627cce41a42cfb48db34becd7cbd8) by Geraldo Pratama Wahyu Teddy (https://sketchfab.com/juyo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Ornament" (https://sketchfab.com/3d-models/japanese-ornament-fc2c7bee06ec42178c97f712f1142cf3) by Geraldo Pratama Wahyu Teddy (https://sketchfab.com/juyo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Tea Set" (https://sketchfab.com/3d-models/japanese-tea-set-99c0bcbb59fa4efebbb918df747e86a5) by Geraldo Pratama Wahyu Teddy (https://sketchfab.com/juyo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Fusuma (Low Poly)" (https://sketchfab.com/3d-models/fusuma-low-poly-5b6ae2bd52544177ad90eed889b4bc01) by game_travel (https://sketchfab.com/game_travel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Shoji (Low Poly)" (https://sketchfab.com/3d-models/shoji-low-poly-7ace39585465454c936a530ca3147e78) by game_travel (https://sketchfab.com/game_travel) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Chabudai Table" (https://sketchfab.com/3d-models/chabudai-table-176eb5a05ea948bb82cb951cb817ab8d) by jonii (https://sketchfab.com/jonii) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Chabudai" (https://sketchfab.com/3d-models/chabudai-3aa2e7ae968844b2b7bb69c334972752) by moli0000 (https://sketchfab.com/moli0000) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Tansu" (https://sketchfab.com/3d-models/tansu-48bbd9962cc04725907c14a1a98fb812) by Museo de Zaragoza (https://sketchfab.com/Virtual_Heritage_Zgz) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Doll" (https://sketchfab.com/3d-models/japanese-doll-94ae5f42684045c88994aecc7118a76b) by Sakchai.Sompila (https://sketchfab.com/Sakchai.Sompila) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "小面 / Ko-omote Mask" (https://sketchfab.com/3d-models/ko-omote-mask-36b921a76b344f65bb24ef8acb66a15d) by n- (https://sketchfab.com/n-) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Jubako" (https://sketchfab.com/3d-models/jubako-0c8b9ebf2c80411b89c1a153e0d46d37) by seirogan (https://sketchfab.com/seirogan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "futon bed" (https://sketchfab.com/3d-models/futon-bed-c2651a434cff49e0a2e41a3828d38a89) by tobei (https://sketchfab.com/tobei) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "psx ghost" (https://sketchfab.com/3d-models/psx-ghost-b1151988033c4baf82c3510dcd0f78a6) by petya-petyavich (https://sketchfab.com/petya-petyavich) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "School_[Chair]_light Ver" (https://sketchfab.com/3d-models/school-chair-light-ver-ab8f6919d8ba4570b75de0703a3a254d) by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "School_[Desk]" (https://sketchfab.com/3d-models/school-desk-a40e6100309b4762a8ce339e90523206) by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "School_[entrance]" (https://sketchfab.com/3d-models/school-entrance-62bf26754b2e42fd960dccfc3f9f6ceb) by Comicaroid (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "School_[hallway]" (https://sketchfab.com/3d-models/school-hallway-0f1e9ea00ef94425a62c28d26773ed47) by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "School_[stairs]" (https://sketchfab.com/3d-models/school-stairs-287058f9d2034f26a9f00e05e2138310) by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "School_[class room]_light Ver" (https://sketchfab.com/3d-models/school-class-room-light-ver-b3cac43f1f864046aa5c70dbc1330eb3) by yuuuusukeeee (https://sketchfab.com/yuuuusukeeee) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "School Desk and Chair" (https://sketchfab.com/3d-models/school-desk-and-chair-004b95391e4e48a797ee8d0cf612b5cf) by T I A N (https://sketchfab.com/Tian96) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Vintage Upright Piano" (https://sketchfab.com/3d-models/vintage-upright-piano-535d2c6465d243c4a17dd87650fa2c88) by Zack_Hawley (https://sketchfab.com/Zack_Hawley) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese squat toilet" (https://sketchfab.com/3d-models/japanese-squat-toilet-936dcb6b4b34465e9c66245b5ef71966) by nihaldevang4 (https://sketchfab.com/nihaldevang4) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "SCHOOL LOCKER" (https://sketchfab.com/3d-models/school-locker-1ea07e4cb6dc404fa5fa597a0211474d) by Lee Studio (https://sketchfab.com/big5) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Torii gate Game Asset" (https://sketchfab.com/3d-models/japanese-torii-gate-game-asset-e12d2fa1b2b94928b8b87cb7787e2462) by Bazylonator (https://sketchfab.com/Bazylonator) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Old Torii" (https://sketchfab.com/3d-models/old-torii-34f21f85784a4dcf9e0f9c6b9d772e37) by NPHoa_Kagoby (https://sketchfab.com/primagenevieve) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Tōrō Or Stone Lantern" (https://sketchfab.com/3d-models/japanese-toro-or-stone-lantern-98d80fd411b64641b19aed286aff713a) by quornstar (https://sketchfab.com/quornstar) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Toro The Stone Lantern" (https://sketchfab.com/3d-models/toro-the-stone-lantern-69b0f03b456044529476fbbdf63b141f) by panrichi (https://sketchfab.com/panrichi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Shrine" (https://sketchfab.com/3d-models/japanese-shrine-e515fa19e7964981b817181132c3beec) by Wolvemancer (https://sketchfab.com/Wolvemancer) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese temple 1" (https://sketchfab.com/3d-models/japanese-temple-1-56baeb7b13ba4238a2f54c363e7a3e0b) by GreenG (https://sketchfab.com/AngelNebesniy) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Komainu scans with iPhone12 Pro (WiDAR)" (https://sketchfab.com/3d-models/komainu-scans-with-iphone12-pro-widar-5a410d85ff6a43d9b3ebea4b9651ae8e) by seirogan (https://sketchfab.com/seirogan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "The fox statues scans with iPhone12 Pro" (https://sketchfab.com/3d-models/the-fox-statues-scans-with-iphone12-pro-4fcbfc6aebf042acb0ab3ed4abcfc91a) by seirogan (https://sketchfab.com/seirogan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese small shrine scans with iPhone12 Pro" (https://sketchfab.com/3d-models/japanese-small-shrine-scans-with-iphone12-pro-4445c94d1acc4c1fba3c46d4d1975f2c) by seirogan (https://sketchfab.com/seirogan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Hokora" (https://sketchfab.com/3d-models/hokora-3cb1e6261fad4f48a15cf3629a2f76e1) by Derik_Nicolas (https://sketchfab.com/Derik_Nicolas) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "豊栄稲荷神社庚申塔群（東京都渋谷区渋谷３丁目４）" (https://sketchfab.com/3d-models/34-44376b2aa769415d814a03f4f06d2ee7) by seirogan (https://sketchfab.com/seirogan) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Jizo Mitama" (https://sketchfab.com/3d-models/jizo-mitama-deb9b9cd1d534899ba77446626827804) by Ria_Xana (https://sketchfab.com/Ria_Xana) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Jizo Shrine" (https://sketchfab.com/3d-models/jizo-shrine-a5b25c6de844459ba118fe54e880fde6) by cornylope (https://sketchfab.com/cornylope) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese Cemetery Scene" (https://sketchfab.com/3d-models/japanese-cemetery-scene-887b29d510084943941be1a7727d1687) by Kesiana (https://sketchfab.com/Kesiana) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Kyoto Cityscene: Bus Stop" (https://sketchfab.com/3d-models/kyoto-cityscene-bus-stop-5eb07fc3b28f474dbf15b1bbac814c82) by Mikail Karaca (https://sketchfab.com/Xavaltir) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Japanese paper lantern" (https://sketchfab.com/3d-models/japanese-paper-lantern-4450069fee444ae0920aa5babd5d9239) by Abel Gamero (https://sketchfab.com/abelGB) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Hannya" (https://sketchfab.com/3d-models/hannya-22d22111d6ad42988363a6c5c7d14f94) by tadeomosconi (https://sketchfab.com/tadeomosconi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Saisen Box - Kyoto Japan - MTSU Animation" (https://sketchfab.com/3d-models/saisen-box-kyoto-japan-mtsu-animation-f1d25ee242f345429cc011f54f872ef5) by MTSU Animation Virtual Production (https://sketchfab.com/fusion) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- "Pills Bottle PSX (pill bottle with cap and one pill, 184 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/pills-bottle-psx
+- "Syringe PSX - Horror Prop (plunger and fluid are separate meshes, 228 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/psx-syringe
+- "Josh + 27 Mixamo clips (rigged character: zombie set, walks, sitting, praying, sleeping, sad/dizzy idles, looking around, punching)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
 
 ## Music and sound
 
@@ -314,6 +380,53 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Kenney rpg-audio" by Kenney (kenney.nl) (CC0), https://kenney.nl/assets/rpg-audio
 - "<Title>" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ (one per title)
 - "Murmur voices (wordless mumbles, one set per character)" by This project (tools/make_murmurs.py) (Own work, no third-party rights)
+- "Water_dripping_echoing.wav (sound)" by deleted_user_2104797 (CC0), https://freesound.org/people/deleted_user_2104797/sounds/166326/
+- "The Big Squeek (9) Wooden Wheelchair (sound)" by Fantozzi (CC0), https://freesound.org/people/Fantozzi/sounds/214879/
+- "Door Smash 1 (sound)" by qubodup (CC0), https://freesound.org/people/qubodup/sounds/218890/
+- "Creepy_Breathing.wav (sound)" by georgisound (CC0), https://freesound.org/people/georgisound/sounds/369294/
+- "Push-bar fire door opening (sound)" by wlabarron (CC0), https://freesound.org/people/wlabarron/sounds/475312/
+- "kwun tong hospital ambience9.wav (sound)" by martian (CC0), https://freesound.org/people/martian/sounds/557013/
+- "ekg.wav (sound)" by guitarguy1985 (CC0), https://freesound.org/people/guitarguy1985/sounds/65401/
+- "squeaky-metal-cabinet-door (sound)" by Exarchik (CC0), https://freesound.org/people/Exarchik/sounds/713574/
+- "Walkie_Talkie_Static.aif (sound)" by crcavol (CC0), https://freesound.org/people/crcavol/sounds/154654/
+- "car alarm dying out.mp3 (sound)" by ramas26 (CC0), https://freesound.org/people/ramas26/sounds/165257/
+- "Night_Parking_Garage_Ambience.wav" by JonathanTremblay (https://freesound.org/s/253396/), CC BY 4.0
+- "Walkie Talkie - Roger Beep (sound)" by bruce965 (CC0), https://freesound.org/people/bruce965/sounds/321906/
+- "180829_0478S12.wav (sound)" by halfharv12 (CC0), https://freesound.org/people/halfharv12/sounds/442136/
+- "Car Parking Underground.wav (sound)" by edfuentesg (CC0), https://freesound.org/people/edfuentesg/sounds/444767/
+- "City_Garage_ventilation_system.wav (sound)" by Lydmakeren (CC0), https://freesound.org/people/Lydmakeren/sounds/510475/
+- "Radio tuning-static-interference (sound)" by quantumriver (CC0), https://freesound.org/people/quantumriver/sounds/552160/
+- "elevator_ding.wav (sound)" by bsumusictech (CC0), https://freesound.org/people/bsumusictech/sounds/62611/
+- "Creaky Metal Door in Underground Car Park (sound)" by Alex_hears_things (CC0), https://freesound.org/people/Alex_hears_things/sounds/758862/
+- "crying woman.wav (sound)" by AlucardsBride (CC0), https://freesound.org/people/AlucardsBride/sounds/172738/
+- "Walking on a tatami.mp3" by Taira Komori (https://freesound.org/s/213299/), CC BY 4.0
+- "Japan_Ina_Farmhouse_Footsteps_TAKE_1_Wooden_Planks_Tatami_Mats_24bit_96KHz.wav (sound)" by RutgerMuller (CC0), https://freesound.org/people/RutgerMuller/sounds/361862/
+- "Japan_Ina_Alps_Heavy_Rain_Traditional_Farmhouse_1_24bit_96KHz.wav (sound)" by RutgerMuller (CC0), https://freesound.org/people/RutgerMuller/sounds/361873/
+- "Furin japanese wind chime.wav (sound)" by ayustat2001 (CC0), https://freesound.org/people/ayustat2001/sounds/501168/
+- "broken music box 2 (sound)" by f-r-a-g-i-l-e (CC0), https://freesound.org/people/f-r-a-g-i-l-e/sounds/613091/
+- "Wind in the countryside, Leaves and creaking wood. (sound)" by fran_marenco (CC0), https://freesound.org/people/fran_marenco/sounds/796198/
+- "woman humming cathedral (sound)" by Pennywind (CC0), https://freesound.org/people/Pennywind/sounds/816687/
+- "SlidingDoors (sound)" by Sandwichbill (CC0), https://freesound.org/people/Sandwichbill/sounds/843263/
+- "FX Sample GLISS.wav (sound)" by day_tripper13 (CC0), https://freesound.org/people/day_tripper13/sounds/155843/
+- "room-tone 44x22x6m gym LONG 130626_04.flac" by klankbeeld (https://freesound.org/s/192576/), CC BY 4.0
+- "Dribbling basketball (sound)" by OBXJohn (CC0), https://freesound.org/people/OBXJohn/sounds/262507/
+- "4-tone chime WESTMINSTER (sound)" by mpaol2023 (CC0), https://freesound.org/people/mpaol2023/sounds/370178/
+- "Electronic School Bell (sound)" by mpaol2023 (CC0), https://freesound.org/people/mpaol2023/sounds/370181/
+- "Writing by chalk on the blackboard.wav (sound)" by deleted_user_7020630 (CC0), https://freesound.org/people/deleted_user_7020630/sounds/378400/
+- "Footsteps on a wooden floor.wav (sound)" by doctorphil (CC0), https://freesound.org/people/doctorphil/sounds/536770/
+- "Creepy Girl Laugh (sound)" by IENBA (CC0), https://freesound.org/people/IENBA/sounds/652992/
+- "Hatoyama Chime 4:55pm (sound)" by mateo2322 (CC0), https://freesound.org/people/mateo2322/sounds/812140/
+- "small stream forest (sound)" by Yuval (CC0), https://freesound.org/people/Yuval/sounds/197023/
+- "Walk Stone (sound)" by alegemaate (CC0), https://freesound.org/people/alegemaate/sounds/231851/
+- "Japan_Kashiwa_Insects_Far_and_Upclose.wav (sound)" by RutgerMuller (CC0), https://freesound.org/people/RutgerMuller/sounds/365257/
+- "Japan_Kyoto_Temple_Donating_Bell2.wav (sound)" by RutgerMuller (CC0), https://freesound.org/people/RutgerMuller/sounds/368821/
+- "Crickets" by harrietniamh (https://freesound.org/s/400097/), CC BY 4.0
+- "Footsteps_Mud_01.wav (sound)" by BenDrain (CC0), https://freesound.org/people/BenDrain/sounds/488068/
+- "Walking forest wet leaves foley trousers rustle.wav (sound)" by nickmaysoundmusic (CC0), https://freesound.org/people/nickmaysoundmusic/sounds/503262/
+- "Suzu - Japanese Bell (sound)" by DiSK (CC0), https://freesound.org/people/DiSK/sounds/519190/
+- "2 men walking on gravel path.wav (sound)" by Vital_Sounds (CC0), https://freesound.org/people/Vital_Sounds/sounds/534478/
+- "Footsteps_Mountain_Boots_Mud_Mono.wav (sound)" by Nox_Sound (CC0), https://freesound.org/people/Nox_Sound/sounds/548384/
+- "Wind slightly shaking trees at night, with very light rain, few birds sing far in the countryside in Nebraska (sound)" by felix.blume (CC0), https://freesound.org/people/felix.blume/sounds/647289/
 
 ## Video
 
@@ -361,6 +474,18 @@ could not confirm that they were not:
 - PSX Horror NPCs & Monsters FREE Sample (6 rigged PS1 characters: nurse, hooded figure, doll, zombie, cop, dog) by Lowbit Lab: AI: yes (AI-assisted per the itch page)
 - Blank papers for the lore notes (notebook, diary, letter, form, ledger, washi, receipt, memo, tag, newsprint, notice, ema plaque) with back sides and normal maps, plus stain overlays (coffee, water, damp, rust, blood) and a tape strip by This project (tools/make_paper.py): AI: yes
 - Car alarm whoop (the guard-booth dream) by This project (tools/build_dream_booth.gd, saved to game/levels/dreams/booth/sfx/car_alarm.tres): AI: yes
+- PSX zombie, rigged, 2 clips (Idle1, Walk1) by xqspx (https://sketchfab.com/xqspx): Possibly AI (unknown): published 2026-12-15, no statement either way; new upload (Dec 2026)
+- Tansu chest of drawers (museum scan; drawer-open animation) by Museo de Zaragoza (https://sketchfab.com/Virtual_Heritage_Zgz): Possibly AI (unknown): published 2025-05-31, no statement either way; museum photo scan (Museo de Zaragoza), so AI very unlikely
+- PSX ghost (unrigged) by petya-petyavich (https://sketchfab.com/petya-petyavich): Possibly AI (unknown): published 2024-02-24, no statement either way; small hand-made PSX mesh by the maker of other PSX models
+- School entrance with getabako shoe lockers by Comicaroid (https://sketchfab.com/yuuuusukeeee): Possibly AI (unknown): published 2023-02-25, no statement either way; same artist as our apartment models, long consistent portfolio
+- Jizo shrine (stylised, hand-painted look) by cornylope (https://sketchfab.com/cornylope): Possibly AI (unknown): published 2023-01-18, no statement either way; hand-painted stylised model
+- Saisen offering box, Kyoto (photo scan) by MTSU Animation Virtual Production (https://sketchfab.com/fusion): Possibly AI (unknown): published 2023-09-03, no statement either way; photo scan by a university virtual-production group, so AI unlikely
+- squeaky-metal-cabinet-door (sound) by Exarchik: Possibly AI (unknown): uploaded 2023-12-04, sounds like a real recording but no statement either way
+- Creaky Metal Door in Underground Car Park (sound) by Alex_hears_things: Possibly AI (unknown): uploaded 2024-10-06, sounds like a real recording but no statement either way
+- Wind in the countryside, Leaves and creaking wood. (sound) by fran_marenco: Possibly AI (unknown): uploaded 2025-04-01, sounds like a real recording but no statement either way
+- woman humming cathedral (sound) by Pennywind: Possibly AI (unknown): uploaded 2025-07-21, sounds like a real recording but no statement either way
+- SlidingDoors (sound) by Sandwichbill: Possibly AI (unknown): uploaded 2026-01-26, sounds like a real recording but no statement either way
+- Hatoyama Chime 4:55pm (sound) by mateo2322: Possibly AI (unknown): uploaded 2025-06-15, sounds like a real recording but no statement either way
 
 ## Voices
 

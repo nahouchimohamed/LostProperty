@@ -1,0 +1,8 @@
+CC0 1.0 Universal (public domain dedication)
+Sound: 713574__exarchik__squeaky-metal-cabinet-door.wav ("squeaky-metal-cabinet-door")
+Page: https://freesound.org/people/Exarchik/sounds/713574/
+Uploader: Exarchik
+Uploaded: 2023-12-04
+Licence confirmed on the sound page on 2026-12-27 (Freesound shows Creative Commons 0).
+Downloaded by the project owner on 2026-12-27.
+metal_cabinet_squeak.ogg is the original file converted to Ogg Vorbis (quality 6) to keep the repository small (original 12 MB).

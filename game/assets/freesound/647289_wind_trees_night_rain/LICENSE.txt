@@ -1,0 +1,8 @@
+CC0 1.0 Universal (public domain dedication)
+Sound: 647289__felixblume__wind-slightly-shaking-trees-at-night-with-very-light-rain-few-birds-sing-far-in-the-countryside-in-nebraska.wav ("Wind slightly shaking trees at night, with very light rain, few birds sing far in the countryside in Nebraska")
+Page: https://freesound.org/people/felix.blume/sounds/647289/
+Uploader: felix.blume
+Uploaded: 2022-08-17
+Licence confirmed on the sound page on 2026-12-27 (Freesound shows Creative Commons 0).
+Downloaded by the project owner on 2026-12-27.
+wind_trees_night_rain.ogg is the original file converted to Ogg Vorbis (quality 6) to keep the repository small (original 330 MB); only the first 3 minutes kept (original 9.5 min), 4 s fade-out at the end.

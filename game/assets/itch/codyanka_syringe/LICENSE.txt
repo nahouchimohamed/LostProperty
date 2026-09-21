@@ -1,0 +1,14 @@
+Syringe PSX - Horror Prop, by Codyanka
+Source: https://codyanka.itch.io/psx-syringe  (downloaded by the user 2026-12-27 as "PSX-Syringe.rar";
+free, "Name your own price", minimum $0)
+
+Licence as stated on the asset page (read 2026-12-27) and in the LICENSE.txt inside the download:
+  "CC0 1.0 Universal - Public Domain Dedication. To the extent possible under law, the author has waived all
+  copyright and related or neighbouring rights to this work. You may copy, modify, distribute and use it,
+  including for commercial purposes, all without asking permission and without giving credit."
+  https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+AI: the page carries itch.io's tag "No generative AI was used".
+Files kept: Syringe.fbx + T_Syringe_Atlas.png (256 px) + T_Syringe_Fluid.png (128 px), converted to syringe.glb with
+Blender 4.2. The plunger (Syringe_Plunger) and the fluid (Syringe_Fluid) are separate meshes so they can move.
+Unity material files and the .blend source left out.
