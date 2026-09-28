@@ -42,6 +42,7 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres"},
 	{"key": "cv_folded", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.35, "tint": Color(0.3, 0.3, 0.32), "pose": HANDS_FOLDED, "monster": true},
 	# tryouts the user downloaded (27 Dec): two Mixamo monsters with 15 Mixamo clips each, and Lowbit Lab's PS1 people
+	{"key": "cv_pale_rig", "kind": "clips", "file": "res://game/assets/sketchfab/secretary_psx/rigged/secretary_rigged.glb", "h": 1.63, "scale": Vector3.ONE, "skin_tex": "res://game/assets/sketchfab/secretary_psx/textures/secretary_mat_baseColor.png", "tint": Color(0.74, 0.76, 0.8), "monster": true, "kill": KILLS + "radio_woman.tres"},
 	{"key": "cv_mx_parasite", "kind": "clips", "file": "res://game/assets/mixamo/parasite/parasite.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "tape_doctor.tres"},
 	{"key": "cv_mx_zombiegirl", "kind": "clips", "file": "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "radio_woman.tres"},
 	{"key": "cv_lb_nurse", "kind": "clips", "file": LB + "nurse.glb", "scale": Vector3.ONE, "monster": true},
@@ -261,9 +262,9 @@ func _make_clips(e: Dictionary) -> void:
 		_model.scale = e["scale"]
 	else:
 		_fit_height(float(e["h"]))
-	if String(e["file"]) == WRAPPED:
+	if String(e["file"]) == WRAPPED or e.has("skin_tex"):
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png")
+		m.albedo_texture = load(String(e.get("skin_tex", "res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png")))
 		m.albedo_color = e.get("tint", Color(0.86, 0.84, 0.8))
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 		m.roughness = 1.0

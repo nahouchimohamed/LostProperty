@@ -3013,3 +3013,5 @@ cv_lb_cop_name,Police officer (PS1 pack),警察官（PS1パック）,needs_nativ
 cv_lb_cop_role,Could be a missing-person poster or a ghost in the car park.,行方不明のポスターか駐車場の幽霊に。,needs_native_review
 cv_lb_dog_name,Dog (PS1 pack),犬（PS1パック）,needs_native_review
 cv_lb_dog_role,Could prowl the forest path.,森の道をうろつけるかもしれない。,needs_native_review
+cv_pale_rig_name,The pale woman (re-rigged),青白い女（リグ付き）,needs_native_review
+cv_pale_rig_role,Your Mixamo re-rig of her: now with real animations.,Mixamoでリグを付け直した彼女。本物のアニメーション付き。,needs_native_review

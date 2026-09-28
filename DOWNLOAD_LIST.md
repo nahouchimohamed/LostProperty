@@ -447,3 +447,172 @@ All CC0, made by people. My own list:
 - Shrine path: pine_tree_01, fir_sapling_medium, pine_roots, grass_medium_01, tree_stump_02, root_cluster_02,
   shrub_03, shrub_04, rock_07, rock_09, rock_face_01, rock_face_02, stone_01. Textures: japanese_stone_wall,
   mossy_cobblestone, mossy_stone_wall, japanese_cedar_bark, leaf_scattered_gravel, mud_forest.
+
+---
+
+# Part 3: For the monsters and lost items you picked (27 Dec)
+
+Same rules as Part 2: everything is free and allowed in a sold game. I checked each one on the site itself
+(Sketchfab's own data for licence, size, date and whether it is rigged; Freesound's page for licence and date)
+and I looked at every picture. Same folders and download steps as Part 2 (Sketchfab: **Download 3D Model**,
+pick **glTF**; for anything going to Mixamo pick **FBX** or **Original format** instead).
+
+**New folder:** anything marked "for Mixamo" goes in `E:\projects\HorrorGame\_inbox\for_mixamo\`; I clean
+it up first and tell you when it is ready to upload (like the secretary and scientist).
+
+What I could **not** find for free: a real bone chainsaw, a PS1 kimono woman, a Hachishaku-sama, a
+Japanese-style lanyard badge, a Japanese hard pencil box (fudebako). The picks below are the closest
+honest matches; the weak ones are marked **weak**.
+
+## The Tape (hospital): the doctor's weapon, chainsaw sounds, the wheelchair
+
+1. **Low Poly Chainsaw** (114 triangles, PS1 look, worn metal, no brand name on it): the doctor carries it.
+   <https://sketchfab.com/3d-models/aae9bb6be2ff455bb7a2658f09c8703c> (jonniemadeit, Apr 2023). CC
+   Attribution. Not rigged (a prop: I attach it to his hand). AI: no sign; the maker has a set of
+   hand-made PSX models (cars, TV, people). Into `_inbox\hospital\`.
+   *To make it a "bone chainsaw":* I put a bone-coloured, blood-stained material on its blade in the game (a
+   colour change, not a new model).
+2. **British Bone Saw** (an old army amputation saw, 482 triangles): his second weapon, for the kill
+   scene and on the operating-room tray. <https://sketchfab.com/3d-models/88f6b64a5b734360aeb48d81152e6583>
+   (jcarpenter48, Sep 2020). CC Attribution. Not rigged. Made before 2022. Into `_inbox\hospital\`.
+3. **Amputation Saw** from the Science Museum in London (a real 500-year-old saw, scanned; 32k triangles,
+   I make it lighter): an extra, very real-looking saw for a display case or the morgue.
+   <https://sketchfab.com/3d-models/77f31b529c724b2c8c6dfd9ccf30d79e> (sciencemuseum, Aug 2019).
+   **CC0**. A scan of a real object, made before 2022. Into `_inbox\hospital\`.
+4. **PS1 Style Horror Wheelchair** (rusty, blood-stained, 2.2k triangles): for the patient who jumps at you.
+   <https://sketchfab.com/3d-models/f46790bbe8b14550a5b8cff8d7d2da56> (JanStrydom, Apr 2024, made for a
+   student horror game). CC Attribution. Not rigged (the wheels are not separate; I tip and roll the whole
+   chair). AI: no sign; the maker has years of hand-made models, one weapon in 4 texture styles.
+   Into `_inbox\hospital\`.
+
+**Chainsaw sounds** (Freesound; I could not listen to them from here. When they are in, I check each one
+for people talking, like the door sound that had a man saying "sliding wooden door", and cut that out or
+drop the file):
+
+5. **Chainsaw Noises 002** (almost 4 minutes of a real chainsaw: idling, revving, cutting): the idle
+   loop and the revs when he hears you. <https://freesound.org/people/yottasounds/sounds/380161/>
+   (yottasounds, Feb 2017). **CC0**. A real recording.
+6. **Chainsaw cutting through flesh** (43 s, made for a zombie game: wet ripping, plus clean revs at the
+   end): the doctor's kill scene. <https://freesound.org/people/Audionautics/sounds/171653/> (Audionautics,
+   Dec 2012). CC Attribution 3.0.
+7. **CHAINSAW** (1 min: starts, revs, passes close, stops): the moment he starts it in the dark and runs
+   past a doorway. <https://freesound.org/people/JFBSAUVE/sounds/19898/> (JFBSAUVE, Jun 2006).
+   CC Attribution 4.0. Used in other games' sound sets.
+
+Put all three in `_inbox\hospital\`.
+
+## The Radio (car park): the guard's ID card
+
+8. **Simple Keycard** (a dark security card, "A20", "Role: Supervisor", a small key icon; 484 triangles;
+   no company logo): the guard's staff ID. **Weak:** it has no lanyard. The maker supplies the card text
+   as a separate picture, so I can put the guard's name and the car park's made-up name on it (made-up
+   text, no real company). <https://sketchfab.com/3d-models/fd8d344f83394987aff12a30d91013fb> (hyrsh, Feb
+   2021). CC Attribution. Made before 2022. Into `_inbox\carpark\`.
+9. **ID Card Holder** (a plain clip-on card sleeve, 3.4k triangles, no logo): the card sits in it, so it
+   looks like a badge and not a hotel key.
+   <https://sketchfab.com/3d-models/1d6df5d3693f41499b9408d527b39dd1> (joepoehlmann, Sep 2021). CC
+   Attribution. Made before 2022. Into `_inbox\carpark\`.
+
+Looked at and **rejected:** "ID Card Model" by Johana-PS (perfect lanyard badge, but printed with the real
+mockup website "mockefun.com" and its logo), "A lanyard holding an ID badge" (the page says it was made by
+an AI tool and it is 217k triangles of lumpy shape), Resident Evil and Five Nights at Freddy's badges
+(game characters, copyrighted).
+
+## The Pocket Watch (old house): the Hannya woman in a kimono
+
+There is no free PS1 woman in a kimono anywhere I looked (Sketchfab, itch.io, Fab, OpenGameArt). The only
+one I found that fits, the "PSX Japanese Horror Yokai" pack, costs 4.99 dollars (rejected in Part 2).
+Two honest choices; please get **both**, I will put the Hannya mask on each and show you:
+
+10. **Ohaguro Bettari** (a woman from Japanese folklore in a long pink flowered kimono, hair tied up like an
+    old-fashioned wife; **already rigged in Mixamo**, so your Mixamo animations work on her straight away):
+    <https://sketchfab.com/3d-models/4b92c1e1f757452d85498292e309eec0> (windofglass, Oct 2023).
+    CC Attribution. **Weak:** 365k triangles (I reduce her to PS1 size in Blender, as with the fir tree)
+    and the colours are bright (I darken them to old faded silk). **AI: unknown, treat as possibly AI:**
+    the same account uploaded many avatars in one month, including real politicians, which looks like a
+    character-maker tool. If you take her, I mark her "possibly AI" in the asset list.
+    Download **Original format** (it keeps her Mixamo skeleton). Into `_inbox\house\`.
+11. **Ancient Elf Lady PSX** (a real PS1-style woman, 744 triangles: a long white robe crossed at the chest
+    like a burial kimono, long straight black hair): the scarier, more "yurei" choice. With the Hannya
+    mask over her face the hair hides her small elf ears. <https://sketchfab.com/3d-models/ff06ac3ff7474fe3b9f51bf8e68d96bb>
+    (Peter_Seifert, Sep 2024; the maker says "inspired by princess Yorda from Ico", but it is his own
+    model, not taken from the game). CC Attribution. Not rigged, she stands in an A-pose, so **for
+    Mixamo**: download **FBX** into `_inbox\for_mixamo\` and I tell you when to upload. AI: no sign; the
+    maker has a long run of hand-made PS1 models (a Japanese castle, a samurai, a hoplite with 14 animations).
+
+## The Cassette (school): the pencil case and the monster
+
+12. **Designer Leather Pencil Case** (a soft zip pencil case, brown, gold zip; 8.5k triangles; no brand on
+    it): the lost item. **Weak:** it is a plain zip pouch, not a Japanese hard pencil box; I tint it to a
+    schoolgirl's colour. <https://sketchfab.com/3d-models/0f44286d1a2d49fabce767ef1cd365a5> (kireji,
+    Feb 2018). CC Attribution. Made before 2022. Into `_inbox\school\`.
+
+**The school monster: three choices.** All three come from a Japanese school ghost story, and each has a
+real free model:
+
+- **A. Hanako-san of the toilet (my pick).** The ghost of a small girl in the third stall of the girls'
+  toilet: bob haircut, school pinafore. She fits what is already built: the squat toilet for "Hanako's third
+  stall" (Part 2), the real child's laugh we use for It's giggle, and It moving only in the dark. The kill:
+  a stall door bangs open, small cold hands pull you in, the door slams, the torch rolls on the tiles.
+  Model: **The Student Girl** (bob hair, navy pinafore with white collar, 622 triangles, real PS1 style;
+  the maker wrote "I made it for a PS1 horror project, use it for free"). I turn the skirt red, as in the
+  story. <https://sketchfab.com/3d-models/ac5ecb5d386e489b80d879242af41fda> (UNSINN, Jul 2023). CC
+  Attribution. Not rigged (T-pose), **for Mixamo**: download **FBX** into `_inbox\for_mixamo\`. AI: no sign;
+  the account has hand-made work since 2021.
+- **B. Teke Teke.** A girl cut in half by a train, pulling herself along on her elbows ("teke teke"), very
+  fast. Scary, and it uses the Mixamo crawl clips you already have. The kill: she cuts you in half at the
+  waist (camera falls to the floor). Model: **PSX_dead_girl** (a bloody schoolgirl in a skirt, **rigged,
+  2 animations**, 1.1k triangles; her legs are hidden in the game).
+  <https://sketchfab.com/3d-models/863d443e7d8a48d9bcd996e951fbe190> (petya-petyavich, Sep 2026, the
+  maker of the "psx ghost" and "PSX hands monster" you already have). CC Attribution. AI: no sign
+  ("found this model in my archive"). Marked "NSFW" on the site (blood); I check it when it arrives.
+- **C. Hitotsume-kozo** (the one-eyed child): only in the tt-3D Yokai pack from Part 2, which says
+  "Generated with AI: Yes" and shows no licence. The weakest choice; I would not.
+
+If you agree with A, get A. Getting B too costs nothing: she makes a great one-off scare in the
+corridor even if Hanako is the hunter.
+
+## The Binoculars (shrine path): the omamori and the monster
+
+13. **Omamori** (a black omamori with red flowers, the gold characters 御守 "protection" and the knotted
+    cord; 17k triangles, I make it lighter): the lost item.
+    <https://sketchfab.com/3d-models/f27b5baa3e63461587e43e76e61b1f6b> (RareBlue, Jul 2019). CC
+    Attribution. Made before 2022. Into `_inbox\shrine\`.
+
+**The shrine monster: three choices.**
+
+- **A. Hachishaku-sama (my pick).** A woman over 2.4 m tall in white, long black hair, who says "po po
+  po" in a man's low voice and follows a person she has chosen. It suits this dream best: in the story
+  the boy she chose is given an **omamori** to protect him through the night and told **not to look back**
+  as he is driven out of the village. Our lost item and our main rule are already that story. The kill:
+  a hand on your shoulder, the camera is slowly turned around (you are made to look back), she bends
+  down from far above. Model: the **Ancient Elf Lady PSX** from number 11 (white robe, long black hair),
+  stretched to 2.4 m and slimmed. **Weak:** no free model has her wide white hat, so she has none (some
+  tellings leave it out). If you pick this, the house uses Ohaguro Bettari (number 10) for the Hannya
+  woman, so the two women do not share a body. The "po po po" voice is made here with the murmur tool.
+- **B. The fox-masked shrine maiden (kitsune miko).** A shrine maiden (red and white) with a white fox
+  mask, who stands on the stairs ahead of you, and behind you when you turn. Model: **Miko** (PS2 style,
+  256-pixel textures, about 24k triangles, **rigged, 23 animations** made by the maker for her own game;
+  the fox mask is already on her head). <https://sketchfab.com/3d-models/b2c1cc3daa1045a78acbff7ff4da0f0d>
+  (alienkatgames, Aug 2021). CC Attribution. Made before 2022; the maker sculpted, rigged and animated it
+  herself. **Weak:** she looks cute, anime-like; I would push the mask down over her face, pale her skin and
+  play her slowly. Into `_inbox\shrine\`.
+- **C. Oni or Kuchisake-onna:** only in the tt-3D Yokai pack (AI, no licence shown). Weakest.
+
+Get A's model (number 11) and B. Then I can show you both on the stairs.
+
+Also looked at and **rejected:** a "Yurei" in a white burial kimono by alienkatgames (perfect look, but
+"NonCommercial", so not allowed in a sold game), the "Well Sadako" (it is a well, not a woman, and named
+after a film), "Tall woman" by Bancho (taken from the Fatal Frame games), the Silent Hill f girl (a game
+character), and the chainsaw "Ps1 low-poly chainsaw" by Madeleinone (the blade has the real brand
+"Husqvarna" printed on it, mirrored).
+
+## Short checklist (Part 3)
+
+- `_inbox\hospital\`: 1 Low Poly Chainsaw, 2 British Bone Saw, 3 Amputation Saw, 4 Horror Wheelchair,
+  5-7 the three chainsaw sounds.
+- `_inbox\carpark\`: 8 Simple Keycard, 9 ID Card Holder.
+- `_inbox\house\`: 10 Ohaguro Bettari (Original format).
+- `_inbox\school\`: 12 Leather Pencil Case; B. PSX_dead_girl if you want Teke Teke too.
+- `_inbox\shrine\`: 13 Omamori; B. Miko.
+- `_inbox\for_mixamo\` (FBX, I prepare them before you upload): 11 Ancient Elf Lady PSX, A. The Student Girl.
