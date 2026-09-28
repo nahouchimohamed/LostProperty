@@ -1272,7 +1272,7 @@ func _chores() -> Node3D:
 	setp(pvb, "interactable", pvb.get_path_to(pour))
 	setp(pvb, "target", NodePath("../Broth"))
 	interact(nood.get_node("Pick"), "Eat", {"prompt_key": &"prompt_eat", "mode": 4, "mash_presses": 8, "mash_decay": 0.08, "require_flags": PackedStringArray(["noodles_on_table", "noodles_ready"]),
-		"forbid_flags": PackedStringArray(["ate"]), "set_flags": PackedStringArray(["ate"]), "emit_event": &"eating", "pulse_sound": fs("382576_slurping_ramen"), "volume_db": -4.0, "thought_key": &"thought_ate"})
+		"forbid_flags": PackedStringArray(["ate"]), "set_flags": PackedStringArray(["ate"]), "emit_event": &"eating", "pulse_sound": load(FS + "382576_slurping_ramen/slurp_no_voices.ogg"), "volume_db": -4.0, "thought_key": &"thought_ate"})
 	# the eat interactable must be checked before "pick up": move it first in the target list
 	nood.get_node("Pick").move_child(nood.get_node("Pick/Eat"), 0)
 	nood.get_node("Pick").move_child(nood.get_node("Pick/Pour"), 0)
