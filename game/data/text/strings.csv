@@ -436,12 +436,12 @@ Log them, then into the room.
 — 黒田",needs_native_review
 thought_dream_one_only,One is enough. I'm not a thief.,一つで十分。泥棒じゃないんだから。,needs_native_review
 thought_dream_retry,...Again. From here.,……また。ここから。,needs_native_review
-dream_tape_name,An old camcorder (take it home),古いビデオカメラ（持ち帰る）,needs_native_review
-dream_tape_tag,Tag: Video camera. Bench at the No. 9 bus stop. 3 Dec. Nobody came for it.,札：ビデオカメラ　9番バス停のベンチ　12/3　引き取り手なし,needs_native_review
-dream_tape_take,Just for tonight. Someone should look after it.,今夜だけ。誰かが預かってあげないと。,needs_native_review
-dream_tape_intro,"Haru falls asleep with the camcorder on her chest.
-The tape is still turning. The label says: SHIRASAGI 2.","ハルはビデオカメラを胸にのせたまま眠りに落ちる。
-テープはまだ回っている。ラベルには「白鷺　2」。",needs_native_review
+dream_tape_name,A bottle of pills (take it home),薬の瓶（持ち帰る）,needs_native_review
+dream_tape_tag,"Tag: Pill bottle, NEUROZAM-9. Bench at the No. 9 bus stop. 3 Dec. Label: Shirasagi Hospital Pharmacy.",札：薬の瓶「NEUROZAM-9」　9番バス停のベンチ　12/3　ラベル：白鷺病院薬局,needs_native_review
+dream_tape_take,The hospital on the label closed in 1999. The pills look new.,ラベルの病院は1999年に閉鎖された。薬は新しく見える。,needs_native_review
+dream_tape_intro,"Haru leaves the bottle by her pillow. It rattles once, on its own.
+Somewhere, a tape starts turning. The label says: SHIRASAGI 2.","ハルは瓶を枕元に置く。一度だけ、ひとりでに鳴った。
+どこかでテープが回り始める。ラベルには「白鷺 2」。",needs_native_review
 dream_tape_outro,"The tape stops there.
 Sora got out alone. He never posted the video.
 There was a second bag in his car. He couldn't say whose it was.
@@ -1078,13 +1078,13 @@ The rest of the page is empty, apart from one line in pencil at the bottom: ""It
 20:10　再放送。その後、全スピーカーに約四分間の雑音。原因不明。
 
 ページの残りは空白。一番下に鉛筆で一行だけ：「誰かが次に数えるまで、終わらない」",needs_native_review
-dream_watch_title,The Pocket Watch,懐中時計,needs_native_review
-dream_watch_name,An old pocket watch (take it home),古い懐中時計（持ち帰る）,needs_native_review
-dream_watch_tag,"Tag: Pocket watch, stopped at 3:12. Left on a seat, last train. 14 Dec.",札：懐中時計、三時十二分で止まっている。終電の座席に置き忘れ。十二月十四日。,needs_native_review
-dream_watch_take,Someone wound this every night for years. Then stopped.,誰かが何年も毎晩これを巻いていた。そして、やめた。,needs_native_review
-dream_watch_intro,"Haru winds the little watch out of habit. It does not tick.
-Somewhere in the dark, a much bigger clock begins to.","ハルは癖で小さな時計を巻く。動かない。
-暗闇のどこかで、もっと大きな時計が時を刻み始める。",needs_native_review
+dream_watch_title,The Noh Mask,能面,needs_native_review
+dream_watch_name,An old Noh mask (take it home),古い能面（持ち帰る）,needs_native_review
+dream_watch_tag,"Tag: Noh mask, a young woman's face (ko-omote). Left on a seat, last train. 14 Dec.",札：能面（小面）。終電の座席に置き忘れ。十二月十四日。,needs_native_review
+dream_watch_take,A calm face. In the shop light it almost smiles... or bares its teeth.,穏やかな顔。店の明かりの下では、微笑んでいるようにも……歯をむいているようにも見える。,needs_native_review
+dream_watch_intro,"Haru lays the mask face-down on her desk. When she looks again, it is face-up.
+Somewhere in the dark, a big clock begins to tick.","ハルは面を机に伏せて置く。もう一度見ると、上を向いていた。
+暗闇のどこかで、大きな時計が時を刻み始める。",needs_native_review
 dream_watch_outro,"Tanabe Isao's house in the hills was found empty on the morning of 14 December. Every clock in it had stopped at 3:12.
 By spring, even his daughter could not say whose house it had been.","十二月十四日の朝、山あいの田辺勲の家は空っぽで見つかった。家じゅうの時計が三時十二分で止まっていた。
 春には、娘でさえ、それが誰の家だったのか言えなくなっていた。",needs_native_review
@@ -1925,12 +1925,12 @@ link_call_radio,"You took something home that wasn't yours, didn't you? A radio.
 link_call_watch,"You took something home that wasn't yours, didn't you? An old watch. Don't wind it. Let it rest.",自分のものじゃない物を、持って帰りましたね。古い時計。ねじは巻かないで。休ませてあげてください。,needs_native_review
 link_call_cassette,"You took something home that wasn't yours, didn't you? A cassette player. Don't play it at night.",自分のものじゃない物を、持って帰りましたね。カセットプレーヤー。夜には再生しないでください。,needs_native_review
 link_call_binoculars,"You took something home that wasn't yours, didn't you? Binoculars. Don't look toward the mountain with them.",自分のものじゃない物を、持って帰りましたね。双眼鏡。それで山の方を見ないでください。,needs_native_review
-link_paper_tape,KAGEHARA SHIMBUN. Trespass reported at the old Shirasagi Hospital. Only a camcorder found. No owner has come forward.,"影原新聞　地域版
+link_paper_tape,KAGEHARA SHIMBUN. Trespass reported at the old Shirasagi Hospital. Only a camcorder and a bottle of pills found. No owner has come forward.,"影原新聞　地域版
 旧白鷺病院に侵入の通報。
-現場にはビデオカメラが一台だけ。
+現場にはビデオカメラと薬の瓶だけ。
 持ち主は名乗り出ていない。
 行方不明の届けも、出ていない。",needs_native_review
-link_paper_tape_tr,"""KAGEHARA SHIMBUN, local page. Trespass reported at the old Shirasagi Hospital. Only a camcorder was found at the scene. No owner has come forward. No one has been reported missing.""",「影原新聞　地域版。旧白鷺病院に侵入の通報。現場にはビデオカメラが一台だけ。持ち主は名乗り出ていない。行方不明の届けも、出ていない。」,needs_native_review
+link_paper_tape_tr,"""KAGEHARA SHIMBUN, local page. Trespass reported at the old Shirasagi Hospital. Only a camcorder and a bottle of pills were found at the scene. No owner has come forward. No one has been reported missing.""",「影原新聞　地域版。旧白鷺病院に侵入の通報。現場にはビデオカメラと薬の瓶だけ。持ち主は名乗り出ていない。行方不明の届けも、出ていない。」,needs_native_review
 link_paper_radio,KAGEHARA SHIMBUN. Kagehara General car park without a night guard for three nights. The security firm has no record of one.,"影原新聞　地域版
 影原総合病院の地下駐車場、
 三晩続けて夜間警備員が不在。
@@ -1978,10 +1978,10 @@ link_trace_radio,KAGEHARA GENERAL CAR PARK — IN 02:00 — OUT: —,"影原総�
 出庫 ――",needs_native_review
 link_trace_radio_tr,"""Kagehara General Hospital. Car park ticket. In: 02:00. Out: (blank).""",「影原総合病院。駐車券。入庫二時。出庫、空欄。」,needs_native_review
 link_thought_trace_radio,A car park ticket. In at two. Never out. ...I don't even drive.,駐車券。二時に入って、出ていない。……私、車なんて乗らないのに。,needs_native_review
-link_trace_watch,"RECEIPT — One pocket watch, received.","預り証
-懐中時計　一点
+link_trace_watch,"RECEIPT - One Noh mask (ko-omote), received.","預り証
+能面（小面）　一点
 確かにお預かりしました",needs_native_review
-link_trace_watch_tr,"""Receipt. One pocket watch. Received with thanks."" There is no shop name, only a stamp: 預.",「預り証。懐中時計一点、確かにお預かりしました。」店の名前はない。判子が一つだけ。「預」。,needs_native_review
+link_trace_watch_tr,"""Receipt. One Noh mask (ko-omote). Received with thanks."" There is no shop name, only a stamp: 預.",「預り証。能面（小面）一点、確かにお預かりしました。」店の名前はない。判子が一つだけ。「預」。,needs_native_review
 link_thought_trace_watch,"A receipt for a watch. The stamp just says ""kept"".",時計の預り証。判子には「預」とだけ。,needs_native_review
 link_trace_cassette,MINAMI HIGH LIBRARY — DUE BACK —,"南高校　図書室
 返却期限
