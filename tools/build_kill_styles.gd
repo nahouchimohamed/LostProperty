@@ -118,37 +118,62 @@ func _doctor() -> JHKillStyle:
 	return s
 
 
-## The woman in the car park: she stands quite still, the lamps go out one by one towards the booth, and in
-## the dark her face is suddenly right there.
+## The woman in the car park (the girl from the accident, Mixamo Zombiegirl): the lamps die towards the booth,
+## a scream in the dark, then she is on the floor in front of you, scrambles at you on all fours and leaps;
+## you go over backwards and she is on top of you, biting. Hard animation (the leap) is hidden by the camera:
+## the fall, the shake and the dark do the work.
 func _woman() -> JHKillStyle:
 	var s := JHKillStyle.new()
 	s.place = "keep"
-	s.start_distance = 3.2
+	s.start_distance = 3.4
 	s.min_gap = 0.26
 	s.face_light = 0.0
 	s.face_light_color = Color(0.85, 0.88, 0.95)
-	s.face_light_range = 1.6
+	s.face_light_range = 1.8
 	s.look_offset = Vector3(0, 0.07, 0)
 	s.steps = [
-		{"do": "light", "energy": 0.12, "t": 0.0},
-		{"do": "turn", "t": 0.55},
+		{"do": "light", "energy": 0.14, "t": 0.0},
+		{"do": "turn", "t": 0.5},
 		{"do": "sound", "stream": _a(TH + "STING/STING_05.wav"), "db": -4.0, "cut": 2.5},
-		{"do": "wait", "t": 0.9},
-		{"do": "lights_out", "radius": 11.0, "t": 1.9, "sound": _a(KN + "impactGlass_light_002.ogg"), "db": -2.0},
-		{"do": "wait", "t": 1.9},
+		{"do": "clip", "names": ["Zombie Scream"], "speed": 1.0, "wait": 0.0, "else": []},
+		{"do": "lights_out", "radius": 11.0, "t": 1.6, "sound": _a(KN + "impactGlass_light_002.ogg"), "db": -2.0},
+		{"do": "wait", "t": 1.6},
 		{"do": "light", "energy": 0.0, "t": 0.1},
 		{"do": "hide"},
-		{"do": "wait", "t": 0.5},
-		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
-		{"do": "wait", "t": 0.4},
-		{"do": "approach", "to": 0.3, "t": 0.0},
-		{"do": "pose", "turns": {"@neck": Vector3(14, 0, 16), "@head": Vector3(12, 0, 34)}, "t": 0.0},
+		{"do": "wait", "t": 0.6},
+		# in the dark: she is down on the floor, close, and comes on all fours
+		{"do": "approach", "to": 1.7, "t": 0.0},
+		{"do": "offset", "y": -0.75, "t": 0.0},
+		{"do": "clip", "names": ["Running Crawl", "Zombie Crawl"], "speed": 1.5, "wait": 0.0, "else": [
+			{"do": "pose", "turns": {"@spine": Vector3(60, 0, 0), "@neck": Vector3(-30, 0, 20), "@head": Vector3(-20, 0, 30)}, "t": 0.0}]},
 		{"do": "show"},
-		{"do": "light", "energy": 0.12, "t": 0.0},
-		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.8},
+		{"do": "light", "energy": 0.4, "t": 0.1},
+		{"do": "sound", "stream": _a(CREEPY + "strong breathe person.wav"), "db": 0.0, "at": "monster", "cut": 1.6},
+		{"do": "turn", "t": 0.15},
+		{"do": "approach", "to": 0.9, "t": 0.55, "ease": "in"},
+		{"do": "wait", "t": 0.5},
+		# the leap: up off the floor at the eyes, the view knocked back and down
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.35},
+		{"do": "offset", "y": 0.0, "t": 0.12, "ease": "out"},
+		{"do": "approach", "to": 0.3, "t": 0.12, "ease": "in"},
+		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.85},
+		{"do": "fall", "t": 0.45, "height": 0.3, "roll": -14.0},
+		{"do": "wait", "t": 0.45},
+		# on top of him, biting
+		{"do": "eye_level", "t": 0.2, "extra": 0.05},
+		{"do": "approach", "to": 0.34, "t": 0.2},
+		{"do": "clip", "names": ["Zombie Biting", "Zombie Neck Bite", "Zombie Attack"], "speed": 1.2, "wait": 0.0, "else": [
+			{"do": "pose", "turns": {"@head": Vector3(30, 0, 20)}, "t": 0.3}]},
+		{"do": "sound", "stream": _a(CREEPY + "blood slpash 1.wav"), "db": -2.0, "at": "monster"},
+		{"do": "tint", "color": Color(0.5, 0.0, 0.0, 0.3), "t": 0.6},
+		{"do": "shake", "amount": 0.05, "t": 1.0},
+		{"do": "wait", "t": 0.5},
+		{"do": "sound", "stream": _a(CREEPY + "blood splash 2.wav"), "db": -2.0, "at": "monster"},
+		{"do": "shake", "amount": 0.04, "t": 0.8},
 		{"do": "wait", "t": 0.7},
-		{"do": "black", "t": 0.05},
-		{"do": "wait", "t": 0.4},
+		{"do": "black", "t": 0.3},
+		{"do": "wait", "t": 0.6},
 	]
 	return s
 
