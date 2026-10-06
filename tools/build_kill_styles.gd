@@ -82,38 +82,53 @@ func _custodian() -> JHKillStyle:
 
 
 ## Dr. Kagami (the thing in the doctor's coat): it bends down close, its broken head tilting further over, its
-## long arms reaching out past both sides of her face; then the grab.
+## The doctor (the hospital): he takes hold of you with one hand and raises the syringe in the other; one stab
+## in the neck. The world tips and greys out, you sink to the floor, and his face leans over you, curious, until
+## it goes dark. Works on the posed scientist (bone poses) and on a rigged one (the clips are tried first).
 func _doctor() -> JHKillStyle:
 	var s := JHKillStyle.new()
 	s.place = "keep"
 	s.start_distance = 1.5
 	s.min_gap = 0.3
-	s.face_light = 0.2
+	s.face_light = 0.25
 	s.face_light_color = Color(0.7, 0.78, 0.74)
 	s.look_offset = Vector3(0, 0.06, 0)
 	s.steps = [
 		{"do": "turn", "t": 0.3},
 		{"do": "sound", "stream": _a(TH + "STING/STING_08.wav"), "db": 0.0, "cut": 1.2},
-		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 2.0, "at": "monster", "cut": 3.2},
-		{"do": "approach", "to": 0.72, "t": 1.0, "ease": "inout"},
-		{"do": "clip", "names": ["Zombie Neck Bite", "Zombie Attack"], "speed": 1.0, "wait": 1.4, "else": [
-			{"do": "pose", "turns": {"@spine": Vector3(22, 0, 0), "@chest": Vector3(30, 0, 0), "@neck": Vector3(26, 0, -10),
-				"@head": Vector3(8, 0, -48)}, "t": 1.3},
-			{"do": "pose", "turns": {"@arm_l": Vector3(-10, -62, 6), "@arm_r": Vector3(-10, 62, -6),
-				"@forearm_l": Vector3(0, -14, 0), "@forearm_r": Vector3(0, 14, 0)}, "t": 1.4},
-			{"do": "wait", "t": 1.3},
-			{"do": "pose", "turns": {"@head": Vector3(6, 14, -78)}, "t": 0.9, "ease": "out"},
-			{"do": "sound", "stream": _a(KN + "impactPunch_medium_003.ogg"), "db": -10.0, "pitch": 0.45},
-			{"do": "wait", "t": 0.5}]},
+		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 2.0, "at": "monster", "cut": 4.5},
+		{"do": "approach", "to": 0.75, "t": 0.9, "ease": "inout"},
+		{"do": "rest"},
+		# the left hand takes your shoulder; the head tips, looking at you like a patient
+		{"do": "pose", "turns": {"@spine": Vector3(14, 0, 0), "@neck": Vector3(10, 0, -8), "@head": Vector3(6, 0, -30),
+			"@arm_l": Vector3(-10, -70, 10), "@forearm_l": Vector3(0, -20, 0)}, "t": 0.7},
+		{"do": "shake", "amount": 0.015, "t": 0.4},
+		{"do": "wait", "t": 0.8},
+		# the right hand (the syringe) goes up high
+		{"do": "pose", "turns": {"@arm_r": Vector3(-105, 45, -10), "@forearm_r": Vector3(0, 75, 0), "@head": Vector3(-4, 0, -12)}, "t": 0.6, "ease": "out"},
+		{"do": "wait", "t": 0.5},
 		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
 		{"do": "wait", "t": 0.4},
-		{"do": "pose", "turns": {"@arm_l": Vector3(-6, -92, 0), "@arm_r": Vector3(-6, 92, 0)}, "t": 0.12, "ease": "in"},
-		{"do": "approach", "to": 0.3, "t": 0.12, "ease": "in"},
-		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.9},
-		{"do": "knock", "back": 0.12, "down": 0.05, "t": 0.1},
-		{"do": "wait", "t": 0.3},
-		{"do": "black", "t": 0.06},
-		{"do": "wait", "t": 0.4},
+		# the stab
+		{"do": "pose", "turns": {"@arm_r": Vector3(-40, 70, -10), "@forearm_r": Vector3(0, 70, 0)}, "t": 0.1, "ease": "in"},
+		{"do": "approach", "to": 0.42, "t": 0.1, "ease": "in"},
+		{"do": "jumpscare", "sounds": [], "db": 3.0, "strength": 0.7},
+		{"do": "tilt", "deg": -10.0, "t": 0.1},
+		{"do": "wait", "t": 0.25},
+		# the drug: the world tips, greys and swims; you sink down
+		{"do": "tint", "color": Color(0.45, 0.55, 0.5, 0.35), "t": 2.2},
+		{"do": "fov", "by": 14.0, "t": 2.4, "back": 0.0},
+		{"do": "tilt", "deg": 24.0, "t": 2.6},
+		{"do": "sound", "stream": _a(CREEPY + "sleeping breathe.wav"), "db": -4.0, "at": "monster", "cut": 4.0},
+		{"do": "fall", "t": 2.2, "height": 0.35, "roll": 22.0},
+		{"do": "wait", "t": 1.6},
+		# his face leans in over you
+		{"do": "eye_level", "t": 1.2, "extra": 0.1},
+		{"do": "approach", "to": 0.5, "t": 1.2, "ease": "inout"},
+		{"do": "pose", "turns": {"@head": Vector3(14, 0, -40)}, "t": 1.6},
+		{"do": "wait", "t": 1.5},
+		{"do": "black", "t": 1.4},
+		{"do": "wait", "t": 1.0},
 	]
 	return s
 
