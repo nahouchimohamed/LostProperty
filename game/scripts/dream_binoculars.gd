@@ -1344,9 +1344,11 @@ func _reach_bottom() -> void:
 	var bt := _node(bench_tag_path)
 	if bt != null and not true_mode:
 		bt.visible = true
-	var lab := _node(poster_label_path) as Label3D
-	if lab != null:
-		lab.set(&"key", &"binoculars_poster_kaito_ja")
+	var poster := _node(poster_label_path)
+	if poster is JHLoreNote:
+		(poster as JHLoreNote).show_body(&"binoculars_lore_poster_kaito_text")
+	elif poster is Label3D:
+		poster.set(&"key", &"binoculars_poster_kaito_ja")
 	if lore != null and lore.entries.has("bn_poster"):
 		var e: Dictionary = lore.entries["bn_poster"]
 		e["body"] = &"binoculars_lore_poster_kaito_text"

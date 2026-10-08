@@ -89,6 +89,10 @@ func _build() -> void:
 	tp_tape_systems(doctor, below)
 	tp_tape_playback()
 
+	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
+	lore_papers({"Props/Lobby/Note_lore_closure": "tape_closure", "Props/Lobby/Note_lore_shotlist": "tape_shotlist",
+		"Props/Chapel/Note_lore_prayer": "tape_prayer", "Props/Treatment/Note_lore_rounds": "tape_rounds", "Props/KeptRoom/Tag_sora": "tape_kept"})
+
 	get_root().remove_child(lvl)
 	for e: Array in pending:
 		var n: Node = e[0]
@@ -1269,6 +1273,39 @@ func tp_flat_paper(p: Node3D, nm: String, at: Vector3, yaw: float, size: Vector2
 	if w != null:
 		w.modulate = Color(0.04, 0.035, 0.03)
 	paper.position = at + Vector3(0, 0.003, 0)
+
+
+## Turns world papers made by note() into the note as the lore reader shows it (core JHLoreNote): the paper,
+## hand, ink and stains of its style (game/data/lore/note_styles.tres), fitted into the paper's place.
+## `pairs`: node path under the level -> lore entry id (its body key is read from the LoreReader's entries).
+## Call after the LoreReader is made. The node keeps its name, place, layers and the use box beside it.
+func lore_papers(pairs: Dictionary) -> void:
+	var entries: Dictionary = {}
+	for e: Array in pending:
+		if str(e[1]).ends_with("/lore_reader.gd"):
+			entries = (e[2] as Dictionary).get("entries", {})
+	var styles := load("res://game/data/lore/note_styles.tres") as JHLoreStyleSet
+	for path: Variant in pairs:
+		var paper := lvl.get_node_or_null(NodePath(str(path))) as MeshInstance3D
+		var ent: Dictionary = entries.get(str(pairs[path]), entries.get(StringName(str(pairs[path])), {}))
+		if paper == null or ent.is_empty():
+			push_error("lore_papers: no paper %s or no lore entry %s" % [str(path), str(pairs[path])])
+			continue
+		var w := paper.get_node_or_null("Writing")
+		if w != null:
+			# its script is still waiting in `pending`: take it out with the label
+			for i in range(pending.size() - 1, -1, -1):
+				if (pending[i] as Array)[0] == w:
+					pending.remove_at(i)
+			cfgs.erase(w)
+			paper.remove_child(w)
+			w.free()
+		var area := Vector2(0.2, 0.28)
+		var bm := paper.mesh as BoxMesh
+		if bm != null:
+			area = Vector2(bm.size.x, bm.size.y)
+		scripted(paper, "res://addons/jhorror_core/ui/lore_note.gd", {"body_key": StringName(str(ent.get("body", ""))),
+			"style_set": styles, "area": area, "fallback_font": load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")})
 
 
 ## The room behind the morgue's cold lockers (x -10..-5, z -42.6..-38): a counter like a lost property desk,

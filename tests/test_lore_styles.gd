@@ -83,3 +83,31 @@ func test_page_text_drops_asides_and_moves_the_back() -> void:
 	check(not pages[0].contains("几帳面"), "the narrator's aside is not written on the tag")
 	check(not pages[0].contains("扉を開けた"), "the back line is not on the front")
 	check(pages[1].contains("扉を開けた"), "the back line is on the back")
+
+
+## The notes lying in the levels (core JHLoreNote) are drawn from the same styles as the reader's close-up.
+func test_world_notes_use_their_lore_style() -> void:
+	var s := load(STYLES) as JHLoreStyleSet
+	var total := 0
+	for d: String in DREAMS:
+		var bodies := {}
+		var e := _entries(d)
+		for id: Variant in e:
+			bodies[str((e[id] as Dictionary).get("body", ""))] = true
+		var st := (load("res://game/levels/dreams/%s.tscn" % d) as PackedScene).get_state()
+		var found := 0
+		for i in st.get_node_count():
+			var props := {}
+			for p in st.get_node_property_count(i):
+				props[st.get_node_property_name(i, p)] = st.get_node_property_value(i, p)
+			var sc: Variant = props.get(&"script")
+			if not (sc is Script and (sc as Script).resource_path.ends_with("/lore_note.gd")):
+				continue
+			found += 1
+			var body := str(props.get(&"body_key", ""))
+			check(bodies.has(body), "%s/%s: the world note shows a lore entry (%s)" % [d, st.get_node_name(i), body])
+			check(s.styles.has(body), "%s/%s: the world note's text has a style" % [d, st.get_node_name(i)])
+			check(props.get(&"style_set") is JHLoreStyleSet, "%s/%s: the world note has the style set" % [d, st.get_node_name(i)])
+		check(found >= 3, "%s: notes in the level are drawn like the close-up (%d)" % [d, found])
+		total += found
+	check(total >= 27, "world notes drawn like the close-up: %d" % total)

@@ -84,6 +84,10 @@ func _build() -> void:
 	rd_light_masks()
 	rd_read_keys()
 
+	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
+	lore_papers({"B3/Stock/Nook/KeptTag/Paper": "radio_kept", "Props/Clutter/Note_notice": "radio_notice",
+		"Props/Clutter/Note_clipping": "radio_news", "Booth/Note_booth_rules": "radio_rules"})
+
 	get_root().remove_child(lvl)
 	for e: Array in pending:
 		var n: Node = e[0]

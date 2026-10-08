@@ -75,6 +75,10 @@ func _build() -> void:
 	_c_zones()
 	_c_systems(it, yui)
 
+	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
+	lore_papers({"Props/Toilet/KeptTag": "cassette_kept", "Props/Library/Note_paper1987": "news", "Props/Staff/Note_lostfound": "lostfound",
+		"Props/Broadcast/Note_bcastlog": "bcastlog", "Props/Stairs/Note_notice": "notice"})
+
 	get_root().remove_child(lvl)
 	for a: Node in cs_autoplay:
 		a.set(&"autoplay", true)

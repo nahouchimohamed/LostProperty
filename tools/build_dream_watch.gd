@@ -78,6 +78,10 @@ func _build() -> void:
 	_zones_w()
 	_systems_w(fumiko, hunter)
 
+	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
+	lore_papers({"Props/Genkan/NeighbourNote/Note_neighbour": "neighbour", "Extension/Alcove/KeptTag": "kept",
+		"Props/Kitchen/Note_calendar": "calendar"})
+
 	get_root().remove_child(lvl)
 	for e: Array in pending:
 		var n: Node = e[0]

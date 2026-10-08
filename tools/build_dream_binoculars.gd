@@ -140,6 +140,13 @@ func _build() -> void:
 	bn_zones()
 	_systems_k(follower, girl)
 
+	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
+	lore_papers({"Props/CaveProps/KeptTag": "binoculars_kept", "Props/KuraProps/Note_keeper": "bn_keeper", "Props/KuraProps/Note_ledger": "bn_ledger",
+		"Props/Hut/Note_diary": "bn_diary", "Props/Camp/Note_notebook2": "bn_notebook2", "Props/Lower/Note_hiker": "bn_hiker",
+		"Props/Lower/Note_notebook1": "bn_notebook1", "Props/Trailhead/Note_receipt": "bn_bag", "Props/Trailhead/Note_poster": "bn_poster",
+		"Props/Trailhead/Note_warning": "bn_warning"})
+	setp(lvl.get_node("Props/CaveProps/KeptTag"), "glow", 0.22)  # found in the black by its own faint light, as before
+
 	get_root().remove_child(lvl)
 	for e: Array in pending:
 		var n: Node = e[0]
@@ -487,7 +494,7 @@ func _trailhead() -> void:
 	note(p, "Note_trail", face + Vector3(0, 2.05, 0), 90.0, Vector2(0.3, 0.2), &"binoculars_sign_trail", 56, 0.0)
 	note(p, "Note_warning", face + Vector3(0, 1.55, 0), 90.0, Vector2(0.32, 0.42), &"binoculars_lore_warning_body", 40, -2.0)
 	var poster := note(p, "Note_poster", face + Vector3(0, 1.0, 0.0), 90.0, Vector2(0.3, 0.4), &"binoculars_poster_ja", 44, 3.0)
-	events["poster_label"] = poster.get_node("Writing")
+	events["poster_label"] = poster  # turned into the lore page (lore_papers): its text changes in the true run
 	_lore_use("warning", face + Vector3(0.05, 1.55, 0), Vector3(0.12, 0.45, 0.36))
 	_lore_use("poster", face + Vector3(0.05, 1.0, 0), Vector3(0.12, 0.42, 0.34))
 	# the bus stop: a few old chairs left by the road, as country bus stops have
