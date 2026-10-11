@@ -1033,6 +1033,36 @@ func _doctor() -> Node3D:
 	return tp_make_doctor("Doctor", Vector3(16.5, 0, -20.0), 180.0, hunt_points)
 
 
+## The doctor's syringe (Codyanka, CC0): held in the right hand of his long stretched fingers.
+const TP_SYRINGE := "res://game/assets/itch/codyanka_syringe/syringe.glb"
+
+
+## Something held in the right hand: it follows the hand bone (place and turn, not the bone's stretch), so his
+## walk, his poses and his kill move it and it keeps its real size. The needle points down the fingers.
+func tp_hand_prop(actor: Node3D, sk: Skeleton3D, path: String, layer: int = 1, size: float = 1.5, off: float = 0.28) -> void:
+	var bone := ""
+	for i in sk.get_bone_count():
+		if sk.get_bone_name(i).begins_with("hand_r"):
+			bone = sk.get_bone_name(i)
+			break
+	if bone == "":
+		push_error("no right hand on " + actor.name)
+		return
+	var att := BoneAttachment3D.new()
+	att.bone_name = bone
+	add(sk, att, "RightHand")
+	var holder := node3d(actor, "HeldProp")
+	var prop := instance(holder, path, "Syringe", Vector3(0.0, off, 0.0), 0.0, size)
+	prop.rotation_degrees = Vector3(90, 0, 0)
+	if layer != 1:
+		for c: Node in prop.find_children("*", "VisualInstance3D", true, false):
+			(c as VisualInstance3D).layers = layer
+	var rt := RemoteTransform3D.new()
+	rt.update_scale = false
+	add(att, rt, "Hold")
+	rt.remote_path = rt.get_path_to(holder)
+
+
 func tp_make_doctor(nm: String, at: Vector3, yaw: float, points: Node3D) -> Node3D:
 	var ppl := lvl.get_node_or_null("People") as Node3D
 	if ppl == null:
@@ -1040,6 +1070,7 @@ func tp_make_doctor(nm: String, at: Vector3, yaw: float, points: Node3D) -> Node
 	var d := node3d(ppl, nm, at, yaw)
 	var model := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, 1, false, "", CUSTODIAN_STRETCH)
 	var sk := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	tp_hand_prop(d, sk, TP_SYRINGE)
 	var wc := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/walk_cycle.gd", {"thigh_l": "thigh_l", "thigh_r": "thigh_r",
 		"shin_l": "calf_l", "shin_r": "calf_r", "arm_l": "upper_arm_l", "arm_r": "upper_arm_r", "hips": "hips", "leg_swing": 22.0,
 		"knee_bend": 30.0, "arm_swing": 10.0, "stride_length": 1.6})
@@ -1403,7 +1434,8 @@ func tp_tape_playback() -> void:
 	vx_figure(r, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, pl, true)
 	# Room 4: the doctor bent over the bed beside the chair
 	var d := node3d(f, "Room4", Vector3(12.75, 0, -6.4), -123.0)
-	vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, pl, false, "", CUSTODIAN_STRETCH)
+	var dm := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, pl, false, "", CUSTODIAN_STRETCH)
+	tp_hand_prop(d, dm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D, TP_SYRINGE, pl)
 	# the ward: the tall thing standing between the far beds, hands folded
 	var w := node3d(f, "Ward", Vector3(7.6, 0, -15.3), 70.0)
 	_custodian_body(w)
