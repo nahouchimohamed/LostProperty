@@ -967,7 +967,11 @@ func _finale() -> void:
 func _car_alarm() -> void:
 	_alarm_player.play()
 	_delayed_radio(&"booth_radio_alarm", 3.0)
-	for k in 14:
+	# the flashers go as long as the alarm sounds (the recording chokes and dies by itself)
+	var steps := 14
+	if alarm_sound != null and alarm_sound.get_length() > 0.0:
+		steps = clampi(ceili(alarm_sound.get_length() / 0.5), 4, 40)
+	for k in steps:
 		for p: NodePath in flashers:
 			var f := get_node_or_null(p) as OmniLight3D
 			if f != null:

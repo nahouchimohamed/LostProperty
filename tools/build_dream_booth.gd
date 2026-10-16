@@ -70,6 +70,7 @@ func _build() -> void:
 	_park_props()
 	_far_side()
 	rd_japan()
+	rd_assets()
 	_park_lights()
 	_cams()
 	rd_stairs()
@@ -695,12 +696,30 @@ func _sounds_b() -> void:
 	hum.autoplay = true
 	hum.position = Vector3(-16.0, 1.5, -30.0)
 	add(s, hum, "RampDraft")
+	# the building's ventilation (it stops when the power goes: the script stops "PowerHum")
 	var tubes := AudioStreamPlayer.new()
-	tubes.stream = load(FS + "413566_fridge_hum/413566__p0lter__refrigerator-hum.wav")
-	tubes.volume_db = -28.0
+	tubes.stream = load(FS + "510475_garage_ventilation/garage_ventilation.wav")
+	tubes.volume_db = -11.0
 	tubes.autoplay = true
 	tubes.bus = &"SFX"
 	add(s, tubes, "PowerHum")
+	# a deep underground drone under everything
+	var drone := AudioStreamPlayer.new()
+	drone.stream = load(FS + "253396_night_parking_garage/night_parking_garage.ogg")
+	drone.volume_db = 3.0
+	drone.autoplay = true
+	drone.bus = &"SFX"
+	add(s, drone, "GarageDrone")
+	# the radio on the desk hisses softly all night
+	var hiss := AudioStreamPlayer3D.new()
+	hiss.stream = load(FS + "154654_walkie_talkie_static/walkie_talkie_static.ogg")
+	hiss.volume_db = -30.0
+	hiss.unit_size = 1.0
+	hiss.max_distance = 7.0
+	hiss.autoplay = true
+	hiss.bus = &"SFX"
+	hiss.position = (lvl.get_node("Booth/Radio") as Node3D).position + Vector3(0, 0.12, 0)
+	add(s, hiss, "RadioHiss")
 	# the car park itself: a big empty concrete room tone
 	var park := AudioStreamPlayer.new()
 	park.stream = load("res://game/assets/freesound/452287_car_park_empty/car_park_empty.ogg")
@@ -758,7 +777,6 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	st.set("default_surface", &"concrete")
 	st.set("volume_db", -12.0)
 	player_steps = save_res(st, DATA_B + "footsteps.tres")
-	var rs := sfx(KN + "interface_sounds/Audio/error_002.ogg")
 	var ui_font: Font = load(FONT_JP)
 	var hud := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/hud.gd", {"ui_font": ui_font, "jp_font": ui_font,
 		"hand_font": load("res://game/assets/googlefonts/caveat/Caveat-wght.ttf"), "hint_search_root": NodePath("../Interactables")}), "HUD")
@@ -788,7 +806,7 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	var lr := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/lore_reader.gd", {"entries": entries, "ui_font": ui_font, "counter_key": &"radio_lore_counter",
 		"hand_font": load(FONT_HAND), "page_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg"), "static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")}), "LoreReader")
 	var tuner := add(lvl, scripted(CanvasLayer.new(), "res://game/scripts/dream_booth_radio.gd", {"ui_font": ui_font,
-		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "click_sound": sfx(KN + "interface_sounds/Audio/click_002.ogg")}), "Tuner")
+		"static_sound": load(FS + "552160_radio_tuning_static/radio_tuning_static.wav"), "click_sound": sfx(KN + "interface_sounds/Audio/click_002.ogg")}), "Tuner")
 	level_cfg["tuner_path"] = lvl.get_path_to(tuner)
 	var presets: Array = []
 	for nm: String in ["clean", "retro", "heavy_vhs"]:
@@ -830,7 +848,7 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 		for s: String in level_cfg[k]:
 			a.append(NodePath(s))
 		level_cfg[k] = a
-	level_cfg["radio_sound"] = rs
+	level_cfg["radio_sound"] = load(FS + "321906_walkie_roger_beep/walkie_roger_beep.ogg")  # a roger beep on every radio line
 	level_cfg["static_sound"] = load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")
 	level_cfg["flood_sound"] = sfx(KN + "impact_sounds/Audio/impactMetal_heavy_001.ogg")
 	level_cfg["shriek"] = load("res://game/assets/itch/threshold/STING/STING_08.wav")
@@ -838,14 +856,16 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	level_cfg["whisper"] = load("res://game/assets/itch/threshold/VOC/VOC_03.wav")
 	level_cfg["sting"] = load("res://game/assets/itch/threshold/STING/STING_03.wav")
 	level_cfg["soft_sting"] = load("res://game/assets/itch/threshold/STING/STING_05.wav")
-	level_cfg["alarm_sound"] = _alarm_wav()
+	# a real car alarm that runs a few seconds, then chokes and dies (cut from the recording's start and end)
+	var alarm_cut := FS + "165257_car_alarm_dying/car_alarm_dying_cut.ogg"
+	level_cfg["alarm_sound"] = load(alarm_cut) if ResourceLoader.exists(alarm_cut) else _alarm_wav()
 	level_cfg["ring_sound"] = load("res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/CALLING PHONE SFX.wav")
 	level_cfg["breath_sound"] = load(CREEPY + "strong breathe person.wav")
 	level_cfg["near_breath"] = load(CREEPY + "demon breathing.wav")
 	level_cfg["step_sounds"] = arr
 	level_cfg["power_down_sound"] = load("res://game/assets/itch/threshold/HIT/HIT_03.wav")
 	level_cfg["power_up_sound"] = load(FS + "574100_switch_fluorescent_start/574100__trp__light-switch-fluorescent-flickering-electric-bulb-banff-190107.wav")
-	level_cfg["lift_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_000.ogg")
+	level_cfg["lift_sound"] = load(FS + "62611_elevator_ding/elevator_ding_cut.ogg")  # the lift's ding, its doors
 	level_cfg["door_sound"] = load("res://game/assets/freesound/125310_door_creak_slow/creak_open.ogg")
 	level_cfg["slam_sound"] = load(CREEPY + "slamming door.wav")
 	level_cfg["shutter_sound"] = load("res://game/assets/itch/threshold/ATM/ATM_05.wav")
@@ -1351,3 +1371,71 @@ func rd_load_strings() -> void:
 		ja.add_message(StringName(row[0]), row[2])
 	TranslationServer.add_translation(en)
 	TranslationServer.add_translation(ja)
+
+
+# ------------------------------------------------------------------------------------------------ round 4 (new assets, 27 Dec)
+
+## The rusty double door (photo scan, Sketchfab "old rusty garage door"): the scan stands tilted in its file, so its
+## meshes get a fixed turn (worked out once from its vertices) that stands it upright, front to +Z, bottom at 0.
+const RD_RUST_R := [Vector3(-0.14570173, 0.92792151, 0.34312195), Vector3(0.9890771, 0.14444264, 0.02937386), Vector3(-0.02230481, 0.34365388, -0.93883146)]
+const RD_RUST_C := Vector3(0.0573296, 0.02528736, -0.00254874)
+const RD_RUST_W := 19.16  # its width, in mesh units (the height is 0.815 of it)
+const RD_RUST_BOTTOM := 7.1
+const RD_PACK := "barrier_traffic_cone_pack/scene.gltf"
+
+
+## Stands the rusty door with its face plane on `at` (bottom centre), turned `yaw`, `width` metres wide.
+## The parts that stick out behind it go into the wall. Returns its holder.
+func rd_rusty_door(parent: Node3D, nm: String, at: Vector3, yaw: float, width: float) -> Node3D:
+	var h := node3d(parent, nm, at, yaw)
+	var m := instance(h, SF + "old_rusty_garage_door/scene.gltf", "Model", Vector3.ZERO, 0.0)
+	lvl.set_editable_instance(m, true)
+	var s := width / RD_RUST_W
+	var r: Vector3 = RD_RUST_R[0]
+	var a: Vector3 = RD_RUST_R[1]
+	var f: Vector3 = RD_RUST_R[2]
+	var bs := Basis(Vector3(r.x, a.x, f.x), Vector3(r.y, a.y, f.y), Vector3(r.z, a.z, f.z)).scaled(Vector3.ONE * s)
+	var xf := Transform3D(bs, -(bs * RD_RUST_C) + Vector3(0, RD_RUST_BOTTOM * s, 0))
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).global_transform = h.global_transform * xf
+	return h
+
+
+## One piece of the barrier and cone pack (Object_3 cone, Object_7 yellow barrier, Object_10 post, Object_13 drum,
+## Object_17 short striped barrier). `solid`: gets a box body (the big ones in walking areas).
+func rd_pack(parent: Node3D, part: String, nm: String, at: Vector3, size_m: float, yaw: float, solid: bool, axis: int = -1) -> Node3D:
+	if solid:
+		return standing(parent, SF + RD_PACK, nm, at + Vector3(0, -0.03, 0), size_m, yaw, axis, part)
+	return _fit_parts(parent, SF + RD_PACK, nm, at, size_m, yaw, axis, part)
+
+
+## The new car-park props: the ticket machine and its bollards at the foot of the exit ramp, a closed bay behind a
+## striped barrier, the rusty storeroom door in the south wall with a barrier and cones in front, a knocked-over cone.
+## Every spot keeps the woman's stage marks, the cameras' views, the lane up the ramp and the booth clear.
+func rd_assets() -> void:
+	var p := node3d(props, "Parking")
+	# the exit: a Japanese ticket machine on the driver's (east) side just inside the ramp, a dome bollard in front
+	# of it, a striped post behind; the lane (x -18 .. -14.6) stays open for the walk out at five
+	standing(p, SF + "japanese_parking_machine/scene.gltf", "TicketMachine", Vector3(-14.34, -0.03, -31.3), 1.5, -90.0, 1)
+	standing(p, SF + "parking_barrier/scene.gltf", "Bollard", Vector3(-14.4, -0.03, -30.6), 0.5, 0.0, 1)
+	rd_pack(p, "Object_10", "RampPost", Vector3(-14.4, 0, -32.0), 0.8, 0.0, false, 1)
+	rd_pack(p, "Object_10", "RampPostW", Vector3(-17.65, 0, -30.5), 0.8, 0.0, false, 1)
+	fit(p, SF + "worn_traffic_cone/scene.gltf", "RampCone", Vector3(-17.55, 0, -29.4), 0.6, 20.0, 1)
+	# bay 4: closed off (a striped barrier across its mouth, cones, a drum by the wall)
+	rd_pack(p, "Object_17", "BayBarrier", Vector3(-2.9, 0, -25.45), 2.0, 90.0, true)
+	rd_pack(p, "Object_3", "BayCone0", Vector3(-3.9, 0, -26.5), 0.7, 15.0, false, 1)
+	rd_pack(p, "Object_3", "BayCone1", Vector3(-2.0, 0, -27.6), 0.7, -30.0, false, 1)
+	fit(p, SF + "worn_traffic_cone/scene.gltf", "BayCone2", Vector3(-3.4, 0, -28.6), 0.6, 70.0, 1)
+	rd_pack(p, "Object_13", "BayDrum", Vector3(-2.2, 0, -29.45), 0.85, 40.0, true, 1)
+	# the storeroom in the south wall, east of the booth: the old rusty double door, a barrier and cones before it
+	var dw := 2.8
+	rd_rusty_door(p, "StoreDoor", Vector3(8.5, 0, 9.965), 180.0, dw)
+	box_body(p, "StoreDoorCol", Vector3(8.5, dw * 0.41, 9.9), Vector3(dw, dw * 0.82, 0.16), L_WALL)
+	rd_pack(p, "Object_7", "StoreBarrier", Vector3(8.0, 0, 9.25), 1.6, 172.0, true)
+	rd_pack(p, "Object_3", "StoreCone", Vector3(9.75, 0, 9.3), 0.7, 0.0, false, 1)
+	fit(p, SF + "worn_traffic_cone/scene.gltf", "StoreCone2", Vector3(6.85, 0, 9.4), 0.6, -40.0, 1)
+	# a cone knocked over by pillar B2
+	fit(p, SF + "worn_traffic_cone/scene.gltf", "FallenCone", Vector3(-3.25, 0, -12.9), 0.6, 35.0, -1, null, "", Vector3(0, 0, 90))
+	_marker(markers, "Shot_Exit", Vector3(-16.5, 0.05, -26.0), -20.0)
+	_marker(markers, "Shot_Store", Vector3(8.0, 0.05, 5.0), 180.0)
+	_marker(markers, "Shot_Bay4", Vector3(-2.0, 0.05, -21.0), 10.0)
