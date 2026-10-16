@@ -127,6 +127,8 @@ var slip: Node3D
 var stage_marks: Array[Marker3D] = []
 var flood_lights: Array[SpotLight3D] = []
 var cooldowns: Array[float] = []
+## Seconds left in which the woman, just driven back by a floodlight, cannot move at all.
+var _repelled := 0.0
 var dead: Array[bool] = []
 
 var phase: Phase = Phase.WATCH1
@@ -471,10 +473,14 @@ func _watched() -> bool:
 
 
 func _tick_woman(delta: float) -> void:
+	if _repelled > 0.0:
+		# just driven back by the floodlight: she is gone for a moment and nothing moves her
+		_repelled -= delta
+		return
 	if _watched():
 		# she does not move while watched, but the picture tears the longer he holds on her
 		watch_time += delta
-		console.set_static(0.12 + watch_time * 0.09)
+		console.set_static(0.12 + maxf(watch_time, 0.0) * 0.09)
 		_static.volume_db = lerpf(-40.0, -12.0, clampf(watch_time / 7.0, 0.0, 1.0))
 		if not _static.playing:
 			_static.play()
@@ -502,9 +508,11 @@ func _advance() -> void:
 	if next >= WINDOW_STAGE:
 		_start_window()
 		return
+	if console.is_open() and console.index == next and not dead[next]:
+		# she never steps into a picture he is looking at: she waits just out of shot
+		move_in = randf_range(2.5, 4.5)
+		return
 	_place(next)
-	if console.is_open() and console.index == next:
-		console.burst(0.3)  # she arrives on the feed he is watching: a cut, and she is there
 
 
 func _on_act(i: int) -> void:
@@ -519,10 +527,14 @@ func _on_act(i: int) -> void:
 		console.burst(0.6)
 		woman.visible = false
 		var back := maxi(0, stage - 2)
+		_repelled = 1.0
+		watch_time = 0.0
 		await get_tree().create_timer(0.8).timeout
 		if stage >= 0 and not at_window and (phase == Phase.WATCH1 or phase == Phase.WATCH2):
 			_place(back)
 			move_in = _interval() + 6.0
+			if console.is_open() and console.index == back:
+				watch_time = -3.0  # a grace moment if he is already looking where she went
 
 
 func _flood(sp: SpotLight3D) -> void:
