@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/dirty_tiles/dirty_tiles_diffuse_1k.jpg" id="1_xqs5c"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/dirty_tiles/dirty_tiles_nor_gl_1k.jpg" id="2_xquat"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/dirty_tiles/dirty_tiles_rough_1k.jpg" id="3_lke3g"]
+
+[resource]
+resource_name = "m_c_step_tile"
+cull_mode = 2
+albedo_color = Color(0.66, 0.72, 0.7, 1)
+albedo_texture = ExtResource("1_xqs5c")
+roughness_texture = ExtResource("3_lke3g")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_xquat")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
+uv1_world_triplanar = true

@@ -10,7 +10,9 @@ extends "res://tools/build_dream_hospital.gd"
 ## (the kept tag hangs in the third stall). True ending: the Custodian keeps her.
 ## Room shell (walls, floor, ceiling, trim, glass) from sourced textures; every prop is a sourced model
 ## (Poly Haven CC0, Sketchfab door and locker, poly.pizza batteries/keys/books, itch "The Wrapped" as It,
-## Katcho female as Yui, vinrax scientist as the Custodian, Sketchfab toilet and black cat).
+## Katcho female as Yui, vinrax scientist as the Custodian, Sketchfab black cat). Round 4 (27 Dec): the user's
+## downloads: Japanese desks and chairs, getabako and duckboards, the wall blackboard, lectern and cubbies, an
+## upright piano, squat toilets, old lockers; the gym's room tone, chalk, crickets, a real basketball and chime.
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_cassette.gd
 
 const OUT_C := "res://game/levels/dreams/cassette.tscn"
@@ -24,6 +26,16 @@ const WAY_TOP := 2.2  # top of open doorways
 ## The way the school desk and chair models face (yaw that turns them to face -x, the blackboard).
 const DESK_YAW := 90.0
 const CHAIR_YAW := -90.0
+## Round 4 (27 Dec): the user's downloads. Japanese school desk and chair (Sketchfab, yuuuusukeeee), both made
+## facing +z (the pupil looks along +z), so yaw -90 turns them to the blackboard on the west wall.
+const CS_DESK := "res://game/assets/sketchfab/school_desk/school_desk_lite.glb"
+const CS_CHAIR := "res://game/assets/sketchfab/school_chair/scene.gltf"
+const CS_J_YAW := -90.0
+const CS_PIANO := "res://game/assets/sketchfab/vintage_upright_piano/scene.gltf"
+const CS_PIANO_PARTS := "Main_Body_Main_Body_Piano_0|Main_Body_Legs_Main_Body_Piano_0|Cube2_Main_Body_Piano_0|Cube1_Main_Body_Piano_0|Cube_Main_Body_Piano_0|Stool_Legs_Bench_0|Stool_Body_Bench_0|Side_Trimming_Decorative_0|Under_Trimming_Decorative_0|Trimming_Decorative_0|Keys_Backboard_Decorative_0|Cylinder_Decorative_0|Holder_Decorative_0|Pedals_Decorative_0|White_Keys_Piano_Keys_0|Black_Keys_Piano_Keys_0|Side_KEys_Piano_Keys_0"
+const CS_SQUAT := "res://game/assets/sketchfab/japanese_squat_toilet/scene.gltf"
+const CS_SQUAT_PART := "Cube_076_Cube_001_Material_001_0"
+const CS_FS := "res://game/assets/freesound/"
 
 var rooms_root: Node3D
 var it_points: Node3D
@@ -49,6 +61,7 @@ func _build() -> void:
 	it_points = node3d(lvl, "ItPoints")
 	stage = node3d(lvl, "Stage")
 	_cmats()
+	cs_make_pieces()
 	_c_shell()
 	_genkan()
 	_corridor()
@@ -474,14 +487,19 @@ func _genkan() -> void:
 	var fu := use_body(it_root, "FrontDoorUse", Vector3(0, 1.1, 8.85), Vector3(1.9, 2.0, 0.2))
 	interact(fu, "Front", {"prompt_key": &"cassette_prompt_front", "emit_event": &"cassette_front", "use_sound": load(CREEPY + "door key.wav")})
 	level_cfg["front_doors"] = [lvl.get_path_to(f0), lvl.get_path_to(f1)] as Array[NodePath]
-	# shoe lockers along both walls (getabako)
+	# shoe lockers along both walls (getabako: the wooden cubby units from the entrance kit, 1.2 m each), the
+	# duckboards (sunoko) on the floor between them
+	var gface := 0.0
 	for side: Array in [[-3.0, Vector3(1, 0, 0)], [3.0, Vector3(-1, 0, 0)]]:
-		for i in 5:
-			against(p, SF + "metal_locker/scene.gltf", "ShoeLocker_%d_%d" % [int(side[0]), i], Vector3(side[0] + side[1].x * T * 0.5, 0, 1.4 + i * 0.56), side[1], 1.8, 1)
-	# Mio's own locker: her diary page
-	var ml := use_body(it_root, "MioLockerUse", Vector3(-2.25, 1.2, 3.64), Vector3(0.2, 0.6, 0.5))
+		for i in 4:
+			var g := against(p, cs_pieces["getabako"], "ShoeLocker_%d_%d" % [int(side[0]), i], Vector3(side[0] + side[1].x * T * 0.5, 0, 1.4 + i * 1.22), side[1], 1.6, 1)
+			gface = aabb_of(g).end.x if side[0] < 0.0 else gface
+	for i in 4:
+		fit(p, cs_pieces["sunoko"], "Sunoko%d" % i, Vector3(0, 0.0, 2.4 + i * 0.65), 3.6, 0.0, -1)
+	# Mio's own locker: her diary page (her name slip on the front of her cubby)
+	var ml := use_body(it_root, "MioLockerUse", Vector3(gface + 0.08, 1.2, 3.64), Vector3(0.2, 0.6, 0.5))
 	interact(ml, "Open", {"prompt_key": &"cassette_prompt_mio_locker", "emit_event": &"lore:diary", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
-	note(p, "Note_mio_locker", Vector3(-2.3, 1.55, 3.64), 90.0, Vector2(0.12, 0.05), &"cassette_paper_name_mio", 40, 0.0)
+	note(p, "Note_mio_locker", Vector3(gface + 0.004, 1.3, 3.64), 90.0, Vector2(0.12, 0.05), &"cassette_paper_name_mio", 40, 0.0)
 	# the shelf by the door with indoor slippers, and her cassette player left on it
 	var sh := against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "SlipperShelf", Vector3(-1.8, 0, 9.0 - T * 0.5), Vector3(0, 0, -1), 1.1, 1)
 	var sb := aabb_of(sh)
@@ -512,7 +530,10 @@ func _corridor() -> void:
 		cs_plate(p, "Plate_" + e[1], e[2], Vector3(e[0], 2.5, -T * 0.5), 180.0)
 	cs_plate(p, "Plate_lib", "図書室", Vector3(-30.0 - T * 0.5, 2.4, 12.6), -90.0)
 	# a few things along the walls, never in the walking line
-	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin1", Vector3(-19.5, 0, -2.6), 0.6, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin1", Vector3(-17.0, 0, -2.6), 0.6, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+	# banks of old steel lockers between the classroom doors (the user's download; one door hangs open)
+	for e: Array in [["LockersA", -20.4], ["LockersB", -11.9], ["LockersC", 11.0]]:
+		against(p, cs_pieces["locker"], e[0], Vector3(e[1], 0, -3.0 + T * 0.5), Vector3(0, 0, 1), 2.07, 1, "", true, 90.0)
 	# notices on the corridor walls
 	note(p, "Note_run", Vector3(-18.0, 1.5, -3.0 + T * 0.5), 0.0, Vector2(0.36, 0.5), &"cassette_poster_run", 40, -1.0)
 	note(p, "Note_lostposter", Vector3(8.6, 1.5, -T * 0.5), 180.0, Vector2(0.36, 0.5), &"cassette_poster_lost", 40, 1.5)
@@ -540,25 +561,28 @@ func _corridor() -> void:
 
 # ------------------------------------------------------------------------------------------------ classrooms
 
-## One classroom: x0..x1 (front = the west wall), z -11..-3, doorway at door_x. Desks in four lanes.
+## One classroom: x0..x1 (front = the west wall), z -11..-3, doorway at door_x. Japanese desks and chairs in
+## five lanes, four deep (round 4: the user's downloads); the wall blackboard, the lectern, the cubbies at the back.
 func _classroom(id: String, x0: float, x1: float, door_x: float, lanes: int, deep: int, chairs_up: bool) -> Node3D:
 	var p := node3d(props, "Class" + id)
-	var cb := standing(p, PH + "standing_chalkboard_01/standing_chalkboard_01.gltf", "Board", Vector3(x0 + 0.75, 0, -7.2), 1.55, 90.0, 1)
-	p.set_meta(&"board", cb)
-	var td := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "TeacherDesk", Vector3(x0 + 1.9, 0, -9.3), 0.76, 90.0, 1)
+	p.set_meta(&"board", cs_wall_board(p, x0))
+	standing(p, cs_pieces["lectern"], "Lectern", Vector3(x0 + 0.85, 0, -7.0), 0.88, 90.0, 1)
+	var td := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "TeacherDesk", Vector3(x0 + 1.9, 0, -9.6), 0.76, 90.0, 1)
 	p.set_meta(&"teacher_top", aabb_of(td).end.y)
 	for li in lanes:
 		for di in deep:
-			var z := -10.0 + li * 1.3
-			var x := x0 + 3.2 + di * 1.25
+			var z := -10.0 + li * 1.2
+			var x := x0 + 3.2 + di * 1.2
 			var nm := "%d_%d" % [li, di]
-			var d := standing(p, PH + "SchoolDesk_01/SchoolDesk_01.gltf", "Desk" + nm, Vector3(x, 0, z), 0.72, DESK_YAW, 1)
+			var d := standing(p, CS_DESK, "Desk" + nm, Vector3(x, 0, z), 0.73, CS_J_YAW, 1)
 			var top := aabb_of(d).end.y
 			if chairs_up:
-				fit(p, PH + "SchoolChair_01/SchoolChair_01.gltf", "Chair" + nm, Vector3(x, top - 0.02, z), 0.82, CHAIR_YAW, 1, null, "", Vector3(180, 0, 0))
+				# upside down on the desk, seat on the top, the back hanging over the pupil's edge
+				fit(p, CS_CHAIR, "Chair" + nm, Vector3(x + 0.04, top - 0.36, z), 0.78, CS_J_YAW, 1, null, "", Vector3(0, 0, 180))
 			else:
-				standing(p, PH + "SchoolChair_01/SchoolChair_01.gltf", "Chair" + nm, Vector3(x + 0.5, 0, z), 0.82, CHAIR_YAW, 1)
-	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(x1 - 0.5, 0, -10.4), 0.55, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
+				standing(p, CS_CHAIR, "Chair" + nm, Vector3(x + 0.42, 0, z), 0.78, CS_J_YAW + float((li * 7 + di * 3) % 9) - 4.0, 1)
+	against(p, cs_pieces["cubbies"], "Cubbies", Vector3(x1 - T * 0.5, 0, -6.8), Vector3(-1, 0, 0), 1.07, 1)
+	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(x1 - 0.5, 0, -10.6), 0.55, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	var clock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(x0 + 0.13, 2.3, -6.0), 0.3, 90.0, -1)
 	clock.global_position.x = x0 + T * 0.5 + 0.01
 	_switch(id, Vector3(door_x + 0.85, 1.25, -3.0 - T * 0.5), 180.0)
@@ -566,25 +590,34 @@ func _classroom(id: String, x0: float, x1: float, door_x: float, lanes: int, dee
 	return p
 
 
+## The classroom kit's wall blackboard (4 m, chalk tray) on the west wall at x0, centred on z -7. Returns the
+## box of its green writing surface (chalk goes just in front of it).
+func cs_wall_board(p: Node3D, x0: float, zc: float = -7.0, nm: String = "Board") -> AABB:
+	var b := against(p, cs_pieces["blackboard"], nm, Vector3(x0 + T * 0.5, 0.83, zc), Vector3(1, 0, 0), 1.27, 1, "", false, 180.0)
+	return aabb_of(b.get_node("P_157_59"))
+
+
+## Chalk on a wall blackboard (its green surface box `g`), wrapped to `frac` of its width.
+func cs_board_chalk(p: Node3D, nm: String, key: StringName, g: AABB, px: int, frac: float) -> Label3D:
+	return _chalk(p, nm, key, Vector3(g.end.x + 0.004, g.position.y + g.size.y * 0.6, g.get_center().z), 90.0, px, 0.0, g.size.z * frac)
+
+
 func _classrooms() -> void:
 	# 2-A: chairs up on the desks; the board asks the question
-	var a := _classroom("2A", -30.0, -21.0, -23.4, 4, 4, true)
-	var ab := a.get_meta(&"board") as Node3D
-	var bb := aabb_of(ab)
-	var lab := _chalk(a, "Chalk", &"cassette_chalk_ready", Vector3(bb.end.x - 0.2, bb.position.y + bb.size.y * 0.62, bb.get_center().z), 90.0, 80, -12.0, bb.size.z * 0.72)
+	var a := _classroom("2A", -30.0, -21.0, -23.4, 5, 4, true)
+	var lab := cs_board_chalk(a, "Chalk", &"cassette_chalk_ready", a.get_meta(&"board"), 80, 0.6)
 	level_cfg["chalk_path"] = lvl.get_path_to(lab)
-	_battery_c(a, "Bat2A", Vector3(-28.1, float(a.get_meta(&"teacher_top")), -9.3))
+	_battery_c(a, "Bat2A", Vector3(-28.1, float(a.get_meta(&"teacher_top")), -9.6))
 	a.remove_meta(&"board")
 	a.remove_meta(&"teacher_top")
 	# 2-B: Yui's class. Flowers on her desk; the tape inside it; the register on the teacher's desk
-	var b := _classroom("2B", -21.0, -12.0, -14.4, 4, 4, false)
+	var b := _classroom("2B", -21.0, -12.0, -14.4, 5, 4, false)
 	var bt: float = b.get_meta(&"teacher_top")
-	var bbb := aabb_of(b.get_meta(&"board") as Node3D)
-	_chalk(b, "Chalk", &"cassette_chalk_duty", Vector3(bbb.end.x - 0.2, bbb.position.y + bbb.size.y * 0.62, bbb.get_center().z), 90.0, 48, -12.0, bbb.size.z * 0.85)
+	cs_board_chalk(b, "Chalk", &"cassette_chalk_duty", b.get_meta(&"board"), 48, 0.75)
 	b.remove_meta(&"board")
 	b.remove_meta(&"teacher_top")
-	fit(b, PH + "binder_notebook/binder_notebook.gltf", "Register", Vector3(-19.1, bt, -9.0), 0.3, 80.0)
-	var ru := use_body(it_root, "RegisterUse", Vector3(-19.1, bt + 0.05, -9.0), Vector3(0.4, 0.2, 0.4))
+	fit(b, PH + "binder_notebook/binder_notebook.gltf", "Register", Vector3(-19.1, bt, -9.3), 0.3, 80.0)
+	var ru := use_body(it_root, "RegisterUse", Vector3(-19.1, bt + 0.05, -9.3), Vector3(0.4, 0.2, 0.4))
 	interact(ru, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:register", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
 	# Yui's desk: lane 0 (by the outer wall), second from the front
 	var ad := b.get_node("Desk0_1") as Node3D
@@ -597,18 +630,29 @@ func _classrooms() -> void:
 	fit(b, PH + "office_notepads/office_notepads.gltf", "PassedNote", Vector3(mdb.get_center().x, mdb.end.y, mdb.get_center().z), 0.2, 30.0)
 	var nu := use_body(it_root, "PassedNoteUse", Vector3(mdb.get_center().x, mdb.end.y + 0.05, mdb.get_center().z), Vector3(0.35, 0.2, 0.35))
 	interact(nu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:passed", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
-	fit(b, PZ + "backpack/backpack.glb", "Bag", Vector3(-12.6, 0, -9.6), 0.42, 200.0)
+	fit(b, PZ + "backpack/backpack.glb", "Bag", Vector3(-12.75, 0, -9.6), 0.42, 200.0)
 	# 2-C: a store room now: desks pushed to the back, one chair in the middle
 	var c := node3d(props, "Class2C")
-	standing(c, PH + "standing_chalkboard_01/standing_chalkboard_01.gltf", "Board", Vector3(-11.25, 0, -7.2), 1.55, 90.0, 1)
+	cs_wall_board(c, -12.0)
+	# the spare desks pushed to the back, one upside down on each; a few chairs by them
 	for i in 6:
 		var x := -4.2 - (i % 3) * 0.8
-		var z := -10.3 + (i / 3) * 0.6
-		standing(c, PH + "SchoolDesk_01/SchoolDesk_01.gltf", "Stack%d" % i, Vector3(x, 0, z), 0.72, DESK_YAW + 4.0 * i, 1)
-		fit(c, PH + "SchoolDesk_01/SchoolDesk_01.gltf", "StackTop%d" % i, Vector3(x, 0.72, z), 0.72, DESK_YAW - 3.0 * i, 1, null, "", Vector3(180, 0, 0))
+		var z := -10.3 + (i / 3) * 0.85
+		var d := standing(c, CS_DESK, "Stack%d" % i, Vector3(x, 0, z), 0.73, CS_J_YAW + 4.0 * i, 1)
+		fit(c, CS_DESK, "StackTop%d" % i, Vector3(x, aabb_of(d).end.y, z), 0.73, CS_J_YAW - 3.0 * i, 1, null, "", Vector3(180, 0, 0))
+	for i in 3:
+		standing(c, CS_CHAIR, "StackChair%d" % i, Vector3(-6.7, 0, -10.4 + i * 0.55), 0.78, CS_J_YAW + 180.0 + 9.0 * i, 1)
 	for i in 4:
 		fit(c, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(-10.6 + (i % 2) * 0.55, (i / 2) * 0.42, -10.5), 0.45, 15.0 * i)
-	var chair := standing(c, PH + "SchoolChair_01/SchoolChair_01.gltf", "LoneChair", Vector3(-7.5, 0, -7.0), 0.82, CHAIR_YAW, 1)
+	# the lone chair: a pivot the script turns (its -z towards her), the chair inside it turned round to face that way
+	var cm := standing(c, CS_CHAIR, "LoneChairModel", Vector3(-7.5, 0, -7.0), 0.78, CS_J_YAW, 1)
+	var chair := node3d(c, "LoneChair", Vector3(-7.5, 0, -7.0), CS_J_YAW + 180.0)
+	var cgt := cm.global_transform
+	c.remove_child(cm)
+	chair.add_child(cm)
+	cm.global_transform = cgt
+	cm.name = "Model"
+	own(cm)
 	level_cfg["lone_chair"] = lvl.get_path_to(chair)
 	_battery_c(c, "Bat2C", Vector3(-10.6, 0.84, -10.5))
 	# written on the side wall of the store room, long ago, and never dry
@@ -640,8 +684,8 @@ func _stairs() -> void:
 	for c: Node in sh.find_children("*", "MeshInstance3D", true, false):
 		(c as MeshInstance3D).material_override = shmat
 	for i in 4:
-		standing(p, PH + "SchoolDesk_01/SchoolDesk_01.gltf", "Pile%d" % i, Vector3(-1.6 + i * 0.95, 0, -9.9 + (i % 2) * 0.3), 0.72, 15.0 * i, 1)
-	fit(p, PH + "SchoolChair_01/SchoolChair_01.gltf", "PileChair", Vector3(-0.6, 0.72, -9.8), 0.82, 40.0, 1, null, "", Vector3(0, 0, 100))
+		standing(p, CS_DESK, "Pile%d" % i, Vector3(-1.6 + i * 0.95, 0, -9.9 + (i % 2) * 0.3), 0.73, 15.0 * i, 1)
+	fit(p, CS_CHAIR, "PileChair", Vector3(-0.6, 0.73, -9.8), 0.78, 40.0, 1, null, "", Vector3(0, 0, 100))
 	# the vice principal's notice, taped to the side wall
 	note(p, "Note_notice", Vector3(-3.0 + T * 0.5, 1.5, -6.5), 90.0, Vector2(0.42, 0.56), &"cassette_paper_notice", 40, 0.0)
 	var nu := use_body(it_root, "NoticeUse", Vector3(-2.75, 1.5, -6.5), Vector3(0.3, 0.6, 0.5))
@@ -658,27 +702,29 @@ func _stairs() -> void:
 
 func _music_room() -> void:
 	var p := node3d(props, "Music")
-	var mboard := standing(p, PH + "standing_chalkboard_01/standing_chalkboard_01.gltf", "Board", Vector3(3.75, 0, -7.2), 1.55, 90.0, 1)
-	var mbb := aabb_of(mboard)
+	var mg := cs_wall_board(p, 3.0)
 	for i in 10:
 		var row := i / 5
 		var x := 9.4 + row * 1.6
 		var z := -9.4 + (i % 5) * 1.05
-		standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair%d" % i, Vector3(x, 0, z), 0.8, -90.0 + randf_range(-12, 12), 1)
+		standing(p, CS_CHAIR, "Chair%d" % i, Vector3(x, 0, z), 0.78, CS_J_YAW + randf_range(-12, 12), 1)
+	# the old upright piano against the north wall, its lid up, the bench pushed out (the user's download)
+	var pi := against(p, CS_PIANO, "Piano", Vector3(5.8, 0, -11.0 + T * 0.5), Vector3(0, 0, 1), 1.36, 1, CS_PIANO_PARTS, true, 90.0)
+	var pib := aabb_of(pi)
 	against(p, PH + "wooden_bookshelf_worn/wooden_bookshelf_worn.gltf", "Shelf", Vector3(14.0 - T * 0.5, 0, -6.0), Vector3(-1, 0, 0), 2.0, 1)
 	var tb := standing(p, PH + "side_table_01/side_table_01.gltf", "BoomboxTable", Vector3(13.2, 0, -10.2), 0.55, 0.0, 1)
 	var top := aabb_of(tb).end.y
 	var bx := fit(p, PH + "boombox/boombox.gltf", "Boombox", Vector3(13.2, top, -10.2), 0.5, -40.0)
 	level_cfg["music_boombox"] = lvl.get_path_to(bx)
 	_tape(p, 2, Vector3(13.0, top, -9.95), &"cassette_prompt_boombox")
-	fit(p, PZ + "book_stack/book_stack.glb", "Books", Vector3(4.6, 0, -10.4), 0.4, 20.0)
+	fit(p, PZ + "book_stack/book_stack.glb", "Books", Vector3(pib.get_center().x + 0.55, pib.end.y, pib.position.z + 0.22), 0.3, 20.0)
 	_battery_c(p, "BatMusic", Vector3(13.45, top, -10.45))
 	against(p, PH + "painted_wooden_cabinet/painted_wooden_cabinet.gltf", "InstrumentCabinet", Vector3(8.5, 0, -11.0 + T * 0.5), Vector3(0, 0, 1), 1.2, 0)
-	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "ScoreCabinet", Vector3(3.0 + T * 0.5, 0, -9.6), Vector3(1, 0, 0), 1.6, 1)
+	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "ScoreCabinet", Vector3(3.0 + T * 0.5, 0, -10.3), Vector3(1, 0, 0), 1.6, 1)
 	standing(p, PH + "potted_plant_02/potted_plant_02.gltf", "Plant", Vector3(13.4, 0, -3.6), 0.9, 0.0, 1)
 	var mclock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(8.5, 2.35, -10.8), 0.3, 0.0, -1)
 	mclock.global_position.z = -11.0 + T * 0.5 + 0.01
-	_chalk(p, "Staff", &"cassette_chalk_music", Vector3(mbb.end.x - 0.2, mbb.position.y + mbb.size.y * 0.62, mbb.get_center().z), 90.0, 52, -12.0, mbb.size.z * 0.72)
+	cs_board_chalk(p, "Staff", &"cassette_chalk_music", mg, 52, 0.6)
 	_switch("Music", Vector3(5.7 + 1.0, 1.25, -3.0 - T * 0.5), 180.0)
 	_room("Music", 3.0, -11.0, 14.0, -3.0, [Vector2(6.0, -7.0), Vector2(11.0, -7.0)])
 	_marker(markers, "Shot_Music", Vector3(4.5, 0, -4.0), -125.0)
@@ -705,7 +751,7 @@ func _broadcast_room() -> void:
 	fit(p, PH + "desk_lamp_arm_01/desk_lamp_arm_01.gltf", "Lamp", Vector3(db.position.x + 0.3, top, db.get_center().z), 0.4, 160.0, 1)
 	fit(p, PH + "binder_notebook/binder_notebook.gltf", "Scripts", Vector3(19.4, top, db.get_center().z + 0.2), 0.28, 15.0)
 	against(p, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf2", Vector3(22.0 - T * 0.5, 0, -9.6), Vector3(-1, 0, 0), 1.9, 1)
-	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(20.6, 0, -4.2), 0.8, 200.0, 1)
+	standing(p, CS_CHAIR, "Chair", Vector3(20.6, 0, -4.2), 0.78, 20.0, 1)
 	for i in 2:
 		standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "FloorBox%d" % i, Vector3(15.0 + i * 0.6, 0, -4.0), 0.42, 30.0 * i, 1)
 	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(22.0 - T * 0.5, 0, -6.5), Vector3(-1, 0, 0), 1.8, 1)
@@ -741,7 +787,7 @@ func _nurse_office() -> void:
 	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(3.7, top, 4.3), 0.35, 10.0)
 	standing(p, PH + "metal_stool_01/metal_stool_01.gltf", "Stool", Vector3(4.6, 0, 5.6), 0.55, 0.0, 1)
 	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(5.2, 0, 9.0 - T * 0.5), Vector3(0, 0, -1), 1.6, 1)
-	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(7.4, 0, 7.8), 0.8, 150.0, 1)
+	standing(p, CS_CHAIR, "Chair", Vector3(7.4, 0, 7.8), 0.78, -30.0, 1)
 	# the last tape on the far bed, with the broadcast room key
 	var bed := p.get_node("Bed1") as Node3D
 	var bb := aabb_of(bed)
@@ -759,7 +805,7 @@ func _c_staff_room() -> void:
 		var x := 15.0 + (i % 2) * 2.0
 		var front := i < 2
 		standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Desk%d" % i, Vector3(x, 0, 4.0 if front else 5.0), 0.76, 0.0 if front else 180.0, 1)
-		standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair%d" % i, Vector3(x, 0, 2.9 if front else 6.1), 0.8, 180.0 if front else 0.0, 1)
+		standing(p, CS_CHAIR, "Chair%d" % i, Vector3(x, 0, 2.9 if front else 6.1), 0.78, 0.0 if front else 180.0, 1)
 	var top := aabb_of(p.get_node("Desk0")).end.y
 	fit(p, PH + "office_notepads/office_notepads.gltf", "Pads", Vector3(16.6, top, 4.6), 0.28, 40.0)
 	fit(p, PH + "desk_lamp_arm_01/desk_lamp_arm_01.gltf", "Lamp", Vector3(14.4, top, 4.3), 0.42, 150.0, 1)
@@ -970,6 +1016,34 @@ func _c_sounds() -> void:
 	song.unit_size = 3.0
 	song.position = Vector3(13.2, 0.9, -10.2)
 	add(s, song, "MusicBoombox")
+	# round 4 (the user's downloads): chalk scratching on the board in empty 2-A, crickets outside the windows,
+	# the big hollow room tone of the gym, and a ball dribbling in there (the script plays it before it dies away)
+	cs_loop(s, "Chalk2A", CS_FS + "378400_chalk_on_blackboard/chalk_on_blackboard.wav", Vector3(-29.6, 1.5, -7.0), -13.0, 1.6, 11.0)
+	cs_loop(s, "CricketsYardW", CS_FS + "400097_crickets_tokyo/crickets_loop.ogg", Vector3(-24.0, 0.3, 6.5), -17.0, 3.0, 16.0)
+	cs_loop(s, "CricketsYardE", CS_FS + "400097_crickets_tokyo/crickets_loop.ogg", Vector3(-8.0, 0.3, 5.0), -19.0, 3.0, 16.0, 0.93)
+	cs_loop(s, "CricketsField", CS_FS + "400097_crickets_tokyo/crickets_loop.ogg", Vector3(27.0, 0.2, 6.0), -16.0, 3.0, 18.0, 1.06)
+	cs_loop(s, "GymTone", CS_FS + "192576_gym_room_tone/gym_room_tone.ogg", Vector3(45.0, 3.0, -1.5), -9.0, 14.0, 26.0)
+	var ball := AudioStreamPlayer3D.new()
+	ball.stream = load(CS_FS + "262507_ball_bouncing/ball_dribble.ogg")
+	ball.volume_db = -3.0
+	ball.unit_size = 5.0
+	ball.bus = &"SFX"
+	ball.position = Vector3(42.0, 0.2, -1.0)
+	add(s, ball, "GymBall")
+
+
+## A looping 3D sound that starts with the level (quiet; heard only near `at`, gone past `far` metres).
+func cs_loop(s: Node3D, nm: String, path: String, at: Vector3, db: float, unit: float, far: float, pitch: float = 1.0) -> void:
+	var a := AudioStreamPlayer3D.new()
+	a.stream = load(path)
+	a.volume_db = db
+	a.unit_size = unit
+	a.max_distance = far
+	a.pitch_scale = pitch
+	a.bus = &"SFX"
+	a.position = at
+	cs_autoplay.append(a)
+	add(s, a, nm)
 
 
 # ------------------------------------------------------------------------------------------------ It
@@ -1148,7 +1222,7 @@ func _c_systems(it: Node3D, yui: Node3D) -> void:
 	level_cfg["scrape_sound"] = sfx(KN + "rpg_audio/Audio/creak3.ogg")
 	level_cfg["book_sound"] = sfx(KN + "rpg_audio/Audio/bookPlace3.ogg")
 	level_cfg["note_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_002.ogg")
-	level_cfg["chime_sound"] = load("res://game/assets/made_here/school_chime/school_chime.ogg")
+	level_cfg["chime_sound"] = load(CS_FS + "370178_westminster_chime/westminster_chime.wav")  # the real 4-tone school chime (round 4)
 	level_cfg["static_sound"] = load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")
 	level_cfg["ring_sound"] = load("res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/CALLING PHONE SFX.wav")
 	level_cfg["click_sound"] = sfx(KN + "interface_sounds/Audio/switch_006.ogg")
@@ -1167,9 +1241,9 @@ func _c_systems(it: Node3D, yui: Node3D) -> void:
 	level_cfg["kuroda_voice"] = kv
 	level_cfg["meow_sounds"] = [load("res://game/assets/freesound/110011_cat_meow/110011__tuberatanka__cat-meow.wav"),
 		load("res://game/assets/freesound/508686_cat_high_meows/508686__megrez7274__snd_cathighmeows.wav")] as Array[AudioStream]
-	level_cfg["bounce_sound"] = sfx(KN + "impact_sounds/Audio/impactSoft_heavy_001.ogg")
+	level_cfg["bounce_sound"] = load(CS_FS + "262507_ball_bouncing/ball_bounce_one.ogg")  # one bounce of a real basketball
 	level_cfg["chain_sound"] = sfx(KN + "rpg_audio/Audio/metalPot2.ogg")
-	level_cfg["giggle"] = load("res://game/assets/freesound/439667_child_laughing/child_laughing.wav")
+	level_cfg["giggle"] = load(CS_FS + "652992_creepy_girl_laugh/creepy_girl_laugh_cut.ogg")
 	level_cfg["roof_steps"] = sfx(KN + "impact_sounds/Audio/footstep_concrete_002.ogg")
 	level_cfg["low_sting"] = load("res://game/assets/itch/threshold/STING/STING_05.wav")
 	level_cfg["bell_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_000.ogg")
@@ -1302,8 +1376,11 @@ func cs_toilet_room() -> void:
 		slab(s, "StallFrontB%d" % i, Vector3(c + 0.47, 0.0, fz - 0.02), Vector3(a + 1.6, 2.15, fz + 0.02), hm["stall"])
 		doors.append(cs_leaf_door(p, "StallDoor%d" % i, c, fz, 0.0, 62.0 if i == 2 else 0.0))
 	level_cfg["stall_door"] = lvl.get_path_to(doors[1])
-	# the third stall: the toilet, and the tag on a string from a nail above it
-	against(p, SF + "toilet/scene.gltf", "Toilet", Vector3(-28.9, 0, 22.0 - T * 0.5), Vector3(0, 0, -1), 0.8, 1)
+	# a Japanese squat toilet in every stall (the user's download), set in a low tiled step as in old schools:
+	# the step (room shell) leaves a hole the pan sits in, its rim just above the tiles, the hood to the wall
+	for i in 3:
+		cs_squat_stall(s, p, i, -32.9 + i * 1.6, fz)
+	# the third stall: the tag on a string from a nail above the toilet
 	var tag := cs_hung_tag(p, "KeptTag", Vector3(-28.9, 1.95, 22.0 - T * 0.5 - 0.004), 0.3, 180.0, &"cassette_paper_kept", Vector2(0.085, 0.14), 16)
 	var tu := use_body(it_root, "KeptTagUse", tag.position + Vector3(0, 0, -0.08), Vector3(0.35, 0.4, 0.2))
 	interact(tu, "Read", {"prompt_key": &"cassette_prompt_tag", "emit_event": &"lore:cassette_kept", "set_flags": PackedStringArray(["run_kept_cassette"]),
@@ -1320,6 +1397,29 @@ func cs_toilet_room() -> void:
 	level_cfg["toilet_light"] = lvl.get_path_to(l)
 	_marker(markers, "Shot_ToiletIn", Vector3(-31.5, 0, 17.6), 180.0)
 	_marker(markers, "Shot_Stall", Vector3(-28.9, 0, 19.6), 180.0)
+
+
+## One stall's squat toilet: a 0.12 m tiled step over the back of the stall (no collision: it is walked over)
+## with a hole for the pan; the pan (0.62 m long) sits in it, rim 5 mm over the tiles.
+func cs_squat_stall(s: Node3D, p: Node3D, i: int, a: float, fz: float) -> void:
+	var c := a + 0.8
+	var top := 0.12
+	var z0 := fz + 0.45
+	var z1 := 21.9
+	var pz := 21.4
+	var hx := 0.115
+	var h0 := pz - 0.28
+	var h1 := pz + 0.28
+	if not hm.has("step_tile"):
+		hm["step_tile"] = pbr2("m_c_step_tile", PH + "dirty_tiles/", "dirty_tiles", 0.35, Color(0.66, 0.72, 0.7))
+	var m: Material = hm["step_tile"]
+	slab(s, "SquatStepL%d" % i, Vector3(a + 0.02, 0.0, z0), Vector3(c - hx, top, z1), m, false)
+	slab(s, "SquatStepR%d" % i, Vector3(c + hx, 0.0, z0), Vector3(a + 1.58, top, z1), m, false)
+	slab(s, "SquatStepF%d" % i, Vector3(c - hx, 0.0, z0), Vector3(c + hx, top, h0), m, false)
+	slab(s, "SquatStepB%d" % i, Vector3(c - hx, 0.0, h1), Vector3(c + hx, top, z1), m, false)
+	# the model's rim is 25.4 of its units over its lowest point; 0.62 m long = 95.8 units
+	var sc := 0.62 / 95.81
+	_fit_parts(p, CS_SQUAT, "SquatToilet%d" % i, Vector3(c, top + 0.005 - 25.4 * sc, pz), 0.62, -90.0, -1, CS_SQUAT_PART)
 
 
 # ------------------------------------------------------------------------------------------------ the walkway
@@ -1456,7 +1556,7 @@ func _cs_gym_props(p: Node3D) -> void:
 	# chairs set out in rows for the closing ceremony, facing the stage
 	for r in 3:
 		for i in 7:
-			standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Seat%d_%d" % [r, i], Vector3(40.6 + r * 1.5, 0, -4.6 + i * 0.78), 0.8, -90.0 + (7.0 if (r + i) % 3 == 0 else 0.0), 1)
+			standing(p, CS_CHAIR, "Seat%d_%d" % [r, i], Vector3(40.6 + r * 1.5, 0, -4.6 + i * 0.78), 0.78, 90.0 + (7.0 if (r + i) % 3 == 0 else 0.0), 1)
 	# lockers along the walls (some to hide in)
 	cs_hide_locker(p, "HideN1", Vector3(43.0, 0, -12.0 + T * 0.5), Vector3(0, 0, 1))
 	against(p, SF + "metal_locker/scene.gltf", "LockerN1b", Vector3(43.62, 0, -12.0 + T * 0.5), Vector3(0, 0, 1), 1.9, 1)
@@ -1477,9 +1577,8 @@ func _cs_gym_props(p: Node3D) -> void:
 		standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "Crate%d" % i, Vector3(45.4 + (i % 2) * 0.85, 0, 4.9 + (i / 2) * 0.85), 0.8, 8.0 * i, -1)
 	for i in 2:
 		fit(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "CrateTop%d" % i, Vector3(45.6 + i * 0.6, 0.8, 5.3), 0.75, 20.0 + 25.0 * i)
-	for i in 4:
-		fit(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Stack%d" % i, Vector3(35.0, i * 0.16, 7.9), 0.8, 90.0)
-	box_body(p, "StackBody", Vector3(35.0, 0.7, 7.9), Vector3(0.6, 1.4, 0.6), L_WALL)
+	for i in 3:
+		standing(p, CS_CHAIR, "Stack%d" % i, Vector3(34.75 + (i % 2) * 0.1, 0, 7.0 + i * 0.55), 0.78, -90.0 + 14.0 * i, 1)
 	standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "GymBox", Vector3(48.6, 0, 7.8), 0.5, 20.0, -1)
 	var clock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(45.0, 3.4, 9.0 - T * 0.5 - 0.03), 0.45, 180.0, -1)
 	clock.global_position.z = 9.0 - T * 0.5 - 0.01
@@ -1501,7 +1600,7 @@ func _cs_stage_props(p: Node3D) -> void:
 	var bb := aabb_of(cb)
 	_chalk(p, "StageChalk", &"cassette_chalk_ceremony", Vector3(bb.position.x - 0.02, bb.position.y + bb.size.y * 0.62, bb.get_center().z), -90.0, 56, -12.0, bb.size.z * 0.75)
 	for i in 4:
-		standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "StageChair%d" % i, Vector3(54.8, y, -7.6 + i * 0.8), 0.8, -90.0, 1)
+		standing(p, CS_CHAIR, "StageChair%d" % i, Vector3(54.8, y, -7.6 + i * 0.8), 0.78, 90.0, 1)
 	_marker(markers, "Shot_Lectern", Vector3(49.0, 0, 3.6), -60.0)
 
 
@@ -1617,3 +1716,98 @@ func cs_gym_points() -> void:
 	for h: Node3D in cs_hide:
 		hp.append(lvl.get_path_to(h))
 	level_cfg["gym_hides"] = hp
+
+
+# ================================================================================================ round 4
+# The user's downloads (27 Dec): Japanese desks and chairs, getabako, the classroom's wall blackboard and back
+# cubbies, the upright piano, squat toilets, old lockers in the corridors, and the school's own sounds.
+
+var cs_pieces: Dictionary = {}  # piece name -> path of its small scene
+
+
+## Takes some meshes out of a big sourced model (a whole entrance hall or classroom kit) into a small scene of
+## their own, so only that piece is loaded and drawn. A mesh is kept when it, or one of its parents, has a name
+## ending with one of `keep`; with `inside` set, only if its centre is also inside that box (model space). The
+## meshes are copied unchanged (same triangles, materials, textures); only their bounds are measured again (some
+## files carry wrong ones). Each part is named "P" + the suffix that kept it. The piece's origin is the bottom
+## centre of what was kept. Returns the path of the saved piece.
+func cs_piece(src: String, out_name: String, keep: PackedStringArray, inside: AABB = AABB()) -> String:
+	var dir := DIR_C + "pieces/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var path := dir + out_name + ".scn"
+	var n := (load(src) as PackedScene).instantiate() as Node3D
+	get_root().add_child(n)
+	var picked: Array = []  # [MeshInstance3D, suffix]
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var hit := ""
+		var p: Node = c
+		while p != null and p != n and hit == "":
+			for k: String in keep:
+				if String(p.name).ends_with(k):
+					hit = k
+			p = p.get_parent()
+		if hit == "":
+			continue
+		var mi := c as MeshInstance3D
+		if inside.has_volume() and not inside.has_point((mi.global_transform * mi.mesh.get_aabb()).get_center()):
+			continue
+		picked.append([mi, hit])
+	# measured bounds of the kept vertices
+	var lo := Vector3(1e9, 1e9, 1e9)
+	var hi := -lo
+	for e: Array in picked:
+		var mi: MeshInstance3D = e[0]
+		for si in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+				var w := mi.global_transform * v
+				lo = lo.min(w)
+				hi = hi.max(w)
+	var origin := Vector3((lo.x + hi.x) * 0.5, lo.y, (lo.z + hi.z) * 0.5)
+	var root := Node3D.new()
+	root.name = out_name
+	for e: Array in picked:
+		var mi: MeshInstance3D = e[0]
+		var src_mesh := mi.mesh as ArrayMesh
+		var am := ArrayMesh.new()
+		for si in src_mesh.get_surface_count():
+			am.add_surface_from_arrays(src_mesh.surface_get_primitive_type(si), src_mesh.surface_get_arrays(si))
+			var mat := mi.get_active_material(si)
+			# a full-metal surface shows black here (no reflections in the dark school): the same colour, not metal
+			if mat is BaseMaterial3D and (mat as BaseMaterial3D).metallic > 0.5:
+				mat = mat.duplicate()
+				(mat as BaseMaterial3D).metallic = 0.0
+			am.surface_set_material(si, mat)
+		var m := MeshInstance3D.new()
+		m.mesh = am
+		var nm := "P" + String(e[1])
+		var k := 1
+		while root.has_node(NodePath(nm)):
+			nm = "P%s_%d" % [e[1], k]
+			k += 1
+		m.name = nm
+		m.transform = Transform3D(Basis.IDENTITY, -origin) * mi.global_transform
+		root.add_child(m)
+		m.owner = root
+	n.free()
+	var ps := PackedScene.new()
+	ps.pack(root)
+	var err := ResourceSaver.save(ps, path)
+	if err != OK:
+		push_error("piece save failed %s %d" % [path, err])
+	root.free()
+	return path
+
+
+func cs_make_pieces() -> void:
+	var S := "res://game/assets/sketchfab/"
+	# one getabako (shoe locker unit, 1.2 x 1.6 m) and a strip of the duckboards (sunoko) from the entrance kit
+	cs_pieces["getabako"] = cs_piece(S + "school_entrance/scene.gltf", "getabako", PackedStringArray(["_215_350", "_216_351"]))
+	cs_pieces["sunoko"] = cs_piece(S + "school_entrance/scene.gltf", "sunoko", PackedStringArray(["C-brown_242"]),
+		AABB(Vector3(-6.0, -1.0, 0.3), Vector3(4.4, 2.0, 0.7)))
+	# from the classroom kit (571k triangles whole: only these pieces are taken): the wall blackboard with its
+	# chalk tray, the teacher's lectern, the pupils' cubby shelf at the back of the room
+	cs_pieces["blackboard"] = cs_piece(S + "school_classroom/scene.gltf", "blackboard", PackedStringArray(["_110_20", "_157_59", "_115_21", "_116_22", "_117_23", "_118_24"]))
+	cs_pieces["lectern"] = cs_piece(S + "school_classroom/scene.gltf", "lectern", PackedStringArray(["_111_75", "_114_77"]))
+	cs_pieces["cubbies"] = cs_piece(S + "school_classroom/scene.gltf", "cubbies", PackedStringArray(["_177_78"]))
+	# the old locker bank (its file's bounds are wrong: measured again here)
+	cs_pieces["locker"] = cs_piece(S + "school_locker/scene.gltf", "locker", PackedStringArray(["Object_4"]))

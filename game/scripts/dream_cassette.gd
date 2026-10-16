@@ -1358,6 +1358,13 @@ func _walkway_scares() -> void:
 
 func _ball() -> void:
 	var at := Vector3(42.0, 0.2, -1.0)
+	# someone dribbling in the dark gym, then the ball left to bounce out on its own
+	var dribble := get_node_or_null("Sounds/GymBall") as AudioStreamPlayer3D
+	if dribble != null:
+		dribble.play()
+		await get_tree().create_timer(6.1).timeout
+		if _ended or Story.has(&"cassette_in_gym"):
+			return
 	var gap := 0.62
 	for i in 6:
 		_play(bounce_sound, at, -2.0 - i * 1.5, 0.9)
