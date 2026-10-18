@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/mixamo/josh/josh_Ch10_1001_Diffuse.png" id="1_ysjvh"]
+[ext_resource type="Texture2D" path="res://game/assets/mixamo/josh/josh_Ch10_1001_Normal.png" id="2_3im8a"]
+
+[resource]
+resource_name = "m_h_patient_skin"
+cull_mode = 2
+albedo_color = Color(0.72, 0.74, 0.72, 1)
+albedo_texture = ExtResource("1_ysjvh")
+roughness = 0.85
+normal_enabled = true
+normal_texture = ExtResource("2_3im8a")
+texture_filter = 2

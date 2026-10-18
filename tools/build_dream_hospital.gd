@@ -76,6 +76,7 @@ func _build() -> void:
 	tp_tape_scare_props()
 	tp_tape_doors_r3()
 	tp_tape_japan()
+	tp_tape_assets()
 	_lights_env()
 	tp_tape_lights()
 	_sounds_h()
@@ -295,8 +296,8 @@ func _rooms() -> void:
 		var r := node3d(p, "Room%d" % n)
 		# a room plate by the door, on the corridor side
 		tp_sign(r, "Plate_room_%d" % n, Vector3(cx + 0.85, 1.75, -3 + T * 0.5), 0.0, Vector2(0.24, 0.1), StringName("room_plate_%d" % n), "plate")
-		# the bed against the back wall, a cabinet beside it
-		standing(r, PH + "old_bed_frame/old_bed_frame.gltf", "Bed", Vector3(cx - 0.6, 0, -7.4), 2.0, 90.0 if n != 3 else 75.0, -1)
+		# the iron bed against the back wall (head to the west), a cabinet beside it
+		tp_bed(r, "Bed", Vector3(cx - 0.6, 0, -7.4), Vector3(-1, 0, 0), {1: "sheet", 2: "blanket", 3: "blanket", 4: "bare"}[n])
 		against(r, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(x1 - T * 0.5 - 0.02, 0, -7.6), Vector3(-1, 0, 0), 0.8, 1)
 	# what is left in each
 	standing(lvl.get_node("Props/Rooms/Room1"), PH + "metal_stool_01/metal_stool_01.gltf", "Stool", Vector3(-11.6, 0, -5.4), 0.55, 30.0, 1)
@@ -319,7 +320,7 @@ func _nurse_station() -> void:
 	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(2.6, 0, -8.5 + T * 0.5), Vector3(0, 0, 1), 0.8, 1)
 	fit(p, PH + "chemistry_set/chemistry_set.gltf", "Bottles", Vector3(1.4, 0.76, -3.9), 0.4, 10.0)
 	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(-1.0, 0.76, -3.8), 0.35, -20.0)
-	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(3.6, 0, -6.4), 1.0, 70.0, 1)
+	tp_cart(p, "Cart", Vector3(3.6, 0, -6.4), 70.0)
 	standing(p, PH + "metal_stool_01/metal_stool_01.gltf", "Stool", Vector3(-0.6, 0, -5.0), 0.55, 0.0, 1)
 	_battery(p, "Battery0", Vector3(-2.5, 0.92, -8.05))
 	_marker(cps, "Nurse", Vector3(0, 0, -1.5), 90.0)
@@ -337,13 +338,16 @@ func _nurse_station() -> void:
 
 func _ward_and_records() -> void:
 	var p := node3d(props, "Ward")
+	# two rows of iron beds, heads to the walls (tp_tape_assets curtains the north-east one and seats a patient)
+	var kinds := ["sheet", "blanket", "bare", "bare", "sheet", "bare"]
 	for i in 6:
 		var row := i / 3
 		var x := 8.4 + (i % 3) * 2.4
-		standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "WardBed%d" % i, Vector3(x, 0, -17.0 if row == 0 else -11.0), 2.0, 0.0, -1)
-	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(13.6, 0, -14.6), 1.0, 10.0, 1)
+		var half := 1.125 if kinds[i] == "blanket" else 1.0  # the blanket hangs past the frame
+		tp_bed(p, "WardBed%d" % i, Vector3(x, 0, -17.88 + half if row == 0 else -10.12 - half), Vector3(0, 0, -1 if row == 0 else 1), kinds[i])
+	var ct := tp_cart(p, "Cart", Vector3(13.6, 0, -14.6), 10.0)
 	standing(p, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", Vector3(8.0, 0, -14.0), 0.95, -60.0, 1)
-	_battery(p, "Battery1", Vector3(13.6, 1.05, -14.6))
+	_battery(p, "Battery1", Vector3(13.6, ct, -14.6))
 	_film(p, "ward", Vector3(10.8, 1.0, -14.0), &"film_tape_ward", &"tape_filmed_ward", 9.0)
 	# Kenji's recorder, left on the floor between the beds to catch voices
 	tp_recorder(p, "EVPRecorder", Vector3(9.7, 0.0, -15.6), 70.0, "evp")
@@ -500,7 +504,8 @@ func tp_tape_central() -> void:
 	var fd := tp_swing_door("FireDoor", -10.0, -26, true, 0.0, "fire")
 	var fu := use_body(it_root, "FireDoorUse", Vector3(-10.0, 1.05, -25.75), Vector3(0.95, 2.0, 0.2))
 	interact(fu, "Push", {"prompt_key": &"tape_prompt_push", "forbid_flags": PackedStringArray(["tape_firedoor_open"]),
-		"set_flags": PackedStringArray(["tape_firedoor_open"]), "emit_event": &"tape_firedoor"})
+		"set_flags": PackedStringArray(["tape_firedoor_open"]), "emit_event": &"tape_firedoor",
+		"use_sound": load("res://game/assets/freesound/475312_fire_door_push_bar/fire_door_push_bar.ogg")})
 	var fc := use_body(it_root, "FireDoorBack", Vector3(-10.0, 1.05, -26.25), Vector3(0.95, 2.0, 0.2))
 	interact(fc, "NoHandle", {"prompt_key": &"tape_prompt_door", "forbid_flags": PackedStringArray(["tape_firedoor_open"]), "thought_key": &"tape_thought_no_handle"})
 	level_cfg["stair_door_path"] = NodePath("Doors/" + sd.name)
@@ -587,12 +592,13 @@ func tp_chapel() -> void:
 ## The treatment room (x 1..7, z -18..-11): an examination bed behind a folding screen, Kagami's rounds sheet.
 func tp_treatment() -> void:
 	var p := node3d(props, "Treatment")
-	standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Bed", Vector3(5.4, 0, -12.6), 2.0, 90.0, -1)
+	tp_bed(p, "Bed", Vector3(5.4, 0, -12.45), Vector3(1, 0, 0), "sheet")
 	standing(p, PH + "chinese_screen_panels/chinese_screen_panels.gltf", "Screen", Vector3(3.6, 0, -12.9), 1.6, 70.0, 1)
-	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(7 - T * 0.5, 0, -16.6), Vector3(-1, 0, 0), 0.8, 1)
+	# the doctors' glass cabinet against the east wall (its front is the model's +X)
+	tp_far(against(p, TP_KIT, "Cabinet", Vector3(7 - T * 0.5, 0, -16.6), Vector3(-1, 0, 0), 1.63, 1, tp_kit_parts("cabinet"), true, -90.0), TP_FAR)
 	standing(p, PH + "metal_stool_02/metal_stool_02.gltf", "Stool", Vector3(4.5, 0, -14.4), 0.55, 20.0, 1)
-	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(6.2, 0, -14.6), 1.0, 85.0, 1)
-	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(6.2, 1.0, -14.6), 0.32, 15.0)
+	var ct := tp_cart(p, "Cart", Vector3(6.2, 0, -14.6), 85.0)
+	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(6.2, ct, -14.75), 0.32, 15.0)
 	tp_wall_lore(p, "rounds", Vector3(7 - T * 0.5, 1.45, -13.2), -90.0, Vector2(0.24, 0.32), -4.0)
 	_marker(markers, "Shot_Treatment", Vector3(4.0, 0, -17.2), 180.0)
 
@@ -706,8 +712,6 @@ func tp_tape_basement() -> void:
 ## Kagami's tape, Kenji's torch on the floor, still on.
 func tp_morgue(b: Node3D) -> void:
 	var p := node3d(b, "Morgue")
-	for i in 3:
-		standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Trolley%d" % i, Vector3(-13.6 + i * 2.2, TP_BY, -35.6), 2.0, 0.0, -1)
 	for i in 4:
 		against(p, SF + "metal_locker/scene.gltf", "ColdLocker%d" % i, Vector3(-8.6 + i * 0.52, TP_BY, -38 + T * 0.5), Vector3(0, 0, 1), 1.9, 1)
 	var u := use_body(it_root, "ColdLockerUse", Vector3(-7.04, TP_BY + 1.0, -37.5), Vector3(0.5, 1.9, 0.3))
@@ -726,7 +730,6 @@ func tp_morgue(b: Node3D) -> void:
 	tp_recorder(p, "KagamiRecorder", Vector3(-5.35, top, -32.5), 160.0, "kagami")
 	fit(p, PH + "desk_lamp_arm_01/desk_lamp_arm_01.gltf", "Lamp", Vector3(-5.1, top, -33.9), 0.5, 120.0, 1)
 	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(-15 + T * 0.5, TP_BY, -33.5), Vector3(1, 0, 0), 1.8, 1)
-	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(-11.4, TP_BY + 0.62, -35.6), 0.35, 30.0)
 	fit(p, PH + "small_plastic_torch/small_plastic_torch.gltf", "KenjiTorch", Vector3(-8.0, TP_BY, -34.6), 0.2, 160.0, -1, null, "", Vector3(0, 0, 90))
 	_battery(p, "Battery4", Vector3(-14.55, TP_BY + 0.98, -33.5))
 	_marker(markers, "Shot_Morgue", Vector3(-9.0, TP_BY, -32.0), 160.0)
@@ -751,10 +754,11 @@ func tp_boiler(b: Node3D) -> void:
 ## chair set beside it, Kenji's bag on the floor, and in the corner, only on tape, Kenji.
 func tp_theatre(b: Node3D) -> void:
 	var p := node3d(b, "Theatre")
-	standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Table", Vector3(5.8, TP_BY, -35.2), 2.0, 90.0, -1)
+	# the operating table (its lamp hangs from the ceiling: tp_tape_assets)
+	tp_stand(p, TP_OPTABLE, "Table", Vector3(5.8, TP_BY, -35.2), 2.0, 90.0, 0, TP_OP_TABLE_PART)
 	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", Vector3(5.6, TP_BY, -33.4), 0.8, 180.0, 1)
-	standing(p, PH + "industrial_storage_cart/industrial_storage_cart.gltf", "Cart", Vector3(8.2, TP_BY, -34.0), 1.0, 90.0, 1)
-	fit(p, PH + "chemistry_set/chemistry_set.gltf", "Bottles", Vector3(8.2, TP_BY + 1.0, -34.0), 0.4, 80.0)
+	var ct := tp_cart(p, "Cart", Vector3(8.3, TP_BY, -34.0), 90.0)
+	fit(p, PH + "chemistry_set/chemistry_set.gltf", "Bottles", Vector3(8.3, ct, -33.9), 0.4, 80.0)
 	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(4.0, TP_BY, -38 + T * 0.5), Vector3(0, 0, 1), 1.8, 1)
 	fit(p, PH + "medical_tape/medical_tape.gltf", "Tape", Vector3(6.6, TP_BY, -33.9), 0.12, 70.0)
 	tp_hide_locker(p, "HideLocker7", Vector3(2 + T * 0.5, TP_BY, -36.6), Vector3(1, 0, 0))
@@ -915,7 +919,6 @@ func tp_tape_lights() -> void:
 		var at := Vector3([-11.0, -4.5, 2.0, 7.0][i], TP_BY + TP_BH - 0.5, -30.2)
 		fit(bl, PH + "caged_hanging_light/caged_hanging_light.gltf", "BBulb%d" % i, at, 0.5, 0.0, 1)
 		omni2(bl, "BLight%d" % i, at + Vector3(0, -0.1, 0), Color(0.95, 0.8, 0.55), 0.0, 5.0, i % 2 == 0)
-	fit(bl, PH + "caged_hanging_light/caged_hanging_light.gltf", "OpBulb", Vector3(5.8, TP_BY + TP_BH - 0.6, -35.2), 0.55, 0.0, 1)
 	omni2(bl, "OpLight", Vector3(5.8, TP_BY + TP_BH - 0.7, -35.2), Color(0.85, 0.95, 0.9), 0.0, 5.0, true)
 	fit(bl, PH + "caged_hanging_light/caged_hanging_light.gltf", "MorgueBulb", Vector3(-9.5, TP_BY + TP_BH - 0.6, -35.0), 0.5, 0.0, 1)
 	omni2(bl, "MorgueLight", Vector3(-9.5, TP_BY + TP_BH - 0.7, -35.0), Color(0.8, 0.95, 0.9), 0.0, 6.0)
@@ -999,7 +1002,7 @@ func _waypoints() -> void:
 		"N1": Vector3(0, 0, -6.0), "L1": Vector3(0, 0, 3.0), "L2": Vector3(-3.0, 0, 5.5), "L3": Vector3(3.0, 0, 6.5),
 		"B1": Vector3(16.5, 0, -8.0), "B2": Vector3(16.5, 0, -12.25), "B3": Vector3(16.5, 0, -17.5), "B4": Vector3(16.5, 0, -23.25),
 		"B5": Vector3(16.5, 0, -27.5), "BD": Vector3(16.5, 0, -19.0),
-		"W1": Vector3(13.4, 0, -12.25), "W2": Vector3(10.8, 0, -14.0), "W3": Vector3(8.2, 0, -14.0),
+		"W1": Vector3(13.4, 0, -12.6), "W2": Vector3(10.8, 0, -14.0), "W3": Vector3(8.2, 0, -14.0),
 		"D1": Vector3(13.4, 0, -23.25), "D2": Vector3(10.6, 0, -22.4),
 		"C1": Vector3(10.0, 0, -27.5), "C2": Vector3(3.0, 0, -27.5), "C3": Vector3(-4.0, 0, -27.5),
 		# the new wing
@@ -1868,3 +1871,340 @@ func tp_tape_japan() -> void:
 	tp_blood_writing(w, "B1Keep", &"tape_blood_keep", Vector3(5.6, TP_BY + 1.55, -29 - T * 0.5), 180.0, 110, 1, true)
 	# and some that has always been there, where the eye can see it: Room 4, over the bed
 	tp_blood_writing(w, "Room4", &"tape_scrawl_sleep", Vector3(12.55, 1.85, -8.5 + T * 0.5), 0.0, 80, 1, false)
+
+
+# ------------------------------------------------------------------------------------------------ round 4
+
+## The hospital's own furniture (the user's downloads of 27 Dec: docs/NEW_ASSETS_27DEC.md "The Tape") and the
+## patients still in it (scenery only: they never move from their place or hurt anyone).
+const TP_BED := SF + "old_hospital_bed/scene.gltf"  # rusted iron bed, stained mattress (and a plaid blanket)
+const TP_BED_PARTS := "mattress_mattress_0|bed_bed_0"  # without the blanket
+const TP_BED_SHEET := SF + "old_style_hospital_bed/scene.gltf"  # iron bed in blood-stained sheets
+const TP_IV := SF + "iv_stand_and_bag/scene.gltf"
+const TP_CURTAIN := SF + "bed_curtain_vital_monitor/scene.gltf"
+const TP_MONITOR_PARTS := "defaultMaterial|defaultMaterial2"  # the vital-signs monitor on its stand
+const TP_RESTRAINT := SF + "asylum_gurney/scene.gltf"  # a restraint chair with straps
+const TP_STRETCHER := SF + "hospital_stretcher/scene.gltf"
+const TP_CART := SF + "rusty_medical_cart/scene.gltf"
+const TP_OPTABLE := SF + "operating_table/scene.gltf"
+const TP_OP_TABLE_PART := "LAMP_LP_LAMP_03_lowLAMP_03polySurface14_Table_0"
+const TP_OP_LAMP_PART := "LAMP_LP_LAMP_03_lowLAMP_03polySurface14_LAmp_0"
+const TP_MORGUE := SF + "morgue_room/scene.gltf"
+const TP_AUTOPSY := SF + "autopsy_lab_assets/scene.gltf"
+const TP_KIT := SF + "doctors_office_assets/scene.gltf"
+const TP_PILLS := "res://game/assets/itch/codyanka_pills_bottle/pills_bottle.glb"
+const TP_JOSH := "res://game/assets/mixamo/josh/josh.glb"
+const TP_ZOMBIE := SF + "psx_zombie_xqspx/scene.gltf"
+const TP_FS := "res://game/assets/freesound/"
+const TP_FAR := 20.0  # the new furniture is not drawn beyond this (frame rate)
+
+
+## The doctors' office pack's glass cabinet (only its meshes) and its drip stand.
+func tp_kit_parts(kind: String) -> String:
+	var ids: Array = []
+	match kind:
+		"cabinet":
+			ids = range(24, 61, 2)
+		"drip":
+			ids = range(4, 23, 2)
+		"armband":
+			ids = range(106, 117, 2)
+		"trays":
+			ids = [70, 74, 76, 78]
+	var out := PackedStringArray()
+	for i: int in ids:
+		out.append("Object_%d" % i)
+	return "|".join(out)
+
+
+## A model standing exactly on the floor at `at` (y = the floor), turned `yaw`, `size_m` along `axis` (world axis
+## after turning; -1 = its longest side), only the meshes `parts` shown ("" = all). Solid unless `solid` is false.
+func tp_stand(p: Node3D, path: String, nm: String, at: Vector3, size_m: float, yaw: float, axis: int = -1, parts: String = "",
+		solid: bool = true) -> Node3D:
+	var n := _fit_parts(p, path, nm, at + Vector3(0, 0.002, 0), size_m, yaw, axis, parts)
+	tp_far(n, TP_FAR)
+	if solid:
+		var b := aabb_of(n)
+		box_body(p, nm + "_Body", b.get_center(), b.size, L_WALL)
+	return n
+
+
+## A hospital bed (2 m long) centred on `at` (y = the floor), its head towards `head` (a unit vector along x or z);
+## "sheet" = the bed in stained sheets, "blanket" = the iron bed with its blanket, "bare" = the iron bed with only
+## its stained mattress. Solid. Returns the bed.
+func tp_bed(p: Node3D, nm: String, at: Vector3, head: Vector3, kind: String) -> Node3D:
+	var yaw := rad_to_deg(atan2(-head.x, -head.z))
+	var axis := 2 if absf(head.z) > 0.5 else 0
+	var path := TP_BED_SHEET if kind == "sheet" else TP_BED
+	var parts := TP_BED_PARTS if kind == "bare" else ""
+	var length := 2.0 if kind != "blanket" else 2.25
+	return tp_stand(p, path, nm, at, length, yaw, axis, parts)
+
+
+## The top of a bed's mattress (where someone sits).
+func tp_mattress_top(bed: Node3D) -> float:
+	var m := bed.find_child("mattress_mattress_0", true, false) as MeshInstance3D
+	if m == null:
+		return aabb_of(bed).end.y - 0.3
+	return (m.global_transform * m.mesh.get_aabb()).end.y
+
+
+## The rusty medical cart (1 m tall) at `at`, turned `yaw`; solid. Returns the height of its top tray.
+func tp_cart(p: Node3D, nm: String, at: Vector3, yaw: float) -> float:
+	var c := tp_stand(p, TP_CART, nm, at, 1.0, yaw, 1)
+	var top := c.find_child("Object_2", true, false) as MeshInstance3D
+	return (top.global_transform * top.mesh.get_aabb()).end.y if top != null else aabb_of(c).end.y
+
+
+## Hide everything under `n` beyond `dist` metres (heavy models in rooms the player is far from).
+func tp_far(n: Node3D, dist: float) -> void:
+	if n.scene_file_path != "":
+		lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).visibility_range_end = dist
+		(c as GeometryInstance3D).visibility_range_end_margin = 2.0
+
+
+## The patients' looks: their own skin greyed, and the clothes made a stained linen gown (the old hospital bed's
+## mattress cloth, sourced), hard texels like the other figures.
+func tp_patient_mats() -> void:
+	if hm.has("patient_skin"):
+		return
+	var j := "res://game/assets/mixamo/josh/josh_Ch10_"
+	var skin := StandardMaterial3D.new()
+	skin.albedo_texture = tex(j + "1001_Diffuse.png")
+	skin.albedo_color = Color(0.72, 0.74, 0.72)
+	skin.normal_enabled = true
+	skin.normal_texture = tex(j + "1001_Normal.png")
+	skin.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	skin.roughness = 0.85
+	hm["patient_skin"] = mat2("m_h_patient_skin", skin)
+	var gown := StandardMaterial3D.new()
+	gown.albedo_texture = tex(SF + "old_hospital_bed/textures/mattress_baseColor.jpeg")
+	gown.albedo_color = Color(0.7, 0.76, 0.74)
+	gown.uv1_scale = Vector3(0.55, 0.55, 1.0)
+	gown.uv1_offset = Vector3(0.04, 0.04, 0.0)
+	gown.normal_enabled = true
+	gown.normal_texture = tex(j + "1002_Normal.png")
+	gown.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	gown.roughness = 0.95
+	hm["patient_gown"] = mat2("m_h_patient_gown", gown)
+	var z := StandardMaterial3D.new()
+	z.albedo_texture = tex(SF + "psx_zombie_xqspx/textures/Zombie_Material_baseColor.jpeg")
+	z.albedo_color = Color(0.62, 0.64, 0.62)
+	z.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	z.roughness = 0.95
+	hm["patient_psx"] = mat2("m_h_patient_psx", z)
+
+
+## A patient (Mixamo "Josh" in a grey gown; the model is already real size) standing at `at` (y = where its root
+## goes: the floor, or lifted for sitting clips) turned `yaw`, playing `clip` over and over (core
+## JHCreatureAnimator). `stump`: bones collapsed to nothing (a lost leg; core JHBonePose stretch). Solid: a box
+## `body` (width, height, depth) centred on `body_at` in the patient's own space (none if `body` is zero).
+func tp_patient(p: Node3D, nm: String, at: Vector3, yaw: float, clip: StringName, body: Vector3, body_at: Vector3 = Vector3.ZERO,
+		stump: Array = []) -> Node3D:
+	tp_patient_mats()
+	var a := node3d(p, nm, at, yaw)
+	var m := instance(a, TP_JOSH, "Model", Vector3.ZERO, 0.0)
+	lvl.set_editable_instance(m, true)
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var sm := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			var clothes := sm != null and sm.albedo_texture != null and sm.albedo_texture.resource_path.contains("1002")
+			mi.set_surface_override_material(i, hm["patient_gown"] if clothes else hm["patient_skin"])
+		# five skinned 50k-triangle figures: no shadows, not drawn from far off (they cost too much frame rate)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 16.0
+		mi.visibility_range_end_margin = 2.0
+	add(a, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {"idle_clip": clip, "walk_clip": &"", "blend": 0.0}), "Anim")
+	if not stump.is_empty():
+		var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var st := {}
+		for b: String in stump:
+			st[b] = 0.02
+		var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": {}, "stretch": st})
+		add(sk, bp, "Stump")
+		setp(bp, "facing_node", bp.get_path_to(a))
+	if body != Vector3.ZERO:
+		box_body(a, "Body", body_at, body, L_WALL)
+	return a
+
+
+## The PS1 zombie (xqspx) as a patient in a gown: sized by its skeleton (`height`), feet on `at`, its Idle clip.
+func tp_psx_patient(p: Node3D, nm: String, at: Vector3, yaw: float, height: float) -> Node3D:
+	tp_patient_mats()
+	var a := node3d(p, nm, at, yaw)
+	var m := instance(a, TP_ZOMBIE, "Model", Vector3.ZERO, 0.0)
+	lvl.set_editable_instance(m, true)
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).material_override = hm["patient_psx"]
+		(c as MeshInstance3D).visibility_range_end = 16.0
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var chain := Transform3D.IDENTITY
+	var nd: Node = sk
+	while nd != m:
+		chain = (nd as Node3D).transform * chain
+		nd = nd.get_parent()
+	var top := 0.0
+	var low := 100.0
+	for b in sk.get_bone_count():
+		var y := (chain * sk.get_bone_global_rest(b)).origin.y
+		top = maxf(top, y)
+		low = minf(low, y)
+	var k := height / maxf(top, 0.01)
+	m.scale = Vector3.ONE * k
+	m.position.y = -low * k + 0.02
+	add(a, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {"idle_clip": &"Idle1", "walk_clip": &""}), "Anim")
+	box_body(a, "Body", Vector3(0, 0.85, 0), Vector3(0.5, 1.7, 0.45), L_WALL)
+	return a
+
+
+## A sound that plays now and then from `at` (core JHRandomSoundEmitter).
+func tp_now_and_then(p: Node3D, nm: String, at: Vector3, streams: Array[AudioStream], db: float, gap: Vector2, reach: float) -> void:
+	var s := scripted(AudioStreamPlayer3D.new(), "res://addons/jhorror_core/audio/random_sound_emitter.gd", {"streams": streams,
+		"interval_min": gap.x, "interval_max": gap.y, "first_delay": gap.x * 0.5, "volume_variation_db": 3.0}) as AudioStreamPlayer3D
+	s.position = at
+	s.volume_db = db
+	s.unit_size = 1.5
+	s.max_distance = reach
+	s.bus = &"SFX"
+	add(p, s, nm)
+
+
+## A looping sound at `at`.
+func tp_loop_sound(p: Node3D, nm: String, at: Vector3, stream: AudioStream, db: float, unit: float, reach: float) -> void:
+	var s := AudioStreamPlayer3D.new()
+	s.stream = stream
+	s.position = at
+	s.volume_db = db
+	s.unit_size = unit
+	s.max_distance = reach
+	s.autoplay = true
+	s.bus = &"SFX"
+	add(p, s, nm)
+
+
+## Murmur clips of one made-here voice (`kind`: "mumble" or "hum").
+func tp_murmurs(voice: String, kind: String) -> Array[AudioStream]:
+	var out: Array[AudioStream] = []
+	var folder := "res://game/assets/made_here/murmurs/%s/" % voice
+	for f: String in DirAccess.get_files_at(folder):
+		if f.ends_with(".wav") and f.contains("_%s_" % kind):
+			out.append(load(folder + f) as AudioStream)
+	return out
+
+
+## Round 4: the hospital's own things in every room (beds, carts, cabinets and the operating table are put in
+## where the rooms are built), and its patients.
+func tp_tape_assets() -> void:
+	var p := node3d(props, "Hospital")
+	var snd := node3d(lvl, "WardSounds")
+	# --- the ward: a curtained bed in the north-east corner with its vital-signs monitor (a flat line), drips
+	var cb := aabb_of(lvl.get_node("Props/Ward/WardBed2"))
+	var parts := PackedStringArray()
+	for i in range(3, 31):
+		parts.append("defaultMaterial%d" % i)
+	var cur := _fit_parts(p, TP_CURTAIN, "WardCurtain", Vector3(cb.get_center().x, 0.2, -16.9), 2.25, 0.0, 1, "|".join(parts))
+	cur.scale.x *= 1.55
+	var cbx := aabb_of(cur)
+	cur.global_position += Vector3(cb.get_center().x - cbx.get_center().x, 0, (-17.88 + cbx.size.z * 0.5) - cbx.get_center().z)
+	var mon := tp_stand(p, TP_CURTAIN, "WardMonitor", Vector3(cbx.position.x - 0.32, 0, -17.45), 1.45, 0.0, 1, TP_MONITOR_PARTS)
+	tp_loop_sound(snd, "Flatline", aabb_of(mon).get_center() + Vector3(0, 0.4, 0), load(TP_FS + "65401_ekg_flatline/ekg_flatline.ogg"), -20.0, 1.0, 8.0)
+	for e: Array in [["IV0", Vector3(9.35, 0, -17.55), 30.0], ["IV1", Vector3(11.75, 0, -10.55), 200.0]]:
+		tp_stand(p, TP_IV, e[0], e[1], 1.85, e[2], 1, "", false)
+	# --- Room 3: a drip by the bed; Room 4: the monitor at the bed's foot (the heartbeat Room 4 always had)
+	tp_stand(p, TP_IV, "IVRoom3", Vector3(5.75, 0, -6.55), 1.85, 120.0, 1, "", false)
+	tp_stand(p, TP_CURTAIN, "Room4Monitor", Vector3(13.65, 0, -6.35), 1.45, -90.0, 1, TP_MONITOR_PARTS)
+	# --- the treatment room: the drip stand by the examination bed; the restraint chair along the south wall
+	tp_stand(p, TP_KIT, "TreatDrip", Vector3(4.15, 0, -11.55), 1.7, 180.0, 1, tp_kit_parts("drip"), false)
+	tp_stand(p, TP_RESTRAINT, "RestraintChair", Vector3(2.35, 0, -11.55), 1.85, 0.0, 0)
+	# --- the director's office: a second glass cabinet by the north door, his blood-pressure cuff on the desk
+	tp_far(against(p, TP_KIT, "OfficeCabinet", Vector3(2.2, 0.01, -26 + T * 0.5), Vector3(0, 0, 1), 1.63, 1, tp_kit_parts("cabinet"), true, -90.0), TP_FAR)
+	var desk := lvl.get_node("Props/Office/Desk") as Node3D
+	var dt := aabb_of(desk).end.y
+	_fit_parts(p, TP_KIT, "OfficeCuff", Vector3(5.75, dt, -22.75), 0.3, 200.0, -1, tp_kit_parts("armband"))
+	# --- pill bottles: the nurse station's counter and shelf, Room 2's cabinet, the director's desk
+	var c1 := aabb_of(lvl.get_node("Props/NurseStation/Counter1")).end.y
+	for e: Array in [["PillsNurse0", Vector3(-0.55, c1, -3.7), 20.0], ["PillsNurse1", Vector3(-0.38, c1, -3.95), 140.0],
+			["PillsOffice", Vector3(5.95, dt, -23.75), 70.0]]:
+		fit(p, TP_PILLS, e[0], e[1], 0.1, e[2], 1)
+	var cab2 := aabb_of(lvl.get_node("Props/Rooms/Room2/Cabinet"))
+	fit(p, TP_PILLS, "PillsRoom2", Vector3(cab2.get_center().x, cab2.end.y, cab2.get_center().z), 0.1, 10.0, 1)
+	# --- corridor C: a stretcher left along the north wall, a sheet over it
+	tp_stand(p, TP_STRETCHER, "Stretcher", Vector3(12.4, 0, -28.4), 2.1, 0.0, 0)
+	# --- the morgue: the wall of body drawers (west), the autopsy table with a body under a sheet, the trolley
+	var mg := node3d(p, "Morgue")
+	var dr := against(mg, TP_MORGUE, "BodyDrawers", Vector3(-15 + T * 0.5, TP_BY, -36.15), Vector3(1, 0, 0), 2.35, 1,
+		"Locker_2048_LockerWall_0|Locker_2048_LockerDoors_0")
+	tp_far(dr, TP_FAR)
+	tp_stand(mg, TP_MORGUE, "AutopsyTable", Vector3(-10.6, TP_BY, -36.1), 2.3, 0.0, 0,
+		"AutopsyTable_Walls_Floor_AutopsyTable_0|Body_SmallGroup_0")
+	tp_stand(mg, TP_MORGUE, "SurgicalTrolley", Vector3(-11.0, TP_BY, -34.75), 0.85, 90.0, 1,
+		"Surgical_Trolley_LargeSet_0|Surgical_Tray_SmallGroup_0|Scissors_SmallGroup_0|Tool_SmallGroup_0")
+	tp_stand(mg, TP_MORGUE, "Scales", Vector3(-12.55, TP_BY, -37.4), 0.85, 30.0, 1, "Autopsy_Scales_SmallGroup_0")
+	tp_loop_sound(snd, "MorgueDrip", Vector3(-12.0, TP_BY + 2.1, -35.0), load(TP_FS + "166326_water_dripping_echo/water_dripping_echo.wav"), -12.0, 2.0, 14.0)
+	# --- the theatre: the surgical lamp over the table (from the ceiling), a standing examination lamp, a drip
+	var tl := _fit_parts(p, TP_OPTABLE, "OpLamp", Vector3(5.8, 0, -35.2), 1.35, 90.0, 1, TP_OP_LAMP_PART)
+	var lb := aabb_of(tl)
+	tl.global_position += Vector3(5.8 - lb.get_center().x, TP_BY + TP_BH - 0.01 - lb.end.y, -35.2 - lb.get_center().z)
+	tp_far(tl, 26.0)
+	tp_stand(p, TP_AUTOPSY, "ExamLamp", Vector3(7.4, TP_BY, -36.3), 1.6, -60.0, 1,
+		"Object_18|Object_20|Object_22|Object_24|Object_26|Object_28|Object_30", false)
+	tp_stand(p, TP_IV, "IVTheatre", Vector3(7.0, TP_BY, -33.9), 1.85, 45.0, 1, "", false)
+	# --- sounds: the old hospital's room tone around the nurse station, a wheelchair that creaks in the day room
+	tp_loop_sound(snd, "RoomTone", Vector3(0.0, 1.5, -5.0), load(TP_FS + "557013_hospital_room_tone/hospital_room_tone.ogg"), -20.0, 3.0, 18.0)
+	var sq: Array[AudioStream] = [load(TP_FS + "214879_wheelchair_squeak/wheelchair_squeak.wav") as AudioStream]
+	tp_now_and_then(snd, "DayChairSqueak", Vector3(-6.0, 0.5, -16.8), sq, -8.0, Vector2(25.0, 70.0), 12.0)
+	tp_patients(snd)
+	# where the wheelchair patient's jump scare will go (the ward's wheelchair, facing the doors): waits for the model
+	_marker(markers, "WheelchairScareSpot", Vector3(8.0, 0, -14.0), 90.0)
+	# Room 4's new bed is higher than the old frame: Sayo (on tape) lies on its mattress
+	var r4 := lvl.get_node("Props/Rooms/Room4/Bed") as Node3D
+	var sayo := lvl.get_node("Scares/TapeSayo") as Node3D
+	sayo.position.y = tp_mattress_top(r4) + TP_SAYO_LIFT
+
+
+## How far above the mattress top Sayo's root lies (she lies on her back; the root is mid-body depth).
+const TP_SAYO_LIFT := 0.06
+
+
+## The patients: rocking on a ward bed, laughing at the day room's dead television, a man in Room 1's corner with
+## his face to the wall, one praying in the prayer room, one on Room 2's bed with a leg gone below the knee, and
+## the grey one standing over Room 3's bed. Sounds near them: humming, muttering, breathing.
+func tp_patients(snd: Node3D) -> void:
+	var p := node3d(lvl, "Patients")
+	# the ward: on the edge of the south-west bed, facing the room, rocking (Sitting Idle Patient)
+	var wb := lvl.get_node("Props/Ward/WardBed3") as Node3D
+	var wt := tp_mattress_top(wb)
+	var wbb := aabb_of(wb)
+	var rocker := tp_patient(p, "Rocker", Vector3(wbb.end.x - 0.28, wt - TP_SIT_SEAT, -11.25), 90.0, &"Sitting Idle Patient",
+		Vector3(0.5, 1.0, 0.6), Vector3(0, 0.55, 0.2))
+	tp_now_and_then(snd, "RockerHum", rocker.position + Vector3(0, 0.9, 0), tp_murmurs("customer_m", "hum"), -15.0, Vector2(9.0, 20.0), 9.0)
+	# the day room: on a chair before the television (it shows static when it comes on), laughing
+	var dp := lvl.get_node("Props/DayRoom") as Node3D
+	var ch := standing(dp, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "TVChair", Vector3(-4.95, 0.01, -12.55), 0.8, -90.0, 1)
+	var chb := aabb_of(ch)
+	var tvp := tp_patient(p, "TVWatcher", Vector3(chb.get_center().x + 0.06, 0.01 + TP_CHAIR_ROOT, -12.55), -90.0, &"Sitting Laughing", Vector3.ZERO)
+	tp_now_and_then(snd, "TVMutter", tvp.position + Vector3(0, 1.0, 0), tp_murmurs("customer_m", "mumble"), -14.0, Vector2(7.0, 16.0), 9.0)
+	# Room 1: standing in the corner by the door, face to the wall (behind the open door as you come in)
+	var cm := tp_patient(p, "CornerMan", Vector3(-14.56, 0, -3.44), -45.0, &"Sad Idle", Vector3(0.45, 1.75, 0.45), Vector3(0, 0.88, 0))
+	tp_loop_sound(snd, "CornerBreath", cm.position + Vector3(0, 1.55, 0), load(TP_FS + "369294_creepy_breathing/creepy_breathing.wav"), -18.0, 0.8, 6.0)
+	# the prayer room: kneeling before the altar
+	var pr := tp_patient(p, "Praying", Vector3(-3.0, TP_KNEEL_ROOT, -24.2), 180.0, &"Praying", Vector3(0.5, 1.3, 0.7), Vector3(0, 0.65 - TP_KNEEL_ROOT, 0.1))
+	tp_now_and_then(snd, "PrayerMutter", pr.position + Vector3(0, 1.1, 0), tp_murmurs("sonoda", "mumble"), -16.0, Vector2(5.0, 12.0), 8.0)
+	# Room 2: sitting on the bed's edge, his left leg gone below the knee (the crutches lean by the door)
+	var b2 := lvl.get_node("Props/Rooms/Room2/Bed") as Node3D
+	var b2b := aabb_of(b2)
+	tp_patient(p, "OneLeg", Vector3(b2b.get_center().x + 0.25, tp_mattress_top(b2) - TP_SIT_SEAT, b2b.end.z - 0.3), 0.0, &"Sitting Idle",
+		Vector3(0.5, 1.0, 0.6), Vector3(0, 0.55, 0.2), ["mixamorig_LeftLeg", "mixamorig_LeftFoot", "mixamorig_LeftToeBase"])
+	# Room 3: the grey one, standing over the bed
+	tp_psx_patient(p, "Grey", Vector3(8.45, 0, -6.1), -110.0, 1.7)
+
+
+## Mixamo's sitting clips: the root sits this far under the seat (the hips ride about 0.42 m over the root, the
+## thighs' undersides 0.3); the feet reach 0.15 m under the root.
+const TP_SIT_SEAT := 0.3
+const TP_CHAIR_ROOT := 0.13
+## The praying clip kneels with its toes 0.1 m under the root.
+const TP_KNEEL_ROOT := 0.1

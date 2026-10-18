@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/old_hospital_bed/textures/mattress_baseColor.jpeg" id="1_8ix00"]
+[ext_resource type="Texture2D" path="res://game/assets/mixamo/josh/josh_Ch10_1002_Normal.png" id="2_gdo24"]
+
+[resource]
+resource_name = "m_h_patient_gown"
+cull_mode = 2
+albedo_color = Color(0.7, 0.76, 0.74, 1)
+albedo_texture = ExtResource("1_8ix00")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("2_gdo24")
+uv1_scale = Vector3(0.55, 0.55, 1)
+uv1_offset = Vector3(0.04, 0.04, 0)
+texture_filter = 2

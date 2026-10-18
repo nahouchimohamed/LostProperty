@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/psx_zombie_xqspx/textures/Zombie_Material_baseColor.jpeg" id="1_m0meo"]
+
+[resource]
+resource_name = "m_h_patient_psx"
+cull_mode = 2
+albedo_color = Color(0.62, 0.64, 0.62, 1)
+albedo_texture = ExtResource("1_m0meo")
+roughness = 0.95
+texture_filter = 2
