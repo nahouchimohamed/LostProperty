@@ -131,10 +131,12 @@ func _build() -> void:
 	bn_blood_all()
 	rng.state = rs
 	_forest()
+	bn_assets()
 	_lights_k()
 	_sounds_k()
 	var follower := _follower()
 	var girl := _girl()
+	bn_girl_spot()
 	bn_custodians()
 	_zones_k()
 	bn_zones()
@@ -682,19 +684,21 @@ func _upper_and_hut() -> void:
 func _shrine() -> void:
 	var s := node3d(lvl, "Shrine")
 	# the stone steps (z -245 .. -253) and the platform
-	var steps := 8
+	var steps := 16  # stone steps (granite), 10 cm each
 	for i in steps:
-		var z0 := -245.0 - i * 1.0
-		slab(s, "Step%d" % i, Vector3(-2.0, 0.0, z0 - 1.0), Vector3(2.0, (i + 1) * PLAT_Y / steps, z0), hm["rock"], false)
+		var z0 := -245.0 - i * 0.5
+		slab(s, "Step%d" % i, Vector3(-2.0, 0.0, z0 - 0.5), Vector3(2.0, (i + 1) * PLAT_Y / steps, z0), hm["stone"], false)
 	ramp(s, "StepsRamp", Vector3(0, 0.0, -244.6), Vector3(0, PLAT_Y, -253.0), 4.0)
+	(s.get_node("StepsRamp") as StaticBody3D).set_meta(&"surface", "stone")
 	slab(s, "Platform", Vector3(-9.0, 0.0, -275.0), Vector3(9.0, PLAT_Y - 0.02, -253.0), hm["rock"])
 	slab(s, "Paving", Vector3(-9.0, PLAT_Y - 0.02, -275.0), Vector3(9.0, PLAT_Y, -253.0), hm["stone"], false)
-	(s.get_node("Platform_Col") as StaticBody3D).set_meta(&"surface", "concrete")
+	(s.get_node("Platform_Col") as StaticBody3D).set_meta(&"surface", "stone")
 	# the east steps down (the way out at the end)
 	for i in 5:
 		var x0 := 9.0 + i * 1.0
 		slab(s, "EStep%d" % i, Vector3(x0, 0.0, -264.0), Vector3(x0 + 1.0, PLAT_Y - (i + 1) * PLAT_Y / 6.0, -260.0), hm["rock"], false)
 	ramp(s, "EastRamp", Vector3(9.0, PLAT_Y, -262.0), Vector3(14.4, 0.0, -262.0), 4.0)
+	(s.get_node("EastRamp") as StaticBody3D).set_meta(&"surface", "stone")
 	# branches piled across the east steps, and a wall that keeps them shut until the prayer
 	var block := node3d(s, "EastBlock")
 	fit(block, BRANCHES, "Branches1", Vector3(10.2, 1.33, -262.6), 1.6, 20.0)
@@ -743,7 +747,7 @@ func _shrine() -> void:
 	fit(p, PH + "wooden_bowl_02/wooden_bowl_02.gltf", "Bowl", Vector3(-0.15, tt, -264.45), 0.12, 0.0)
 	fit(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "VaseL", Vector3(-0.85, PLAT_Y, -265.5), 0.4, 0.0, 1)
 	fit(p, PH + "ceramic_vase_01/ceramic_vase_01.gltf", "VaseR", Vector3(0.85, PLAT_Y, -265.5), 0.4, 0.0, 1)
-	var bx := standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "OfferingBox", Vector3(0, PLAT_Y, -263.3), 0.85, 0.0, -1)
+	var bx := standing(p, BN_SAISEN, "OfferingBox", Vector3(0, PLAT_Y, -263.3), 1.1, 0.0, 0, "Object_2")  # the saisen box (photo scan)
 	var bxb := aabb_of(bx)
 	# the third recording, left on the altar
 	fit(p, CASSETTE, "Tape3", Vector3(0.25, tt, -264.45), 0.17, 160.0)
@@ -760,7 +764,7 @@ func _shrine() -> void:
 	interact(pu, "Pray", {"prompt_key": &"binoculars_prompt_pray", "mode": 1, "hold_time": 3.0, "emit_event": &"bino_pray",
 		"require_flags": PackedStringArray(["bino_returned"]), "forbid_flags": PackedStringArray(["bino_prayed"]), "set_flags": PackedStringArray(["bino_prayed"]),
 		"unavailable_thought_key": &"binoculars_thought_pray_first", "hide_when_unavailable": false,
-		"use_sound": sfx(KN + "impact_sounds/Audio/impactBell_heavy_001.ogg")})
+		"use_sound": load(FS + "368821_shrine_bell/shrine_bell.wav")})  # the bell rope at the offering box
 	# the ema: wooden plaques pinned along the shrine's west wall (written as notes)
 	var ema := node3d(s, "Ema")
 	for i in 8:
@@ -1139,10 +1143,26 @@ func _sounds_k() -> void:
 	_snd(s, "Crows", JS + "crows_evening.ogg", Vector3(-12.0, 9.0, -30.0), -8.0, 10.0)
 	_snd(s, "Owls", "res://game/assets/freesound/151241_owls_forest/owls_loop.ogg", Vector3(-20.0, 8.0, -150.0), -6.0, 14.0)
 	_snd(s, "TempleBell", "res://game/assets/freesound/462757_temple_bell/temple_bell_far_loop.ogg", Vector3(6.5, PLAT_Y + 4.0, -275.0), 0.0, 40.0)
-	# the stream (placeholder: water through pipes, until a proper stream recording is found)
+	# the stream (a small forest stream, looped)
 	for x: float in [-10.0, 8.0, 26.0]:
-		_snd(s, "Stream%d" % int(x + 50), FS + "219372_water_in_pipes/" + _first_file(FS + "219372_water_in_pipes"), Vector3(x, -0.3, -120.5), -10.0, 4.0)
+		_snd(s, "Stream%d" % int(x + 50), FS + "197023_small_forest_stream/small_forest_stream_loop.ogg", Vector3(x, -0.3, -120.5), -8.0, 4.0)
 	_snd(s, "ShrineDrone", THRESH + "ATM/ATM_05.wav", Vector3(0, 2.5, -266.0), -10.0, 8.0)
+	# night insects all over the mountain, a light rain in the trees, crickets in the graves and at the shrine
+	var bugs := AudioStreamPlayer.new()
+	bugs.stream = load(FS + "365257_japan_night_insects/japan_night_insects_loop.ogg")
+	bugs.volume_db = -20.0
+	bugs.autoplay = true
+	bugs.bus = &"SFX"
+	add(s, bugs, "Insects")
+	var rain := AudioStreamPlayer.new()
+	rain.stream = load(FS + "647289_wind_trees_night_rain/wind_trees_night_rain_loop.ogg")
+	rain.volume_db = -19.0
+	rain.autoplay = true
+	rain.bus = &"SFX"
+	add(s, rain, "Rain")
+	_snd(s, "CricketsGraves", FS + "400097_crickets_tokyo/crickets_tokyo_loop.ogg", Vector3(19.6, 0.3, -137.6), -9.0, 3.0)
+	_snd(s, "CricketsShrine", FS + "400097_crickets_tokyo/crickets_tokyo_loop.ogg", Vector3(-6.0, PLAT_Y + 0.3, -272.0), -12.0, 3.0)
+	_snd(s, "CricketsGate", FS + "400097_crickets_tokyo/crickets_tokyo_loop.ogg", Vector3(-3.4, 0.3, -9.0), -14.0, 3.0)
 
 
 # ------------------------------------------------------------------------------------------------ the things
@@ -1251,14 +1271,18 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 		"zoom_sound": sfx(KN + "interface_sounds/Audio/tick_001.ogg")}), "Binoculars")
 	var st := res_new("res://addons/jhorror_core/audio/footstep_set.gd")
 	var forest: Array[AudioStream] = []
-	for i in 5:  # soft earth and leaves (the old forest steps sounded wrong on the mud path)
-		forest.append(sfx(KN + "impact_sounds/Audio/footstep_grass_00%d.ogg" % i))
+	for i in 8:  # mud and wet leaves on the earth paths (single steps cut from two recordings)
+		forest.append(sfx(FS + "548384_footsteps_mud_boots/steps/mud_%02d.ogg" % i))
+		forest.append(sfx(FS + "503262_footsteps_wet_leaves/steps/leaves_%02d.ogg" % i))
 	var wood: Array[AudioStream] = []
-	var stone: Array[AudioStream] = []
+	var concrete: Array[AudioStream] = []
 	for i in 5:
 		wood.append(sfx(KN + "impact_sounds/Audio/footstep_wood_00%d.ogg" % i))
-		stone.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
-	st.set("surfaces", {&"forest": forest, &"wood": wood, &"concrete": stone})
+		concrete.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
+	var stone: Array[AudioStream] = []
+	for i in 4:  # the shrine's stone steps, the paved approach and the platform
+		stone.append(sfx(FS + "231851_footsteps_stone/steps/stone_%02d.ogg" % i))
+	st.set("surfaces", {&"forest": forest, &"wood": wood, &"concrete": concrete, &"stone": stone})
 	st.set("default_surface", &"forest")
 	st.set("volume_db", -10.0)
 	player_steps = save_res(st, DATA_K + "footsteps.tres")
@@ -1351,6 +1375,7 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 	level_cfg["gust_sound"] = load(PSX_AMB + "AMBIENCE WIND.wav")
 	level_cfg["paper_sound"] = sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")
 	level_cfg["tape_static"] = load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")
+	level_cfg["suzu_sound"] = load(FS + "519190_suzu_bell/suzu_shake.ogg")
 
 
 # ================================================================================================ round 2 (bn_)
@@ -1910,3 +1935,399 @@ func bn_blood_all() -> void:
 	bn_blood(lvl.get_node("Cave") as Node3D, "BloodGiveBack", &"binoculars_blood_giveback", Vector3(-14.0, 1.6, -248.6), 90.0, 130, 4, 0.9, 7.0)
 	_marker(markers, "Shot_BloodKura", Vector3(-13.0, 0, -241.2), 0.0)
 	_marker(markers, "Shot_BloodCave", Vector3(-12.5, 0, -246.4), 34.0)
+
+
+# ------------------------------------------------------------------------------------------------ round 4: the shrine path
+# The second download round (docs/NEW_ASSETS_27DEC.md, "The Binoculars"): the mountain path is now an old shrine
+# approach. A bus shelter at the road end, a big red gate where the path starts, kōshin stones, a hokora and a
+# jizo hut along the way, graves off the north bank, a small shrine at the camp, a row of red torii over a paved
+# approach up to the steps, stone lanterns, the old torii, komainu and foxes at the top, a bell pavilion, the
+# offering box and paper lanterns at the shrine. Placed after the forest is grown (the forest stays as it was);
+# forest trunks and undergrowth that stand where these go are taken out. Draws no random numbers.
+
+const BN_TORII := SF + "torii_gate/scene.gltf"
+const BN_OLD_TORII := SF + "old_torii/scene.gltf"
+const BN_GATE := SF + "japanese_shrine_hall/scene.gltf"  # (named "shrine hall": it is a big roofed torii with a plaque)
+const BN_TORO1 := SF + "toro_lantern_01/scene.gltf"
+const BN_TORO2 := SF + "toro_lantern_02/scene.gltf"
+const BN_SHORO := SF + "japanese_shrine_greeng/scene.gltf"
+const BN_SHORO_PARTS := "skk*|Kolocol*|stone_001*|wood_00*"  # its bell pavilion alone (not the long gallery)
+const BN_KOMAINU := SF + "komainu_scan/scene.gltf"
+const BN_FOX := SF + "fox_statues_scan/scene.gltf"
+const BN_SMALL_SHRINE := SF + "small_shrine_scan/scene.gltf"
+const BN_HOKORA := SF + "hokora/scene.gltf"
+const BN_KOSHIN := SF + "koshinto_stones_scan/scene.gltf"
+const BN_JIZO := SF + "jizo_shrine/scene.gltf"
+const BN_GRAVES := SF + "japanese_cemetery/scene.gltf"
+const BN_BUS := SF + "kyoto_bus_stop/scene.gltf"
+const BN_BUS_PARTS := "Object018*|Box010*|Object019*|Object02*|Object030*|Object031*|Lamp*|Object033_Material #66*|Object059_Material #66*"
+const BN_CHOCHIN := SF + "paper_lantern/scene.gltf"
+const BN_SAISEN := SF + "saisen_box/saisen_box_lite.glb"
+const BN_TORII_W := 6.6  # the torii over the approach: pillars at +-0.2125 of the width (measured)
+const BN_TORII_PF := 0.425
+const BN_KOMAINU_TURN := 0.0  # the scan's lion faces this far off its +Z
+
+var bn_free: Array = []  # [node, body or null, centre (x, z), radius]: forest pieces that may be taken out
+var bn_pav_floor: Vector3 = Vector3.ZERO  # where the girl stands in the bell pavilion
+
+
+func bn_assets() -> void:
+	bn_index_forest()
+	var p := node3d(props, "ShrinePath")
+	bn_trailhead(p)
+	bn_wayside(p)
+	bn_sando(p)
+	bn_platform(p)
+	for n: Node in p.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.visibility_range_end <= 0.0:
+			mi.visibility_range_end = 48.0
+			mi.visibility_range_end_margin = 4.0
+
+
+## Every forest trunk (random ones only, never a charm's or the sign's) and every piece of undergrowth.
+func bn_index_forest() -> void:
+	var f := lvl.get_node("Forest")
+	for c: Node in f.get_children():
+		var nm := String(c.name)
+		if nm.ends_with("_Body") or not (c is Node3D):
+			continue
+		var head := nm.left(1)
+		var random_tree := (head == "T" or head == "G") and nm.substr(1).is_valid_int()
+		if not random_tree and not (nm.begins_with("Fallen") and nm.substr(6).is_valid_int()):
+			continue
+		var b := aabb_of(c)
+		var body := f.get_node_or_null(nm + "_Body")
+		bn_free.append([c, body, Vector2(b.get_center().x, b.get_center().z), minf(maxf(b.size.x, b.size.z) * 0.5, 0.9) if random_tree else maxf(b.size.x, b.size.z) * 0.5])
+	for c: Node in lvl.get_node("Undergrowth").get_children():
+		if c is Node3D:
+			var b := aabb_of(c)
+			bn_free.append([c, null, Vector2(b.get_center().x, b.get_center().z), maxf(b.size.x, b.size.z) * 0.4])
+
+
+## Take out forest pieces within `r` of (x, z) `at`; `trees` false: only undergrowth and fallen logs.
+func bn_clear(at: Vector2, r: float, trees: bool = true) -> void:
+	for e: Array in bn_free:
+		if e[0] == null:
+			continue
+		var n := e[0] as Node
+		var is_tree := String(n.name).left(1) in ["T", "G"]
+		if is_tree and not trees:
+			continue
+		if (e[2] as Vector2).distance_to(at) < r + float(e[3]):
+			n.get_parent().remove_child(n)
+			n.free()
+			e[0] = null
+			if e[1] != null:
+				var body := e[1] as Node
+				body.get_parent().remove_child(body)
+				body.free()
+				e[1] = null
+
+
+## Take out forest pieces inside a rectangle turned `yaw` (half sizes hx across, hz along) round `at`.
+func bn_clear_box(at: Vector2, yaw_deg: float, hx: float, hz: float, trees: bool = true) -> void:
+	var a := deg_to_rad(yaw_deg)
+	var along := Vector2(sin(a), cos(a))
+	var across := Vector2(cos(a), -sin(a))
+	for e: Array in bn_free:
+		if e[0] == null:
+			continue
+		var n := e[0] as Node
+		if String(n.name).left(1) in ["T", "G"] and not trees:
+			continue
+		var d := (e[2] as Vector2) - at
+		var r := float(e[3])
+		if absf(d.dot(across)) < hx + r and absf(d.dot(along)) < hz + r:
+			n.get_parent().remove_child(n)
+			n.free()
+			e[0] = null
+			if e[1] != null:
+				var body := e[1] as Node
+				body.get_parent().remove_child(body)
+				body.free()
+				e[1] = null
+
+
+## A model sized by its own (unturned) measure, bottom-centre on `at`, then turned `yaw` about that point.
+## `parts`: only these meshes ("a*|b"); `hide`: these meshes hidden. Returns the pivot (the model is "Model").
+func bn_put(parent: Node3D, path: String, nm: String, at: Vector3, size_m: float, yaw: float, axis: int = -1,
+		parts: String = "", hide: PackedStringArray = PackedStringArray()) -> Node3D:
+	var pv := node3d(parent, nm, at, 0.0)
+	if hide.is_empty():
+		_fit_parts(pv, path, "Model", at, size_m, 0.0, axis, parts)
+	else:
+		bn_fit_hide(pv, path, at, size_m, axis, hide)
+	pv.rotation_degrees.y = yaw
+	return pv
+
+
+func bn_fit_hide(parent: Node3D, path: String, at: Vector3, size_m: float, axis: int, hide: PackedStringArray) -> Node3D:
+	var n := instance(parent, path, "Model", Vector3.ZERO, 0.0, 1.0)
+	lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		(c as Node3D).visible = not (String(c.name) in hide)
+	var b := aabb_of(n)
+	var dim := maxf(b.size.x, maxf(b.size.y, b.size.z)) if axis < 0 else b.size[axis]
+	n.scale = Vector3.ONE * (size_m / maxf(dim, 0.000001))
+	b = aabb_of(n)
+	n.global_position += at - Vector3(b.get_center().x, b.position.y, b.get_center().z)
+	return n
+
+
+## Yaw (degrees) that turns a model's front (+Z) from `from` toward `to` (x, z).
+func bn_face(from: Vector2, to: Vector2) -> float:
+	return rad_to_deg(atan2(to.x - from.x, to.y - from.y))
+
+
+## A torii across the way at `at` (x, z), the way running along `dir`: a model `w` wide whose pillars stand at
+## +-`pf` / 2 of its width; each pillar gets a body. Trees in the way of its beam are taken out.
+func bn_torii(parent: Node3D, nm: String, path: String, at: Vector3, dir: Vector2, w: float, pf: float, parts: String = "",
+		pillar: float = 0.46, deep: float = 0.46) -> Node3D:
+	var yaw := rad_to_deg(atan2(dir.x, dir.y))
+	var pv := bn_put(parent, path, nm, at, w, yaw, 0, parts)
+	var a := deg_to_rad(yaw)
+	var across := Vector3(cos(a), 0, -sin(a))
+	for s: float in [-1.0, 1.0]:
+		var c := at + across * (w * pf * 0.5 * s)
+		box_body(parent, "%s_Pillar%s" % [nm, "W" if s < 0 else "E"], Vector3(c.x, at.y + 1.6, c.z), Vector3(pillar, 3.2, deep), L_WALL, yaw)
+		bn_clear(Vector2(c.x, c.z), 0.8, false)
+	bn_clear_box(Vector2(at.x, at.z), yaw, w * 0.5 + 0.2, 0.9)
+	# a charm's trunk must never stand in its beam (those cannot be moved): say so if one does
+	var keep: Array[String] = ["SignTrunk", "RibbonTrunk"]
+	for i in 16:
+		keep.append("Charm%dTrunk" % i)
+	for t: String in keep:
+		var tn := lvl.get_node_or_null("Forest/" + t)
+		if tn == null:
+			continue
+		var tb := aabb_of(tn)
+		var d := Vector2(tb.get_center().x - at.x, tb.get_center().z - at.z)
+		var along := Vector2(dir).normalized()
+		if absf(d.dot(along)) < 0.4 + tb.size.x * 0.5 and absf(d.dot(Vector2(along.y, -along.x))) < w * 0.5 + tb.size.x * 0.5:
+			push_warning("torii %s touches %s" % [nm, t])
+	return pv
+
+
+## A point `along` metres from a toward b, `side` metres to the right of the way (x, z).
+func bn_on(a: Vector2, b: Vector2, along: float, side: float = 0.0) -> Vector2:
+	var d := (b - a).normalized()
+	return a + d * along + Vector2(-d.y, d.x) * -side
+
+
+# ------------------------------------------------------------------------------------------------ the road end
+
+func bn_trailhead(p: Node3D) -> void:
+	# the bus shelter round the chairs: a wooden country shelter (its own bench, lanterns and windows; the
+	# model's pole and post box left out), open side to the road. Its back and sides are solid.
+	var bus := bn_put(p, BN_BUS, "BusShelter", Vector3(6.17, 0.0, 10.5), 4.97, 90.0, 0, BN_BUS_PARTS)
+	var bb := aabb_of(bus)
+	bn_bus_bare(bus)
+	print("bus shelter ", bb)
+	box_body(p, "BusShelter_Back", Vector3(bb.end.x - 0.08, 1.3, bb.get_center().z), Vector3(0.16, 2.6, bb.size.z), L_WALL)
+	box_body(p, "BusShelter_SideS", Vector3(bb.get_center().x, 1.3, bb.end.z - 0.08), Vector3(bb.size.x, 2.6, 0.16), L_WALL)
+	box_body(p, "BusShelter_SideN", Vector3(bb.get_center().x, 1.3, bb.position.z + 0.08), Vector3(bb.size.x, 2.6, 0.16), L_WALL)
+	# the big red gate where the shrine path leaves the road (its plaque names the shrine)
+	bn_torii(p, "PathGate", BN_GATE, Vector3(0.0, 0.0, -3.2), Vector2(0, -1), 7.0, 0.35, "", 0.5, 2.4)
+	# kōshin stones in a row along the first stretch, carved faces to the path
+	bn_darken(bn_put(p, BN_KOSHIN, "Koshin", Vector3(-3.25, 0.0, -9.6), 5.15, 90.0, 0), Color(0.55, 0.55, 0.52))
+	box_body(p, "Koshin_Body", Vector3(-3.25, 0.65, -9.6), Vector3(0.9, 1.3, 5.2), L_WALL)
+	bn_clear_box(Vector2(-3.25, -9.6), 0.0, 0.8, 2.9)
+	bn_shot("Shot_Gate", Vector3(1.2, 0, 5.5), Vector2(0, -3.2))
+	bn_shot("Shot_Shelter", Vector3(1.0, 0, 10.0), Vector2(6.2, 10.5))
+	bn_shot("Shot_Koshin", Vector3(0.6, 0, -6.0), Vector2(-3.25, -9.6))
+
+
+# ------------------------------------------------------------------------------------------------ along the way
+
+func bn_wayside(p: Node3D) -> void:
+	# a hokora on a post beside the lower path, facing it
+	bn_darken(bn_put(p, BN_HOKORA, "Hokora", Vector3(-7.0, 0.0, -37.0), 1.45, 90.0, 1, "Object_4"), Color(0.5, 0.45, 0.42))
+	bn_clear(Vector2(-7.0, -37.0), 0.9)
+	box_body(p, "Hokora_Body", Vector3(-7.0, 0.7, -37.0), Vector3(0.8, 1.4, 0.8), L_WALL)
+	# the jizo hut at the first junction (red bibs; a stylised model, used once)
+	var jz_at := Vector2(8.8, -58.6)
+	bn_put(p, BN_JIZO, "JizoHut", Vector3(jz_at.x, 0.0, jz_at.y), 2.3, bn_face(jz_at, Vector2(3, -62)), 0)
+	bn_clear(jz_at, 1.7)
+	box_body(p, "JizoHut_Body", Vector3(jz_at.x, 0.8, jz_at.y), Vector3(1.8, 1.6, 1.8), L_WALL, bn_face(jz_at, Vector2(3, -62)))
+	# graves in the dark off the north bank, their fronts to the path (the model's ground, wall and sign left out)
+	var gv_at := Vector2(19.6, -137.6)
+	var gy := bn_face(gv_at, Vector2(14, -134))
+	var graves := bn_put(p, BN_GRAVES, "Graves", Vector3(gv_at.x, 0.0, gv_at.y), 7.4, gy, 0, "", PackedStringArray(["Object_50", "Object_51", "Object_13"]))
+	bn_darken(graves, Color(0.46, 0.46, 0.43))  # its stones are clean and white: old, wet, at night
+	bn_clear_box(gv_at, gy, 3.9, 1.5)
+	box_body(p, "Graves_Body", Vector3(gv_at.x, 0.6, gv_at.y + 0.0), Vector3(7.2, 1.2, 2.4), L_WALL, gy)
+	# a small roadside shrine (photo scan) at the edge of the camp
+	var ss_at := Vector2(13.4, -151.2)
+	bn_put(p, BN_SMALL_SHRINE, "SmallShrine", Vector3(ss_at.x, 0.0, ss_at.y), 2.22, bn_face(ss_at, Vector2(4, -154)), 2)
+	bn_clear(ss_at, 1.5)
+	box_body(p, "SmallShrine_Body", Vector3(ss_at.x, 1.0, ss_at.y), Vector3(1.6, 2.0, 2.2), L_WALL, bn_face(ss_at, Vector2(4, -154)))
+	bn_shot("Shot_Hokora", Vector3(-4.6, 0, -33.5), Vector2(-7.0, -37.0))
+	bn_shot("Shot_Jizo", Vector3(1.0, 0, -55.0), jz_at)
+	bn_shot("Shot_Jizo2", Vector3(5.0, 0, -66.0), jz_at)
+	bn_shot("Shot_Graves", Vector3(15.0, 0, -133.0), gv_at)
+	bn_shot("Shot_SmallShrine", Vector3(8.0, 0, -153.0), ss_at)
+
+
+# ------------------------------------------------------------------------------------------------ the approach
+
+func bn_sando(p: Node3D) -> void:
+	var s := node3d(p, "Sando")
+	var u0 := Vector2(10, -211)
+	var a0 := Vector2(10, -222)
+	var b0 := Vector2(5, -236)
+	var b1 := Vector2(0, -244.5)
+	# the stones of the approach (room shell: paving slabs with the granite texture), solid, stone steps
+	var segs := [[a0 + (a0 - b0).normalized() * 0.6, b0, 0.019], [b0, b1, 0.022]]
+	for i in segs.size():
+		var e: Array = segs[i]
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		var y: float = e[2]
+		_strip(s, "Paving%d" % i, a, b, 2.3, y, hm["stone"])
+		var mid := (a + b) * 0.5
+		var col := box_body(s, "Paving%d_Col" % i, Vector3(mid.x, y - 0.05, mid.y), Vector3(2.3, 0.1, a.distance_to(b) + 2.3 * 0.6), L_WALL, rad_to_deg(atan2(b.x - a.x, b.y - a.y)))
+		col.set_meta(&"surface", "stone")
+	# the torii: one where the grove ends, three after the hut's turning, then a close row up to the steps
+	var spots: Array = [[u0, a0, 4.0], [a0, b0, 2.5], [a0, b0, 9.5], [a0, b0, 13.0], [b0, b1, 0.6], [b0, b1, 4.0], [b0, b1, 5.6], [b0, b1, 7.2], [b0, b1, 8.8]]
+	for i in spots.size():
+		var e: Array = spots[i]
+		var c := bn_on(e[0], e[1], e[2])
+		bn_torii(s, "Torii%d" % i, BN_TORII, Vector3(c.x, 0.0, c.y), (e[1] as Vector2) - (e[0] as Vector2), BN_TORII_W, BN_TORII_PF, "", 0.42, 0.42)
+	# snow-viewing stone lanterns outside the pillars
+	var lan: Array = [[a0, b0, 5.0, 2.4], [a0, b0, 5.0, -2.4], [a0, b0, 11.3, -2.4], [b0, b1, 6.4, 2.4], [b0, b1, 6.4, -2.4], [u0, a0, 7.0, -2.5]]
+	for i in lan.size():
+		var e: Array = lan[i]
+		var c := bn_on(e[0], e[1], e[2], e[3])
+		var face := bn_on(e[0], e[1], e[2])
+		bn_put(s, BN_TORO2, "Toro%d" % i, Vector3(c.x, 0.0, c.y), 1.15, bn_face(c, face), -1)
+		bn_clear(c, 0.7)
+		box_body(s, "Toro%d_Body" % i, Vector3(c.x, 0.5, c.y), Vector3(0.8, 1.0, 0.8), L_WALL)
+	# tall stone lanterns at the sides of the steps (the steps' ground beside them)
+	for e: Array in [["StepToroW1", Vector2(-2.75, -248.2)], ["StepToroE1", Vector2(2.75, -248.2)], ["StepToroW2", Vector2(-2.75, -251.6)], ["StepToroE2", Vector2(2.75, -251.6)]]:
+		var c: Vector2 = e[1]
+		var t := bn_put(s, BN_TORO1, e[0], Vector3(c.x, 0.0, c.y), 2.1, 90.0 if c.x < 0 else -90.0, 1)
+		bn_toro_unlit(t)
+		bn_clear(c, 0.7)
+		box_body(s, String(e[0]) + "_Body", Vector3(c.x, 1.0, c.y), Vector3(0.7, 2.0, 0.7), L_WALL)
+	bn_shot("Shot_Sando", Vector3(9.6, 0, -218.0), Vector2(9.0, -226.0))
+	bn_shot("Shot_ToriiRow", Vector3(5.4, 0, -234.4), Vector2(0, -244.5))
+	bn_shot("Shot_StepsFoot", Vector3(0.6, 0, -242.6), Vector2(0, -254))
+
+
+## The tall lantern's flame is a bright yellow mesh: these stand unlit (the candle stays).
+func bn_toro_unlit(t: Node3D) -> void:
+	for c: Node in t.find_children("Flame*", "MeshInstance3D", true, false):
+		(c as Node3D).visible = false
+
+
+# ------------------------------------------------------------------------------------------------ the top
+
+func bn_platform(p: Node3D) -> void:
+	var s := node3d(p, "Top")
+	var y := PLAT_Y
+	# the old torii at the head of the steps
+	bn_torii(s, "OldTorii", BN_OLD_TORII, Vector3(0.0, y, -253.9), Vector2(0, -1), 5.0, 0.485, "", 0.36, 0.36)  # narrow: the sign's cedar is close
+	# komainu either side, turned a little toward the way up
+	for e: Array in [["KomainuW", Vector2(-3.4, -255.9)], ["KomainuE", Vector2(3.4, -255.9)]]:
+		var c: Vector2 = e[1]
+		var km := bn_put(s, BN_KOMAINU, e[0], Vector3(c.x, y, c.y), 2.0, bn_face(c, Vector2(0, -249.0)) + BN_KOMAINU_TURN, 1, "",
+			PackedStringArray(["Object_16", "Object_17", "Object_18", "Object_19", "Object_20", "Object_21", "Object_22", "Object_23"]))
+		bn_darken(km, Color(0.75, 0.75, 0.72))
+		box_body(s, String(e[0]) + "_Body", Vector3(c.x, y + 1.0, c.y), Vector3(1.0, 2.0, 1.0), L_WALL)
+	# tall lanterns along the walk to the shrine
+	for e: Array in [["ToroW", Vector2(-3.7, -259.6)], ["ToroE", Vector2(3.7, -259.6)]]:
+		var c: Vector2 = e[1]
+		var t := bn_put(s, BN_TORO1, e[0], Vector3(c.x, y, c.y), 2.1, 90.0 if c.x < 0 else -90.0, 1)
+		bn_toro_unlit(t)
+		box_body(s, String(e[0]) + "_Body", Vector3(c.x, y + 1.0, c.y), Vector3(0.7, 2.0, 0.7), L_WALL)
+	# the foxes either side of the altar, facing the way in
+	for e: Array in [["FoxW", Vector2(-2.05, -264.2)], ["FoxE", Vector2(2.05, -264.2)]]:
+		var c: Vector2 = e[1]
+		bn_put(s, BN_FOX, e[0], Vector3(c.x, y, c.y), 1.35, 0.0, 1)
+		box_body(s, String(e[0]) + "_Body", Vector3(c.x, y + 0.65, c.y), Vector3(0.75, 1.3, 0.75), L_WALL)
+	# paper lanterns hanging under the front of the roof
+	var yb := PLAT_Y + 0.35
+	for e: Array in [["ChochinW", -1.75], ["ChochinE", 1.75]]:
+		var x: float = e[1]
+		var top := yb + 2.4 + 1.1 * (1.0 - absf(x) / 3.8) - 0.08  # under the roof slope
+		var lt := bn_put(s, BN_CHOCHIN, e[0], Vector3(x, yb + 1.62, -265.55), 0.56, 0.0, 1)
+		var lb := aabb_of(lt)
+		var str_len := top - lb.end.y
+		var cord := MeshInstance3D.new()
+		var cm := BoxMesh.new()
+		cm.size = Vector3(0.012, str_len, 0.012)
+		cord.mesh = cm
+		cord.material_override = hm["string"]
+		cord.position = Vector3(x, lb.end.y + str_len * 0.5, -265.55)
+		add(s, cord, String(e[0]) + "_Cord")
+	# the bell pavilion in the far east corner (no one rings it); the girl stands in it, beside the bell
+	var pav := bn_put(s, BN_SHORO, "BellPavilion", Vector3(6.35, y, -271.55), 5.4, -90.0, 1, BN_SHORO_PARTS)
+	var pb := aabb_of(pav)
+	print("bell pavilion ", pb)
+	var floor_n := pav.find_child("stone_001_Stone_001_0", true, false) as Node3D
+	var fb := aabb_of(floor_n)
+	print("pavilion floor ", fb)
+	bn_pav_floor = Vector3(fb.get_center().x - 1.0, fb.end.y, fb.get_center().z)
+	box_body(s, "BellPavilion_Body", Vector3(fb.get_center().x, y + 1.5, fb.get_center().z), Vector3(fb.size.x, 3.0, fb.size.z), L_WALL)
+	# its stair (outside the floor's square) is solid too, low
+	box_body(s, "BellPavilion_Stair", Vector3(pb.get_center().x, y + 0.4, pb.get_center().z), Vector3(pb.size.x - 0.2, 0.8, pb.size.z - 0.2), L_WALL)
+	var corner := lvl.get_node_or_null("Props/ShrineProps/Corner06")
+	if corner != null:
+		corner.get_parent().remove_child(corner)
+		corner.free()
+	bn_shot("Shot_Top", Vector3(0.0, y, -251.4), Vector2(0, -240))
+	bn_shot("Shot_TopFromSteps", Vector3(0.0, 0.0, -243.0), Vector2(0, -256))
+	bn_shot("Shot_Front", Vector3(0.4, y, -259.0), Vector2(0, -266))
+	bn_shot("Shot_Pavilion", Vector3(5.0, y, -262.5), Vector2(6.0, -271.5))
+	bn_shot("Shot_Komainu", Vector3(0.0, y, -258.5), Vector2(-3.4, -255.9))
+	bn_shot("Shot_KomainuE", Vector3(1.5, y, -252.0), Vector2(3.4, -255.9))
+
+
+## The girl's spot at the shrine: on the bell pavilion's floor.
+func bn_girl_spot() -> void:
+	var m := lvl.get_node_or_null("GirlSpots/Shrine") as Node3D
+	if m != null and bn_pav_floor != Vector3.ZERO:
+		m.position = bn_pav_floor
+
+
+## A shot marker at `from` looking at `to` (x, z) (the player looks down its -Z).
+func bn_shot(nm: String, from: Vector3, to: Vector2) -> void:
+	_marker(markers, nm, from, rad_to_deg(atan2(-(to.x - from.x), -(to.y - from.z))))
+
+
+## The bus shelter's back wall had small posters printed on it (possibly real adverts): the same texture with
+## them painted over with the wall's own boards (Material_26_baseColor_bare.png, made with ffmpeg from the original).
+func bn_bus_bare(bus: Node3D) -> void:
+	var bare: StandardMaterial3D = null
+	for c: Node in bus.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if m == null or m.resource_name != "Material_26":
+				continue
+			if bare == null:
+				bare = m.duplicate() as StandardMaterial3D
+				bare.albedo_texture = load(SF + "kyoto_bus_stop/textures/Material_26_baseColor_bare.png")
+				bare = mat2("m_bn_bus_wall", bare) as StandardMaterial3D
+			mi.set_surface_override_material(i, bare)
+
+
+## Every surface of a model's meshes, its colour multiplied by `tint` (kept in the scene).
+func bn_darken(n: Node3D, tint: Color) -> void:
+	var done := {}
+	var model := n.get_node_or_null("Model")
+	if model != null:
+		lvl.set_editable_instance(model, true)  # or the overrides inside the model are not saved
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if m == null:
+				continue
+			if not done.has(m):
+				var d := m.duplicate() as StandardMaterial3D
+				d.albedo_color = m.albedo_color * tint
+				d.roughness = maxf(m.roughness, 0.85)
+				done[m] = d
+			mi.set_surface_override_material(i, done[m])

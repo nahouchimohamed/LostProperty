@@ -88,6 +88,7 @@ extends LPDreamLevel
 @export var gust_sound: AudioStream
 @export var paper_sound: AudioStream
 @export var tape_static: AudioStream
+@export var suzu_sound: AudioStream  # the shrine's bell rope, shaken by the wind as he comes up onto the platform
 @export_group("Tuning")
 ## Seconds a full lantern burns.
 @export var oil_seconds: float = 170.0
@@ -913,6 +914,7 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 				_cave_exit()
 		"zone_enter:bino_platform":
 			if _once("platform"):
+				_play_at(suzu_sound, Vector3(0, 3.6, -265.4), -8.0)
 				_ema_clatter()
 				_obj(&"binoculars_obj_return")
 				_place_girl("Shrine")
