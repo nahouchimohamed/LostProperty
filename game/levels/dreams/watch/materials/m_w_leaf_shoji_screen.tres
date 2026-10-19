@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "m_w_leaf_shoji_screen"
+cull_mode = 2
+albedo_color = Color(0.95, 0.93, 0.86, 1)

@@ -1,15 +1,23 @@
 [gd_resource type="Resource" script_class="JHFootstepSet" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_1y07h"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_000.ogg" id="2_ak3dj"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_001.ogg" id="3_qwfj6"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_002.ogg" id="4_accd1"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_003.ogg" id="5_jjogj"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_wood_004.ogg" id="6_mpxsu"]
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_e81cf"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/536770_wooden_floor_footsteps/step_wood_01.ogg" id="2_p4e6s"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/536770_wooden_floor_footsteps/step_wood_02.ogg" id="3_t1rwl"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/536770_wooden_floor_footsteps/step_wood_03.ogg" id="4_47u4n"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/536770_wooden_floor_footsteps/step_wood_04.ogg" id="5_eydpe"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/536770_wooden_floor_footsteps/step_wood_05.ogg" id="6_otcjy"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/536770_wooden_floor_footsteps/step_wood_06.ogg" id="7_w6n2g"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/213299_walking_on_tatami/step_tatami_01.ogg" id="8_ch376"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/213299_walking_on_tatami/step_tatami_02.ogg" id="9_wjfdm"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/213299_walking_on_tatami/step_tatami_03.ogg" id="10_qo6vn"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/213299_walking_on_tatami/step_tatami_04.ogg" id="11_bc4nq"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/213299_walking_on_tatami/step_tatami_05.ogg" id="12_evitf"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/213299_walking_on_tatami/step_tatami_06.ogg" id="13_1b3op"]
 
 [resource]
-script = ExtResource("1_1y07h")
+script = ExtResource("1_e81cf")
 surfaces = {
-&"wood": Array[AudioStream]([ExtResource("2_ak3dj"), ExtResource("3_qwfj6"), ExtResource("4_accd1"), ExtResource("5_jjogj"), ExtResource("6_mpxsu")])
+&"tatami": Array[AudioStream]([ExtResource("8_ch376"), ExtResource("9_wjfdm"), ExtResource("10_qo6vn"), ExtResource("11_bc4nq"), ExtResource("12_evitf"), ExtResource("13_1b3op")]),
+&"wood": Array[AudioStream]([ExtResource("2_p4e6s"), ExtResource("3_t1rwl"), ExtResource("4_47u4n"), ExtResource("5_eydpe"), ExtResource("6_otcjy"), ExtResource("7_w6n2g")])
 }
 volume_db = -14.0

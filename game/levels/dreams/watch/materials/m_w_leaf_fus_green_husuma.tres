@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/fusuma_low_poly/textures/Husuma_baseColor.png" id="1_gwiwe"]
+
+[resource]
+resource_name = "m_w_leaf_fus_green_husuma"
+cull_mode = 2
+albedo_color = Color(0.52800006, 0.56, 0.448, 1)
+albedo_texture = ExtResource("1_gwiwe")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0

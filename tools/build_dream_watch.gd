@@ -24,6 +24,21 @@ const WT_WATER := 0.32
 const WT_ALCOVE := Vector2(-19.2, -18.3)
 const WT_VOC := "res://game/assets/itch/threshold/VOC/"
 const WT_FS := "res://game/assets/freesound/"
+# round 4: the user's downloads (docs/NEW_ASSETS_27DEC.md, "The Pocket Watch")
+const WT_FUSUMA := "res://game/assets/sketchfab/fusuma_low_poly/scene.gltf"
+const WT_SET := "res://game/assets/sketchfab/japanese_tatami_room_set/scene.gltf"  # only single pieces are used
+const WT_TANSU := "res://game/assets/sketchfab/tansu/scene.gltf"
+const WT_DOLL := "res://game/assets/sketchfab/japanese_doll/scene.gltf"
+const WT_MASK := "res://game/assets/sketchfab/ko_omote_mask/scene.gltf"
+const WT_ZABUTON := "res://game/assets/sketchfab/japanese_zabuton/japanese_zabuton_lite.glb"
+const WT_CHABUDAI := "res://game/assets/sketchfab/chabudai_light/scene.gltf"
+const WT_TEA_TABLE := "res://game/assets/sketchfab/japanese_tea_table/scene.gltf"
+const WT_TEA_SET := "res://game/assets/sketchfab/japanese_tea_set/scene.gltf"
+const WT_BYOBU := "res://game/assets/sketchfab/shoji_screen/scene.gltf"
+const WT_JUBAKO := "res://game/assets/sketchfab/jubako/scene.gltf"
+const WT_ORNAMENT := "res://game/assets/sketchfab/japanese_ornament/scene.gltf"
+const WT_FUTON_BED := "res://game/assets/sketchfab/futon_bed/scene.gltf"
+const WT_SET_DESK := "Object_92|Object_94|Object_96|Object_98|Object_100"  # the room set's low writing desk
 
 var wm: Dictionary = {}  # materials
 var spots: Node3D
@@ -33,6 +48,7 @@ var house_lights: Array[Node3D] = []
 var light_levels: Array = []  # per light: energies for loops 1..5
 var ext_lights: Array[Node3D] = []
 var wt_stand_top: Vector3  # the top of her nightstand (centre)
+var wt_frozen: Array[AnimationPlayer] = []  # tansu clips held on their first frame (wt_freeze)
 
 
 func _build() -> void:
@@ -83,6 +99,8 @@ func _build() -> void:
 		"Props/Kitchen/Note_calendar": "calendar"})
 
 	get_root().remove_child(lvl)
+	for ap: AnimationPlayer in wt_frozen:
+		ap.autoplay = ap.get_animation_list()[0]
 	for e: Array in pending:
 		var n: Node = e[0]
 		n.set_script(load(e[1]))
@@ -130,6 +148,8 @@ func _wmats() -> void:
 	w.metallic = 0.6
 	wm["water"] = mat2("m_w_water", w)
 	mats["paper"] = flat2("m_w_paper", Color(0.84, 0.81, 0.72), 0.95)
+	# the round chabudai model has no textures: dark old wood
+	wm["chabudai"] = pbr2("m_w_chabudai", PH + "hinoki_planks/", "hinoki_planks", 1.6, Color(0.4, 0.26, 0.17))
 	wt_door_mats()
 
 
@@ -187,6 +207,9 @@ func _house_shell() -> void:
 	slab(s, "FloorStudy", Vector3(0.9, -0.1, -4.0), Vector3(6.0, 0.0, 2.0), wm["tatami"])
 	slab(s, "FloorBedroom", Vector3(0.9, -0.1, 2.0), Vector3(6.0, 0.0, 9.0), wm["tatami"])
 	slab(s, "FloorGenkan", Vector3(-1.8, -0.1, 9.0), Vector3(1.8, 0.0, 12.0), wm["earth"])
+	# round 4: tatami floors sound like tatami (footsteps read the collider's "surface")
+	for nm: String in ["FloorLiving", "FloorFumiko", "FloorStudy", "FloorBedroom"]:
+		s.get_node(nm + "_Col").set_meta(&"surface", &"tatami")
 	# the step up from the genkan (a dark board across the corridor's end)
 	slab(s, "Step", Vector3(-0.83, 0.0, 8.86), Vector3(0.83, 0.025, 9.0), wm["post"], false)
 	slab(s, "Ceiling", Vector3(-6.1, WH, -10.1), Vector3(6.1, WH + 0.12, 12.1), wm["ceiling"], false)
@@ -294,6 +317,9 @@ func _corridor() -> void:
 	lvl.set_editable_instance(clock, true)
 	_clear_glass(clock)
 	var cb := aabb_of(clock)
+	# round 4: in the last loops her doll sits on top of the clock, looking down the corridor
+	var dg := gate(p, "DollClock", ["watch_ge5"])
+	fit(dg, WT_DOLL, "Doll", Vector3(cb.get_center().x, cb.end.y, cb.get_center().z), minf(0.3, WH - cb.end.y - 0.04), -90.0, 1)
 	var cu := use_body(it_root, "ClockUse", cb.get_center() + Vector3(0.05, 0, 0), cb.size + Vector3(0.1, 0.0, 0.1))
 	interact(cu, "Clock", {"prompt_key": &"watch_prompt_clock", "emit_event": &"watch_clock"})
 	level_cfg["clock_path"] = clock
@@ -324,6 +350,16 @@ func _bedroom() -> void:
 	fit(p, PH + "wall_clock/wall_clock.gltf", "WallClock", Vector3(4.0, 1.75, 2.0 + WT * 0.5 + 0.03), 0.3, 0.0, 1)
 	_hide_wardrobe(p, "WardrobeBed", Vector3(2.4, 0.0, 9.0 - WT * 0.5), Vector3(0, 0, -1))
 	fit(p, PH + "throw_pillows_01/throw_pillows_01.gltf", "Pillow", Vector3(5.1, 0.18, 6.6), 0.55, 90.0, -1, null, "throw_pillows_01_pillow01")
+	# round 4: his old lacquered tansu against the north wall; from loop 3 its drawers stand pulled out
+	var shut := gate(p, "TansuShut", [], ["watch_ge3"])
+	var ts := against(shut, WT_TANSU, "Tansu", Vector3(5.35, 0.0, 2.0 + WT * 0.5), Vector3(0, 0, 1), 0.8, 1)
+	wt_freeze(ts)
+	var open := gate(p, "TansuOpen", ["watch_ge3"])
+	against(open, WT_TANSU, "Tansu", Vector3(5.35, 0.0, 2.0 + WT * 0.5), Vector3(0, 0, 1), 0.8, 1)
+	# loop 3: her doll sits on it, looking at his futon
+	var tsb := aabb_of(ts)
+	var dg := gate(p, "DollTansu", ["watch_L3"])
+	fit(dg, WT_DOLL, "Doll", Vector3(tsb.get_center().x - 0.15, tsb.end.y, tsb.get_center().z - 0.02), 0.34, 145.0, 1)
 	_marker(markers, "Wake", Vector3(2.5, 0.05, 6.1), 62.0)
 	for n: int in [1, 2, 3, 5, 6]:
 		_marker(cps, "Loop%d" % n, Vector3(2.5, 0.05, 6.1), 62.0)
@@ -339,8 +375,9 @@ func _bedroom() -> void:
 func _hide_wardrobe(p: Node3D, nm: String, at: Vector3, nrm: Vector3) -> void:
 	var hs := node3d(p, nm)
 	var yaw := rad_to_deg(atan2(nrm.x, nrm.z))
-	var w := 1.5
-	var dp := 0.85
+	# round 4 (user: the closets looked too big): a narrow one-bay oshiire, not a wall of cupboard
+	var w := 1.15
+	var dp := 0.7
 	var cl := node3d(hs, "Oshiire", at, yaw)  # local +z points into the room; z 0 is the wall's face
 	slab(cl, "SideL", Vector3(-w * 0.5, 0.0, 0.0), Vector3(-w * 0.5 + 0.06, WH, dp), wm["plaster"])
 	slab(cl, "SideR", Vector3(w * 0.5 - 0.06, 0.0, 0.0), Vector3(w * 0.5, WH, dp), wm["plaster"])
@@ -367,16 +404,18 @@ func _hide_wardrobe(p: Node3D, nm: String, at: Vector3, nrm: Vector3) -> void:
 func _study() -> void:
 	var p := node3d(props, "Study")
 	# round 3: a low writing desk on the tatami, his cushion before it
-	var desk := wt_low(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Desk", Vector3(5.2, 0.0, -1.0), 1.4, 90.0, 0, 0.34)
+	# round 4: a real low Japanese table (its own wave-printed runner), his zabuton before it
+	var desk := standing(p, WT_TEA_TABLE, "Desk", Vector3(5.2, -0.03, -1.0), 1.4, 90.0, 2)
+	fit(p, WT_ZABUTON, "Zabuton", Vector3(4.25, 0.0, -1.0), 0.56, 8.0)
 	var db := aabb_of(desk)
 	var top := db.end.y
-	var diary := fit(p, PH + "binder_notebook/binder_notebook.gltf", "Diary", Vector3(db.get_center().x - 0.05, top, -1.25), 0.3, 80.0, -1, null, "binder_notebook_closed")
+	var diary := fit(p, PH + "binder_notebook/binder_notebook.gltf", "Diary", Vector3(db.get_center().x - 0.05, top, -1.15), 0.3, 80.0, -1, null, "binder_notebook_closed")
 	var dib := aabb_of(diary)
 	var du := use_body(it_root, "DiaryUse", dib.get_center(), dib.size + Vector3(0.2, 0.12, 0.2))
 	interact(du, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:diary", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
-	fit(p, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(db.get_center().x + 0.1, top, -0.55), 0.22, 90.0, -1, null, "stationery_supplies_pencilcup")
-	fit(p, PH + "vintage_oil_lamp/vintage_oil_lamp.gltf", "DeskLamp", Vector3(db.get_center().x + 0.12, top, -1.75), 0.4, 0.0, 1)
-	var sl := omni2(p, "DeskLight", Vector3(db.get_center().x - 0.1, top + 0.45, -1.75), Color(1.0, 0.66, 0.38), 0.5, 4.0, true)
+	fit(p, PH + "stationery_supplies/stationery_supplies.gltf", "Pens", Vector3(db.get_center().x + 0.1, top, -0.5), 0.22, 90.0, -1, null, "stationery_supplies_pencilcup")
+	fit(p, PH + "vintage_oil_lamp/vintage_oil_lamp.gltf", "DeskLamp", Vector3(db.get_center().x + 0.12, top, -1.5), 0.4, 0.0, 1)
+	var sl := omni2(p, "DeskLight", Vector3(db.get_center().x - 0.1, top + 0.45, -1.5), Color(1.0, 0.66, 0.38), 0.5, 4.0, true)
 	_lit(sl, [0.5, 0.0, 0.4, 0.5, 0.2, 0.5])
 	level_cfg["study_light"] = sl
 	against(p, PH + "wooden_bookshelf_worn/wooden_bookshelf_worn.gltf", "Books", Vector3(3.6, 0.0, 2.0 - WT * 0.5), Vector3(0, 0, -1), 2.0, 1)
@@ -393,7 +432,15 @@ func _study() -> void:
 
 func _fumiko_room() -> void:
 	var p := node3d(props, "FumikoRoom")
-	fit(p, SF + "japanese_futonbed/scene.gltf", "Futon", Vector3(4.2, 0.0, -8.4), 2.0, 90.0)
+	# round 4: her sickbed, a futon on a low wooden frame; her tea tray on the tatami beside it
+	standing(p, WT_FUTON_BED, "Futon", Vector3(4.25, -0.03, -8.4), 1.9, 0.0, 0)
+	fit(p, WT_TEA_SET, "TeaTray", Vector3(2.75, 0.0, -8.55), 0.4, 75.0)
+	# her low dressing desk under the mirror, a cushion before it; loop 4 (her night) her doll sits on it
+	var hd := against(p, WT_SET, "HerDesk", Vector3(2.6, 0.0, -10.0 + WT * 0.5), Vector3(0, 0, 1), 0.9, 0, WT_SET_DESK, true, 90.0)
+	var hdb := aabb_of(hd)
+	fit(p, WT_ZABUTON, "Zabuton", Vector3(2.6, 0.0, hdb.end.z + 0.38), 0.52, -6.0)
+	var dg := gate(p, "DollDesk", ["watch_L4"])
+	fit(dg, WT_DOLL, "Doll", Vector3(hdb.get_center().x + 0.28, hdb.end.y, hdb.get_center().z), 0.34, 180.0, 1)
 	var ns := against(p, PH + "painted_wooden_nightstand/painted_wooden_nightstand.gltf", "Nightstand", Vector3(6.0 - WT * 0.5, 0.0, -5.0), Vector3(-1, 0, 0), 0.55, 1)
 	var top := aabb_of(ns).end.y
 	var c := aabb_of(ns).get_center()
@@ -428,15 +475,30 @@ func _fumiko_room() -> void:
 
 func _living() -> void:
 	var p := node3d(props, "Living")
-	# round 3: a low table on the tatami (the table model with its legs cut down), cushions round it
-	var table := wt_low(p, PH + "painted_wooden_table/painted_wooden_table.gltf", "Table", Vector3(-3.5, 0.0, -0.4), 1.5, 0.0, 0, 0.36)
+	# round 4: the round family chabudai (its model has no textures: our dark wood), four zabuton round it
+	# (south of the middle: her walk from the corner to the kitchen side passes north of it)
+	var tc := Vector3(-3.6, 0.0, 0.9)
+	var table := wt_low(p, WT_CHABUDAI, "Table", tc, 0.95, 0.0, 0, 0.32)
+	for mi: Node in table.find_children("*", "MeshInstance3D", true, false):
+		lvl.set_editable_instance(table, true)
+		(mi as MeshInstance3D).material_override = wm["chabudai"]
 	var tb := aabb_of(table)
-	var tea := fit(p, PH + "tea_set_01/tea_set_01.gltf", "TeaSet", Vector3(-3.5, tb.end.y, -0.4), 0.62, 15.0)
+	var tea := fit(p, PH + "tea_set_01/tea_set_01.gltf", "TeaSet", Vector3(tc.x - 0.08, tb.end.y, tc.z - 0.12), 0.46, 15.0)
 	lvl.set_editable_instance(tea, true)
 	level_cfg["tea_cup_path"] = tea.find_children("tea_set_01_cup_small_02", "", true, false)[0]
-	# (round 3: the western chairs are gone; no floor-cushion model yet, see the wanted list)
-	# the family altar: a cabinet against the west wall, candles, a vase, their photographs
-	var alt := against(p, PH + "painted_wooden_cabinet/painted_wooden_cabinet.gltf", "Altar", Vector3(-6.0 + WT * 0.5, 0.0, -0.6), Vector3(1, 0, 0), 1.19, 0)
+	# the New Year boxes nobody opened, on the table's far side
+	fit(p, WT_JUBAKO, "Jubako", Vector3(tc.x + 0.2, tb.end.y, tc.z + 0.2), 0.22, 30.0)
+	for i in 4:
+		var a := deg_to_rad(90.0 * i + 45.0)
+		var at := tc + Vector3(sin(a) * 0.78, 0.0, cos(a) * 0.78)
+		fit(p, WT_ZABUTON, "Zabuton%d" % i, at, 0.56, 90.0 * i + 45.0 + float(i % 2) * 7.0)
+	# a painted folding screen standing open along the north wall
+	against(p, WT_BYOBU, "Byobu", Vector3(-3.2, 0.0, -4.0 + WT * 0.5), Vector3(0, 0, 1), 1.45, 1, "", true, -90.0)
+	# the family altar: an old lacquered cabinet (tansu) against the west wall, candles, a vase, their photographs
+	var alt := against(p, WT_TANSU, "Altar", Vector3(-6.0 + WT * 0.5, 0.0, -0.6), Vector3(1, 0, 0), 0.86, 1)
+	wt_freeze(alt)
+	# the house's lost thing in this dream (the Noh mask Haru brought home) hangs above it, looking into the room
+	wt_mask(p, "Mask", Vector3(-6.0 + WT * 0.5, 1.6, -0.6), 90.0)
 	var ab := aabb_of(alt)
 	var at := ab.end.y
 	var ax := ab.get_center().x
@@ -457,12 +519,18 @@ func _living() -> void:
 	interact(au, "Look", {"prompt_key": &"watch_prompt_look", "require_flags": PackedStringArray(["watch_L2"]), "forbid_flags": PackedStringArray(["watch_has_minute"]),
 		"set_flags": PackedStringArray(["watch_has_minute"]), "emit_event": &"watch_got_minute", "use_sound": sfx(KN + "rpg_audio/Audio/creak2.ogg")})
 	_lit(_bulb(p, "LivingBulb", Vector3(-3.0, 0, -0.4), 0.45, 5.0, true), [0.45, 0.35, 0.4, 0.5, 0.18, 0.5])
-	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "Shelves", Vector3(-5.5, 0.0, 3.0 - WT * 0.5), Vector3(0, 0, -1), 1.13, 1)
+	var sh := against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "Shelves", Vector3(-5.5, 0.0, 3.0 - WT * 0.5), Vector3(0, 0, -1), 1.13, 1)
+	var shb := aabb_of(sh)
+	fit(p, WT_ORNAMENT, "Ornament", Vector3(shb.get_center().x + 0.22, shb.end.y, shb.get_center().z), 0.26, 200.0)
+	# her doll: on the shelf in the first two loops; then it is somewhere else each time (bedroom, her room, corridor)
+	var dg := gate(p, "DollShelf", [], ["watch_ge3"])
+	fit(dg, WT_DOLL, "Doll", Vector3(shb.get_center().x - 0.2, shb.end.y, shb.get_center().z), 0.34, 0.0, 1)
 
 
 func _kitchen() -> void:
 	var p := node3d(props, "Kitchen")
 	var cab := against(p, PH + "painted_wooden_cabinet/painted_wooden_cabinet.gltf", "Cabinet", Vector3(-3.4, 0.0, 9.0 - WT * 0.5), Vector3(0, 0, -1), 1.19, 0)
+	wt_stain(cab, "m_w_cabinet_stained", Color(0.5, 0.38, 0.28))  # round 4: old stained wood, not white western paint
 	var cb := aabb_of(cab)
 	var cu := use_body(it_root, "DrawerUse", cb.get_center() + Vector3(0, 0, -0.05), cb.size + Vector3(0.1, 0.1, 0.1))
 	interact(cu, "Open", {"prompt_key": &"watch_prompt_open", "require_flags": PackedStringArray(["watch_L1"]), "forbid_flags": PackedStringArray(["watch_has_hour"]),
@@ -508,6 +576,11 @@ func _back_room() -> void:
 	box_body(p, "BoxesCol", Vector3(-5.35, 0.25, -8.85), Vector3(0.6, 0.5, 1.6), L_WALL)
 	against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "Shelves", Vector3(-3.0, 0.0, -10.0 + WT * 0.5), Vector3(0, 0, 1), 1.13, 1)
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-1.6, 0.0, -9.5), 0.45, 0.0, 1)
+	# round 4: guest cushions stacked away
+	for i in 4:
+		var z := fit(p, WT_ZABUTON, "Zabuton%d" % i, Vector3(-4.3 + float(i % 2) * 0.03, 0.0, -9.5), 0.56, float(i * 11 % 17) - 8.0)
+		if i > 0:
+			z.global_position.y += aabb_of(p.get_node("Zabuton%d" % (i - 1))).end.y - 0.008 - aabb_of(z).position.y
 	var sg := gate(p, "ScreenClosed", [], ["watch_ge5"])
 	# round 3: the storeroom's old wooden sliding door (itado), shut until loop 5
 	wt_slider(sg, "Itado", -0.9, -7.4, -6.0, "itado", "boards_old", {"rest": 0.0})
@@ -598,6 +671,55 @@ func _sounds_w() -> void:
 	wind.autoplay = true
 	wind.position = Vector3(0, 1.5, -11.0)
 	add(s, wind, "Wind")
+	# round 4: the user's recordings. Heavy rain on an old farmhouse roof over the whole house (loop) ...
+	var rain := AudioStreamPlayer.new()
+	rain.stream = load(WT_FS + "361873_farmhouse_heavy_rain/farmhouse_heavy_rain.ogg")
+	rain.volume_db = -8.0
+	rain.autoplay = true
+	rain.bus = &"SFX"
+	add(s, rain, "RainRoof")
+	# ... wind in the trees and the old wood creaking, out by the garden glass (loop)
+	var creak := AudioStreamPlayer3D.new()
+	creak.stream = load(WT_FS + "796198_wind_creaking_wood/wind_creaking_wood.ogg")
+	creak.volume_db = -4.0
+	creak.unit_size = 4.0
+	creak.autoplay = true
+	creak.bus = &"SFX"
+	creak.position = Vector3(0, 2.0, -10.6)
+	add(s, creak, "WindCreak")
+	# the furin hanging at the garden glass, now and then
+	_wt_random(s, "Furin", Vector3(0.5, 2.1, -10.2), [WT_FS + "501168_furin_wind_chime/furin_wind_chime.wav"], -4.0, 3.0, 14.0, 35.0, 6.0, [])
+	# a woman humming far off (her room, behind the screen), loops 1-3; crying in the storeroom, loop 5 on
+	_wt_random(s, "HumFar", Vector3(4.5, 1.4, -8.5), [WT_FS + "816687_woman_humming/woman_humming.ogg"], -4.0, 3.0, 70.0, 120.0, 25.0, [], ["watch_L4", "watch_ge5"])
+	_wt_random(s, "CryFar", Vector3(-4.5, 1.2, -8.0), [WT_FS + "172738_crying_woman/crying_woman.wav"], -16.0, 3.0, 45.0, 80.0, 20.0, ["watch_ge5"])
+	# someone walking in another part of the house (loop 2 on; not on her night)
+	var far: Array[String] = []
+	for i in range(1, 4):
+		far.append(WT_FS + "361862_farmhouse_footsteps/steps_far_0%d.ogg" % i)
+	_wt_random(s, "StepsFar", Vector3(-3.5, 1.0, -7.0), far, -8.0, 4.0, 50.0, 95.0, 40.0, ["watch_ge2"], ["watch_L4"])
+	# her night (loop 4): the broken music box plays in her room
+	var mb := gate(s, "MusicBoxGate", ["watch_L4"])
+	_wt_random(mb, "MusicBox", Vector3(5.4, 0.8, -9.3), [WT_FS + "613091_broken_music_box/broken_music_box.ogg"], -8.0, 2.5, 100.0, 140.0, 6.0, ["watch_L4"])
+
+
+## A JHRandomSoundEmitter: one of `paths` now and then, only while `need` flags are all set (and none of `never`:
+## those are a flag gate around it, so it also falls silent when they come on).
+func _wt_random(parent: Node3D, nm: String, at: Vector3, paths: Array, db: float, unit: float, t_min: float, t_max: float, first: float,
+		need: Array, never: Array = []) -> void:
+	var host: Node3D = parent
+	if not never.is_empty():
+		host = gate(parent, nm + "Gate", [], never)
+	var e := AudioStreamPlayer3D.new()
+	e.position = at
+	e.volume_db = db
+	e.unit_size = unit
+	e.bus = &"SFX"
+	var streams: Array[AudioStream] = []
+	for pth: String in paths:
+		streams.append(load(pth))
+	scripted(e, "res://addons/jhorror_core/audio/random_sound_emitter.gd", {"streams": streams, "interval_min": t_min, "interval_max": t_max,
+		"first_delay": first, "require_flags": PackedStringArray(need)})
+	add(host, e, nm)
 
 
 func _spots_and_points() -> void:
@@ -690,10 +812,13 @@ func _systems_w(fumiko: Node3D, hunter: Node3D) -> void:
 	lvl.set_editable_instance(player, true)
 	player_cfg = {"phone_light_flag": &"watch_no_light", "walk_speed": 1.3, "stamina_seconds": 3.0}
 	var st := res_new("res://addons/jhorror_core/audio/footstep_set.gd")
+	# round 4: steps cut from the user's recordings (wooden floor; tatami on the tatami rooms)
 	var arr: Array[AudioStream] = []
-	for i in 5:
-		arr.append(sfx(KN + "impact_sounds/Audio/footstep_wood_00%d.ogg" % i))
-	st.set("surfaces", {&"wood": arr})
+	var tat: Array[AudioStream] = []
+	for i in range(1, 7):
+		arr.append(load(WT_FS + "536770_wooden_floor_footsteps/step_wood_0%d.ogg" % i))
+		tat.append(load(WT_FS + "213299_walking_on_tatami/step_tatami_0%d.ogg" % i))
+	st.set("surfaces", {&"wood": arr, &"tatami": tat})
 	st.set("default_surface", &"wood")
 	st.set("volume_db", -14.0)
 	player_steps = save_res(st, DATA_W + "footsteps.tres")
@@ -1049,6 +1174,18 @@ func wt_leaf(leaf: Node3D, style: String, x0: float, x1: float, h: float, paper:
 	var t := 0.03  # leaf thickness
 	var y0 := 0.006
 	var fw := 0.03  # edge width
+	# round 4: fusuma and shoji are sourced models now (the fusuma's paper tinted per room; its own round pulls)
+	if style == "fusuma" or style == "shoji":
+		if style == "fusuma":
+			# the model is a pair: the left leaf has its pull at its left end, the right one at its right end
+			var right := is_nan(pull_at) or absf(pull_at - x1) < absf(pull_at - x0)
+			var tint: Color = (wm["d_" + paper] as StandardMaterial3D).albedo_color * 0.8  # aged paper, not fresh white
+			tint.a = 1.0
+			wt_leaf_model(leaf, WT_FUSUMA, "R" if right else "L", 0.0, x0, x1, h, t * 0.8, tint, paper)
+		else:
+			wt_leaf_model(leaf, WT_SET, "Object_59|Object_61", 90.0, x0, x1, h, t, Color(0.95, 0.93, 0.86), "shoji")
+		box_body(leaf, "Col", Vector3((x0 + x1) * 0.5, h * 0.5, 0.0), Vector3(x1 - x0, h, t), L_WALL)
+		return
 	match style:
 		"fusuma", "itado":
 			var face: Material = wm["d_" + paper]
@@ -1093,6 +1230,51 @@ func wt_leaf(leaf: Node3D, style: String, x0: float, x1: float, h: float, paper:
 			slab(leaf, "Pull%d" % int(side), Vector3(pull_at - 0.025, 0.86, zf - 0.002), Vector3(pull_at + 0.025, 0.94, zf + 0.002), wm["d_hikite"], false)
 	# one collision box for the whole leaf
 	box_body(leaf, "Col", Vector3((x0 + x1) * 0.5, h * 0.5, 0.0), Vector3(x1 - x0, h, t), L_WALL)
+
+
+## A sliding leaf from a sourced model: only the meshes named in `parts` ("a|b"; "L"/"R" = the left or right leaf
+## of a two-leaf model), turned `turn` degrees, stretched to fill x0..x1 and 0.006..h, `depth` thick round z 0.
+## Each tint gets its own copy of the model's material (shared by every leaf of that tint).
+func wt_leaf_model(leaf: Node3D, path: String, parts: String, turn: float, x0: float, x1: float, h: float, depth: float, tint: Color, tint_key: String) -> void:
+	var fitn := node3d(leaf, "Fit")
+	var m := instance(fitn, path, "Model", Vector3.ZERO, turn)
+	lvl.set_editable_instance(m, true)
+	var inv := fitn.global_transform.affine_inverse()
+	var meshes: Array[MeshInstance3D] = []
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		meshes.append(c as MeshInstance3D)
+	var keep: Array[MeshInstance3D] = []
+	if parts == "L" or parts == "R":
+		# the leaf whose centre lies on that side
+		for mi: MeshInstance3D in meshes:
+			var cx := (inv * mi.global_transform * mi.mesh.get_aabb()).get_center().x
+			if (cx > 0.0) == (parts == "R"):
+				keep.append(mi)
+				break
+	else:
+		for mi: MeshInstance3D in meshes:
+			if String(mi.name) in parts.split("|"):
+				keep.append(mi)
+	var b := AABB()
+	var first := true
+	for mi: MeshInstance3D in meshes:
+		mi.visible = mi in keep
+		if not mi.visible:
+			continue
+		var bb := inv * mi.global_transform * mi.mesh.get_aabb()
+		b = bb if first else b.merge(bb)
+		first = false
+		var src := mi.mesh.surface_get_material(0) as StandardMaterial3D
+		var key := "m_w_leaf_%s_%s" % [tint_key, src.resource_name.to_lower().replace(" ", "_").replace(".", "_")]
+		if not wm.has(key):
+			var dm := src.duplicate() as StandardMaterial3D
+			dm.albedo_color = tint
+			wm[key] = mat2(key, dm)
+		mi.material_override = wm[key]
+	var y0 := 0.006
+	var s := Vector3((x1 - x0) / b.size.x, (h - y0) / b.size.y, depth / b.size.z)
+	fitn.scale = s
+	fitn.position = Vector3(x0 - b.position.x * s.x, y0 - b.position.y * s.y, -(b.position.z + b.size.z * 0.5) * s.z)
 
 
 func _wt_frame(leaf: Node3D, x0: float, x1: float, y0: float, h: float, fw: float, t: float, m: Material) -> void:
@@ -1166,6 +1348,44 @@ func wt_her_blood(shut: Node3D) -> void:
 	var g := gate(leaf, "Blood", ["watch_gauntlet"])
 	var l := blood_words(g, "Words", &"watch_blood_open", Vector3(0.36, 1.45, -0.015), 180.0, 90 * 0.0022, 1, true)
 	l.visible = true  # the gate shows and hides it
+
+
+## The tansu model's rest pose has its drawers pulled out; its clip starts with them shut. Hold it on that first
+## frame (the clip autoplays at speed 0). Without this the drawers stand open (used in the later loops).
+func wt_freeze(n: Node3D) -> void:
+	lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "AnimationPlayer", true, false):
+		var ap := c as AnimationPlayer
+		ap.speed_scale = 0.0
+		wt_frozen.append(ap)  # autoplay is set once the level is out of the tree (Godot warns otherwise)
+
+
+## The ko-omote mask (rigged: its mesh box is not where it shows), 21 cm tall, its back flat on a wall.
+## `at` = the point on the wall face at the mask's middle height; `yaw` = the way it looks (90 = +x).
+## Measured with an orthographic probe: at 1/1144 scale it spans x -0.3..0.3, y -0.475..0.525, z -0.083..0.29.
+func wt_mask(parent: Node3D, nm: String, at: Vector3, yaw: float) -> Node3D:
+	var s := 0.21
+	var m := instance(parent, WT_MASK, nm, Vector3.ZERO, yaw, s / 1144.0)
+	var fwd := Basis.from_euler(Vector3(0, deg_to_rad(yaw), 0)) * Vector3(0, 0, 1)
+	m.global_position = at + fwd * (0.083 * s + 0.004) - Vector3(0, 0.025 * s, 0)
+	return m
+
+
+## Darken a model's own materials (texture kept, multiplied by `tint`): one shared copy per surface.
+func wt_stain(n: Node3D, nm: String, tint: Color) -> void:
+	lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if src == null:
+				continue
+			var key := "%s_%d" % [nm, i]
+			if not wm.has(key):
+				var dm := src.duplicate() as BaseMaterial3D
+				dm.albedo_color = src.albedo_color * tint
+				wm[key] = mat2(key, dm)
+			mi.set_surface_override_material(i, wm[key])
 
 
 ## A table model made low (its height squashed to `height`), standing on the floor, solid.
