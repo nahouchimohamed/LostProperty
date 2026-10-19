@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="JHDialogueLine" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/dialogue/dialogue_line.gd" id="1_mheo2"]
+
+[resource]
+script = ExtResource("1_mheo2")
+style = 1
+speaker_key = &"maze_speaker_cassette"
+text_key = &"maze_thanks_cassette"
+show_japanese = true
+duration = 5.0

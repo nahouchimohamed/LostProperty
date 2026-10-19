@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/garage_floor/garage_floor_diffuse_1k.jpg" id="1_iul8v"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/garage_floor/garage_floor_nor_gl_1k.jpg" id="2_jncjg"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/garage_floor/garage_floor_rough_1k.jpg" id="3_v6bww"]
+
+[resource]
+resource_name = "m_room_floor_radio"
+cull_mode = 2
+albedo_color = Color(0.75, 0.75, 0.75, 1)
+albedo_texture = ExtResource("1_iul8v")
+roughness_texture = ExtResource("3_v6bww")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_jncjg")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true

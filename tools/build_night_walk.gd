@@ -1332,6 +1332,12 @@ func _talk_voices() -> void:
 		"customer_f": [&"speaker_customer_f", 0.97, 1.05, -12.0, 0.08, 0.7, false],
 		"kuroda": [&"speaker_kuroda", 0.97, 1.03, -6.0, 0.05, 0.8, true],
 		"sonoda": [&"speaker_sonoda", 0.9, 1.0, -5.0, 0.2, 0.9, false],
+		# night 5: the dreams' owners thank Haru from their rooms (a customer's murmurs, pitched to fit them)
+		"owner_tape": [&"maze_speaker_tape", 1.0, 1.06, -10.0, 0.08, 0.7, false, "customer_m"],
+		"owner_radio": [&"maze_speaker_radio", 0.86, 0.92, -9.0, 0.08, 0.7, false, "customer_m"],
+		"owner_watch": [&"maze_speaker_watch", 0.8, 0.85, -9.0, 0.14, 0.65, false, "customer_m"],
+		"owner_cassette": [&"maze_speaker_cassette", 1.14, 1.2, -11.0, 0.08, 0.7, false, "customer_f"],
+		"owner_binoculars": [&"maze_speaker_binoculars", 0.95, 1.0, -10.0, 0.08, 0.7, false, "customer_m"],
 	}
 	var voices: Array = []
 	for nm: String in setup:
@@ -1339,7 +1345,7 @@ func _talk_voices() -> void:
 		var v: Resource = load("res://addons/jhorror_core/audio/voice.gd").new()
 		v.set(&"speaker_key", c[0])
 		var clips: Array[AudioStream] = []
-		var folder := "res://game/assets/made_here/murmurs/%s/" % nm
+		var folder := "res://game/assets/made_here/murmurs/%s/" % (c[7] if c.size() > 7 else nm)
 		for f: String in DirAccess.get_files_at(folder):
 			if f.ends_with(".wav"):
 				clips.append(load(folder + f) as AudioStream)
@@ -3178,6 +3184,10 @@ const MZ_H := 2.5
 const MZ_T := 0.16  # wall thickness
 const MZ_DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]  # north (+z), east, south (-z), west
 const MAZE_LAYER := 1 << 9  # the moon does not light anything on this layer
+## Night 5's goal: five rooms open off the maze, one per dream, each a 2x2 block of cells (its north-west
+## cell here) with one doorway into the corridors. Each waits for its owner's belonging.
+const MZ_ROOMS := {"tape": Vector2i(1, 3), "radio": Vector2i(8, 2), "watch": Vector2i(0, 8), "cassette": Vector2i(4, 10),
+	"binoculars": Vector2i(9, 9)}
 
 
 ## A wall or floor material with blood on it (game/shaders/bloody_wall.gdshader) over a sourced texture.
@@ -3213,6 +3223,15 @@ func mz_open(open: PackedByteArray, c: Vector2i, d: int) -> bool:
 	return (open[c.y * MZ_N + c.x] & (1 << d)) != 0
 
 
+## The room (dream id) a cell belongs to, or "".
+func mz_room_of(c: Vector2i) -> String:
+	for id: String in MZ_ROOMS:
+		var tl: Vector2i = MZ_ROOMS[id]
+		if c.x >= tl.x and c.y >= tl.y and c.x <= tl.x + 1 and c.y <= tl.y + 1:
+			return id
+	return ""
+
+
 func _maze_grid() -> PackedByteArray:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5150
@@ -3220,6 +3239,12 @@ func _maze_grid() -> PackedByteArray:
 	open.resize(MZ_N * MZ_N)
 	var inside := func(c: Vector2i) -> bool: return c.x >= 0 and c.y >= 0 and c.x < MZ_N and c.y < MZ_N
 	var seen := {Vector2i(MZ_IN, 0): true}
+	# the rooms are left out of the maze itself; each gets its own doorway below
+	for id: String in MZ_ROOMS:
+		var tl: Vector2i = MZ_ROOMS[id]
+		for dx in 2:
+			for dy in 2:
+				seen[tl + Vector2i(dx, dy)] = true
 	var stack: Array[Vector2i] = [Vector2i(MZ_IN, 0)]
 	while not stack.is_empty():
 		var c: Vector2i = stack.back()
@@ -3243,11 +3268,35 @@ func _maze_grid() -> PackedByteArray:
 		var c := Vector2i(rng.randi_range(0, MZ_N - 1), rng.randi_range(1, MZ_N - 1))
 		var d := rng.randi() % 4
 		var o: Vector2i = c + MZ_DIRS[d]
-		if not inside.call(o) or o.y == 0 or mz_open(open, c, d):
+		if not inside.call(o) or o.y == 0 or mz_open(open, c, d) or mz_room_of(c) != "" or mz_room_of(o) != "":
 			continue
 		open[c.y * MZ_N + c.x] |= 1 << d
 		open[o.y * MZ_N + o.x] |= 1 << ((d + 2) % 4)
 		extra += 1
+	# each room: no walls inside it, and one doorway out into a corridor
+	for id: String in MZ_ROOMS:
+		var tl: Vector2i = MZ_ROOMS[id]
+		for dx in 2:
+			for dy in 2:
+				var c := tl + Vector2i(dx, dy)
+				if dx == 0:
+					open[c.y * MZ_N + c.x] |= 1 << 1
+					open[c.y * MZ_N + c.x + 1] |= 1 << 3
+				if dy == 0:
+					open[c.y * MZ_N + c.x] |= 1 << 2
+					open[(c.y + 1) * MZ_N + c.x] |= 1 << 0
+		var doors: Array[Vector2i] = []  # (cell index in the room, direction) packed as x = cell, y = dir
+		for k in 4:
+			var c := tl + Vector2i(k % 2, k / 2)
+			for d in 4:
+				var o: Vector2i = c + MZ_DIRS[d]
+				if inside.call(o) and mz_room_of(o) == "" and o.y > 0:
+					doors.append(Vector2i(k, d))
+		var pick: Vector2i = doors[rng.randi() % doors.size()]
+		var dc := tl + Vector2i(pick.x % 2, pick.x / 2)
+		var dn: Vector2i = dc + MZ_DIRS[pick.y]
+		open[dc.y * MZ_N + dc.x] |= 1 << pick.y
+		open[dn.y * MZ_N + dn.x] |= 1 << ((pick.y + 2) % 4)
 	return open
 
 
@@ -3277,6 +3326,7 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	var rm := node3d(n, "LostRoom")
 	var mz := node3d(rm, "Maze")
 	var tiles := bloody_mat("m_maze_tiles", PH + "concrete_wall_007/", "concrete_wall_007", 0.42, Color(0.72, 0.69, 0.62), MZ_O.y, 0.75)
+	m2["maze_tiles"] = tiles
 	var grime := bloody_mat("m_maze_plaster", "res://game/assets/ambientcg/PaintedPlaster017/", "PaintedPlaster017", 0.5, Color(0.45, 0.44, 0.4), 0.0, 0.45)
 	var stair_wall := bloody_mat("m_stair_plaster", PH + "concrete_wall_006/", "concrete_wall_006", 0.45, Color(0.68, 0.65, 0.6), -1.7, 0.65)
 	var floor_m: Material = m2["concrete"]
@@ -3408,7 +3458,7 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 				_mz_wall(mz, "WallV%d" % k, Vector2(x, MZ_O.z - run_start * MZ_CELL), Vector2(x, MZ_O.z - r * MZ_CELL), tiles)
 				k += 1
 				run_start = -1
-	# --- where things are: the three tagged things at the far dead ends, the phone at the farthest
+	# --- where things are: the five rooms (one per dream) and, at the dead ends, batteries and shelves
 	var entry := Vector2i(MZ_IN, 0)
 	var dist := _maze_dist(open, entry)
 	var ends: Array[Vector2i] = []
@@ -3417,24 +3467,16 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 		for d in 4:
 			if mz_open(open, cc, d):
 				exits += 1
-		if exits == 1 and cc != entry:
+		if exits == 1 and cc != entry and mz_room_of(cc) == "":
 			ends.append(cc)
 	ends.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return int(dist[a]) > int(dist[b]))
-	var picked: Array[Vector2i] = []
-	for cc: Vector2i in ends:
-		var ok := true
-		for p: Vector2i in picked:
-			if absi(p.x - cc.x) + absi(p.y - cc.y) < 6:
-				ok = false
-		if ok:
-			picked.append(cc)
-		if picked.size() == 3:
-			break
-	# the farthest is Mr. Kuroda's (with the ringing phone); then Aoi's umbrella; then the cat's bowl
-	var tag_cells := {"kuroda": picked[0], "aoi": picked[1], "cat": picked[2]}
 	var used := {entry: true}
-	for cc: Vector2i in picked:
-		used[cc] = true
+	for cc: Vector2i in dist:
+		if mz_room_of(cc) != "":
+			used[cc] = true
+	var rooms := node3d(mz, "Rooms")
+	for id: String in MZ_ROOMS:
+		lk_room(rooms, id, open)
 	# camcorder batteries lying at three other dead ends (picked up with E: more night vision)
 	var bat_root := node3d(mz, "Batteries")
 	var bn := 0
@@ -3460,74 +3502,11 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 		bn += 1
 	print("maze batteries: ", bn)
 	night_cfg["batteries"] = bat_root
-	# the belongings of the people Haru dreamt about, each with a blank tag (LPDreamLinks), and the list of
-	# all five names at the foot of the stairs for a run that found every kept tag
-	lk_kept_things(mz, open, ends, dist, used)
+	# the list of all five names at the foot of the stairs, for a run that found every kept tag
 	lk_kept_list(mz, open, entry)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4049
-	var items := {"cat": [PP + "pet_bowl/pet_bowl.glb", 0.16, 1], "aoi": [PP + "closed_umbrella/closed_umbrella.glb", 0.7, 1],
-		"kuroda": [PP + "id_card/id_card.glb", 0.09, -1]}
 	var lights: Array[Node] = []
-	for id: String in tag_cells:
-		var cc: Vector2i = tag_cells[id]
-		var face_d := 0
-		for d in 4:
-			if mz_open(open, cc, d):
-				face_d = d
-		# the desk stands against the dead end's back wall, facing the way in
-		var back_d := (face_d + 2) % 4
-		var cen := mz_centre(cc)
-		var dv := Vector3(MZ_DIRS[back_d].x, 0, -MZ_DIRS[back_d].y)
-		var yaw := rad_to_deg(atan2(-dv.x, -dv.z))  # the desk's front looks back along the corridor
-		var desk_at := cen + dv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.42)
-		var desk := fit(mz, PH + "metal_office_desk/metal_office_desk.gltf", "Desk_" + id, desk_at, 0.76, yaw + 180.0, 1)
-		walk_collision(mz, "DeskBody_" + id, desk, 0.05, 0.7)
-		var db := aabb_of(desk)
-		var dtop := db.end.y
-		var at := Vector3(db.get_center().x, dtop, db.get_center().z) - dv * 0.05
-		var g := gate(mz, "Tag_" + id, ["night_5", "room_entered"], ["secret_path"])
-		var it: Array = items[id]
-		if id == "aoi":
-			# laid down along the desk, not stood on end (fit() turns it first, then sits it on the desk)
-			fit(g, it[0], "Thing", at, 0.85, yaw + 90.0, -1, null, "", Vector3(0, 0, 90))
-		else:
-			fit(g, it[0], "Thing", at, it[1], yaw, it[2])
-		var tag_at := at - dv * 0.2 + Vector3(0, 0.003, 0)
-		var blank := gate(g, "Blank", [], ["name_%s_done" % id])
-		var t1 := note(blank, "Tag", tag_at, yaw, Vector2(0.08, 0.12), StringName("room_tag_blank"), 14, 0.0)
-		t1.rotation_degrees.x = -90.0
-		var done := gate(g, "Written", ["name_%s_done" % id])
-		var t2 := note(done, "Tag", tag_at, yaw, Vector2(0.08, 0.12), StringName("room_tag_written"), 14, 0.0)
-		t2.rotation_degrees.x = -90.0
-		var u := use_body(it_root, "TagUse_" + id, at + Vector3(0, 0.1, 0) - dv * 0.1, Vector3(0.6, 0.4, 0.6))
-		interact(u, "Write", {"prompt_key": StringName("prompt_tag_%s" % id), "require_flags": PackedStringArray(["night_5", "room_entered"]),
-			"forbid_flags": PackedStringArray(["name_%s_done" % id, "secret_path", "ending"]), "emit_event": StringName("name_tag:%s" % id)})
-		_marker(markers, "TagStand_" + id, at - dv * 0.95 - Vector3(0, at.y - MZ_O.y, 0), yaw)
-		# a weak bulb over each desk
-		lights.append(omni2(mz, "TagBulb_" + id, cen + Vector3(0, MZ_H - 0.35, 0), Color(1.0, 0.72, 0.45), 0.55, 3.2))
-		fit(mz, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "TagSocket_" + id, cen + Vector3(0, MZ_H - 0.02 - 0.12, 0), 0.12, 0.0, 1)
-	# Mr. Kuroda's old phone on the wall by his desk rings through the whole maze
-	var kc: Vector2i = tag_cells["kuroda"]
-	var kface := 0
-	for d in 4:
-		if mz_open(open, kc, d):
-			kface = d
-	var side_d := (kface + 1) % 4
-	if mz_open(open, kc, side_d):
-		side_d = (kface + 3) % 4
-	var sv := Vector3(MZ_DIRS[side_d].x, 0, -MZ_DIRS[side_d].y)
-	var ph_at := mz_centre(kc) + sv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.02) + Vector3(0, 1.25, 0)
-	var phone := fit(mz, PH + "vintage_telephone_wall_clock/vintage_telephone_wall_clock.gltf", "WallPhone", ph_at, 0.5,
-		rad_to_deg(atan2(sv.x, sv.z)), 1)
-	var pr := AudioStreamPlayer3D.new()
-	pr.stream = load(OBJ + "CALLING PHONE SFX.wav")
-	pr.bus = &"SFX"
-	pr.unit_size = 9.0
-	pr.max_distance = 40.0
-	pr.volume_db = 4.0
-	pr.position = aabb_of(phone).get_center()
-	add(mz, pr, "PhoneRing")
 	# Aoi's notes, taped to the walls on the way in
 	var notes := ["maze_note_1", "maze_note_2", "maze_note_3"]
 	var note_cells: Array[Vector2i] = []
@@ -3641,88 +3620,252 @@ func _lost_room(n: Node3D, _ld: float) -> void:
 	add(lvl, st, "MazeStalker")
 	setp(st, "stalker_path", NodePath("../" + String(lvl.get_path_to(cust))))
 	night_cfg["custodian"] = cust
-	night_cfg["bulb"] = lights[0]
-	night_cfg["room_phone"] = pr
+	night_cfg["bulb"] = b2
 	night_cfg["stalker"] = st
 
 
-## Night 5: what the dream owners left (the camcorder, the radio...) stands on a steel shelf at a dead end
-## of its own, under a bulb, with a blank paper tag. Only those Haru dreamt about this run are there
-## ("run_dreamt_<id>"); writing the owner's name frees them (night_events.gd _write_kept_tag). They are
-## extras: the room still asks for its three names.
-func lk_kept_things(mz: Node3D, open: PackedByteArray, ends: Array[Vector2i], dist: Dictionary, used: Dictionary) -> void:
-	var root := node3d(mz, "Kept")
-	var cells: Array[Vector2i] = []
-	var far_from_used := func(cc: Vector2i, gap: int) -> bool:
-		for p: Vector2i in used:
-			if absi(p.x - cc.x) + absi(p.y - cc.y) < gap:
-				return false
-		return true
-	# dead ends first (a shelf against the end wall), then, if there are not enough, plain corridors
-	for cc: Vector2i in ends:
-		if cells.size() == LK_IDS.size():
-			break
-		if used.has(cc) or int(dist[cc]) < 4 or not far_from_used.call(cc, 2):
-			continue
-		used[cc] = true
-		cells.append(cc)
-	var rest: Array = dist.keys()
-	rest.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return int(dist[a]) > int(dist[b]))
-	for cc: Vector2i in rest:
-		if cells.size() == LK_IDS.size():
-			break
-		if used.has(cc) or int(dist[cc]) < 4 or not far_from_used.call(cc, 2):
-			continue
-		used[cc] = true
-		cells.append(cc)
-	print("kept things: ", cells.size())
-	for i in cells.size():
-		var id: String = LK_IDS[i]
-		var d := load("res://game/data/dreams/dream_%s.tres" % id) as LPDream
-		var cc := cells[i]
-		var back_d := -1
-		var exits := 0
-		for k in 4:
-			if mz_open(open, cc, k):
-				exits += 1
-		for k in 4:
-			if exits == 1 and mz_open(open, cc, k):
-				back_d = (k + 2) % 4  # a dead end: against the wall facing the way in
-		if back_d < 0:
-			for k in 4:
-				if not mz_open(open, cc, k):
-					back_d = k
-					break
-		var dv := Vector3(MZ_DIRS[back_d].x, 0, -MZ_DIRS[back_d].y)
-		var yaw := rad_to_deg(atan2(dv.x, dv.z))
-		var face_yaw := rad_to_deg(atan2(-dv.x, -dv.z))  # what faces back along the corridor
-		var cen := mz_centre(cc)
-		var sh := fit(root, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "Shelf_" + id,
-			cen + dv * (MZ_CELL * 0.5 - MZ_T * 0.5 - 0.24), 1.05, yaw, 0 if absf(dv.z) > 0.5 else 2)
-		walk_collision(root, "ShelfBody_" + id, sh, 0.05, 2.2)
-		var sb := aabb_of(sh)
-		var lv: Array = _shelf_levels(sh)
-		var across := Vector3(-dv.z, 0, dv.x)
-		# ordinary forgotten things below; theirs on the board at chest height
-		fit(root, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box_" + id, Vector3(sb.get_center().x, lv[0], sb.get_center().z) + across * 0.2, 0.26, yaw + 12.0, 1)
-		var g := gate(root, "Thing_" + id, ["run_dreamt_%s" % id])
-		var at := Vector3(sb.get_center().x, lv[2], sb.get_center().z) + across * 0.08
-		# a little bigger than on the shop's desk, so the small ones (the watch) read from the corridor
-		fit(g, d.model.resource_path, "Model", at, maxf(d.model_size * 1.15, 0.1), face_yaw + d.model_yaw_deg, -1)
-		var tag_at := Vector3(sb.get_center().x, lv[2] + 0.003, sb.get_center().z) - across * 0.24 - dv * 0.06
-		var blank := gate(g, "Blank", [], ["freed_%s" % id])
-		var t1 := note(blank, "Tag", tag_at, face_yaw, Vector2(0.08, 0.12), &"room_tag_blank", 14, 0.0)
-		t1.rotation_degrees.x = -90.0
-		var done := gate(g, "Written", ["freed_%s" % id])
-		var t2 := note(done, "Tag", tag_at, face_yaw, Vector2(0.08, 0.12), StringName("link_kept_written_%s" % id), 14, 0.0)
-		t2.rotation_degrees.x = -90.0
-		var bulb := omni2(g, "Bulb", cen + Vector3(0, MZ_H - 0.35, 0), Color(1.0, 0.8, 0.55), 0.5, 3.2)
-		bulb.add_to_group(&"maze_light", true)
-		fit(root, PH + "pull_chain_light_socket/pull_chain_light_socket.gltf", "Socket_" + id, cen + Vector3(0, MZ_H - 0.02 - 0.12, 0), 0.12, 0.0, 1)
-		var u := use_body(it_root, "KeptUse_" + id, at + Vector3(0, 0.08, 0) - dv * 0.1, Vector3(0.7, 0.4, 0.5))
-		interact(u, "Write", {"prompt_key": &"link_prompt_kept", "require_flags": PackedStringArray(["night_5", "room_entered", "run_dreamt_%s" % id]),
-			"forbid_flags": PackedStringArray(["freed_%s" % id, "ending"]), "emit_event": StringName("kept_tag:%s" % id)})
-		_marker(markers, "KeptStand_" + id, Vector3(cen.x, MZ_O.y, cen.z) - dv * 0.35, face_yaw)
+## Night 5: one room off the maze for one dream, built from props its dream uses (room shell + sourced
+## models): its floor, walls and ceiling lined with the dream's textures, a doorway narrowed into the
+## corridor, the dream's light (game/scripts/lp_maze_room.gd makes it stutter until the belonging is back)
+## and its ambience, faint, so it can be found by ear. "Spot" is where the belonging goes.
+func lk_room(parent: Node3D, id: String, open: PackedByteArray) -> Node3D:
+	var tl: Vector2i = MZ_ROOMS[id]
+	var c := (mz_centre(tl) + mz_centre(tl + Vector2i(1, 1))) * 0.5
+	c.y = 0.0  # (heights below are given from the maze floor, y0)
+	var h := MZ_CELL - MZ_T * 0.5  # from the room's centre to the face of its walls
+	# the doorway: the one side of the block that opens onto a corridor
+	var door_c := Vector3.ZERO
+	var dv := Vector3.ZERO
+	for k in 4:
+		var cc := tl + Vector2i(k % 2, k / 2)
+		for d in 4:
+			if mz_open(open, cc, d) and mz_room_of(cc + MZ_DIRS[d]) != id:
+				dv = Vector3(MZ_DIRS[d].x, 0, -MZ_DIRS[d].y)
+				door_c = mz_centre(cc) + dv * (MZ_CELL * 0.5)
+	var fwd := -dv  # from the doorway towards the back wall
+	var right := Vector3(-fwd.z, 0, fwd.x)
+	var door_u := (door_c - c).dot(right)
+	var s := -signf(door_u)  # the side of the room away from the doorway
+	var y0 := MZ_O.y
+	var at := func(u: float, v: float, y: float = 0.0) -> Vector3: return c + right * u + fwd * v + Vector3(0, y0 + y, 0)
+	var face := rad_to_deg(atan2(-fwd.x, -fwd.z))  # a model's front (+Z) towards the doorway
+	var d := load("res://game/data/dreams/dream_%s.tres" % id) as LPDream
+	var cfg: Dictionary = LK_ROOM_LOOK[id]
+	var rn := scripted(Node3D.new(), "res://game/scripts/lp_maze_room.gd", {"dream": d, "light_mode": cfg["light"],
+		"place_sound": sfx(KN + "rpg_audio/Audio/cloth3.ogg"), "sting": load("res://game/assets/itch/threshold/STING/STING_02.wav")}) as Node3D
+	add(parent, rn, "Room_" + id)
+	# --- the shell
+	var floor_m := pbr2("m_room_floor_" + id, PH + cfg["floor"] + "/", cfg["floor"], cfg["floor_scale"], cfg["floor_tint"])
+	var wall_m := pbr2("m_room_wall_" + id, PH + cfg["wall"] + "/", cfg["wall"], cfg["wall_scale"], cfg["wall_tint"])
+	var ceil_m := pbr2("m_room_ceil_" + id, PH + cfg["ceil"] + "/", cfg["ceil"], 0.6, cfg["ceil_tint"])
+	slab(rn, "Floor", c + Vector3(-h, y0, -h), c + Vector3(h, y0 + 0.012, h), floor_m, false)
+	slab(rn, "Ceiling", c + Vector3(-h, y0 + MZ_H - 0.012, -h), c + Vector3(h, y0 + MZ_H, h), ceil_m, false)
+	var lin := 0.025
+	var dw := 0.62  # half the doorway's width
+	var door_top := 2.05
+	for side in 4:
+		var n := [fwd, -fwd, right, -right][side] as Vector3  # the wall's direction from the centre
+		var along := Vector3(-n.z, 0, n.x)
+		var face_c := c + n * h
+		if side == 1:
+			# the doorway's wall: lining beside and above the opening; the maze wall is narrowed to match
+			var du := (door_c - c).dot(along)
+			for piece: Array in [[-h, du - dw], [du + dw, h]]:
+				var a := face_c + along * float(piece[0])
+				var b := face_c + along * float(piece[1]) - n * lin
+				slab(rn, "Lining%d_%d" % [side, int(piece[0] * 10)], Vector3(a.x, y0, a.z), Vector3(b.x, y0 + MZ_H, b.z), wall_m, false)
+			# (the maze leaves the doorway cell's whole side open: close it down to a door)
+			for piece: Array in [[du - MZ_CELL * 0.5, du - dw], [du + dw, du + MZ_CELL * 0.5]]:
+				var wa := c + n * MZ_CELL + along * float(piece[0])
+				var wb := c + n * MZ_CELL + along * float(piece[1])
+				_mz_wall(rn, "Jamb_%d" % int(piece[0] * 10), Vector2(wa.x, wa.z), Vector2(wb.x, wb.z), m2["maze_tiles"])
+			var la := face_c + along * (du - dw)
+			var lb := face_c + along * (du + dw) - n * lin
+			slab(rn, "LiningOver", Vector3(la.x, y0 + door_top, la.z), Vector3(lb.x, y0 + MZ_H, lb.z), wall_m, false)
+			var oa := c + n * (MZ_CELL - MZ_T * 0.5) + along * (du - dw)
+			var ob := c + n * (MZ_CELL + MZ_T * 0.5) + along * (du + dw)
+			slab(rn, "Lintel", Vector3(oa.x, y0 + door_top, oa.z), Vector3(ob.x, y0 + MZ_H, ob.z), m2["maze_tiles"])
+		else:
+			var a := face_c - along * h
+			var b := face_c + along * h - n * lin
+			slab(rn, "Lining%d" % side, Vector3(a.x, y0, a.z), Vector3(b.x, y0 + MZ_H, b.z), wall_m, false)
+	# --- the set, the light and where the belonging goes (per dream)
+	var spot: Vector3 = Callable(self, "lk_room_" + id).call(rn, at, face, s, fwd, right)
+	var sp := _marker(rn, "Spot", spot, face)
+	var glint := omni2(sp, "Glint", Vector3(0, 0.22, 0), Color(1.0, 0.92, 0.75), 0.35, 1.0)
+	glint.shadow_enabled = false
+	# its sound, faint, carrying a little way into the corridors
+	var k := 0
+	for snd: Array in cfg["sounds"]:
+		var p := AudioStreamPlayer3D.new()
+		p.stream = load(String(snd[0]))
+		p.bus = &"Ambience"
+		p.volume_db = float(snd[1])
+		p.unit_size = 2.5
+		p.max_distance = 16.0
+		p.position = at.call(0.0, 0.3, 1.6)
+		add(rn, p, "Ambience%d" % k)
+		p.add_to_group(&"maze_room_ambience", true)
+		k += 1
+	# the owner's thanks (their murmur voice is set up in _talk_voices)
+	var line := _line(1, "maze_thanks_" + id, "maze_speaker_" + id, true, 0.0, null, 5.0)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DATA2 + "maze"))
+	setp(rn, "thanks_line", save_res(line, DATA2 + "maze/thanks_%s.tres" % id))
+	# placing it, and then (optional) writing the owner's name on its tag
+	var u := use_body(it_root, "PlaceUse_" + id, spot + Vector3(0, 0.12, 0), Vector3(0.6, 0.4, 0.6))
+	interact(u, "Place", {"prompt_key": StringName("maze_place_" + id), "require_flags": PackedStringArray(["night_5", "room_entered", "carry_" + id]),
+		"forbid_flags": PackedStringArray(["placed_" + id, "ending"]), "hide_when_unavailable": false,
+		"unavailable_thought_key": &"maze_thought_not_carried", "emit_event": StringName("place:" + id)})
+	interact(u, "Write", {"prompt_key": &"link_prompt_kept", "require_flags": PackedStringArray(["night_5", "placed_" + id]),
+		"forbid_flags": PackedStringArray(["freed_" + id, "ending"]), "emit_event": StringName("kept_tag:" + id)})
+	var tag_at := spot - right * 0.2 * s - fwd * 0.12 + Vector3(0, 0.003, 0)
+	var g := gate(rn, "Tag", ["placed_" + id])
+	var blank := gate(g, "Blank", [], ["freed_" + id])
+	var t1 := note(blank, "Tag", tag_at, face, Vector2(0.08, 0.12), &"room_tag_blank", 14, 0.0)
+	t1.rotation_degrees.x = -90.0
+	var done := gate(g, "Written", ["freed_" + id])
+	var t2 := note(done, "Tag", tag_at, face, Vector2(0.08, 0.12), StringName("link_kept_written_" + id), 14, 0.0)
+	t2.rotation_degrees.x = -90.0
+	var stand: Vector3 = spot - fwd * 0.9
+	_marker(markers, "RoomStand_" + id, Vector3(stand.x, y0, stand.z), rad_to_deg(atan2(-fwd.x, -fwd.z)) + 180.0)
+	var door_in := door_c - dv * 0.6
+	_marker(markers, "Shot_Room_" + id, Vector3(door_in.x, y0, door_in.z), rad_to_deg(atan2(-fwd.x, -fwd.z)) + 180.0 + (12.0 * s))
+	print("room ", id, ": door ", door_c, " spot ", spot)
+	return rn
+
+
+## Each room's textures (Poly Haven folders), light (lp_maze_room.gd modes) and faint sounds [stream, dB].
+const LK_ROOM_LOOK := {
+	"tape": {"floor": "worn_tile_floor", "floor_scale": 0.55, "floor_tint": Color(0.8, 0.85, 0.8), "wall": "dirty_tiles", "wall_scale": 1.0,
+		"wall_tint": Color(0.7, 0.88, 0.76), "ceil": "ceiling_interior", "ceil_tint": Color(0.6, 0.62, 0.6), "light": "flicker",
+		"sounds": [["res://game/assets/freesound/125064_fluorescent_hum/hum_loop.ogg", -12.0], ["res://game/assets/itch/threshold/AMB/AMB_03.wav", -20.0]]},
+	"radio": {"floor": "garage_floor", "floor_scale": 0.4, "floor_tint": Color(0.75, 0.75, 0.75), "wall": "rough_concrete", "wall_scale": 0.5,
+		"wall_tint": Color(0.7, 0.7, 0.68), "ceil": "rough_concrete", "ceil_tint": Color(0.45, 0.45, 0.45), "light": "sodium",
+		"sounds": [["res://game/assets/itch/threshold/AMB/AMB_01.wav", -16.0], ["res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE WHITE NOISE.wav", -30.0]]},
+	"watch": {"floor": "tatami_mat", "floor_scale": 0.55, "floor_tint": Color(0.9, 0.88, 0.8), "wall": "plastered_wall_02", "wall_scale": 0.5,
+		"wall_tint": Color(0.85, 0.8, 0.7), "ceil": "hinoki_planks", "ceil_tint": Color(0.6, 0.5, 0.4), "light": "lantern",
+		"sounds": [["res://game/assets/itch/threshold/AMB/AMB_02.wav", -16.0]]},
+	"cassette": {"floor": "old_wood_floor", "floor_scale": 0.5, "floor_tint": Color(0.8, 0.78, 0.74), "wall": "peeling_painted_wall", "wall_scale": 0.5,
+		"wall_tint": Color(0.85, 0.85, 0.8), "ceil": "grey_plaster", "ceil_tint": Color(0.6, 0.6, 0.6), "light": "moon",
+		"sounds": [["res://game/assets/itch/threshold/AMB/AMB_04.wav", -16.0]]},
+	"binoculars": {"floor": "forest_ground_04", "floor_scale": 0.6, "floor_tint": Color(0.7, 0.7, 0.65), "wall": "japanese_wooden_wall", "wall_scale": 0.5,
+		"wall_tint": Color(0.5, 0.45, 0.4), "ceil": "hinoki_planks", "ceil_tint": Color(0.35, 0.3, 0.26), "light": "candle",
+		"sounds": [["res://game/assets/freesound/719558_forest_night/forest_night_loop.ogg", -16.0], ["res://game/assets/freesound/462757_temple_bell/temple_bell_far_loop.ogg", -22.0]]},
+}
+
+
+func _room_light(rn: Node3D, nm: String, pos: Vector3, col: Color, energy: float, rng: float, shadow: bool = false) -> OmniLight3D:
+	var l := omni2(rn, nm, pos, col, energy, rng, shadow)
+	l.add_to_group(&"maze_room_light", true)
+	return l
+
+
+## The hospital ward (The Tape): an old bed, a drip stand, a wheelchair, a stool by the pillow, a cold tube.
+func lk_room_tape(rn: Node3D, at: Callable, face: float, s: float, _fwd: Vector3, _right: Vector3) -> Vector3:
+	var bed := fit(rn, SF + "old_hospital_bed/scene.gltf", "Bed", at.call(s * 1.15, 1.0), 2.0, face, 2)
+	walk_collision(rn, "BedBody", bed, 0.05, 1.0)
+	var stool := fit(rn, PH + "metal_stool_01/metal_stool_01.gltf", "Stool", at.call(s * 0.05, 1.75), 0.5, face, 1)
+	walk_collision(rn, "StoolBody", stool, 0.05, 0.6)
+	var iv := fit(rn, SF + "iv_stand_and_bag/scene.gltf", "IVStand", at.call(-s * 0.45, 1.8), 1.85, face + 30.0, 1)
+	walk_collision(rn, "IVBody", iv, 0.05, 1.6)
+	var wc := fit(rn, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", at.call(-s * 1.35, 1.35), 0.95, face + 35.0 * s, 1)
+	walk_collision(rn, "WheelchairBody", wc, 0.05, 1.0)
+	fit(rn, PH + "mounted_fluorescent_lights/mounted_fluorescent_lights.gltf", "Tube", at.call(0.0, 0.4, MZ_H - 0.05), 0.9, face + 90.0)
+	_room_light(rn, "TubeLight", at.call(0.0, 0.4, MZ_H - 0.3), Color(0.82, 0.95, 1.0), 1.9, 6.5, true)
+	var sb := aabb_of(stool)
+	return Vector3(sb.get_center().x, sb.end.y, sb.get_center().z)
+
+
+## The car park and the guard's booth (The Radio): oil-stained concrete, a marked bay with cones, the ticket
+## machine, the booth desk with its monitor, a sodium lamp.
+func lk_room_radio(rn: Node3D, at: Callable, face: float, s: float, fwd: Vector3, right: Vector3) -> Vector3:
+	var line_m := flat2("m_room_bay_line", Color(0.78, 0.62, 0.14), 0.75)
+	for uu: float in [-s * 0.3, -s * 1.95]:
+		var a: Vector3 = at.call(uu - 0.05, -0.4)
+		var b: Vector3 = at.call(uu + 0.05, 2.0)
+		slab(rn, "BayLine%d" % int(absf(uu) * 10), Vector3(minf(a.x, b.x), MZ_O.y + 0.012, minf(a.z, b.z)), Vector3(maxf(a.x, b.x), MZ_O.y + 0.02, maxf(a.z, b.z)), line_m, false)
+	standing(rn, SF + "barrier_traffic_cone_pack/scene.gltf", "Cone1", at.call(-s * 1.0, -0.1), 0.5, face + 20.0, 1, "Object_3")
+	standing(rn, SF + "barrier_traffic_cone_pack/scene.gltf", "Cone2", at.call(-s * 1.3, 0.9), 0.5, face - 40.0, 1, "Object_3")
+	var mach := fit(rn, SF + "japanese_parking_machine/scene.gltf", "TicketMachine", at.call(-s * 1.15, 1.85), 1.45, face, 1)
+	walk_collision(rn, "TicketMachineBody", mach, 0.05, 1.5)
+	var desk := fit(rn, PH + "metal_office_desk/metal_office_desk.gltf", "BoothDesk", at.call(s * 1.15, 1.7), 0.76, face + 180.0, 1)
+	walk_collision(rn, "BoothDeskBody", desk, 0.05, 0.8)
+	var db := aabb_of(desk)
+	fit(rn, PH + "television_02/television_02.gltf", "Monitor", Vector3(db.get_center().x, db.end.y, db.get_center().z) + right * s * 0.32 + fwd * 0.05, 0.4, face, 1)
+	var ch := fit(rn, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", at.call(s * 1.1, 0.95), 0.8, face + 180.0 + 15.0, 1)
+	walk_collision(rn, "ChairBody", ch, 0.05, 0.6)
+	fit(rn, PH + "security_light/security_light.gltf", "Lamp", at.call(0.0, MZ_CELL - MZ_T * 0.5 - 0.2, MZ_H - 0.62), 0.45, face)
+	_room_light(rn, "SodiumLight", at.call(0.0, 1.2, MZ_H - 0.5), Color(1.0, 0.56, 0.2), 1.6, 6.5, true)
+	return Vector3(db.get_center().x, db.end.y, db.get_center().z) - right * s * 0.18
+
+
+## The old house (The Pocket Watch): tatami, fusuma along one wall, the low table with cushions, a paper
+## lantern over it, the tall clock in the corner.
+func lk_room_watch(rn: Node3D, at: Callable, face: float, s: float, fwd: Vector3, right: Vector3) -> Vector3:
+	for i in 2:
+		var p: Vector3 = at.call(s * (MZ_CELL - MZ_T * 0.5), -0.88 + i * 1.76)
+		against(rn, SF + "fusuma_low_poly/scene.gltf", "Fusuma%d" % i, p, -right * s, 1.85, 1)
+	var tb := fit(rn, SF + "chabudai_table/chabudai_table_lite.glb", "LowTable", at.call(-s * 0.15, 0.75), 1.15, face, 0)
+	walk_collision(rn, "LowTableBody", tb, 0.02, 0.4)
+	var tbb := aabb_of(tb)
+	for i in 2:
+		fit(rn, SF + "japanese_zabuton/japanese_zabuton_lite.glb", "Zabuton%d" % i, at.call(-s * 0.15 + (i - 0.5) * 0.62, 0.0), 0.5, face + 8.0 * i, 0)
+	fit(rn, SF + "japanese_zabuton/japanese_zabuton_lite.glb", "Zabuton2", at.call(-s * 0.15, 1.5), 0.5, face - 5.0, 0)
+	fit(rn, SF + "paper_lantern/scene.gltf", "Lantern", at.call(-s * 0.15, 0.75, MZ_H - 0.5), 0.42, face, 1)
+	_room_light(rn, "LanternLight", at.call(-s * 0.15, 0.75, MZ_H - 0.3), Color(1.0, 0.7, 0.4), 1.6, 6.0)  # (no shadows: the lantern itself would hide it)
+	against(rn, PH + "vintage_grandfather_clock_01/vintage_grandfather_clock_01.gltf", "Clock", at.call(-s * 1.55, MZ_CELL - MZ_T * 0.5), -fwd, 2.05, 1)
+	return Vector3(tbb.get_center().x, tbb.end.y, tbb.get_center().z)
+
+
+## The classroom (The Cassette): wooden floor, a chalkboard at the front, four desks and chairs, moonlight
+## coming in sideways as if through a window.
+func lk_room_cassette(rn: Node3D, at: Callable, face: float, s: float, _fwd: Vector3, _right: Vector3) -> Vector3:
+	var board := fit(rn, PH + "standing_chalkboard_01/standing_chalkboard_01.gltf", "Chalkboard", at.call(0.0, 1.7), 1.6, face, 1)
+	walk_collision(rn, "ChalkboardBody", board, 0.05, 1.6)
+	var front: Node3D = null
+	for row in 2:
+		for col in 2:
+			var u := (col - 0.5) * 1.5
+			var v := 0.75 - row * 1.15
+			var dk := fit(rn, PH + "SchoolDesk_01/SchoolDesk_01.gltf", "Desk%d%d" % [row, col], at.call(u, v), 0.76, face + 180.0, 1)
+			walk_collision(rn, "DeskBody%d%d" % [row, col], dk, 0.05, 0.8)
+			var chr := fit(rn, PH + "SchoolChair_01/SchoolChair_01.gltf", "Chair%d%d" % [row, col], at.call(u, v - 0.5), 0.86, face + 180.0 + (row * 2 - col) * 6.0, 1)
+			walk_collision(rn, "ChairBody%d%d" % [row, col], chr, 0.05, 0.5)
+			if row == 0 and (col - 0.5) * s > 0.0:
+				front = dk
+	fit(rn, PH + "mounted_fluorescent_lights/mounted_fluorescent_lights.gltf", "DeadTube", at.call(0.0, 0.2, MZ_H - 0.05), 0.9, face + 90.0)
+	var moon := SpotLight3D.new()
+	moon.light_color = Color(0.6, 0.7, 1.0)
+	moon.light_energy = 3.0
+	moon.spot_range = 7.0
+	moon.spot_angle = 38.0
+	moon.shadow_enabled = true
+	add(rn, moon, "MoonLight")
+	moon.position = at.call(-s * 2.0, 0.1, 2.3)
+	moon.look_at_from_position(moon.position, at.call(s * 0.6, 0.5, 0.0), Vector3.UP)
+	moon.add_to_group(&"maze_room_light", true)
+	_room_light(rn, "MoonFill", at.call(0.0, 0.3, 2.0), Color(0.5, 0.6, 0.9), 0.3, 5.0)
+	var fb := aabb_of(front)
+	return Vector3(fb.get_center().x, fb.end.y, fb.get_center().z)
+
+
+## The shrine (The Binoculars): earth underfoot, an old torii just inside, the altar table with candles at
+## the back, a lantern either side.
+func lk_room_binoculars(rn: Node3D, at: Callable, face: float, s: float, fwd: Vector3, right: Vector3) -> Vector3:
+	var torii := fit(rn, SF + "old_torii/scene.gltf", "Torii", at.call(-s * 0.4, -0.15), 2.2, face, 1)
+	walk_collision(rn, "ToriiBody", torii, 0.05, 1.9)
+	var tb := fit(rn, PH + "painted_wooden_table/painted_wooden_table.gltf", "Altar", at.call(0.0, 1.65), 0.8, face, 1)
+	walk_collision(rn, "AltarBody", tb, 0.05, 0.9)
+	var ab := aabb_of(tb)
+	var top := Vector3(ab.get_center().x, ab.end.y, ab.get_center().z)
+	for i in 2:
+		var cp := top + right * (i - 0.5) * 0.8 + fwd * 0.1
+		fit(rn, PH + "wooden_candlestick/wooden_candlestick.gltf", "Candle%d" % i, cp, 0.24, face, 1)
+		_room_light(rn, "CandleLight%d" % i, cp + Vector3(0, 0.36, 0), Color(1.0, 0.6, 0.28), 1.4, 5.0, i == 0)
+	for i in 2:
+		var lt := fit(rn, PH + "wooden_lantern_01/wooden_lantern_01.gltf", "Lantern%d" % i, at.call((i - 0.5) * 3.3, 1.7), 0.95, face, 1)
+		walk_collision(rn, "LanternBody%d" % i, lt, 0.05, 0.7)
+	return top - fwd * 0.05
 
 
 ## For a run that found all five kept tags: at the foot of the stairs, a tag with every one of their names
@@ -3784,7 +3927,7 @@ func _night_systems(player: Node, hud: Node, menus: Node) -> void:
 		"shoe_path": rel.call(c["shoe"]), "feeds": feeds, "figure_path": rel.call(c["figure"]), "figure_spots": fspots,
 		"nametag_path": rel.call(c["nametag"]), "lost_door_path": rel.call(lvl.find_child("LostPropertyDoor", true, false)),
 		"door_ring_path": rel.call(c["door_ring"]), "custodian_path": rel.call(c["custodian"]), "stalker_path": rel.call(c["stalker"]), "maze_start_path": rel.call(markers.get_node("MazeStart")),
-		"room_bulb_path": rel.call(c["bulb"]), "room_phone_path": rel.call(c["room_phone"]),
+		"room_bulb_path": rel.call(c["bulb"]),
 		"scare_hit": load("res://game/assets/itch/threshold/HIT/HIT_06.wav"), "sting": load("res://game/assets/itch/threshold/STING/STING_03.wav"),
 		"shriek": load("res://game/assets/itch/threshold/STING/STING_08.wav"), "scare_impact": load(CREEPY + "scary impact.wav"),
 		"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"), "rattle_sound": load(CREEPY + "knock door.wav"),
@@ -3810,13 +3953,16 @@ func _night_tasks() -> Array:
 		task2("n3_rattle", 23, "task_n3_rattle", ["nametag_found"], ["night_3", "time_0100"]),
 		task2("n4_callback", 24, "task_n4_callback", ["called_back"], ["night_4", "time_0400"]),
 		task2("n5_door", 25, "task_n5_door", ["room_entered"], ["night_5", "clocked_in"]),
-		task2("n5_names", 26, "task_n5_names", [], ["room_entered"], {"names_done": 3}),
 		task2("clock_out", 30, "task_clock_out", ["clocked_out"], ["shift_over"]),
 	]
+	# night 5: take the belongings back to their rooms. One task per number Haru carries (1 to 5; the night
+	# events set "carry_<n>"), so the list shows "2/5" or "1/3" as it should.
+	for k in range(1, 6):
+		var r: Resource = task2("n5_return_%d" % k, 26, "task_n5_return", [], ["room_entered"], {"returned": k})
+		r.set("active_if_flags", PackedStringArray(["night_5", "carry_%d" % k]))
+		t.append(r)
 	for x: Resource in t:
 		x.set("optional", true)
-		if String(x.get("id")) == "n5_names":
-			x.set("active_if_flags", PackedStringArray(["night_5"]))
 		save_res(x, x.resource_path)
 	return t
 

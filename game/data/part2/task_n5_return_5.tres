@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="JHTask" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/tasks/task.gd" id="1_203dg"]
+
+[resource]
+script = ExtResource("1_203dg")
+id = &"n5_return_5"
+title_key = &"task_n5_return"
+order = 26
+visible_after_flags = PackedStringArray("room_entered")
+done_flags = PackedStringArray()
+done_counts = {
+"returned": 5
+}
+optional = true
+active_if_flags = PackedStringArray("night_5", "carry_5")
+hint_targets = PackedStringArray()

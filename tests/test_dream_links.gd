@@ -1,9 +1,10 @@
 extends "res://tests/night_test_base.gd"
 ## The dreams reaching into Haru's nights (game/scripts/lp_dream_links.gd): the day card names a dream's
 ## owner once their kept tag was read; the next night's paper and call and the trace at home point at the
-## last dream; on night 5 the dreamt owners' things wait in the maze with blank tags (optional: the right
-## name frees them, it does not count toward the room's three names, her own name is still her own name),
-## and a run that found every kept tag gets the list of names that makes the thing stop once.
+## last dream; on night 5 Haru carries the belongings of the dreams she had into the maze and takes each
+## back to its dream's room (all back = Clocked Out); a belonging back in its room gets a blank tag
+## (optional: the right name frees its owner, her own name is still her own name), and a run that found
+## every kept tag gets the list of names that makes the thing stop once.
 
 const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
 const APARTMENT := "res://game/levels/apartment/apartment.tscn"
@@ -124,22 +125,21 @@ func _enter_room() -> void:
 	st.min_step_seconds = 600.0
 
 
-func _write(id: String, text: String) -> void:
-	var stand := lvl.find_child("TagStand_" + id, true, false) as Node3D
-	await use(interactor(), lvl.find_child("TagUse_" + id, true, false), stand.global_position + Vector3(0, 0.05, 0))
-	await write_tag(text)
-	await tree.create_timer(1.8).timeout
+func _place(id: String) -> void:
+	var stand := lvl.find_child("RoomStand_" + id, true, false) as Node3D
+	await use(interactor(), lvl.find_child("PlaceUse_" + id, true, false), stand.global_position + Vector3(0, 0.05, 0))
+	await wait(func() -> bool: return Story.has(StringName("placed_%s" % id)), 3.0)
 
 
 func _write_kept(id: String, text: String) -> void:
-	var stand := lvl.find_child("KeptStand_" + id, true, false) as Node3D
-	await use(interactor(), lvl.find_child("KeptUse_" + id, true, false), stand.global_position + Vector3(0, 0.05, 0))
+	var stand := lvl.find_child("RoomStand_" + id, true, false) as Node3D
+	await use(interactor(), lvl.find_child("PlaceUse_" + id, true, false), stand.global_position + Vector3(0, 0.05, 0))
 	await write_tag(text)
 	await tree.create_timer(0.6).timeout
 
 
 func _end_check(which: String) -> void:
-	await wait(func() -> bool: return Story.has(&"ending"), 10.0)
+	await wait(func() -> bool: return Story.has(&"ending"), 25.0)
 	check(String(Story.get_flag(&"ending")) == which, "the ending is %s (got %s)" % [which, str(Story.get_flag(&"ending"))])
 	var menus := lvl.get_node("Menus") as JHMenus
 	await wait(func() -> bool: return menus.is_end_screen_open(), 80.0)
@@ -148,30 +148,30 @@ func _end_check(which: String) -> void:
 	await frames(3)
 
 
-func test_kept_tags_free_their_owners() -> void:
+## She carries only what she dreamt: here the tape's and the radio's. The others' rooms have nothing to take.
+func test_carried_things_go_back_and_free_their_owners() -> void:
 	var was := _keep_progress(["freed_tape", "freed_radio", "ending_clocked_out"])
 	if not await start_shift(5):
 		return
 	Story.set_flag(&"run_dreamt_tape", true)
 	Story.set_flag(&"run_dreamt_radio", true)
 	await _enter_room()
-	check((lvl.find_child("Thing_tape", true, false) as Node3D).visible, "the camcorder stands in the maze")
-	check((lvl.find_child("Thing_radio", true, false) as Node3D).visible, "the radio stands in the maze")
-	check(not (lvl.find_child("Thing_watch", true, false) as Node3D).visible, "the watch (not dreamt) does not")
-	await _write_kept("tape", "Ishida Sora")
-	check(Story.has(&"freed_tape"), "the right name frees the camcorder's owner")
-	check(Story.count(&"names_done") == 0, "a kept tag is not one of the room's three names")
-	check(not Story.has(&"ending"), "and it does not end the night")
-	check((lvl.find_child("Thing_tape", true, false).get_node("Written") as Node3D).visible, "the tag now carries the name")
-	await _write_kept("radio", "Tanaka")
-	check(not Story.has(&"freed_radio"), "a wrong name frees nobody")
+	check(Story.has(&"carry_tape") and Story.has(&"carry_radio") and not Story.has(&"carry_watch"), "she carries the two things she dreamt about")
+	check(Story.count(&"carry_total") == 2 and Story.has(&"carry_2"), "two to return")
+	var watch_place := lvl.find_child("PlaceUse_watch", true, false).get_node("Place") as JHInteractable
+	check(not watch_place.flags_ok() and watch_place.is_targetable(&""), "the house room asks for something she does not have")
+	await _place("tape")
+	check(Story.has(&"placed_tape") and not Story.has(&"ending"), "the pill bottle goes back; the night goes on")
+	check((lvl.find_child("Room_tape", true, false).get_node("Tag") as Node3D).visible, "a blank tag lies beside it")
+	await _write_kept("tape", "Tanaka")
+	check(not Story.has(&"freed_tape"), "a wrong name frees nobody")
 	await tree.create_timer(1.0).timeout
-	await _write_kept("radio", "岡部")
-	check(Story.has(&"freed_radio"), "the family name alone is enough")
-	await tree.create_timer(8.5).timeout  # (the light holds steady a while after each name)
-	await _write("cat", "Komugi")
-	await _write("aoi", "立花葵")
-	await _write("kuroda", "kuroda makoto")
+	await _write_kept("tape", "Ishida Sora")
+	check(Story.has(&"freed_tape"), "the right name frees its owner")
+	check((lvl.find_child("Room_tape", true, false).get_node("Tag/Written") as Node3D).visible, "the tag now carries the name")
+	check(not Story.has(&"ending"), "and it does not end the night")
+	await tree.create_timer(6.5).timeout
+	await _place("radio")
 	await _end_check("clocked_out")
 	_restore_progress(was)
 
@@ -181,7 +181,9 @@ func test_own_name_on_a_kept_tag_is_handover() -> void:
 	if not await start_shift(5):
 		return
 	Story.set_flag(&"run_dreamt_cassette", true)
+	Story.set_flag(&"run_dreamt_tape", true)
 	await _enter_room()
+	await _place("cassette")
 	await _write_kept("cassette", "水瀬ハル")
 	check(Story.has(&"wrote_own_name"), "her own name on a kept tag is her own name")
 	await _end_check("handover")

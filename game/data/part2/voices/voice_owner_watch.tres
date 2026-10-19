@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="JHVoice" format=3]
+
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_hum_00.wav" id="1_m83k3"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_hum_01.wav" id="2_kv4nt"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_hum_02.wav" id="3_g4xgv"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_00.wav" id="4_uq015"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_01.wav" id="5_w2dts"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_02.wav" id="6_pcfbg"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_03.wav" id="7_thnko"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_04.wav" id="8_jpm0f"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_05.wav" id="9_bxn10"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_06.wav" id="10_wfy8u"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/murmurs/customer_m/customer_m_mumble_07.wav" id="11_xst5g"]
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/voice.gd" id="12_pj5le"]
+
+[resource]
+script = ExtResource("12_pj5le")
+speaker_key = &"maze_speaker_watch"
+clips = Array[AudioStream]([ExtResource("1_m83k3"), ExtResource("2_kv4nt"), ExtResource("3_g4xgv"), ExtResource("4_uq015"), ExtResource("5_w2dts"), ExtResource("6_pcfbg"), ExtResource("7_thnko"), ExtResource("8_jpm0f"), ExtResource("9_bxn10"), ExtResource("10_wfy8u"), ExtResource("11_xst5g")])
+pitch_min = 0.8
+pitch_max = 0.85
+volume_db = -9.0
+gap = 0.14
+talk_share = 0.65

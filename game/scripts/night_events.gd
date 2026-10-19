@@ -2,9 +2,10 @@ class_name LPNightEvents
 extends Node
 ## The store's story moments on nights 2 to 5 that need more than lines and flags: the pale customer
 ## and the lost-property tags (nights 2 and 4), the security cameras and the figure (night 3), the
-## phone ringing behind the locked door and the blackout (night 4), and the Lost Property room with its
-## three tags and the endings (night 5). The lines, choices and timing are story beats (data); they
-## emit the EventBus events this script reacts to.
+## phone ringing behind the locked door and the blackout (night 4), and the maze under the Lost Property
+## room with its five dream rooms and the endings (night 5): Haru takes each dreamt belonging back to its
+## room (game/scripts/lp_maze_room.gd); all of them back = she clocks out; caught three times = handover.
+## The lines, choices and timing are story beats (data); they emit the EventBus events this script reacts to.
 
 const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
 
@@ -33,7 +34,6 @@ const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
 @export_group("Night 5: the room")
 @export var custodian_path: NodePath
 @export var room_bulb_path: NodePath
-@export var room_phone_path: NodePath
 ## The maze under the shop: the thing that hunts Haru through it, and where she wakes after it catches her.
 @export var stalker_path: NodePath
 @export var maze_start_path: NodePath
@@ -56,16 +56,12 @@ const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
 ## A soft bell when a kept person's name is written right on their tag in the maze.
 @export var free_sound: AudioStream
 
-## The three names the room asks for: tag id -> accepted answers.
-const ANSWERS := {
-	"cat": ["komugi", "こむぎ", "コムギ", "小麦"],
-	"aoi": ["aoi", "tachibanaaoi", "aoitachibana", "tachibana", "立花葵", "葵", "あおい", "たちばなあおい", "立花", "アオイ"],
-	"kuroda": ["kurodamakoto", "makotokuroda", "makoto", "kuroda", "黒田誠", "誠", "まこと", "くろだまこと", "黒田"],
-}
 const OWN_NAME := ["haru", "minase", "minaseharu", "haruminase", "水瀬", "水瀬ハル", "ハル", "はる", "みなせ", "みなせはる", "水瀬晴"]
 
 ## How the Custodian kills when it reaches her (core JHKillSequence).
 const CUSTODIAN_KILL := preload("res://game/data/kills/custodian.tres")
+## The maze's floor (the build script's MZ_O.y): the goal shows when Haru reaches it.
+const MAZE_FLOOR_Y := -3.2
 
 var player: JHPlayer
 var hud: JHHud
@@ -119,7 +115,6 @@ func _setup_night() -> void:
 		if Story.count(&"run_calls_answered") == 0 and Story.has(&"run_late1_returned") and Story.has(&"run_late2_returned"):
 			Story.set_flag(&"secret_path", true)
 		_open_lost_door()
-		_room_phone_loop()
 
 
 func _on_event(id: StringName, _d: Dictionary) -> void:
@@ -127,8 +122,8 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 	if s.begins_with("write_tag:"):
 		_write_late_tag(int(s.trim_prefix("write_tag:")))
 		return
-	if s.begins_with("name_tag:"):
-		_write_name_tag(s.trim_prefix("name_tag:"))
+	if s.begins_with("place:"):
+		_place(s.trim_prefix("place:"))
 		return
 	if s.begins_with("kept_tag:"):
 		_write_kept_tag(s.trim_prefix("kept_tag:"))
@@ -195,10 +190,6 @@ func _in_view(at: Vector3) -> bool:
 
 static func is_own_name(text: String) -> bool:
 	return JHTagWriter.matches(text, PackedStringArray(OWN_NAME))
-
-
-static func is_answer(tag_id: String, text: String) -> bool:
-	return JHTagWriter.matches(text, PackedStringArray(ANSWERS.get(tag_id, [])))
 
 
 # --- nights 2 and 4: late items ---------------------------------------------------
@@ -460,22 +451,11 @@ func _open_lost_door() -> void:
 	Story.set_flag(&"lost_door_open", true)
 
 
-func _room_phone_loop() -> void:
-	var ph := _node(room_phone_path) as AudioStreamPlayer3D
-	if ph == null:
-		return
-	await _wait(8.0)
-	while is_inside_tree() and Story.count(&"names_done") == 0 and not Story.has(&"ending") \
-			and not (Story.has(&"secret_path") and Story.has(&"room_entered")):
-		ph.play()
-		await ph.finished
-		await _wait(1.6)
-
-
 func _room_enter() -> void:
 	var bulb := _node(room_bulb_path) as Light3D
 	if bulb != null:
 		_play(bulb_buzz, -8.0, bulb.global_position)
+	_set_carried()
 	_maze_mood()
 	_hold_up_phone()
 	if Story.has(&"secret_path"):
@@ -486,7 +466,69 @@ func _room_enter() -> void:
 		Story.set_flag(&"maze_hunt", true)
 
 
-## Down the stairs the rain goes quiet; back up, it comes back.
+## What Haru carries down: the belonging of every dream she had this run (one a night, the fifth at home
+## before work). A run that somehow has none (a test, a dev start) carries all five, so the maze can still
+## be played. Sets "carry_<id>" for each, "carry_total", and "carry_<n>" (which picks the task to show).
+func _set_carried() -> void:
+	if Story.count(&"carry_total") > 0:
+		return
+	var ids: Array[String] = []
+	for id: String in LPDreamLinks.IDS:
+		if Story.has(StringName("run_dreamt_%s" % id)):
+			ids.append(id)
+	if ids.is_empty():
+		ids.assign(LPDreamLinks.IDS)
+	for id: String in ids:
+		Story.set_flag(StringName("carry_%s" % id), true)
+	Story.set_flag(&"carry_total", ids.size())
+	Story.set_flag(StringName("carry_%d" % ids.size()), true)
+	EventBus.objectives_changed.emit()
+
+
+## A belonging is set down in its room (lp_maze_room.gd shows it and plays the owner's thanks). The light
+## holds and the thing in the maze stands still for a little while; it walks faster with each one back.
+## All of them back: Haru survives.
+func _place(id: String) -> void:
+	if Story.has(StringName("placed_%s" % id)) or Story.has(&"ending"):
+		return
+	Story.set_flag(StringName("placed_%s" % id), true)
+	Story.add_count(&"returned")
+	var n := Story.count(&"returned")
+	var total := maxi(Story.count(&"carry_total"), 1)
+	EventBus.objectives_changed.emit()
+	if hud != null:
+		hud.show_objective(StringName(tr(&"maze_obj_returned") % [n, total]))
+	_steady_until = Story.now() + 6.0
+	var held := stalker != null and not stalker.paused
+	if stalker != null:
+		stalker.pace = clampf(float(n) / float(total), 0.0, 1.0)
+		if held:
+			stalker.paused = true
+	if n >= total:
+		await _wait(6.5)
+		_survive()
+		return
+	await _wait(6.0)
+	if held and stalker != null and not Story.has(&"ending"):
+		stalker.paused = false
+
+
+## Every belonging is back where it belongs: the maze goes still, it lets her go, and she clocks out.
+func _survive() -> void:
+	if Story.has(&"ending"):
+		return
+	if Story.has(&"wrote_own_name"):
+		_ending(&"handover")
+		return
+	Story.set_flag(&"returned_all", true)
+	if stalker != null:
+		stalker.paused = true
+	player.controls_enabled = false
+	await _say(&"maze_thought_all", 4.0)
+	_ending(&"clocked_out")
+
+
+## Down the stairs the rain goes quiet; back up, it comes back. At the bottom, the first time: the goal.
 func _maze_mood() -> void:
 	var bus := AudioServer.get_bus_index(&"Ambience")
 	if bus < 0:
@@ -495,6 +537,10 @@ func _maze_mood() -> void:
 	var under := false
 	while is_inside_tree():
 		var deep := player.global_position.y < -1.2
+		if deep and not Story.has(&"maze_goal_shown") and player.global_position.y < MAZE_FLOOR_Y + 0.6:
+			Story.set_flag(&"maze_goal_shown", true)
+			if hud != null and not Story.has(&"ending"):
+				hud.show_objective(&"maze_obj_start")
 		if deep != under:
 			under = deep
 			var from := AudioServer.get_bus_volume_db(bus)
@@ -601,37 +647,9 @@ func _flicker(seconds: float) -> void:
 	bulb.light_energy = base
 
 
-func _write_name_tag(tag_id: String) -> void:
-	if tags == null or _busy:
-		return
-	_busy = true
-	player.controls_enabled = false
-	var field := StringName("tag_field_%s" % tag_id)
-	var text := await tags.ask(&"tag_title_name", field)
-	_play(pen_sound, -6.0)
-	Story.set_flag(StringName("name_%s" % tag_id), text)
-	Story.set_flag(StringName("name_%s_done" % tag_id), true)
-	if is_own_name(text):
-		Story.set_flag(&"wrote_own_name", true)
-	elif is_answer(tag_id, text):
-		Story.add_count(&"names_right")
-	player.controls_enabled = true
-	var done := Story.count(&"names_done") + 1
-	Story.set_flag(&"names_done", done)
-	# each name written, the light stutters, and the thing at the end of the room is nearer
-	_flicker(0.8)
-	if stalker != null:
-		stalker.pace = clampf(done / 3.0, 0.0, 1.0)
-		stalker.rush(2)
-	_busy = false
-	if done >= 3 or Story.has(&"wrote_own_name"):
-		await _wait(1.5)
-		_judge()
-
-
-## Night 5: the belonging of someone Haru dreamt about, with a blank tag. These are not the room's three
-## names (they do not count and do not end the night), but the right name frees its owner; her own name
-## counts as her own name anywhere in here.
+## Night 5: once a belonging is back in its room, its blank tag can take its owner's name (optional). The
+## right name frees them (remembered in the Clocked Out ending); her own name is her own name anywhere in
+## here (the handover).
 func _write_kept_tag(id: String) -> void:
 	if tags == null or _busy or Story.has(&"ending"):
 		return
@@ -647,7 +665,7 @@ func _write_kept_tag(id: String) -> void:
 		Story.set_flag(StringName("kept_name_%s" % id), text)
 		Story.set_flag(&"wrote_own_name", true)
 		await _wait(1.5)
-		_judge()
+		_ending(&"handover")
 		return
 	if not LPDreamLinks.is_owner_name(id, text):
 		EventBus.thought_requested.emit(&"link_thought_wrong", 3.5)
@@ -682,20 +700,13 @@ func _write_kept_tag(id: String) -> void:
 		stalker.paused = false
 
 
-## The dreamt owners still unfreed (their things stood in the maze with blank tags).
+## The dreamt owners still unfreed (their things went back to their rooms with blank tags, or never did).
 func _unfreed() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in LPDreamLinks.IDS:
 		if Story.has(StringName("run_dreamt_%s" % id)) and not Story.has(StringName("freed_%s" % id)):
 			out.append(id)
 	return out
-
-
-func _judge() -> void:
-	if Story.count(&"names_right") >= 3 and not Story.has(&"wrote_own_name"):
-		_ending(&"clocked_out")
-	else:
-		_ending(&"handover")
 
 
 func _ending(which: StringName) -> void:

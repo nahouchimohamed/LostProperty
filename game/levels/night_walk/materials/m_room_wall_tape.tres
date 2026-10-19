@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/dirty_tiles/dirty_tiles_diffuse_1k.jpg" id="1_d6jtb"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/dirty_tiles/dirty_tiles_nor_gl_1k.jpg" id="2_wmvke"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/dirty_tiles/dirty_tiles_rough_1k.jpg" id="3_mjbrd"]
+
+[resource]
+resource_name = "m_room_wall_tape"
+cull_mode = 2
+albedo_color = Color(0.7, 0.88, 0.76, 1)
+albedo_texture = ExtResource("1_d6jtb")
+roughness_texture = ExtResource("3_mjbrd")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_wmvke")
+uv1_triplanar = true
+uv1_world_triplanar = true

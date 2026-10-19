@@ -5,8 +5,9 @@ extends RefCounted
 ## "run_true_<id>"). Run flags kept here (they survive the nightly Story.reset):
 ##   "run_lastdream_<id>" + "run_lastdream" = the dream Haru had last (cleared at the end of a shift
 ##   without one), so the next night's call, the newspaper and the trace at home can point at it.
-## Night 5: the owners' belongings stand in the Lost Property maze; writing an owner's name frees them
-## ("freed_<id>", game/scripts/night_events.gd).
+## Night 5: Haru carries the belongings of the dreams she had into the maze under Lost Property and takes
+## each back to its dream's room (game/scripts/lp_maze_room.gd); all back = she survives. A belonging back
+## in its room has a blank tag: writing its owner's name frees them ("freed_<id>", night_events.gd).
 
 const IDS: Array[String] = ["tape", "radio", "watch", "cassette", "binoculars"]
 

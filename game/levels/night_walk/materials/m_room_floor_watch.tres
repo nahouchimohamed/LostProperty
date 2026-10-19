@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/tatami_mat/tatami_mat_diffuse_1k.jpg" id="1_a5i7l"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/tatami_mat/tatami_mat_nor_gl_1k.jpg" id="2_kq0dd"]
+[ext_resource type="Texture2D" path="res://game/assets/polyhaven/tatami_mat/tatami_mat_rough_1k.jpg" id="3_r5668"]
+
+[resource]
+resource_name = "m_room_floor_watch"
+cull_mode = 2
+albedo_color = Color(0.9, 0.88, 0.8, 1)
+albedo_texture = ExtResource("1_a5i7l")
+roughness_texture = ExtResource("3_r5668")
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2_kq0dd")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true

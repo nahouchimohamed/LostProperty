@@ -49,17 +49,36 @@ Aoi vanished. The fifth night is **day 49**. After that, nobody will remember he
 2. **Off.** A customer hands in an item at 2:10. Small changes at home. The locked door has a light under it.
 3. **Wrong.** Security cameras show someone in an empty aisle. Haru finds Aoi's name tag behind the lockers.
 4. **Broken.** Haru calls Mr. Kuroda back, and **hears the phone ringing behind the locked door.** Main turning point.
-5. **Day 49.** The door is open.
+5. **Day 49.** The door is open. Below it: a maze under the street, and five rooms off it, each a piece of
+   one of the dreams.
 
 ## Ending mechanic
 
-In the room, Haru can free people only by naming them correctly on their tags. The answers come from things
-the player handled during ordinary chores: the cat's real name on a vet card, a name on an envelope, the name
-Ren mentions. Players who paid attention can win.
+(Changed 27 Dec 2026 by the user: the ending now follows from the dreams.)
 
-- **Clocked Out:** correct names. Aoi is remembered. Haru leaves with the cat.
-- **Shift Handover:** Haru writes her own name or fails. The last scene is her voice phoning the next clerk.
-- **Nobody's Shift (secret):** she never answers a single call and returns every late item.
+Behind the open Lost Property door a stair goes down into a maze under the street. Five rooms open off it,
+one for each dream, built from that dream's things and lit and sounding like it: the hospital ward (cold
+stuttering tube, hum), the car-park booth (sodium orange, a parking bay, cones, the ticket machine), the old
+house (tatami, fusuma, the low table, a paper lantern), the classroom (desks, chalkboard, moonlight from the
+side), the shrine (an old torii, an altar with candles). Each room waits for one thing.
+
+Haru carries down the belonging of every dream she had this run (one a night on nights 1-4, the fifth at
+home before the last shift). At the bottom of the stairs: "Each of them is waiting for something. Take their
+things back." Setting each one down in its room plays its owner's thanks, and the room's light steadies.
+The Custodian hunts the maze the whole time (it moves only while unseen, a little faster with each thing
+returned, and stands still for a few seconds after each).
+
+- **Clocked Out:** every belonging she carries is back in its room. The maze goes still, it lets her go.
+  Aoi is remembered, Haru leaves with the cat. Owners whose names she also wrote on the blank tag beside their
+  belonging (optional, the names are in the dreams' kept tags) get a line of their own in the ending.
+- **Shift Handover:** it catches her three times (each catch sends her back to the foot of the stairs), or she
+  writes her own name on a tag. The last scene is her voice phoning the next clerk.
+- **Nobody's Shift (secret):** she never answers a single call and returns every late item. Then nothing down
+  there hunts her and she can simply walk out of the shop.
+- A run that found all five kept tags finds the list of their names at the foot of the stairs; once read, the
+  first time it reaches her it stops and lets her go.
+
+The earlier mechanic (writing Komugi, Aoi and Kuroda on three tags) was removed: one clear goal.
 
 ## Scare rules for the full game
 
@@ -99,9 +118,9 @@ all of them (a glimpse or two, and at the end it keeps the owner and ties a tag 
 - Nights 1-4: choose one thing from the desk; night 5: the one never chosen waits on Haru's desk at home.
 - Each dream hides its owner's full name in its lore and on a **kept tag** (預かり札) off the main path.
   Finding it (and most of the lore) unlocks the dream's **true ending**.
-- **Night 5:** the dreamt belongings are in the Lost Property room with blank tags. Naming their owners
-  correctly frees them (optional; it does not replace the three names the room asks for). Freed people are
-  remembered in the Clocked Out ending.
+- **Night 5:** Haru takes the dreamt belongings back to the five dream rooms off the maze (see "Ending
+  mechanic"). Back in its room, each has a blank tag: naming its owner correctly frees them (optional). Freed
+  people are remembered in the Clocked Out ending.
 - The dreams leak into Haru's nights: Kuroda's calls, a local newspaper at the shop, Mrs. Sonoda's diary,
   small traces at home.
 - Cross-links between dreams reward players who see several: the car park is under the hospital that

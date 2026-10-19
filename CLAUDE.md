@@ -104,10 +104,14 @@ Local, private repo. **Never push without asking.** Small clear commits. Tag the
   posed with core JHBonePose, and their mesh boxes ignore the skeleton (height = the box's longest side).
 - Build: `tools\godot.cmd --headless --path . --export-release "Windows Desktop" build/windows/LostProperty.exe`
 
-- Night 5 (user, 23 Dec 2026): the Lost Property door opens on a stair down into a 12x12 maze under the street
-  (`_lost_room` in build_night_walk.gd builds it from a fixed seed; room shell only, props are sourced). The Custodian
-  (itch "The Wrapped", CC0, 6 clips, played by core `JHCreatureAnimator`) hunts it with core `JHMazeStalker` (moves only while unseen; catches send Haru back to `MazeStart`, the 3rd catch =
-  handover ending). Three tagged things sit on desks at far dead ends; Kuroda's wall phone rings from the farthest.
+- Night 5 (user, 23 Dec 2026; goal changed 27 Dec): the Lost Property door opens on a stair down into a 12x12 maze
+  under the street (`_lost_room` in build_night_walk.gd, fixed seed; room shell only, props are sourced). Five dream
+  rooms (2x2 cells, `MZ_ROOMS`, `lk_room` + `lk_room_<id>`, script game/scripts/lp_maze_room.gd) open off it, each
+  built from props its dream uses, with its light and faint ambience. Haru carries the belonging of every dream seen
+  this run (`carry_<id>`, set on entering; none on record = all five); placing all of them (`place:<id>` ->
+  `placed_<id>`, count `returned`) = Clocked Out; the optional blank tag on a placed belonging frees its owner
+  (`freed_<id>`). The Custodian (itch "The Wrapped", CC0, played by core `JHCreatureAnimator`) hunts with core
+  `JHMazeStalker` (moves only while unseen; catches send Haru back to `MazeStart`, the 3rd catch = handover ending).
   Jump scares all go through core `JHJumpscare.hit()` (layered loud sounds, flash, FOV punch, shake; Master bus has a
   limiter). Dev: Ctrl+M / `-- --dev-maze` (top of the stairs), Ctrl+P / `-- --dev-pale`.
 - Back alley + camcorder (user, 25 Dec 2026): the side street is now a narrow back alley (`_alley` in
