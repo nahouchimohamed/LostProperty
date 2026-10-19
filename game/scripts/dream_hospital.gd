@@ -108,6 +108,7 @@ var _obj_age: float = 0.0
 
 func _ready() -> void:
 	super._ready()
+	_dress_patients()
 	kill_style = preload("res://game/data/kills/tape_doctor.tres")  # it bends close, arms past her face, the grab
 	doctor = get_node_or_null(doctor_path) as JHNoiseHunter
 	below = get_node_or_null(doctor_below_path) as JHNoiseHunter
@@ -1202,3 +1203,41 @@ func _say(style: JHDialogueLine.Style, speaker: StringName, key: StringName, dur
 	l.duration = dur
 	l.delay_before = delay
 	hud.queue_line(l)
+
+
+## The patients (tools/build_dream_hospital.gd tp_patient) are dressed here, not in the level file: changing the
+## insides of their models there would copy every mesh and clip of the model into the file. Each patient's meta
+## "patient": "skin"/"gown" materials (the gown on the clothes, picked by their texture), or "all" for every
+## surface; "stump": bones collapsed to nothing (core JHBonePose stretch). No shadows; not drawn from far off.
+func _dress_patients() -> void:
+	var root := get_node_or_null("Patients")
+	if root == null:
+		return
+	for a: Node in root.get_children():
+		var look: Dictionary = a.get_meta(&"patient", {})
+		var model := a.get_node_or_null("Model")
+		if look.is_empty() or model == null:
+			continue
+		for c: Node in model.find_children("*", "MeshInstance3D", true, false):
+			var mi := c as MeshInstance3D
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 16.0
+			mi.visibility_range_end_margin = 2.0
+			if look.has("all"):
+				mi.material_override = look["all"]
+				continue
+			for i in mi.mesh.get_surface_count():
+				var sm := mi.mesh.surface_get_material(i) as BaseMaterial3D
+				var clothes := sm != null and sm.albedo_texture != null and sm.albedo_texture.resource_path.contains("1002")
+				mi.set_surface_override_material(i, look["gown"] if clothes else look["skin"])
+		var stump: PackedStringArray = look.get("stump", PackedStringArray())
+		var sks := model.find_children("*", "Skeleton3D", true, false)
+		if not stump.is_empty() and not sks.is_empty():
+			var bp := JHBonePose.new()
+			var st := {}
+			for b: String in stump:
+				st[b] = 0.02
+			bp.stretch = st
+			bp.name = "Stump"
+			(sks[0] as Skeleton3D).add_child(bp)
+			bp.facing_node = bp.get_path_to(a)

@@ -1922,7 +1922,10 @@ func tp_kit_parts(kind: String) -> String:
 func tp_stand(p: Node3D, path: String, nm: String, at: Vector3, size_m: float, yaw: float, axis: int = -1, parts: String = "",
 		solid: bool = true) -> Node3D:
 	var n := _fit_parts(p, path, nm, at + Vector3(0, 0.002, 0), size_m, yaw, axis, parts)
-	tp_far(n, TP_FAR)
+	if parts != "":
+		# (only where the model is already opened up to hide its other parts: opening one up saves all its meshes
+		# into the level file)
+		tp_far(n, TP_FAR)
 	if solid:
 		var b := aabb_of(n)
 		box_body(p, nm + "_Body", b.get_center(), b.size, L_WALL)
@@ -2005,27 +2008,11 @@ func tp_patient(p: Node3D, nm: String, at: Vector3, yaw: float, clip: StringName
 		stump: Array = []) -> Node3D:
 	tp_patient_mats()
 	var a := node3d(p, nm, at, yaw)
-	var m := instance(a, TP_JOSH, "Model", Vector3.ZERO, 0.0)
-	lvl.set_editable_instance(m, true)
-	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var sm := mi.mesh.surface_get_material(i) as BaseMaterial3D
-			var clothes := sm != null and sm.albedo_texture != null and sm.albedo_texture.resource_path.contains("1002")
-			mi.set_surface_override_material(i, hm["patient_gown"] if clothes else hm["patient_skin"])
-		# five skinned 50k-triangle figures: no shadows, not drawn from far off (they cost too much frame rate)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visibility_range_end = 16.0
-		mi.visibility_range_end_margin = 2.0
+	instance(a, TP_JOSH, "Model", Vector3.ZERO, 0.0)
+	# dressed when the level starts (LPDreamHospital._dress_patients): opening the model up here would copy its
+	# mesh and all 27 clips into the level file. Five skinned 50k-triangle figures: no shadows, not drawn far off.
+	a.set_meta(&"patient", {"skin": hm["patient_skin"], "gown": hm["patient_gown"], "stump": PackedStringArray(stump)})
 	add(a, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {"idle_clip": clip, "walk_clip": &"", "blend": 0.0}), "Anim")
-	if not stump.is_empty():
-		var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-		var st := {}
-		for b: String in stump:
-			st[b] = 0.02
-		var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": {}, "stretch": st})
-		add(sk, bp, "Stump")
-		setp(bp, "facing_node", bp.get_path_to(a))
 	if body != Vector3.ZERO:
 		box_body(a, "Body", body_at, body, L_WALL)
 	return a
@@ -2036,10 +2023,7 @@ func tp_psx_patient(p: Node3D, nm: String, at: Vector3, yaw: float, height: floa
 	tp_patient_mats()
 	var a := node3d(p, nm, at, yaw)
 	var m := instance(a, TP_ZOMBIE, "Model", Vector3.ZERO, 0.0)
-	lvl.set_editable_instance(m, true)
-	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
-		(c as MeshInstance3D).material_override = hm["patient_psx"]
-		(c as MeshInstance3D).visibility_range_end = 16.0
+	a.set_meta(&"patient", {"all": hm["patient_psx"]})  # dressed when the level starts, as tp_patient
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var chain := Transform3D.IDENTITY
 	var nd: Node = sk
