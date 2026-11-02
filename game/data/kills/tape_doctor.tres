@@ -1,13 +1,14 @@
 [gd_resource type="Resource" script_class="JHKillStyle" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_20ed0"]
-[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/STING/STING_08.wav" id="2_4s7lk"]
-[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/demon breathing.wav" id="3_5wx8d"]
-[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="4_y58eo"]
-[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/sleeping breathe.wav" id="5_e4w11"]
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_4s7lk"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/STING/STING_08.wav" id="2_5wx8d"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/demon breathing.wav" id="3_y58eo"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="4_e4w11"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/blood slpash 1.wav" id="5_1x1if"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/blood splash 2.wav" id="6_335hl"]
 
 [resource]
-script = ExtResource("1_20ed0")
+script = ExtResource("1_4s7lk")
 start_distance = 1.5
 look_offset = Vector3(0, 0.06, 0)
 min_gap = 0.3
@@ -20,13 +21,13 @@ steps = Array[Dictionary]([{
 "cut": 1.2,
 "db": 0.0,
 "do": "sound",
-"stream": ExtResource("2_4s7lk")
+"stream": ExtResource("2_5wx8d")
 }, {
 "at": "monster",
-"cut": 4.5,
+"cut": 5.5,
 "db": 2.0,
 "do": "sound",
-"stream": ExtResource("3_5wx8d")
+"stream": ExtResource("3_y58eo")
 }, {
 "do": "approach",
 "ease": "inout",
@@ -38,10 +39,10 @@ steps = Array[Dictionary]([{
 "do": "pose",
 "t": 0.7,
 "turns": {
-"@arm_l": Vector3(-10, -70, 10),
-"@forearm_l": Vector3(0, -20, 0),
-"@head": Vector3(6, 0, -30),
-"@neck": Vector3(10, 0, -8),
+"@arm_r": Vector3(-10, 70, -10),
+"@forearm_r": Vector3(0, 20, 0),
+"@head": Vector3(6, 0, 30),
+"@neck": Vector3(10, 0, 8),
 "@spine": Vector3(14, 0, 0)
 }
 }, {
@@ -50,15 +51,15 @@ steps = Array[Dictionary]([{
 "t": 0.4
 }, {
 "do": "wait",
-"t": 0.8
+"t": 0.7
 }, {
 "do": "pose",
 "ease": "out",
 "t": 0.6,
 "turns": {
-"@arm_r": Vector3(-105, 45, -10),
-"@forearm_r": Vector3(0, 75, 0),
-"@head": Vector3(-4, 0, -12)
+"@arm_l": Vector3(-105, -45, 10),
+"@forearm_l": Vector3(0, -75, 0),
+"@head": Vector3(-4, 0, 12)
 }
 }, {
 "do": "wait",
@@ -67,83 +68,154 @@ steps = Array[Dictionary]([{
 "db": 2.0,
 "do": "sound",
 "keep": true,
-"stream": ExtResource("4_y58eo")
+"stream": ExtResource("4_e4w11")
 }, {
 "do": "wait",
-"t": 0.4
+"t": 0.3
 }, {
 "do": "pose",
 "ease": "in",
-"t": 0.1,
+"t": 0.12,
 "turns": {
-"@arm_r": Vector3(-40, 70, -10),
-"@forearm_r": Vector3(0, 70, 0)
+"@arm_l": Vector3(-45, -60, 10),
+"@forearm_l": Vector3(0, -60, 0)
 }
 }, {
 "do": "approach",
 "ease": "in",
-"t": 0.1,
-"to": 0.42
+"t": 0.12,
+"to": 0.45
 }, {
 "db": 3.0,
 "do": "jumpscare",
-"sounds": [],
-"strength": 0.7
+"sounds": [ExtResource("5_1x1if")],
+"strength": 0.8
 }, {
-"deg": -10.0,
+"color": Color(0.6, 0, 0, 0.8),
+"do": "flash",
+"t": 0.4
+}, {
+"deg": -12.0,
 "do": "tilt",
 "t": 0.1
+}, {
+"color": Color(0.55, 0, 0, 0.45),
+"do": "tint",
+"t": 2.4
+}, {
+"do": "pose",
+"t": 0.22,
+"turns": {
+"@arm_l": Vector3(-40, -40, 10),
+"@forearm_l": Vector3(0, -45, 0)
+}
+}, {
+"amount": 0.05,
+"do": "shake",
+"t": 0.3
+}, {
+"at": "monster",
+"cut": 0.8,
+"db": 0.0,
+"do": "sound",
+"stream": ExtResource("6_335hl")
 }, {
 "do": "wait",
 "t": 0.25
 }, {
-"color": Color(0.45, 0.55, 0.5, 0.35),
-"do": "tint",
-"t": 2.2
+"do": "pose",
+"t": 0.22,
+"turns": {
+"@arm_l": Vector3(-45, -65, 10),
+"@forearm_l": Vector3(0, -62, 0)
+}
 }, {
-"back": 0.0,
-"by": 14.0,
-"do": "fov",
-"t": 2.4
-}, {
-"deg": 24.0,
-"do": "tilt",
-"t": 2.6
+"amount": 0.05,
+"do": "shake",
+"t": 0.3
 }, {
 "at": "monster",
-"cut": 4.0,
-"db": -4.0,
+"cut": 0.8,
+"db": 0.0,
 "do": "sound",
-"stream": ExtResource("5_e4w11")
+"stream": ExtResource("5_1x1if")
+}, {
+"do": "wait",
+"t": 0.25
+}, {
+"do": "pose",
+"t": 0.22,
+"turns": {
+"@arm_l": Vector3(-40, -40, 10),
+"@forearm_l": Vector3(0, -45, 0)
+}
+}, {
+"amount": 0.06,
+"do": "shake",
+"t": 0.3
+}, {
+"at": "monster",
+"cut": 0.8,
+"db": 1.0,
+"do": "sound",
+"stream": ExtResource("6_335hl")
+}, {
+"do": "wait",
+"t": 0.25
+}, {
+"do": "pose",
+"t": 0.22,
+"turns": {
+"@arm_l": Vector3(-45, -65, 10),
+"@forearm_l": Vector3(0, -62, 0)
+}
+}, {
+"amount": 0.07,
+"do": "shake",
+"t": 0.35
+}, {
+"at": "monster",
+"cut": 1.0,
+"db": 2.0,
+"do": "sound",
+"stream": ExtResource("5_1x1if")
+}, {
+"do": "wait",
+"t": 0.3
+}, {
+"back": 0.0,
+"by": 12.0,
+"do": "fov",
+"t": 1.6
 }, {
 "do": "fall",
 "height": 0.35,
-"roll": 22.0,
-"t": 2.2
+"roll": 28.0,
+"t": 1.4
 }, {
 "do": "wait",
-"t": 1.6
+"t": 1.2
 }, {
 "do": "eye_level",
 "extra": 0.1,
-"t": 1.2
+"t": 1.0
 }, {
 "do": "approach",
 "ease": "inout",
-"t": 1.2,
+"t": 1.0,
 "to": 0.5
 }, {
 "do": "pose",
-"t": 1.6,
+"t": 1.2,
 "turns": {
-"@head": Vector3(14, 0, -40)
+"@head": Vector3(14, 0, 40)
 }
 }, {
 "do": "wait",
-"t": 1.5
+"t": 1.0
 }, {
 "do": "black",
-"t": 1.4
+"t": 1.2
 }, {
 "do": "wait",
 "t": 1.0

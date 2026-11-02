@@ -39,7 +39,7 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_follower", "kind": "clips", "file": WRAPPED, "scale": Vector3(0.86, 0.96, 0.86), "tint": Color(0.74, 0.7, 0.62), "monster": true, "kill": KILLS + "binoculars_follower.tres"},
 	{"key": "cv_pale", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.63, "tint": Color(0.74, 0.76, 0.8), "pose": PALE_POSE, "ghost": true, "walk": true, "monster": true},
 	{"key": "cv_woman", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.62, "tint": Color(0.5, 0.52, 0.56), "pose": ARMS_DOWN, "ghost": true, "walk": true, "monster": true, "kill": KILLS + "radio_woman.tres"},
-	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres", "hand_prop": "res://game/assets/itch/codyanka_syringe/syringe.glb", "prop_size": 0.26, "prop_rot": Vector3(90, 0, 0), "prop_off": 0.28},
+	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres", "hand_prop": "res://game/assets/itch/codyanka_syringe/syringe.glb", "prop_size": 0.26, "prop_rot": Vector3(90, 0, 0), "prop_off": 0.28, "hand_prop_l": "res://game/assets/sketchfab/british_bone_saw/scene.gltf", "prop_l_scale": 0.497, "prop_l_rot": Vector3(0, 90, -90), "prop_l_grip": "bonesaw_handle_*"},
 	{"key": "cv_folded", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.35, "tint": Color(0.3, 0.3, 0.32), "pose": HANDS_FOLDED, "monster": true},
 	# tryouts the user downloaded (27 Dec): two Mixamo monsters with 15 Mixamo clips each, and Lowbit Lab's PS1 people
 	{"key": "cv_pale_rig", "kind": "clips", "file": "res://game/assets/sketchfab/secretary_psx/rigged/secretary_rigged.glb", "h": 1.63, "scale": Vector3.ONE, "skin_tex": "res://game/assets/sketchfab/secretary_psx/textures/secretary_mat_baseColor.png", "tint": Color(0.74, 0.76, 0.8), "monster": true, "kill": KILLS + "radio_woman.tres"},
@@ -190,7 +190,7 @@ func _show(i: int) -> void:
 			_make_clips(e)
 		"vx":
 			_make_vx(e)
-	if e.has("hand_prop") and _model != null:
+	if (e.has("hand_prop") or e.has("hand_prop_l")) and _model != null:
 		_attach_hand_prop(e)
 	_clips = PackedStringArray()
 	if _player != null:
@@ -463,15 +463,37 @@ func _bounds(n: Node3D) -> AABB:
 	return out
 
 
-## A thing held in the right hand (the doctor's syringe): it follows the hand bone (position and turn, not the
-## bone's stretch), so poses and kills move it and it keeps its real size.
+## Things held in the hands (the doctor's syringe in the right, his bone saw in the left): each follows its hand
+## bone (position and turn, not the bone's stretch), so poses and kills move it and it keeps its real size.
+## Right: "hand_prop", "prop_size" (longest side, the syringe model is 0.17 long), "prop_rot", "prop_off".
+## Left: "hand_prop_l", "prop_l_scale", "prop_l_rot", and "prop_l_grip" (name of the mesh brought into the fist).
 func _attach_hand_prop(e: Dictionary) -> void:
+	if e.has("hand_prop"):
+		var p := _hold(e["hand_prop"], "@hand_r", "HeldProp")
+		if p != null:
+			p.scale = Vector3.ONE * float(e.get("prop_size", 0.17)) / 0.17
+			p.rotation_degrees = e.get("prop_rot", Vector3.ZERO)
+			p.position = Vector3(0.0, float(e.get("prop_off", 0.0)), 0.0)
+	if e.has("hand_prop_l"):
+		var q := _hold(e["hand_prop_l"], "@hand_l", "HeldPropL")
+		if q != null:
+			q.scale = Vector3.ONE * float(e.get("prop_l_scale", 1.0))
+			q.rotation_degrees = e.get("prop_l_rot", Vector3.ZERO)
+			var grip := q.find_children(String(e.get("prop_l_grip", "")), "MeshInstance3D", true, false)
+			if not grip.is_empty():
+				# the lower part of the grip mesh (the model's own Y up) lands on the hand
+				var mi := grip[0] as MeshInstance3D
+				var gb := (q.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
+				q.position -= q.transform * Vector3(gb.get_center().x, gb.position.y + gb.size.y * 0.3, gb.get_center().z)
+
+
+func _hold(path: String, alias: String, holder_name: String) -> Node3D:
 	var list := _model.find_children("*", "Skeleton3D", true, false)
 	if list.is_empty():
-		return
+		return null
 	var sk := list[0] as Skeleton3D
 	var bone := -1
-	for nm: String in JHKillSequence.ALIASES["@hand_r"]:
+	for nm: String in JHKillSequence.ALIASES[alias]:
 		for i in sk.get_bone_count():
 			if sk.get_bone_name(i) == nm or sk.get_bone_name(i).begins_with(nm + "_"):
 				bone = i
@@ -479,19 +501,17 @@ func _attach_hand_prop(e: Dictionary) -> void:
 		if bone >= 0:
 			break
 	if bone < 0:
-		return
+		return null
 	var att := BoneAttachment3D.new()
 	att.bone_idx = bone
 	sk.add_child(att)
 	var holder := Node3D.new()
-	holder.name = "HeldProp"
+	holder.name = holder_name
 	_actor.add_child(holder)
-	var prop := (load(String(e["hand_prop"])) as PackedScene).instantiate() as Node3D
+	var prop := (load(path) as PackedScene).instantiate() as Node3D
 	holder.add_child(prop)
-	prop.scale = Vector3.ONE * float(e.get("prop_size", 0.17)) / 0.17
-	prop.rotation_degrees = e.get("prop_rot", Vector3.ZERO)
-	prop.position = Vector3(0.0, float(e.get("prop_off", 0.0)), 0.0)
 	var rt := RemoteTransform3D.new()
 	rt.update_scale = false
 	att.add_child(rt)
 	rt.remote_path = rt.get_path_to(holder)
+	return prop

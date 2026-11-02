@@ -346,7 +346,6 @@ func _ward_and_records() -> void:
 		var half := 1.125 if kinds[i] == "blanket" else 1.0  # the blanket hangs past the frame
 		tp_bed(p, "WardBed%d" % i, Vector3(x, 0, -17.88 + half if row == 0 else -10.12 - half), Vector3(0, 0, -1 if row == 0 else 1), kinds[i])
 	var ct := tp_cart(p, "Cart", Vector3(13.6, 0, -14.6), 10.0)
-	standing(p, PH + "wheelchair_01/wheelchair_01.gltf", "Wheelchair", Vector3(8.0, 0, -14.0), 0.95, -60.0, 1)
 	_battery(p, "Battery1", Vector3(13.6, ct, -14.6))
 	_film(p, "ward", Vector3(10.8, 1.0, -14.0), &"film_tape_ward", &"tape_filmed_ward", 9.0)
 	# Kenji's recorder, left on the floor between the beds to catch voices
@@ -1038,25 +1037,32 @@ func _doctor() -> Node3D:
 
 ## The doctor's syringe (Codyanka, CC0): held in the right hand of his long stretched fingers.
 const TP_SYRINGE := "res://game/assets/itch/codyanka_syringe/syringe.glb"
+## His bone saw (British Bone Saw, JCarpenter_48, CC BY): in the left hand. The model is ~1 m long: shown at 0.5 m.
+const TP_BONESAW := "res://game/assets/sketchfab/british_bone_saw/scene.gltf"
+const TP_SAW_SIZE := 0.5
+## Turned so the blade runs on down the forearm (the hand bone's +Y), and moved so the grip sits in the fist.
+const TP_SAW_ROT := Vector3(0, 90, -90)
 
 
-## Something held in the right hand: it follows the hand bone (place and turn, not the bone's stretch), so his
-## walk, his poses and his kill move it and it keeps its real size. The needle points down the fingers.
-func tp_hand_prop(actor: Node3D, sk: Skeleton3D, path: String, layer: int = 1, size: float = 1.5, off: float = 0.28) -> void:
+## Something held in a hand (`side` "r" or "l"): it follows the hand bone (place and turn, not the bone's
+## stretch), so his walk, his poses and his kill move it and it keeps its real size. By default the syringe's
+## needle points down the fingers of the right hand.
+func tp_hand_prop(actor: Node3D, sk: Skeleton3D, path: String, layer: int = 1, size: float = 1.5, off: float = 0.28,
+		side: String = "r", rot: Vector3 = Vector3(90, 0, 0), nm: String = "Syringe", off3: Vector3 = Vector3.INF) -> void:
 	var bone := ""
 	for i in sk.get_bone_count():
-		if sk.get_bone_name(i).begins_with("hand_r"):
+		if sk.get_bone_name(i).begins_with("hand_" + side):
 			bone = sk.get_bone_name(i)
 			break
 	if bone == "":
-		push_error("no right hand on " + actor.name)
+		push_error("no %s hand on %s" % [side, actor.name])
 		return
 	var att := BoneAttachment3D.new()
 	att.bone_name = bone
-	add(sk, att, "RightHand")
-	var holder := node3d(actor, "HeldProp")
-	var prop := instance(holder, path, "Syringe", Vector3(0.0, off, 0.0), 0.0, size)
-	prop.rotation_degrees = Vector3(90, 0, 0)
+	add(sk, att, "RightHand" if side == "r" else "LeftHand")
+	var holder := node3d(actor, "HeldProp" if side == "r" else "HeldPropL")
+	var prop := instance(holder, path, nm, Vector3(0.0, off, 0.0) if off3 == Vector3.INF else off3, 0.0, size)
+	prop.rotation_degrees = rot
 	if layer != 1:
 		for c: Node in prop.find_children("*", "VisualInstance3D", true, false):
 			(c as VisualInstance3D).layers = layer
@@ -1064,6 +1070,22 @@ func tp_hand_prop(actor: Node3D, sk: Skeleton3D, path: String, layer: int = 1, s
 	rt.update_scale = false
 	add(att, rt, "Hold")
 	rt.remote_path = rt.get_path_to(holder)
+
+
+## The bone saw in the doctor's left hand.
+func tp_hand_saw(actor: Node3D, sk: Skeleton3D, layer: int = 1) -> void:
+	tp_hand_prop(actor, sk, TP_BONESAW, layer, TP_SAW_SIZE / 1.006, 0.0, "l", TP_SAW_ROT, "BoneSaw", Vector3.ZERO)
+	var holder := actor.get_node("HeldPropL") as Node3D
+	var saw := holder.get_node("BoneSaw") as Node3D
+	var grip := saw.find_children("bonesaw_handle_*", "MeshInstance3D", true, false)
+	if grip.is_empty():
+		push_error("bone saw: no handle mesh")
+		return
+	# the grip: the lower part of the handle loop (in the saw model's own space, Y up), brought to the hand
+	var mi := grip[0] as MeshInstance3D
+	var gb := (saw.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
+	var at := Vector3(gb.get_center().x, gb.position.y + gb.size.y * 0.3, gb.get_center().z)
+	saw.position -= saw.transform * at
 
 
 func tp_make_doctor(nm: String, at: Vector3, yaw: float, points: Node3D) -> Node3D:
@@ -1074,6 +1096,7 @@ func tp_make_doctor(nm: String, at: Vector3, yaw: float, points: Node3D) -> Node
 	var model := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, 1, false, "", CUSTODIAN_STRETCH)
 	var sk := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	tp_hand_prop(d, sk, TP_SYRINGE)
+	tp_hand_saw(d, sk)
 	var wc := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/walk_cycle.gd", {"thigh_l": "thigh_l", "thigh_r": "thigh_r",
 		"shin_l": "calf_l", "shin_r": "calf_r", "arm_l": "upper_arm_l", "arm_r": "upper_arm_r", "hips": "hips", "leg_swing": 22.0,
 		"knee_bend": 30.0, "arm_swing": 10.0, "stride_length": 1.6})
@@ -1439,6 +1462,7 @@ func tp_tape_playback() -> void:
 	var d := node3d(f, "Room4", Vector3(12.75, 0, -6.4), -123.0)
 	var dm := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, pl, false, "", CUSTODIAN_STRETCH)
 	tp_hand_prop(d, dm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D, TP_SYRINGE, pl)
+	tp_hand_saw(d, dm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D, pl)
 	# the ward: the tall thing standing between the far beds, hands folded
 	var w := node3d(f, "Ward", Vector3(7.6, 0, -15.3), 70.0)
 	_custodian_body(w)
@@ -2141,12 +2165,31 @@ func tp_tape_assets() -> void:
 	var sq: Array[AudioStream] = [load(TP_FS + "214879_wheelchair_squeak/wheelchair_squeak.wav") as AudioStream]
 	tp_now_and_then(snd, "DayChairSqueak", Vector3(-6.0, 0.5, -16.8), sq, -8.0, Vector2(25.0, 70.0), 12.0)
 	tp_patients(snd)
-	# where the wheelchair patient's jump scare will go (the ward's wheelchair, facing the doors): waits for the model
+	# the wheelchair patient's jump scare: the ward's wheelchair, facing the doors
 	_marker(markers, "WheelchairScareSpot", Vector3(8.0, 0, -14.0), 90.0)
+	tp_chair_patient(p, Vector3(8.0, 0, -14.0), 90.0)
 	# Room 4's new bed is higher than the old frame: Sayo (on tape) lies on its mattress
 	var r4 := lvl.get_node("Props/Rooms/Room4/Bed") as Node3D
 	var sayo := lvl.get_node("Scares/TapeSayo") as Node3D
 	sayo.position.y = tp_mattress_top(r4) + TP_SAYO_LIFT
+
+
+## The PS1 horror wheelchair (Jan_Strydom, CC BY; its footrests face +Z) with a patient slumped in it (Josh,
+## dressed like the others): when Sora comes close he lurches up out of it at his face, screaming, and drops
+## back in (LPDreamHospital._tick_chair_patient). He does not kill.
+const TP_WHEELCHAIR := "res://game/assets/sketchfab/horror_wheelchair_ps1/scene.gltf"
+
+
+func tp_chair_patient(p: Node3D, at: Vector3, yaw: float) -> void:
+	var ch := standing(p, TP_WHEELCHAIR, "ScareWheelchair", at, 1.05, yaw, 1)
+	var seat := ch.find_child("Seat Bottom_Fabric_0", true, false) as Node3D
+	var sb := aabb_of(seat) if seat != null else aabb_of(ch)
+	var back := Basis(Vector3.UP, deg_to_rad(yaw)) * Vector3(0, 0, -1)  # towards the chair's back
+	var root := Vector3(sb.get_center().x, sb.end.y - TP_SIT_SEAT, sb.get_center().z) + back * 0.06
+	var pat := tp_patient(lvl.get_node("Patients") as Node3D, "ChairPatient", root, yaw, &"Sitting Idle", Vector3.ZERO)
+	tp_react(pat, "follow", tp_murmurs("customer_m", "mumble")[0], -8.0, 0.8)
+	level_cfg["chair_patient_path"] = lvl.get_path_to(pat)
+	level_cfg["chair_path"] = lvl.get_path_to(ch)
 
 
 ## How far above the mattress top Sayo's root lies (she lies on her back; the root is mid-body depth).
@@ -2165,25 +2208,40 @@ func tp_patients(snd: Node3D) -> void:
 	var rocker := tp_patient(p, "Rocker", Vector3(wbb.end.x - 0.28, wt - TP_SIT_SEAT, -11.25), 90.0, &"Sitting Idle Patient",
 		Vector3(0.5, 1.0, 0.6), Vector3(0, 0.55, 0.2))
 	tp_now_and_then(snd, "RockerHum", rocker.position + Vector3(0, 0.9, 0), tp_murmurs("customer_m", "hum"), -15.0, Vector2(9.0, 20.0), 9.0)
+	tp_react(rocker, "rocker", tp_murmurs("customer_m", "hum")[0], -6.0, 0.9, load(KN + "impact_sounds/Audio/impactMetal_heavy_001.ogg"), 0.0)
 	# the day room: on a chair before the television (it shows static when it comes on), laughing
 	var dp := lvl.get_node("Props/DayRoom") as Node3D
 	var ch := standing(dp, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "TVChair", Vector3(-4.95, 0.01, -12.55), 0.8, -90.0, 1)
 	var chb := aabb_of(ch)
 	var tvp := tp_patient(p, "TVWatcher", Vector3(chb.get_center().x + 0.06, 0.01 + TP_CHAIR_ROOT, -12.55), -90.0, &"Sitting Laughing", Vector3.ZERO)
 	tp_now_and_then(snd, "TVMutter", tvp.position + Vector3(0, 1.0, 0), tp_murmurs("customer_m", "mumble"), -14.0, Vector2(7.0, 16.0), 9.0)
+	tp_react(tvp, "tv", load(TP_FS + "652992_creepy_girl_laugh/creepy_girl_laugh_cut.ogg"), -2.0, 0.72)
 	# Room 1: standing in the corner by the door, face to the wall (behind the open door as you come in)
 	var cm := tp_patient(p, "CornerMan", Vector3(-14.56, 0, -3.44), -45.0, &"Sad Idle", Vector3(0.45, 1.75, 0.45), Vector3(0, 0.88, 0))
 	tp_loop_sound(snd, "CornerBreath", cm.position + Vector3(0, 1.55, 0), load(TP_FS + "369294_creepy_breathing/creepy_breathing.wav"), -18.0, 0.8, 6.0)
+	tp_react(cm, "corner", load(TP_VOC + "VOC_05.wav"), -10.0, 0.8, load(CREEPY + "strong breathe person.wav"), 0.0, 180.0)
 	# the prayer room: kneeling before the altar
 	var pr := tp_patient(p, "Praying", Vector3(-3.0, TP_KNEEL_ROOT, -24.2), 180.0, &"Praying", Vector3(0.5, 1.3, 0.7), Vector3(0, 0.65 - TP_KNEEL_ROOT, 0.1))
 	tp_now_and_then(snd, "PrayerMutter", pr.position + Vector3(0, 1.1, 0), tp_murmurs("sonoda", "mumble"), -16.0, Vector2(5.0, 12.0), 8.0)
+	tp_react(pr, "praying", tp_murmurs("sonoda", "mumble")[0], -6.0, 0.85, load(TP_VOC + "VOC_03.wav"), 0.0)
 	# Room 2: sitting on the bed's edge, his left leg gone below the knee (the crutches lean by the door)
 	var b2 := lvl.get_node("Props/Rooms/Room2/Bed") as Node3D
 	var b2b := aabb_of(b2)
-	tp_patient(p, "OneLeg", Vector3(b2b.get_center().x + 0.25, tp_mattress_top(b2) - TP_SIT_SEAT, b2b.end.z - 0.3), 0.0, &"Sitting Idle",
+	var ol := tp_patient(p, "OneLeg", Vector3(b2b.get_center().x + 0.25, tp_mattress_top(b2) - TP_SIT_SEAT, b2b.end.z - 0.3), 0.0, &"Sitting Idle",
 		Vector3(0.5, 1.0, 0.6), Vector3(0, 0.55, 0.2), ["mixamorig_LeftLeg", "mixamorig_LeftFoot", "mixamorig_LeftToeBase"])
+	tp_react(ol, "follow", load(TP_FS + "172738_crying_woman/crying_woman.wav"), -6.0, 0.78)
 	# Room 3: the grey one, standing over the bed
-	tp_psx_patient(p, "Grey", Vector3(8.45, 0, -6.1), -110.0, 1.7)
+	var gr := tp_psx_patient(p, "Grey", Vector3(8.45, 0, -6.1), -110.0, 1.7)
+	tp_react(gr, "follow", load(TP_FS + "369294_creepy_breathing/creepy_breathing.wav"), -6.0, 0.75)
+
+
+## Makes a patient notice Sora (LPPatientReact: head follows in jerks, a close loop that swells, a twitch when
+## passed close, and one behaviour per `mode`).
+func tp_react(pat: Node3D, mode: String, close: AudioStream, close_db: float, pitch: float, react: AudioStream = null,
+		react_db: float = -2.0, max_turn: float = 80.0) -> void:
+	add(pat, scripted(Node3D.new(), "res://game/scripts/lp_patient_react.gd", {"mode": mode, "close_sound": close,
+		"close_db": close_db, "close_pitch": pitch, "react_sound": react, "react_db": react_db, "max_turn": max_turn,
+		"twitch_sound": load(CREEPY + "strong breathe person.wav")}), "React")
 
 
 ## Mixamo's sitting clips: the root sits this far under the seat (the hips ride about 0.42 m over the root, the

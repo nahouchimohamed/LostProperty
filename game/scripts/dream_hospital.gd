@@ -39,6 +39,10 @@ extends LPDreamLevel
 @export var objective_remind_seconds: float = 150.0
 ## How many of the dream's notes and tapes (the kept tag among them) open the true ending.
 @export var true_lore_needed: int = 10
+## The ward's wheelchair patient (a tp_patient) and his chair: he lurches up at Sora once, when he comes close.
+@export var chair_patient_path: NodePath
+@export var chair_path: NodePath
+@export var chair_patient_reach: float = 2.5
 
 const CREEPY := "res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/"
 const S_RING := preload("res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/CALLING PHONE SFX.wav")
@@ -70,6 +74,8 @@ const S_CHAIN := preload("res://game/assets/kenney/rpg_audio/Audio/metalPot2.ogg
 const S_CLOTH := preload("res://game/assets/kenney/rpg_audio/Audio/cloth3.ogg")
 const S_PAPER := preload("res://game/assets/kenney/rpg_audio/Audio/bookFlip3.ogg")
 const S_STING_TAPE := preload("res://game/assets/itch/threshold/STING/STING_04.wav")
+const S_SQUEAK := preload("res://game/assets/freesound/214879_wheelchair_squeak/wheelchair_squeak.wav")
+const S_GASP := preload(CREEPY + "strong breathe person.wav")
 const Playback := preload("res://game/scripts/dream_tape_playback.gd")
 
 const BACK_DOOR := Vector3(-14.6, 0.0, -27.5)
@@ -104,6 +110,7 @@ var _ld_t: float = -1.0  # the doctor behind you at the cold locker: seconds lef
 var _ld_hit: bool = false
 var _tv_glow: bool = false
 var _obj_age: float = 0.0
+var _chair_patient_done: bool = false
 
 
 func _ready() -> void:
@@ -744,6 +751,7 @@ func _process(delta: float) -> void:
 	_tick_chair()
 	_tick_arrow(delta)
 	_tick_locker_doctor(delta)
+	_tick_chair_patient()
 	if _tv_glow and Engine.get_process_frames() % 3 == 0:
 		var sg := get_node_or_null("Lights/SecTVGlow") as OmniLight3D
 		if sg != null:
@@ -1203,6 +1211,60 @@ func _say(style: JHDialogueLine.Style, speaker: StringName, key: StringName, dur
 	l.duration = dur
 	l.delay_before = delay
 	hud.queue_line(l)
+
+
+## The ward's wheelchair patient: once a run, when Sora comes within reach (looking or not), he lurches up out
+## of the chair at his face with a scream (Zombie Scream clip, a sting, flash and shake), the chair rolls back,
+## and he drops into it again, slumped. He never catches anyone.
+func _tick_chair_patient() -> void:
+	if _chair_patient_done or _busy or player == null:
+		return
+	var pat := get_node_or_null(chair_patient_path) as Node3D
+	if pat == null:
+		return
+	var d := Vector2(player.global_position.x - pat.global_position.x, player.global_position.z - pat.global_position.z)
+	if d.length() > chair_patient_reach or absf(player.global_position.y - pat.global_position.y) > 1.5:
+		return
+	_chair_patient_done = true
+	_chair_lunge(pat)
+
+
+func _chair_lunge(pat: Node3D) -> void:
+	var anim := pat.get_node_or_null(^"Anim") as JHCreatureAnimator
+	var chair := get_node_or_null(chair_path) as Node3D
+	var seat := pat.global_transform
+	var feet := player.global_position
+	var to_player := Vector3(feet.x - seat.origin.x, 0.0, feet.z - seat.origin.z)
+	var dist := to_player.length()
+	to_player = to_player.normalized() if dist > 0.01 else -seat.basis.z
+	# up and at the face: standing on Sora's floor, an arm's length in front of him, turned to look at him
+	var lunge_at := feet - to_player * 0.55
+	var face := Transform3D(Basis.looking_at(to_player, Vector3.UP, true), lunge_at)
+	if anim != null:
+		anim.play_once(&"Zombie Scream", 1.25)
+	JHJumpscare.hit(self, [S_IMPACT, S_HIT, S_STING] as Array[AudioStream], 2.0, 0.9)
+	_play_at(S_GASP, lunge_at + Vector3(0, 1.6, 0), 6.0, 3.0, 0.7)
+	var tw := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pat, "global_transform", face, 0.18)
+	# the chair rolls back from under him; afterwards he sits where it has gone
+	var back := seat
+	if chair != null:
+		var c0 := chair.global_transform
+		var c1 := Transform3D(c0.basis.rotated(Vector3.UP, deg_to_rad(18.0)), c0.origin - to_player * 0.35)
+		back = c1 * (c0.affine_inverse() * seat)
+		var roll := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		roll.tween_property(chair, "global_transform", c1, 0.5)
+		_play_at(S_SQUEAK, c0.origin + Vector3(0, 0.5, 0), -2.0, 4.0)
+	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree():
+		return
+	# and down again into the chair, as if he never moved
+	var tw2 := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw2.tween_property(pat, "global_transform", back, 0.7)
+	_play_at(S_CLOTH, back.origin + Vector3(0, 0.6, 0), -4.0, 4.0)
+	await get_tree().create_timer(1.4).timeout
+	if is_inside_tree() and hud != null:
+		hud.show_thought(&"tape_thought_chair_patient", 3.5)
 
 
 ## The patients (tools/build_dream_hospital.gd tp_patient) are dressed here, not in the level file: changing the

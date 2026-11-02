@@ -82,9 +82,9 @@ func _custodian() -> JHKillStyle:
 
 
 ## Dr. Kagami (the thing in the doctor's coat): it bends down close, its broken head tilting further over, its
-## The doctor (the hospital): he takes hold of you with one hand and raises the syringe in the other; one stab
-## in the neck. The world tips and greys out, you sink to the floor, and his face leans over you, curious, until
-## it goes dark. Works on the posed scientist (bone poses) and on a rigged one (the clips are tried first).
+## The doctor (the hospital): he takes your shoulder with the syringe hand and raises the bone saw in the other;
+## it comes down on your neck and he saws, wet, the world going red; you go down and his face leans over you,
+## curious, until it goes dark. Works on the posed scientist (bone poses) and on a rigged one (the clips are tried first).
 func _doctor() -> JHKillStyle:
 	var s := JHKillStyle.new()
 	s.place = "keep"
@@ -93,41 +93,57 @@ func _doctor() -> JHKillStyle:
 	s.face_light = 0.25
 	s.face_light_color = Color(0.7, 0.78, 0.74)
 	s.look_offset = Vector3(0, 0.06, 0)
+	var splash1 := _a(CREEPY + "blood slpash 1.wav")
+	var splash2 := _a(CREEPY + "blood splash 2.wav")
 	s.steps = [
 		{"do": "turn", "t": 0.3},
 		{"do": "sound", "stream": _a(TH + "STING/STING_08.wav"), "db": 0.0, "cut": 1.2},
-		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 2.0, "at": "monster", "cut": 4.5},
+		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 2.0, "at": "monster", "cut": 5.5},
 		{"do": "approach", "to": 0.75, "t": 0.9, "ease": "inout"},
 		{"do": "rest"},
-		# the left hand takes your shoulder; the head tips, looking at you like a patient
-		{"do": "pose", "turns": {"@spine": Vector3(14, 0, 0), "@neck": Vector3(10, 0, -8), "@head": Vector3(6, 0, -30),
-			"@arm_l": Vector3(-10, -70, 10), "@forearm_l": Vector3(0, -20, 0)}, "t": 0.7},
+		# the right hand (the syringe's) takes your shoulder; the head tips, looking at you like a patient
+		{"do": "pose", "turns": {"@spine": Vector3(14, 0, 0), "@neck": Vector3(10, 0, 8), "@head": Vector3(6, 0, 30),
+			"@arm_r": Vector3(-10, 70, -10), "@forearm_r": Vector3(0, 20, 0)}, "t": 0.7},
 		{"do": "shake", "amount": 0.015, "t": 0.4},
-		{"do": "wait", "t": 0.8},
-		# the right hand (the syringe) goes up high
-		{"do": "pose", "turns": {"@arm_r": Vector3(-105, 45, -10), "@forearm_r": Vector3(0, 75, 0), "@head": Vector3(-4, 0, -12)}, "t": 0.6, "ease": "out"},
+		{"do": "wait", "t": 0.7},
+		# the left hand lifts the bone saw high
+		{"do": "pose", "turns": {"@arm_l": Vector3(-105, -45, 10), "@forearm_l": Vector3(0, -75, 0), "@head": Vector3(-4, 0, 12)}, "t": 0.6, "ease": "out"},
 		{"do": "wait", "t": 0.5},
 		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
-		{"do": "wait", "t": 0.4},
-		# the stab
-		{"do": "pose", "turns": {"@arm_r": Vector3(-40, 70, -10), "@forearm_r": Vector3(0, 70, 0)}, "t": 0.1, "ease": "in"},
-		{"do": "approach", "to": 0.42, "t": 0.1, "ease": "in"},
-		{"do": "jumpscare", "sounds": [], "db": 3.0, "strength": 0.7},
-		{"do": "tilt", "deg": -10.0, "t": 0.1},
+		{"do": "wait", "t": 0.3},
+		# down onto your neck
+		{"do": "pose", "turns": {"@arm_l": Vector3(-45, -60, 10), "@forearm_l": Vector3(0, -60, 0)}, "t": 0.12, "ease": "in"},
+		{"do": "approach", "to": 0.45, "t": 0.12, "ease": "in"},
+		{"do": "jumpscare", "sounds": [splash1], "db": 3.0, "strength": 0.8},
+		{"do": "flash", "color": Color(0.6, 0.0, 0.0, 0.8), "t": 0.4},
+		{"do": "tilt", "deg": -12.0, "t": 0.1},
+		# and he saws: back and forth, wet, the world going red
+		{"do": "tint", "color": Color(0.55, 0.0, 0.0, 0.45), "t": 2.4},
+		{"do": "pose", "turns": {"@arm_l": Vector3(-40, -40, 10), "@forearm_l": Vector3(0, -45, 0)}, "t": 0.22},
+		{"do": "shake", "amount": 0.05, "t": 0.3},
+		{"do": "sound", "stream": splash2, "db": 0.0, "at": "monster", "cut": 0.8},
 		{"do": "wait", "t": 0.25},
-		# the drug: the world tips, greys and swims; you sink down
-		{"do": "tint", "color": Color(0.45, 0.55, 0.5, 0.35), "t": 2.2},
-		{"do": "fov", "by": 14.0, "t": 2.4, "back": 0.0},
-		{"do": "tilt", "deg": 24.0, "t": 2.6},
-		{"do": "sound", "stream": _a(CREEPY + "sleeping breathe.wav"), "db": -4.0, "at": "monster", "cut": 4.0},
-		{"do": "fall", "t": 2.2, "height": 0.35, "roll": 22.0},
-		{"do": "wait", "t": 1.6},
-		# his face leans in over you
-		{"do": "eye_level", "t": 1.2, "extra": 0.1},
-		{"do": "approach", "to": 0.5, "t": 1.2, "ease": "inout"},
-		{"do": "pose", "turns": {"@head": Vector3(14, 0, -40)}, "t": 1.6},
-		{"do": "wait", "t": 1.5},
-		{"do": "black", "t": 1.4},
+		{"do": "pose", "turns": {"@arm_l": Vector3(-45, -65, 10), "@forearm_l": Vector3(0, -62, 0)}, "t": 0.22},
+		{"do": "shake", "amount": 0.05, "t": 0.3},
+		{"do": "sound", "stream": splash1, "db": 0.0, "at": "monster", "cut": 0.8},
+		{"do": "wait", "t": 0.25},
+		{"do": "pose", "turns": {"@arm_l": Vector3(-40, -40, 10), "@forearm_l": Vector3(0, -45, 0)}, "t": 0.22},
+		{"do": "shake", "amount": 0.06, "t": 0.3},
+		{"do": "sound", "stream": splash2, "db": 1.0, "at": "monster", "cut": 0.8},
+		{"do": "wait", "t": 0.25},
+		{"do": "pose", "turns": {"@arm_l": Vector3(-45, -65, 10), "@forearm_l": Vector3(0, -62, 0)}, "t": 0.22},
+		{"do": "shake", "amount": 0.07, "t": 0.35},
+		{"do": "sound", "stream": splash1, "db": 2.0, "at": "monster", "cut": 1.0},
+		{"do": "wait", "t": 0.3},
+		# you go down; his face leans in over you
+		{"do": "fov", "by": 12.0, "t": 1.6, "back": 0.0},
+		{"do": "fall", "t": 1.4, "height": 0.35, "roll": 28.0},
+		{"do": "wait", "t": 1.2},
+		{"do": "eye_level", "t": 1.0, "extra": 0.1},
+		{"do": "approach", "to": 0.5, "t": 1.0, "ease": "inout"},
+		{"do": "pose", "turns": {"@head": Vector3(14, 0, 40)}, "t": 1.2},
+		{"do": "wait", "t": 1.0},
+		{"do": "black", "t": 1.2},
 		{"do": "wait", "t": 1.0},
 	]
 	return s
