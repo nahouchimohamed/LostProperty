@@ -24,7 +24,7 @@ const GX0 := -40
 const GX1 := 50
 const GZ0 := -285
 const GZ1 := 24
-const PLAT_Y := 1.6
+const PLAT_Y := 3.0  # the shrine terrace: a long stone stair up to it (was 1.6)
 const STREAM_Z0 := -124.0  # the stream: a pit across the whole map from z -124 to -117
 const STREAM_Z1 := -117.0
 const STREAM_BED := -0.6
@@ -32,6 +32,11 @@ const WATER_Y := -0.36
 const L_GLASS := 19  # render layer seen only through the binoculars
 const TRUNK := PH + "dead_tree_trunk/dead_tree_trunk.gltf"
 const TRUNK2 := PH + "dead_tree_trunk_02/dead_tree_trunk_02.gltf"
+## The PSX Japanese Mountain Village pack (gravyassets, AI-assisted, free for commercial use).
+const BN_VIL := "res://game/assets/itch/psx_japanese_village/FBX/"
+const BN_CEDAR := BN_VIL + "15_Plants/tree_cedar.fbx"
+const BN_CEDAR_R := 0.27  # its trunk's radius 1.5 m up (measured), at scale 1 (the tree is 11 m tall)
+const BN_VFERN := BN_VIL + "15_Plants/fern_clump.fbx"
 const LANTERN := PH + "wooden_lantern_01/wooden_lantern_01.gltf"
 const STUMP := PH + "tree_stump_01/tree_stump_01.gltf"
 const FERN := PH + "fern_02/fern_02.gltf"
@@ -684,11 +689,10 @@ func _upper_and_hut() -> void:
 func _shrine() -> void:
 	var s := node3d(lvl, "Shrine")
 	# the stone steps (z -245 .. -253) and the platform
-	var steps := 16  # stone steps (granite), 10 cm each
-	for i in steps:
-		var z0 := -245.0 - i * 0.5
-		slab(s, "Step%d" % i, Vector3(-2.0, 0.0, z0 - 0.5), Vector3(2.0, (i + 1) * PLAT_Y / steps, z0), hm["stone"], false)
-	ramp(s, "StepsRamp", Vector3(0, 0.0, -244.6), Vector3(0, PLAT_Y, -253.0), 4.0)
+	# (the steps themselves are the village pack's stone stair: bn_stair; here only what you walk on)
+	ramp(s, "StepsRamp", Vector3(0, 0.0, -247.0), Vector3(0, PLAT_Y, -253.0), 4.0)
+	box_body(s, "StepsSideW", Vector3(-2.15, PLAT_Y * 0.5 + 0.8, -250.0), Vector3(0.3, PLAT_Y + 1.6, 6.2), L_WALL)
+	box_body(s, "StepsSideE", Vector3(2.15, PLAT_Y * 0.5 + 0.8, -250.0), Vector3(0.3, PLAT_Y + 1.6, 6.2), L_WALL)
 	(s.get_node("StepsRamp") as StaticBody3D).set_meta(&"surface", "stone")
 	slab(s, "Platform", Vector3(-9.0, 0.0, -275.0), Vector3(9.0, PLAT_Y - 0.02, -253.0), hm["rock"])
 	slab(s, "Paving", Vector3(-9.0, PLAT_Y - 0.02, -275.0), Vector3(9.0, PLAT_Y, -253.0), hm["stone"], false)
@@ -701,10 +705,10 @@ func _shrine() -> void:
 	(s.get_node("EastRamp") as StaticBody3D).set_meta(&"surface", "stone")
 	# branches piled across the east steps, and a wall that keeps them shut until the prayer
 	var block := node3d(s, "EastBlock")
-	fit(block, BRANCHES, "Branches1", Vector3(10.2, 1.33, -262.6), 1.6, 20.0)
-	fit(block, BRANCHES, "Branches2", Vector3(10.6, 1.07, -261.2), 1.4, 120.0)
-	fit(block, ROOTS, "BlockRoots", Vector3(11.8, 0.53, -262.0), 2.0, 90.0)
-	box_body(block, "BlockWall", Vector3(10.4, 2.5, -262.0), Vector3(0.6, 5.0, 4.2), L_WALL)
+	fit(block, BRANCHES, "Branches1", Vector3(10.2, 1.33 * PLAT_Y / 1.6, -262.6), 1.6, 20.0)
+	fit(block, BRANCHES, "Branches2", Vector3(10.6, 1.07 * PLAT_Y / 1.6, -261.2), 1.4, 120.0)
+	fit(block, ROOTS, "BlockRoots", Vector3(11.8, 0.53 * PLAT_Y / 1.6, -262.0), 2.0, 90.0)
+	box_body(block, "BlockWall", Vector3(10.4, PLAT_Y + 0.9, -262.0), Vector3(0.6, 5.0, 4.2), L_WALL)
 	events["east_block"] = block
 	# the shrine itself: a plain shell of old boards (no shrine model yet), roof of two slopes
 	var x0 := -3.0
@@ -916,21 +920,15 @@ func _charms_all() -> void:
 
 ## One dead cedar: a sourced dead trunk stood upright, `r` metres thick (radius), `len` long.
 func _trunk(parent: Node3D, nm: String, at: Vector2, r: float, len: float, solid: bool, big: bool = false) -> Node3D:
-	var path := TRUNK2 if big else TRUNK
-	var n := instance(parent, path, nm, Vector3.ZERO, 0.0, 1.0)
-	n.rotation_degrees = Vector3(0, rng.randf_range(0, 360), 90.0)
-	var b := aabb_of(n)
-	# scale the length to `len` and the girth to r (unevenly: the log's own girth is fixed by its model)
-	var s_len := len / maxf(b.size.y, 0.01)
-	var s_r := (r * 2.0) / maxf(maxf(b.size.x, b.size.z), 0.01)
-	# the log lies along its own x: after the roll its x is up
-	n.scale = Vector3(s_len, s_r, s_r)
-	b = aabb_of(n)
-	n.global_position += Vector3(at.x - b.get_center().x, -0.25 - b.position.y, at.y - b.get_center().z)
+	# a Japanese cedar (sugi) from the village pack, scaled so its trunk is r thick: tall straight trunks, the
+	# branches far overhead (the old dead logs stood here; the user found them bad). `len` and `big` are kept
+	# for the random numbers the forest draws.
+	var _unused := [len, big]
+	var n := instance(parent, BN_CEDAR, nm, Vector3(at.x, -0.05, at.y), rng.randf_range(0, 360), r / BN_CEDAR_R)
 	lvl.set_editable_instance(n, true)
 	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
-		mi.visibility_range_end = 52.0
+		mi.visibility_range_end = 60.0
 		mi.visibility_range_end_margin = 6.0
 	if solid:
 		box_body(parent, nm + "_Body", Vector3(at.x, 2.0, at.y), Vector3(r * 1.5, 4.0, r * 1.5), L_WALL)
@@ -1031,7 +1029,9 @@ func _forest() -> void:
 		var roll := rng.randf()
 		var n: Node3D
 		if roll < 0.62:
-			n = _fit_parts(under, FERN, "Fern%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(0.8, 1.4), rng.randf_range(0, 360), -1, fern_parts[rng.randi() % 4])
+			# the village pack's fern clump (PS1 like the cedars); the old part pick is still drawn
+			n = fit(under, BN_VFERN, "Fern%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(0.8, 1.4) * 1.3, rng.randf_range(0, 360))
+			var _part: String = fern_parts[rng.randi() % 4]
 		elif roll < 0.8 and cd >= 1:
 			n = _fit_parts(under, SHRUB, "Bush%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(1.0, 1.8), rng.randf_range(0, 360), 1, shrub_parts[rng.randi() % 4])
 		elif roll < 0.9:
@@ -1146,7 +1146,7 @@ func _sounds_k() -> void:
 	# the stream (a small forest stream, looped)
 	for x: float in [-10.0, 8.0, 26.0]:
 		_snd(s, "Stream%d" % int(x + 50), FS + "197023_small_forest_stream/small_forest_stream_loop.ogg", Vector3(x, -0.3, -120.5), -8.0, 4.0)
-	_snd(s, "ShrineDrone", THRESH + "ATM/ATM_05.wav", Vector3(0, 2.5, -266.0), -10.0, 8.0)
+	_snd(s, "ShrineDrone", THRESH + "ATM/ATM_05.wav", Vector3(0, PLAT_Y + 0.9, -266.0), -10.0, 8.0)
 	# night insects all over the mountain, a light rain in the trees, crickets in the graves and at the shrine
 	var bugs := AudioStreamPlayer.new()
 	bugs.stream = load(FS + "365257_japan_night_insects/japan_night_insects_loop.ogg")
@@ -1167,24 +1167,20 @@ func _sounds_k() -> void:
 
 # ------------------------------------------------------------------------------------------------ the things
 
-## The one who walks behind: The Wrapped, a little smaller than the Custodian (child-sized, hunched).
+## The one who walks behind: Hachishaku-sama (the user's choice, 27 Dec): a woman in white, 2.4 m tall, long
+## black hair, a wide white hat, her head bowed under it. The figure is its own scene (bn_hachi_scene), so the
+## character viewer shows the same one.
 func _follower() -> Node3D:
 	var ppl := node3d(lvl, "People")
 	var f := node3d(ppl, "Follower", Vector3(0, 0, 30.0), 0.0)
-	var m := instance(f, "res://game/assets/itch/the_wrapped/the_wrapped.glb", "Model", Vector3.ZERO)
-	lvl.set_editable_instance(m, true)
-	m.scale = Vector3(0.86, 0.96, 0.86)
-	var nm := StandardMaterial3D.new()
-	nm.albedo_texture = load("res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png")
-	nm.albedo_color = Color(0.74, 0.7, 0.62)
-	nm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	nm.roughness = 1.0
-	nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	var mm := mat2("m_bino_wrapped", nm)
-	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
-		(c as MeshInstance3D).material_override = mm
+	bn_hachi_scene()
+	instance(f, BN_HACHI_SCENE, "Figure", Vector3.ZERO)
+	# one clip (a slow creeping walk, its forward drift taken out): walking and standing both play it, slowed
 	add(f, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
-		"idle_clip": &"Idle_Watchful", "walk_clip": &"Walk_Nervous", "run_clip": &"Run_Frantic", "run_speed": 1.6}), "Animator")
+		"idle_clip": &"mixamo_com", "walk_clip": &"mixamo_com", "run_clip": &""}), "Animator")
+	# the same figure far back down the path, standing still: seen now and then over the ferns and under the torii
+	var far := node3d(ppl, "FollowerFar", Vector3(0, 0, 34.0), 0.0)
+	instance(far, BN_HACHI_SCENE, "Figure", Vector3.ZERO)
 	return f
 
 
@@ -1199,13 +1195,13 @@ func _girl() -> Node3D:
 		_marker(spots, e[0], e[1], 0.0)
 	# the thing standing ahead in the grove, seen only through the glass
 	var ahead := node3d(lvl.get_node("People"), "AheadFigure", Vector3(15.6, 0, -203.4), 200.0)
-	var am := instance(ahead, "res://game/assets/itch/the_wrapped/the_wrapped.glb", "Model", Vector3.ZERO)
+	var am := instance(ahead, BN_HACHI_SCENE, "Figure", Vector3.ZERO)
 	lvl.set_editable_instance(am, true)
-	am.scale = Vector3(0.86, 0.96, 0.86)
+	for c: Node in am.find_children("*", "Node3D", true, false):
+		if c.scene_file_path != "":
+			lvl.set_editable_instance(c, true)  # the model and the hat inside the figure
 	for c: Node in am.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		mi.material_override = load(DIR_K + "materials/m_bino_wrapped.tres")
-		mi.layers = 1 << (L_GLASS - 1)
+		(c as MeshInstance3D).layers = 1 << (L_GLASS - 1)
 	return g
 
 
@@ -1228,7 +1224,7 @@ func _zones_k() -> void:
 	zone2(z, "bino_upper", Vector3(7, 0, -224), Vector3(13, 3, -214))
 	zone2(z, "bino_hut", Vector3(-12, 0, -232), Vector3(-4, 3, -224))
 	zone2(z, "bino_steps", Vector3(-2, 0, -246), Vector3(2, 3, -241))
-	zone2(z, "bino_platform", Vector3(-9, 1.5, -275), Vector3(9, 4.5, -253))
+	zone2(z, "bino_platform", Vector3(-9, PLAT_Y - 0.1, -275), Vector3(9, PLAT_Y + 2.9, -253))
 	zone2(z, "bino_chase_mid", Vector3(32, 0, -212), Vector3(39, 3, -200))
 	zone2(z, "bino_chase_end", Vector3(30, 0, -166), Vector3(39, 3, -158))
 
@@ -1376,6 +1372,13 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 	level_cfg["paper_sound"] = sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")
 	level_cfg["tape_static"] = load(PSX_AMB + "AMBIENCE WHITE NOISE.wav")
 	level_cfg["suzu_sound"] = load(FS + "519190_suzu_bell/suzu_shake.ogg")
+	# Hachishaku-sama's voice: a low "po... po... po..." (made here by tools/make_murmurs.py, sound synthesis)
+	var po: Array[AudioStream] = []
+	for i in 6:
+		po.append(load("res://game/assets/made_here/murmurs/hachishaku/hachishaku_po_%02d.wav" % i) as AudioStream)
+	level_cfg["po_sounds"] = po
+	level_cfg["follower_far_path"] = NodePath("People/FollowerFar")
+	level_cfg["plat_y"] = PLAT_Y
 
 
 # ================================================================================================ round 2 (bn_)
@@ -1619,7 +1622,10 @@ func _bn_cave_open(i: int, j: int) -> bool:
 ## The rock's height over one cell: blocky, 4.8 to 6.0 m (taller than the exit's ceiling everywhere).
 func _bn_rock_h(i: int, j: int) -> float:
 	var n := 0.5 + 0.5 * sin(i * 0.41 + j * 0.27) * cos(j * 0.23 - i * 0.17)
-	return 4.8 + 0.6 * floorf(n * 2.99)
+	var h := 4.8 + 0.6 * floorf(n * 2.99)
+	if i >= int(BN_RAMP_X) - 1 and j >= -268 and j < -262:
+		h = maxf(h, PLAT_Y + BN_CEIL + 0.6)  # beside the exit that climbs to the terrace
+	return h
 
 
 func bn_cave() -> void:
@@ -1795,7 +1801,7 @@ func bn_zones() -> void:
 	zone2(z, "bn_cave_j3", Vector3(-24, 0, -266), Vector3(-22, 3, -262.5))
 	zone2(z, "bn_keep", Vector3(-31, 0, -277), Vector3(-24.4, 3, -271))
 	zone2(z, "bn_cave_ramp", Vector3(-18, 0, -266), Vector3(-15, 3.5, -264))
-	zone2(z, "bn_cave_mouth", Vector3(-11.6, 0.6, -266), Vector3(-9.3, 4.5, -264))
+	zone2(z, "bn_cave_mouth", Vector3(-11.6, 0.6, -266), Vector3(-9.3, PLAT_Y + 3.0, -264))
 
 
 # ------------------------------------------------------------------------------------------------ round 3: doors, Japan, blood
@@ -1978,6 +1984,7 @@ func bn_assets() -> void:
 	bn_wayside(p)
 	bn_sando(p)
 	bn_platform(p)
+	bn_village(p)
 	for n: Node in p.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.visibility_range_end <= 0.0:
@@ -2101,10 +2108,12 @@ func bn_torii(parent: Node3D, nm: String, path: String, at: Vector3, dir: Vector
 		var tn := lvl.get_node_or_null("Forest/" + t)
 		if tn == null:
 			continue
-		var tb := aabb_of(tn)
-		var d := Vector2(tb.get_center().x - at.x, tb.get_center().z - at.z)
+		# the trunk (a cedar: its canopy is far overhead), not the whole tree
+		var tw := (tn as Node3D).scale.x * BN_CEDAR_R * 2.0
+		var tp := (tn as Node3D).global_position
+		var d := Vector2(tp.x - at.x, tp.z - at.z)
 		var along := Vector2(dir).normalized()
-		if absf(d.dot(along)) < 0.4 + tb.size.x * 0.5 and absf(d.dot(Vector2(along.y, -along.x))) < w * 0.5 + tb.size.x * 0.5:
+		if absf(d.dot(along)) < 0.4 + tw * 0.5 and absf(d.dot(Vector2(along.y, -along.x))) < w * 0.5 + tw * 0.5:
 			push_warning("torii %s touches %s" % [nm, t])
 	return pv
 
@@ -2331,3 +2340,184 @@ func bn_darken(n: Node3D, tint: Color) -> void:
 				d.roughness = maxf(m.roughness, 0.85)
 				done[m] = d
 			mi.set_surface_override_material(i, done[m])
+
+
+# ------------------------------------------------------------------------------------------------ Hachishaku-sama
+# Kuntilanak (udi_kreasindo3D, CC BY; blood washed out of its textures) stretched to 2.4 m: longer legs (raised
+# so the feet stay on the ground) and arms, head bowed; the wide hat (Fallen_Fox, CC BY, rose taken off) rides
+# the head bone. Saved as its own scene: the level and the character viewer both use it.
+
+const BN_HACHI_GLTF := "res://game/assets/sketchfab/kuntilanak_ghost/scene.gltf"
+const BN_HAT := "res://game/assets/sketchfab/wide_brimmed_hat/scene.gltf"
+const BN_HACHI_SCENE := DIR_K + "hachishaku.tscn"
+const BN_HACHI_H := 2.4  # to the top of the head, without the hat
+const BN_HACHI_LEGS := 1.3  # thigh bones this much longer (the shins and feet follow)
+const BN_HACHI_STRETCH := {"mixamorig_LeftUpLeg": BN_HACHI_LEGS, "mixamorig_RightUpLeg": BN_HACHI_LEGS,
+	"mixamorig_LeftArm": 1.12, "mixamorig_RightArm": 1.12, "mixamorig_LeftForeArm": 1.22, "mixamorig_RightForeArm": 1.22}
+const BN_HACHI_POSE := {"mixamorig_Neck": Vector3(20, 0, 0), "mixamorig_Head": Vector3(18, 0, 7)}
+const BN_HACHI_PLAYBACK := 0.5  # her creeping walk, slowed: a slow glide
+## The hat model's own shape (measured from its triangles): its up axis, centre, crown top along that axis, brim radius.
+const BN_HAT_UP := Vector3(-0.397131, 0.906308, 0.144544)
+const BN_HAT_CENTRE := Vector3(-0.214467, 0.607683, 0.651416)
+const BN_HAT_TOP := 0.2126
+const BN_HAT_RADIUS := 2.0023
+const BN_HAT_W := 1.0  # brim width in metres
+const BN_HAT_LIFT := 0.02  # crown top this far above the top of the head (the crown is small: the brim rests on her hair)
+
+
+func bn_hachi_scene() -> void:
+	var r := Node3D.new()
+	r.name = "Hachishaku"
+	var m := (load(BN_HACHI_GLTF) as PackedScene).instantiate() as Node3D
+	m.name = "Model"
+	r.add_child(m)
+	m.owner = r
+	r.set_editable_instance(m, true)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var chain := Transform3D.IDENTITY
+	var nd: Node = sk
+	while nd != m:
+		chain = (nd as Node3D).transform * chain
+		nd = nd.get_parent()
+	var top := 0.0
+	for b in sk.get_bone_count():
+		top = maxf(top, (chain * sk.get_bone_global_rest(b)).origin.y)
+	var hip := (chain * sk.get_bone_global_rest(sk.find_bone("mixamorig_LeftUpLeg_023"))).origin.y
+	var k := BN_HACHI_H / (top + (BN_HACHI_LEGS - 1.0) * hip)
+	m.scale = Vector3.ONE * k
+	m.position.y = (BN_HACHI_LEGS - 1.0) * hip * k
+	# PS1 look like the other people: nearest-pixel textures, no shine
+	var made: Dictionary = {}
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var base := mi.mesh.surface_get_material(0) as BaseMaterial3D
+		var key := base.resource_name if base != null else "none"
+		if not made.has(key):
+			var mat := StandardMaterial3D.new()
+			if base != null:
+				mat.albedo_texture = base.albedo_texture
+			mat.albedo_color = Color(0.86, 0.86, 0.88) if key.begins_with("auto_29") else Color(0.92, 0.92, 0.94)
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+			mat.roughness = 1.0
+			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			if not key.begins_with("auto_29"):
+				# a faint pallor of her own (not the hair), so she shows far off in the dark between the trunks
+				mat.emission_enabled = true
+				mat.emission_texture = mat.albedo_texture
+				mat.emission = Color(0.75, 0.78, 0.85)
+				mat.emission_energy_multiplier = 0.14
+			made[key] = mat2("m_bino_hachi_%d" % made.size(), mat)
+		mi.material_override = made[key]
+	# taller, longer arms, head bowed
+	var bp := SkeletonModifier3D.new()
+	bp.name = "Pose"
+	bp.set_script(load("res://addons/jhorror_core/npc/bone_pose.gd"))
+	bp.set(&"turns", BN_HACHI_POSE)
+	bp.set(&"stretch", BN_HACHI_STRETCH)
+	sk.add_child(bp)
+	bp.owner = r
+	bp.set(&"facing_node", bp.get_path_to(r))
+	# the hat on the head bone (in the bone's own space: skeleton units)
+	var head := sk.find_bone("mixamorig_Head_05")
+	var head_top := sk.find_bone("mixamorig_HeadTop_End_06")
+	var ba := BoneAttachment3D.new()
+	ba.name = "HatBone"
+	sk.add_child(ba)
+	ba.owner = r
+	ba.bone_name = sk.get_bone_name(head)
+	var ws := k * chain.basis.get_scale().x  # metres per skeleton unit
+	var top_local := sk.get_bone_rest(head_top).origin
+	var up := top_local.normalized()
+	var hs := (BN_HAT_W * 0.5 / BN_HAT_RADIUS) / ws
+	var hb := Basis(Quaternion(BN_HAT_UP.normalized(), up)).scaled(Vector3.ONE * hs)
+	var want := top_local + up * (BN_HAT_LIFT / ws)
+	var hat := (load(BN_HAT) as PackedScene).instantiate() as Node3D
+	hat.name = "Hat"
+	ba.add_child(hat)
+	hat.owner = r
+	r.set_editable_instance(hat, true)
+	hat.transform = Transform3D(hb, want - hb * (BN_HAT_CENTRE + BN_HAT_UP * BN_HAT_TOP))
+	var hm2 := StandardMaterial3D.new()
+	hm2.albedo_color = Color(0.86, 0.85, 0.8)
+	hm2.roughness = 1.0
+	hm2.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	hm2.emission_enabled = true
+	hm2.emission = Color(0.78, 0.78, 0.74)
+	hm2.emission_energy_multiplier = 0.12
+	var hat_mat := mat2("m_bino_hachi_hat", hm2)
+	for c: Node in hat.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).material_override = hat_mat
+	# its one clip: the forward drift taken out (root motion), looping, slowed, playing from the start
+	var ap := m.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	ap.root_motion_track = NodePath(String(m.get_path_to(sk)) + ":" + sk.get_bone_name(sk.find_bone("mixamorig_Hips_00")))
+	ap.speed_scale = BN_HACHI_PLAYBACK
+	ap.autoplay = &"mixamo_com"
+	var ps := PackedScene.new()
+	var err := ps.pack(r)
+	if err == OK:
+		err = ResourceSaver.save(ps, BN_HACHI_SCENE)
+	print("saved ", BN_HACHI_SCENE, " err=", err, " scale=", k, " hat=", hs)
+	r.free()
+
+
+# ------------------------------------------------------------------------------------------------ the village pack
+# The user's second download for this dream (27 Dec): gravyassets "PSX Japanese Mountain Village" (AI-assisted,
+# free, commercial use). The long stone stair up to the shrine terrace, the hall's front porch with its bell rope
+# over the offering box, and the way lit: the lanterns along the approach burn, the hall is lit at the top, so the
+# shrine is seen from the torii row without any marker. (The cedars and ferns: _trunk and _forest.)
+
+const BN_STAIR := BN_VIL + "06_Kit_Stone_And_Steps/stone_steps_2m.fbx"
+const BN_CHEEK := BN_VIL + "06_Kit_Stone_And_Steps/stone_steps_cheek_2m.fbx"
+const BN_HALL := BN_VIL + "08_Shrine_And_Graves/shrine_hall_front.fbx"
+const BN_ROPE := BN_VIL + "08_Shrine_And_Graves/shrine_bell_rope.fbx"
+const BN_VLANTERN := BN_VIL + "08_Shrine_And_Graves/stone_lantern.fbx"
+const BN_FLAME := Color(1.0, 0.62, 0.3)
+
+
+func bn_village(p: Node3D) -> void:
+	var s := node3d(p, "Village")
+	var y := PLAT_Y
+	# the stair: a flight of 2 m pieces (1 m up each) per metre of height, two pieces wide, cheeks both sides,
+	# stone under the upper flights; you walk on Shrine/StepsRamp
+	var flights := int(roundf(PLAT_Y))
+	for k in flights:
+		var z0 := -247.0 - k * 2.0
+		for c in 2:
+			instance(s, BN_STAIR, "Stair%d_%d" % [k, c], Vector3(-2.0 + c * 2.0, k * 1.0, z0))
+		for side: float in [-2.0, 2.0]:
+			instance(s, BN_CHEEK, "Cheek%d_%s" % [k, "W" if side < 0.0 else "E"], Vector3(side, k * 1.0, z0))
+		if k > 0:
+			slab(s, "StairFill%d" % k, Vector3(-2.16, 0.0, z0 - 2.0), Vector3(2.16, k * 1.0, z0), hm["rock"], false)
+	# the hall's front porch on the shrine's base, facing the stair; the bell rope hangs from its eave over the box
+	var hall := instance(s, BN_HALL, "HallFront", Vector3(-2.0, y + 0.35, -265.8))
+	var hb := aabb_of(hall)
+	print("hall front ", hb)
+	instance(s, BN_ROPE, "BellRope", Vector3(0.0, y + 0.35 + 3.05, -263.55))
+	# lit: two stone lanterns at the head of the stair, a light under the porch
+	for e: Array in [["LanternTopW", -2.65], ["LanternTopE", 2.65]]:
+		var x: float = e[1]
+		instance(s, BN_VLANTERN, e[0], Vector3(x, y, -253.7), 0.0)
+		box_body(s, String(e[0]) + "_Body", Vector3(x, y + 0.8, -253.7), Vector3(0.7, 1.6, 0.6), L_WALL)
+		bn_flame(s, String(e[0]) + "_Light", Vector3(x, y + 1.05, -253.7), 0.9, 5.0)
+	bn_flame(s, "HallLight", Vector3(0.0, y + 2.7, -264.6), 1.3, 9.0)
+	# the approach: its stone lanterns burn, so the way is a line of small lights up to the stair
+	var sando := p.get_node_or_null("Sando")
+	if sando != null:
+		for c: Node in sando.get_children():
+			var nm := String(c.name)
+			if c is Node3D and not nm.ends_with("_Body") and (nm.begins_with("Toro") or nm.begins_with("StepToro")):
+				var b := aabb_of(c)
+				bn_flame(s, nm + "_Light", Vector3(b.get_center().x, b.position.y + b.size.y * (0.62 if nm.begins_with("Toro") else 0.72), b.get_center().z),
+					0.6 if nm.begins_with("Toro") else 0.75, 4.0)
+	bn_shot("Shot_StairFromTorii", Vector3(4.0, 0.0, -232.5), Vector2(0, -252))
+	bn_shot("Shot_Stair", Vector3(0.3, 0.0, -243.5), Vector2(0, -256))
+	bn_shot("Shot_Hall", Vector3(0.6, y, -257.0), Vector2(0, -265))
+
+
+## A small warm light (a lantern's flame); fades out far away so the many of them cost nothing there.
+func bn_flame(parent: Node3D, nm: String, at: Vector3, energy: float, reach: float) -> OmniLight3D:
+	var l := omni2(parent, nm, at, BN_FLAME, energy, reach)
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 55.0
+	l.distance_fade_length = 10.0
+	return l

@@ -36,7 +36,8 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_yui", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_003.png", "h": 1.58, "hide": ["zf_head_02"], "tint": Color(0.62, 0.66, 0.74)},
 	{"key": "cv_wrapped", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "custodian.tres"},
 	{"key": "cv_it", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "cassette_it.tres"},
-	{"key": "cv_follower", "kind": "clips", "file": WRAPPED, "scale": Vector3(0.86, 0.96, 0.86), "tint": Color(0.74, 0.7, 0.62), "monster": true, "kill": KILLS + "binoculars_follower.tres"},
+	# Hachishaku-sama: the figure scene the shrine dream uses (tools/build_dream_binoculars.gd, bn_hachi_scene)
+	{"key": "cv_follower", "kind": "clips", "file": "res://game/levels/dreams/binoculars/hachishaku.tscn", "h": 2.6, "scale": Vector3.ONE, "monster": true, "kill": KILLS + "binoculars_follower.tres"},
 	{"key": "cv_pale", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.63, "tint": Color(0.74, 0.76, 0.8), "pose": PALE_POSE, "ghost": true, "walk": true, "monster": true},
 	{"key": "cv_woman", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.62, "tint": Color(0.5, 0.52, 0.56), "pose": ARMS_DOWN, "ghost": true, "walk": true, "monster": true, "kill": KILLS + "radio_woman.tres"},
 	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres", "hand_prop": "res://game/assets/itch/codyanka_syringe/syringe.glb", "prop_size": 0.26, "prop_rot": Vector3(90, 0, 0), "prop_off": 0.28, "hand_prop_l": "res://game/assets/sketchfab/british_bone_saw/scene.gltf", "prop_l_scale": 0.497, "prop_l_rot": Vector3(0, 90, -90), "prop_l_grip": "bonesaw_handle_*"},

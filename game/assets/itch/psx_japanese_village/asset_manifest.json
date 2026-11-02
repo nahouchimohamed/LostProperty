@@ -1,0 +1,6551 @@
+{
+ "pack": "PSX Japanese Mountain Village",
+ "models": 357,
+ "triangles": 171664,
+ "categories": {
+  "Kit Walls": [
+   {
+    "name": "base_1m",
+    "file": "01_Kit_Walls/base_1m",
+    "triangles": 204,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.2,
+     "height": 0.4
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_base_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "base_2m",
+    "file": "01_Kit_Walls/base_2m",
+    "triangles": 420,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.2,
+     "height": 0.4
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_base_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "base_corner",
+    "file": "01_Kit_Walls/base_corner",
+    "triangles": 48,
+    "size_m": {
+     "width": 0.24,
+     "depth": 0.24,
+     "height": 0.396
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_base_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "post_corner",
+    "file": "01_Kit_Walls/post_corner",
+    "triangles": 28,
+    "size_m": {
+     "width": 0.16,
+     "depth": 0.16,
+     "height": 2.59
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_post_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_bath_1m",
+    "file": "01_Kit_Walls/wall_bath_1m",
+    "triangles": 160,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_bath_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_bath_2m",
+    "file": "01_Kit_Walls/wall_bath_2m",
+    "triangles": 184,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_bath_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_bath_low_partition",
+    "file": "01_Kit_Walls/wall_bath_low_partition",
+    "triangles": 484,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.348,
+     "height": 1.07
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_bath_low_partition"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_bath_window_high",
+    "file": "01_Kit_Walls/wall_bath_window_high",
+    "triangles": 252,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_bath_window_high"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_burnt_1m",
+    "file": "01_Kit_Walls/wall_burnt_1m",
+    "triangles": 108,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_burnt_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_burnt_2m",
+    "file": "01_Kit_Walls/wall_burnt_2m",
+    "triangles": 144,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_burnt_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_burnt_entry",
+    "file": "01_Kit_Walls/wall_burnt_entry",
+    "triangles": 440,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.24,
+     "height": 3.0
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_burnt_entry"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_burnt_slide",
+    "file": "01_Kit_Walls/wall_burnt_slide",
+    "triangles": 136,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_burnt_slide"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_burnt_window",
+    "file": "01_Kit_Walls/wall_burnt_window",
+    "triangles": 272,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.144,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_burnt_window"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_ochre_1m",
+    "file": "01_Kit_Walls/wall_ochre_1m",
+    "triangles": 72,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_ochre_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_ochre_2m",
+    "file": "01_Kit_Walls/wall_ochre_2m",
+    "triangles": 84,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_ochre_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_ochre_broken",
+    "file": "01_Kit_Walls/wall_ochre_broken",
+    "triangles": 724,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.353,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_ochre_broken"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_ochre_door_1m",
+    "file": "01_Kit_Walls/wall_ochre_door_1m",
+    "triangles": 72,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_ochre_door_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_ochre_slide",
+    "file": "01_Kit_Walls/wall_ochre_slide",
+    "triangles": 416,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_ochre_slide"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_ochre_window",
+    "file": "01_Kit_Walls/wall_ochre_window",
+    "triangles": 224,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.144,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_ochre_window"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_plank_1m",
+    "file": "01_Kit_Walls/wall_plank_1m",
+    "triangles": 152,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_plank_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_plank_2m",
+    "file": "01_Kit_Walls/wall_plank_2m",
+    "triangles": 188,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_plank_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_plank_entry",
+    "file": "01_Kit_Walls/wall_plank_entry",
+    "triangles": 440,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.24,
+     "height": 3.0
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_plank_entry"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_plank_slide",
+    "file": "01_Kit_Walls/wall_plank_slide",
+    "triangles": 136,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_plank_slide"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_plank_window",
+    "file": "01_Kit_Walls/wall_plank_window",
+    "triangles": 288,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.144,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_plank_window"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_plank_worn",
+    "file": "01_Kit_Walls/wall_plank_worn",
+    "triangles": 240,
+    "size_m": {
+     "width": 2.045,
+     "depth": 0.427,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_plank_worn"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_school_1m",
+    "file": "01_Kit_Walls/wall_school_1m",
+    "triangles": 156,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_school_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_school_2m",
+    "file": "01_Kit_Walls/wall_school_2m",
+    "triangles": 216,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_school_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_school_entry",
+    "file": "01_Kit_Walls/wall_school_entry",
+    "triangles": 428,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.24,
+     "height": 3.0
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_school_entry"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_school_slide",
+    "file": "01_Kit_Walls/wall_school_slide",
+    "triangles": 136,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_school_slide"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_school_window",
+    "file": "01_Kit_Walls/wall_school_window",
+    "triangles": 356,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.144,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_school_window"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_store_2m",
+    "file": "01_Kit_Walls/wall_store_2m",
+    "triangles": 144,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.42,
+     "height": 3.0
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_store_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_store_corner",
+    "file": "01_Kit_Walls/wall_store_corner",
+    "triangles": 76,
+    "size_m": {
+     "width": 0.401,
+     "depth": 0.401,
+     "height": 2.996
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_store_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_store_door",
+    "file": "01_Kit_Walls/wall_store_door",
+    "triangles": 284,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.43,
+     "height": 3.0
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_store_door"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_white_1m",
+    "file": "01_Kit_Walls/wall_white_1m",
+    "triangles": 72,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_white_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_white_2m",
+    "file": "01_Kit_Walls/wall_white_2m",
+    "triangles": 84,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_white_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_white_2m_b",
+    "file": "01_Kit_Walls/wall_white_2m_b",
+    "triangles": 84,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_white_2m_b"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_white_alcove",
+    "file": "01_Kit_Walls/wall_white_alcove",
+    "triangles": 216,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.62,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_white_alcove"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_white_door_1m",
+    "file": "01_Kit_Walls/wall_white_door_1m",
+    "triangles": 72,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_white_door_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_white_slide",
+    "file": "01_Kit_Walls/wall_white_slide",
+    "triangles": 416,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wall_white_slide"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Kit Doors and Windows": [
+   {
+    "name": "bamboo_blind_2m",
+    "file": "02_Kit_Doors_And_Windows/bamboo_blind_2m",
+    "triangles": 276,
+    "size_m": {
+     "width": 1.9,
+     "depth": 0.071,
+     "height": 1.718
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_bamboo_blind_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bamboo_blind_rolled",
+    "file": "02_Kit_Doors_And_Windows/bamboo_blind_rolled",
+    "triangles": 236,
+    "size_m": {
+     "width": 1.88,
+     "depth": 0.197,
+     "height": 0.305
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_bamboo_blind_rolled"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "door_entry_glass_pair",
+    "file": "02_Kit_Doors_And_Windows/door_entry_glass_pair",
+    "triangles": 336,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.066
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_door_entry_glass_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "door_entry_glass_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "door_entry_glass_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "door_plank_single_1m",
+    "file": "02_Kit_Doors_And_Windows/door_plank_single_1m",
+    "triangles": 168,
+    "size_m": {
+     "width": 0.862,
+     "depth": 0.114,
+     "height": 1.99
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_door_plank_single_1m"
+    ],
+    "moving_parts": [
+     {
+      "name": "door_plank_single_1m_Leaf",
+      "motion": "turns 105 degrees",
+      "open_deg": -105.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "door_school_entry_pair",
+    "file": "02_Kit_Doors_And_Windows/door_school_entry_pair",
+    "triangles": 288,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.066
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_door_school_entry_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "door_school_entry_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "door_school_entry_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "door_school_pair",
+    "file": "02_Kit_Doors_And_Windows/door_school_pair",
+    "triangles": 288,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_door_school_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "door_school_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "door_school_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "door_sealed_strips",
+    "file": "02_Kit_Doors_And_Windows/door_sealed_strips",
+    "triangles": 476,
+    "size_m": {
+     "width": 1.985,
+     "depth": 0.163,
+     "height": 2.066
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_door_sealed_strips"
+    ],
+    "moving_parts": [
+     {
+      "name": "door_sealed_strips_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "door_sealed_strips_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "door_store_thick_pair",
+    "file": "02_Kit_Doors_And_Windows/door_store_thick_pair",
+    "triangles": 624,
+    "size_m": {
+     "width": 1.222,
+     "depth": 0.173,
+     "height": 2.07
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_door_store_thick_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "door_store_thick_pair_Leaf_L",
+      "motion": "turns 120 degrees",
+      "open_deg": -120.0,
+      "axis": "Y"
+     },
+     {
+      "name": "door_store_thick_pair_Leaf_R",
+      "motion": "turns 120 degrees",
+      "open_deg": 120.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "fusuma_pine_pair",
+    "file": "02_Kit_Doors_And_Windows/fusuma_pine_pair",
+    "triangles": 480,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fusuma_pine_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "fusuma_pine_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "fusuma_pine_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fusuma_pine_pair_b",
+    "file": "02_Kit_Doors_And_Windows/fusuma_pine_pair_b",
+    "triangles": 480,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fusuma_pine_pair_b"
+    ],
+    "moving_parts": [
+     {
+      "name": "fusuma_pine_pair_b_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "fusuma_pine_pair_b_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fusuma_plain_pair",
+    "file": "02_Kit_Doors_And_Windows/fusuma_plain_pair",
+    "triangles": 480,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fusuma_plain_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "fusuma_plain_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "fusuma_plain_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fusuma_reeds_pair",
+    "file": "02_Kit_Doors_And_Windows/fusuma_reeds_pair",
+    "triangles": 480,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fusuma_reeds_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "fusuma_reeds_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "fusuma_reeds_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fusuma_reeds_pair_b",
+    "file": "02_Kit_Doors_And_Windows/fusuma_reeds_pair_b",
+    "triangles": 480,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fusuma_reeds_pair_b"
+    ],
+    "moving_parts": [
+     {
+      "name": "fusuma_reeds_pair_b_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "fusuma_reeds_pair_b_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "lattice_door_pair",
+    "file": "02_Kit_Doors_And_Windows/lattice_door_pair",
+    "triangles": 600,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.066
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lattice_door_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "lattice_door_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "lattice_door_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "noren_2m",
+    "file": "02_Kit_Doors_And_Windows/noren_2m",
+    "triangles": 564,
+    "size_m": {
+     "width": 1.8,
+     "depth": 0.12,
+     "height": 0.661
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_noren_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "noren_shop_2m",
+    "file": "02_Kit_Doors_And_Windows/noren_shop_2m",
+    "triangles": 564,
+    "size_m": {
+     "width": 1.8,
+     "depth": 0.12,
+     "height": 0.661
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_noren_shop_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shoji_pair",
+    "file": "02_Kit_Doors_And_Windows/shoji_pair",
+    "triangles": 408,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_shoji_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "shoji_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "shoji_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "shoji_pair_lit",
+    "file": "02_Kit_Doors_And_Windows/shoji_pair_lit",
+    "triangles": 408,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_PaperGlow",
+     "T_shoji_pair_lit"
+    ],
+    "moving_parts": [
+     {
+      "name": "shoji_pair_lit_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "shoji_pair_lit_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "shoji_pair_torn",
+    "file": "02_Kit_Doors_And_Windows/shoji_pair_torn",
+    "triangles": 1100,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.117,
+     "height": 2.002
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_shoji_pair_torn"
+    ],
+    "moving_parts": [
+     {
+      "name": "shoji_pair_torn_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "shoji_pair_torn_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "shutter_box",
+    "file": "02_Kit_Doors_And_Windows/shutter_box",
+    "triangles": 108,
+    "size_m": {
+     "width": 1.12,
+     "depth": 0.2,
+     "height": 2.128
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_shutter_box"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shutter_pair",
+    "file": "02_Kit_Doors_And_Windows/shutter_pair",
+    "triangles": 328,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.108,
+     "height": 2.089
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_shutter_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "shutter_pair_Leaf_L",
+      "motion": "slides 0.96 m",
+      "slide": [
+       0.96,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "shutter_pair_Leaf_R",
+      "motion": "slides 0.96 m",
+      "slide": [
+       -0.96,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "window_bath_high",
+    "file": "02_Kit_Doors_And_Windows/window_bath_high",
+    "triangles": 240,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.11,
+     "height": 0.537
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_window_bath_high"
+    ],
+    "moving_parts": [
+     {
+      "name": "window_bath_high_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "window_bath_high_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "window_glass_pair",
+    "file": "02_Kit_Doors_And_Windows/window_glass_pair",
+    "triangles": 264,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 1.199
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_window_glass_pair"
+    ],
+    "moving_parts": [
+     {
+      "name": "window_glass_pair_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "window_glass_pair_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "window_lattice",
+    "file": "02_Kit_Doors_And_Windows/window_lattice",
+    "triangles": 552,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.156,
+     "height": 1.248
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_window_lattice"
+    ],
+    "moving_parts": [
+     {
+      "name": "window_lattice_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "window_lattice_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "window_school_sash",
+    "file": "02_Kit_Doors_And_Windows/window_school_sash",
+    "triangles": 252,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.194,
+     "height": 1.22
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_window_school_sash"
+    ],
+    "moving_parts": [
+     {
+      "name": "window_school_sash_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "window_school_sash_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "window_shoji",
+    "file": "02_Kit_Doors_And_Windows/window_shoji",
+    "triangles": 312,
+    "size_m": {
+     "width": 1.866,
+     "depth": 0.1,
+     "height": 1.199
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_window_shoji"
+    ],
+    "moving_parts": [
+     {
+      "name": "window_shoji_Leaf_L",
+      "motion": "slides 0.88 m",
+      "slide": [
+       0.88,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "window_shoji_Leaf_R",
+      "motion": "slides 0.88 m",
+      "slide": [
+       -0.88,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   }
+  ],
+  "Kit Floors and Ceilings": [
+   {
+    "name": "beam_roof_4m",
+    "file": "03_Kit_Floors_And_Ceilings/beam_roof_4m",
+    "triangles": 244,
+    "size_m": {
+     "width": 4.0,
+     "depth": 0.302,
+     "height": 0.908
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_beam_roof_4m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "beam_smoked_2m",
+    "file": "03_Kit_Floors_And_Ceilings/beam_smoked_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.15,
+     "height": 0.22
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_beam_smoked_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "ceiling_boards_2m",
+    "file": "03_Kit_Floors_And_Ceilings/ceiling_boards_2m",
+    "triangles": 60,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.052
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_TimberSmoke_Orange",
+     "T_ceiling_boards_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "ceiling_boards_stained",
+    "file": "03_Kit_Floors_And_Ceilings/ceiling_boards_stained",
+    "triangles": 136,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.226
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_TimberSmoke_Orange",
+     "T_ceiling_boards_stained"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_boards_1m",
+    "file": "03_Kit_Floors_And_Ceilings/floor_boards_1m",
+    "triangles": 12,
+    "size_m": {
+     "width": 1.0,
+     "depth": 2.0,
+     "height": 0.05
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_TimberSmoke_Orange",
+     "T_floor_boards_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_boards_2m",
+    "file": "03_Kit_Floors_And_Ceilings/floor_boards_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.05
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_TimberSmoke_Orange",
+     "T_floor_boards_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_boards_broken",
+    "file": "03_Kit_Floors_And_Ceilings/floor_boards_broken",
+    "triangles": 572,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.404
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_TimberSmoke_Orange",
+     "T_floor_boards_broken"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_earth_2m",
+    "file": "03_Kit_Floors_And_Ceilings/floor_earth_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.1
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_floor_earth_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_edge_2m",
+    "file": "03_Kit_Floors_And_Ceilings/floor_edge_2m",
+    "triangles": 100,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.155,
+     "height": 0.406
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_floor_edge_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_edge_corner",
+    "file": "03_Kit_Floors_And_Ceilings/floor_edge_corner",
+    "triangles": 60,
+    "size_m": {
+     "width": 0.135,
+     "depth": 0.135,
+     "height": 0.406
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_floor_edge_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_hearth_2m",
+    "file": "03_Kit_Floors_And_Ceilings/floor_hearth_2m",
+    "triangles": 350,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.421
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_TimberSmoke_Orange",
+     "T_floor_hearth_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "floor_tiles_bath_2m",
+    "file": "03_Kit_Floors_And_Ceilings/floor_tiles_bath_2m",
+    "triangles": 84,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.063
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_TimberSmoke_Orange",
+     "T_floor_tiles_bath_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "ladder_attic",
+    "file": "03_Kit_Floors_And_Ceilings/ladder_attic",
+    "triangles": 172,
+    "size_m": {
+     "width": 0.477,
+     "depth": 0.801,
+     "height": 2.956
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_ladder_attic"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stair_box_drawers",
+    "file": "03_Kit_Floors_And_Ceilings/stair_box_drawers",
+    "triangles": 2756,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.813,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_stair_box_drawers"
+    ],
+    "moving_parts": [
+     {
+      "name": "stair_box_drawers_Door_01",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "stair_box_drawers_Door_02",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "stair_box_drawers_Door_03",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "stair_box_drawers_Door_04",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "stair_box_drawers_Door_05",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "stair_box_drawers_Drawer_01",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_02",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_03",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_04",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_05",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_06",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_07",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_08",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_09",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_10",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     },
+     {
+      "name": "stair_box_drawers_Drawer_11",
+      "motion": "slides 0.42 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.416
+      ]
+     }
+    ]
+   },
+   {
+    "name": "stair_plain_4m",
+    "file": "03_Kit_Floors_And_Ceilings/stair_plain_4m",
+    "triangles": 376,
+    "size_m": {
+     "width": 0.9,
+     "depth": 4.025,
+     "height": 2.6
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_stair_plain_4m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stair_rail_4m",
+    "file": "03_Kit_Floors_And_Ceilings/stair_rail_4m",
+    "triangles": 60,
+    "size_m": {
+     "width": 0.06,
+     "depth": 4.033,
+     "height": 3.45
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_stair_rail_4m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tatami_1x1m",
+    "file": "03_Kit_Floors_And_Ceilings/tatami_1x1m",
+    "triangles": 20,
+    "size_m": {
+     "width": 1.0,
+     "depth": 1.0,
+     "height": 0.055
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tatami_1x1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tatami_2x1m",
+    "file": "03_Kit_Floors_And_Ceilings/tatami_2x1m",
+    "triangles": 20,
+    "size_m": {
+     "width": 2.0,
+     "depth": 1.0,
+     "height": 0.055
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tatami_2x1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tatami_room_4half",
+    "file": "03_Kit_Floors_And_Ceilings/tatami_room_4half",
+    "triangles": 100,
+    "size_m": {
+     "width": 3.0,
+     "depth": 3.0,
+     "height": 0.055
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tatami_room_4half"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tatami_room_6",
+    "file": "03_Kit_Floors_And_Ceilings/tatami_room_6",
+    "triangles": 120,
+    "size_m": {
+     "width": 4.0,
+     "depth": 3.0,
+     "height": 0.055
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tatami_room_6"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tatami_room_8",
+    "file": "03_Kit_Floors_And_Ceilings/tatami_room_8",
+    "triangles": 160,
+    "size_m": {
+     "width": 4.0,
+     "depth": 4.0,
+     "height": 0.055
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tatami_room_8"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "veranda_1m",
+    "file": "03_Kit_Floors_And_Ceilings/veranda_1m",
+    "triangles": 64,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.95,
+     "height": 0.37
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_veranda_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "veranda_2m",
+    "file": "03_Kit_Floors_And_Ceilings/veranda_2m",
+    "triangles": 100,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.95,
+     "height": 0.37
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_veranda_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "veranda_broken_2m",
+    "file": "03_Kit_Floors_And_Ceilings/veranda_broken_2m",
+    "triangles": 364,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.95,
+     "height": 0.392
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_veranda_broken_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "veranda_corner",
+    "file": "03_Kit_Floors_And_Ceilings/veranda_corner",
+    "triangles": 76,
+    "size_m": {
+     "width": 1.02,
+     "depth": 1.01,
+     "height": 0.37
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_veranda_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "veranda_corner_inner",
+    "file": "03_Kit_Floors_And_Ceilings/veranda_corner_inner",
+    "triangles": 60,
+    "size_m": {
+     "width": 0.96,
+     "depth": 0.95,
+     "height": 0.37
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_veranda_corner_inner"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Kit Tile Roof": [
+   {
+    "name": "gable_ochre_2m",
+    "file": "04_Kit_Tile_Roof/gable_ochre_2m",
+    "triangles": 60,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 1.018
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_gable_ochre_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "gable_white_2m",
+    "file": "04_Kit_Tile_Roof/gable_white_2m",
+    "triangles": 60,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 1.018
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_gable_white_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "pent_roof_2m",
+    "file": "04_Kit_Tile_Roof/pent_roof_2m",
+    "triangles": 412,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.787,
+     "height": 0.821
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_pent_roof_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_broken",
+    "file": "04_Kit_Tile_Roof/roof_tile_broken",
+    "triangles": 708,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 1.235
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_broken"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_eave_1m",
+    "file": "04_Kit_Tile_Roof/roof_tile_eave_1m",
+    "triangles": 216,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.867,
+     "height": 0.598
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_eave_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_eave_2m",
+    "file": "04_Kit_Tile_Roof/roof_tile_eave_2m",
+    "triangles": 400,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.867,
+     "height": 0.598
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_eave_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_eave_corner",
+    "file": "04_Kit_Tile_Roof/roof_tile_eave_corner",
+    "triangles": 350,
+    "size_m": {
+     "width": 0.947,
+     "depth": 0.947,
+     "height": 0.777
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_eave_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_eave_corner_inner",
+    "file": "04_Kit_Tile_Roof/roof_tile_eave_corner_inner",
+    "triangles": 646,
+    "size_m": {
+     "width": 2.113,
+     "depth": 2.113,
+     "height": 0.711
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_eave_corner_inner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_hip",
+    "file": "04_Kit_Tile_Roof/roof_tile_hip",
+    "triangles": 326,
+    "size_m": {
+     "width": 2.163,
+     "depth": 2.163,
+     "height": 1.392
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_hip"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_ridge_1m",
+    "file": "04_Kit_Tile_Roof/roof_tile_ridge_1m",
+    "triangles": 44,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.33,
+     "height": 0.378
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_ridge_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_ridge_2m",
+    "file": "04_Kit_Tile_Roof/roof_tile_ridge_2m",
+    "triangles": 44,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.33,
+     "height": 0.378
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_ridge_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_ridge_end",
+    "file": "04_Kit_Tile_Roof/roof_tile_ridge_end",
+    "triangles": 236,
+    "size_m": {
+     "width": 0.57,
+     "depth": 0.52,
+     "height": 0.56
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_ridge_end"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_ridge_knot",
+    "file": "04_Kit_Tile_Roof/roof_tile_ridge_knot",
+    "triangles": 36,
+    "size_m": {
+     "width": 0.47,
+     "depth": 0.47,
+     "height": 0.54
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_ridge_knot"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_slope_1m",
+    "file": "04_Kit_Tile_Roof/roof_tile_slope_1m",
+    "triangles": 96,
+    "size_m": {
+     "width": 1.0,
+     "depth": 2.0,
+     "height": 1.235
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_slope_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_slope_2m",
+    "file": "04_Kit_Tile_Roof/roof_tile_slope_2m",
+    "triangles": 184,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 1.235
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_slope_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_valley",
+    "file": "04_Kit_Tile_Roof/roof_tile_valley",
+    "triangles": 314,
+    "size_m": {
+     "width": 2.226,
+     "depth": 2.226,
+     "height": 1.326
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_valley"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_verge_eave_l",
+    "file": "04_Kit_Tile_Roof/roof_tile_verge_eave_l",
+    "triangles": 140,
+    "size_m": {
+     "width": 0.5,
+     "depth": 0.822,
+     "height": 0.707
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_verge_eave_l"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_verge_eave_r",
+    "file": "04_Kit_Tile_Roof/roof_tile_verge_eave_r",
+    "triangles": 172,
+    "size_m": {
+     "width": 0.5,
+     "depth": 0.822,
+     "height": 0.707
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_verge_eave_r"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_verge_l",
+    "file": "04_Kit_Tile_Roof/roof_tile_verge_l",
+    "triangles": 72,
+    "size_m": {
+     "width": 0.5,
+     "depth": 2.0,
+     "height": 1.317
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_verge_l"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_tile_verge_r",
+    "file": "04_Kit_Tile_Roof/roof_tile_verge_r",
+    "triangles": 76,
+    "size_m": {
+     "width": 0.5,
+     "depth": 2.0,
+     "height": 1.317
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_tile_verge_r"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Kit Thatch and Iron Roof": [
+   {
+    "name": "gable_ochre_steep_2m",
+    "file": "05_Kit_Thatch_And_Iron_Roof/gable_ochre_steep_2m",
+    "triangles": 72,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.14,
+     "height": 2.018
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_gable_ochre_steep_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_iron_2m",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_iron_2m",
+    "triangles": 272,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 1.166
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_iron_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_iron_edge_2m",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_iron_edge_2m",
+    "triangles": 248,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.445,
+     "height": 0.336
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_iron_edge_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_iron_ridge_2m",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_iron_ridge_2m",
+    "triangles": 184,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.48,
+     "height": 0.152
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_iron_ridge_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_iron_rusted_through",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_iron_rusted_through",
+    "triangles": 1022,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 1.166
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_iron_rusted_through"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_broken",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_broken",
+    "triangles": 258,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.055,
+     "height": 2.701
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ThatchFringe",
+     "T_roof_thatch_broken"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_eave_2m",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_eave_2m",
+    "triangles": 118,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.902,
+     "height": 1.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ThatchFringe",
+     "T_roof_thatch_eave_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_eave_corner",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_eave_corner",
+    "triangles": 126,
+    "size_m": {
+     "width": 1.19,
+     "depth": 1.19,
+     "height": 1.232
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ThatchFringe",
+     "T_roof_thatch_eave_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_eave_corner_inner",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_eave_corner_inner",
+    "triangles": 286,
+    "size_m": {
+     "width": 2.219,
+     "depth": 2.219,
+     "height": 1.392
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ThatchFringe",
+     "T_roof_thatch_eave_corner_inner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_hip",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_hip",
+    "triangles": 278,
+    "size_m": {
+     "width": 2.665,
+     "depth": 2.665,
+     "height": 2.782
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_hip"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_ridge_2m",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_ridge_2m",
+    "triangles": 232,
+    "size_m": {
+     "width": 2.0,
+     "depth": 1.547,
+     "height": 1.114
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_ridge_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_ridge_end",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_ridge_end",
+    "triangles": 168,
+    "size_m": {
+     "width": 0.67,
+     "depth": 1.547,
+     "height": 1.114
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_ridge_end"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_ridge_knot",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_ridge_knot",
+    "triangles": 60,
+    "size_m": {
+     "width": 1.32,
+     "depth": 1.32,
+     "height": 0.99
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_ridge_knot"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_slope_2m",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_slope_2m",
+    "triangles": 136,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.055,
+     "height": 2.701
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_slope_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_smoke_gable",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_smoke_gable",
+    "triangles": 556,
+    "size_m": {
+     "width": 2.52,
+     "depth": 2.064,
+     "height": 2.363
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ThatchFringe",
+     "T_roof_thatch_smoke_gable"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_valley",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_valley",
+    "triangles": 266,
+    "size_m": {
+     "width": 2.438,
+     "depth": 2.438,
+     "height": 2.942
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_valley"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_verge_eave_l",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_verge_eave_l",
+    "triangles": 34,
+    "size_m": {
+     "width": 0.45,
+     "depth": 0.885,
+     "height": 1.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ThatchFringe",
+     "T_roof_thatch_verge_eave_l"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_verge_eave_r",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_verge_eave_r",
+    "triangles": 34,
+    "size_m": {
+     "width": 0.45,
+     "depth": 0.885,
+     "height": 1.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ThatchFringe",
+     "T_roof_thatch_verge_eave_r"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_verge_l",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_verge_l",
+    "triangles": 32,
+    "size_m": {
+     "width": 0.45,
+     "depth": 2.055,
+     "height": 2.701
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_verge_l"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "roof_thatch_verge_r",
+    "file": "05_Kit_Thatch_And_Iron_Roof/roof_thatch_verge_r",
+    "triangles": 32,
+    "size_m": {
+     "width": 0.45,
+     "depth": 2.055,
+     "height": 2.701
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_roof_thatch_verge_r"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Kit Stone and Steps": [
+   {
+    "name": "shrine_paving_2m",
+    "file": "06_Kit_Stone_And_Steps/shrine_paving_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_shrine_paving_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "step_stone",
+    "file": "06_Kit_Stone_And_Steps/step_stone",
+    "triangles": 50,
+    "size_m": {
+     "width": 0.913,
+     "depth": 0.495,
+     "height": 0.193
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_step_stone"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stone_fence_2m",
+    "file": "06_Kit_Stone_And_Steps/stone_fence_2m",
+    "triangles": 156,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.3,
+     "height": 1.19
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_stone_fence_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stone_landing_2m",
+    "file": "06_Kit_Stone_And_Steps/stone_landing_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_stone_landing_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stone_steps_2m",
+    "file": "06_Kit_Stone_And_Steps/stone_steps_2m",
+    "triangles": 276,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.008,
+     "height": 1.0
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_stone_steps_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stone_steps_cheek_2m",
+    "file": "06_Kit_Stone_And_Steps/stone_steps_cheek_2m",
+    "triangles": 24,
+    "size_m": {
+     "width": 0.32,
+     "depth": 2.0,
+     "height": 1.22
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_stone_steps_cheek_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "terrace_wall_1m",
+    "file": "06_Kit_Stone_And_Steps/terrace_wall_1m",
+    "triangles": 106,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.46,
+     "height": 1.054
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_terrace_wall_1m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "terrace_wall_2m",
+    "file": "06_Kit_Stone_And_Steps/terrace_wall_2m",
+    "triangles": 202,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.463,
+     "height": 1.056
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_terrace_wall_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "terrace_wall_collapsed",
+    "file": "06_Kit_Stone_And_Steps/terrace_wall_collapsed",
+    "triangles": 764,
+    "size_m": {
+     "width": 2.0,
+     "depth": 1.539,
+     "height": 1.061
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_terrace_wall_collapsed"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "terrace_wall_corner",
+    "file": "06_Kit_Stone_And_Steps/terrace_wall_corner",
+    "triangles": 220,
+    "size_m": {
+     "width": 0.503,
+     "depth": 0.503,
+     "height": 1.065
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_terrace_wall_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "terrace_wall_corner_b",
+    "file": "06_Kit_Stone_And_Steps/terrace_wall_corner_b",
+    "triangles": 136,
+    "size_m": {
+     "width": 0.556,
+     "depth": 0.538,
+     "height": 1.068
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_terrace_wall_corner_b"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "terrace_wall_corner_inner",
+    "file": "06_Kit_Stone_And_Steps/terrace_wall_corner_inner",
+    "triangles": 56,
+    "size_m": {
+     "width": 0.36,
+     "depth": 0.36,
+     "height": 1.065
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_terrace_wall_corner_inner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "terrace_wall_drain_hole",
+    "file": "06_Kit_Stone_And_Steps/terrace_wall_drain_hole",
+    "triangles": 368,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.611,
+     "height": 1.047
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_StainMoss",
+     "T_terrace_wall_drain_hole"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tunnel_mouth",
+    "file": "06_Kit_Stone_And_Steps/tunnel_mouth",
+    "triangles": 348,
+    "size_m": {
+     "width": 8.088,
+     "depth": 0.795,
+     "height": 5.304
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tunnel_mouth"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tunnel_rockfall",
+    "file": "06_Kit_Stone_And_Steps/tunnel_rockfall",
+    "triangles": 2108,
+    "size_m": {
+     "width": 4.0,
+     "depth": 2.237,
+     "height": 4.205
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tunnel_rockfall"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tunnel_wall_2m",
+    "file": "06_Kit_Stone_And_Steps/tunnel_wall_2m",
+    "triangles": 124,
+    "size_m": {
+     "width": 4.5,
+     "depth": 2.0,
+     "height": 4.15
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tunnel_wall_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tunnel_wall_black_2m",
+    "file": "06_Kit_Stone_And_Steps/tunnel_wall_black_2m",
+    "triangles": 136,
+    "size_m": {
+     "width": 4.5,
+     "depth": 2.0,
+     "height": 4.27
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tunnel_wall_black_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tunnel_wall_dark_2m",
+    "file": "06_Kit_Stone_And_Steps/tunnel_wall_dark_2m",
+    "triangles": 136,
+    "size_m": {
+     "width": 4.5,
+     "depth": 2.0,
+     "height": 4.27
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tunnel_wall_dark_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tunnel_wall_dim_2m",
+    "file": "06_Kit_Stone_And_Steps/tunnel_wall_dim_2m",
+    "triangles": 136,
+    "size_m": {
+     "width": 4.5,
+     "depth": 2.0,
+     "height": 4.27
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_tunnel_wall_dim_2m"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Kit Lane and Ground": [
+   {
+    "name": "bank_2m",
+    "file": "07_Kit_Lane_And_Ground/bank_2m",
+    "triangles": 320,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 1.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_bank_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bank_corner",
+    "file": "07_Kit_Lane_And_Ground/bank_corner",
+    "triangles": 320,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 1.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_bank_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bank_corner_inner",
+    "file": "07_Kit_Lane_And_Ground/bank_corner_inner",
+    "triangles": 320,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 1.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_bank_corner_inner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bridge_slab",
+    "file": "07_Kit_Lane_And_Ground/bridge_slab",
+    "triangles": 88,
+    "size_m": {
+     "width": 0.933,
+     "depth": 0.884,
+     "height": 0.085
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_bridge_slab"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "drain_2m",
+    "file": "07_Kit_Lane_And_Ground/drain_2m",
+    "triangles": 260,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.145
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_drain_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "drain_corner",
+    "file": "07_Kit_Lane_And_Ground/drain_corner",
+    "triangles": 148,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.146
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_drain_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fence_bamboo_2m",
+    "file": "07_Kit_Lane_And_Ground/fence_bamboo_2m",
+    "triangles": 1170,
+    "size_m": {
+     "width": 2.045,
+     "depth": 0.104,
+     "height": 1.264
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fence_bamboo_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fence_bamboo_end",
+    "file": "07_Kit_Lane_And_Ground/fence_bamboo_end",
+    "triangles": 210,
+    "size_m": {
+     "width": 0.09,
+     "depth": 0.104,
+     "height": 1.264
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fence_bamboo_end"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fence_plank_2m",
+    "file": "07_Kit_Lane_And_Ground/fence_plank_2m",
+    "triangles": 204,
+    "size_m": {
+     "width": 2.008,
+     "depth": 0.116,
+     "height": 1.747
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fence_plank_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fence_plank_broken",
+    "file": "07_Kit_Lane_And_Ground/fence_plank_broken",
+    "triangles": 196,
+    "size_m": {
+     "width": 2.153,
+     "depth": 0.684,
+     "height": 1.747
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fence_plank_broken"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fence_plank_end",
+    "file": "07_Kit_Lane_And_Ground/fence_plank_end",
+    "triangles": 24,
+    "size_m": {
+     "width": 0.115,
+     "depth": 0.115,
+     "height": 1.747
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_fence_plank_end"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "forest_edge_grass_2m",
+    "file": "07_Kit_Lane_And_Ground/forest_edge_grass_2m",
+    "triangles": 404,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.147
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_forest_edge_grass_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "forest_edge_grass_corner",
+    "file": "07_Kit_Lane_And_Ground/forest_edge_grass_corner",
+    "triangles": 208,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_forest_edge_grass_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "forest_edge_grass_corner_inner",
+    "file": "07_Kit_Lane_And_Ground/forest_edge_grass_corner_inner",
+    "triangles": 260,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_forest_edge_grass_corner_inner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "ground_forest_2m",
+    "file": "07_Kit_Lane_And_Ground/ground_forest_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ground_forest_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "ground_grass_2m",
+    "file": "07_Kit_Lane_And_Ground/ground_grass_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ground_grass_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "ground_grass_2m_b",
+    "file": "07_Kit_Lane_And_Ground/ground_grass_2m_b",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ground_grass_2m_b"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "ground_moss_2m",
+    "file": "07_Kit_Lane_And_Ground/ground_moss_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_ground_moss_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "guard_rail_2m",
+    "file": "07_Kit_Lane_And_Ground/guard_rail_2m",
+    "triangles": 228,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.185,
+     "height": 0.961
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_guard_rail_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lane_2m",
+    "file": "07_Kit_Lane_And_Ground/lane_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lane_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lane_edge_grass_2m",
+    "file": "07_Kit_Lane_And_Ground/lane_edge_grass_2m",
+    "triangles": 404,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.147
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lane_edge_grass_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lane_edge_grass_2m_b",
+    "file": "07_Kit_Lane_And_Ground/lane_edge_grass_2m_b",
+    "triangles": 404,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.148
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lane_edge_grass_2m_b"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lane_edge_grass_corner",
+    "file": "07_Kit_Lane_And_Ground/lane_edge_grass_corner",
+    "triangles": 208,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lane_edge_grass_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lane_edge_grass_corner_inner",
+    "file": "07_Kit_Lane_And_Ground/lane_edge_grass_corner_inner",
+    "triangles": 260,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lane_edge_grass_corner_inner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lane_ruts_2m",
+    "file": "07_Kit_Lane_And_Ground/lane_ruts_2m",
+    "triangles": 724,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.136
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lane_ruts_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lane_ruts_end_2m",
+    "file": "07_Kit_Lane_And_Ground/lane_ruts_end_2m",
+    "triangles": 734,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.137
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_lane_ruts_end_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "paddy_2m",
+    "file": "07_Kit_Lane_And_Ground/paddy_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_paddy_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "paddy_edge_2m",
+    "file": "07_Kit_Lane_And_Ground/paddy_edge_2m",
+    "triangles": 140,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.6,
+     "height": 0.352
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_paddy_edge_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "paddy_edge_corner",
+    "file": "07_Kit_Lane_And_Ground/paddy_edge_corner",
+    "triangles": 96,
+    "size_m": {
+     "width": 0.78,
+     "depth": 0.742,
+     "height": 0.352
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_paddy_edge_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "rice_plants_2m",
+    "file": "07_Kit_Lane_And_Ground/rice_plants_2m",
+    "triangles": 80,
+    "size_m": {
+     "width": 2.056,
+     "depth": 2.027,
+     "height": 0.812
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_RiceCut_Yellow"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "rice_stubble_2m",
+    "file": "07_Kit_Lane_And_Ground/rice_stubble_2m",
+    "triangles": 100,
+    "size_m": {
+     "width": 1.738,
+     "depth": 1.786,
+     "height": 0.168
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutDry_Yellow"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_2m",
+    "file": "07_Kit_Lane_And_Ground/road_2m",
+    "triangles": 12,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_road_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_cracked_2m",
+    "file": "07_Kit_Lane_And_Ground/road_cracked_2m",
+    "triangles": 496,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.278
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutTuft_Dim",
+     "T_road_cracked_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_edge_grass_2m",
+    "file": "07_Kit_Lane_And_Ground/road_edge_grass_2m",
+    "triangles": 404,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.15
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_road_edge_grass_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_edge_grass_corner",
+    "file": "07_Kit_Lane_And_Ground/road_edge_grass_corner",
+    "triangles": 208,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_road_edge_grass_corner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_edge_grass_corner_inner",
+    "file": "07_Kit_Lane_And_Ground/road_edge_grass_corner_inner",
+    "triangles": 260,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_road_edge_grass_corner_inner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_to_lane_2m",
+    "file": "07_Kit_Lane_And_Ground/road_to_lane_2m",
+    "triangles": 404,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.12
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_road_to_lane_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_to_lane_left",
+    "file": "07_Kit_Lane_And_Ground/road_to_lane_left",
+    "triangles": 428,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_road_to_lane_left"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "road_to_lane_right",
+    "file": "07_Kit_Lane_And_Ground/road_to_lane_right",
+    "triangles": 428,
+    "size_m": {
+     "width": 2.0,
+     "depth": 2.0,
+     "height": 0.14
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_road_to_lane_right"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wall_foot_plants_2m",
+    "file": "07_Kit_Lane_And_Ground/wall_foot_plants_2m",
+    "triangles": 92,
+    "size_m": {
+     "width": 2.069,
+     "depth": 0.43,
+     "height": 0.485
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutFern_Dark",
+     "T_CutTuftWide_Green",
+     "T_CutTuft_Dim",
+     "T_CutWeeds_Dim"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wire_span_8m",
+    "file": "07_Kit_Lane_And_Ground/wire_span_8m",
+    "triangles": 126,
+    "size_m": {
+     "width": 8.003,
+     "depth": 0.02,
+     "height": 0.341
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_wire_span_8m"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Shrine and Graves": [
+   {
+    "name": "fox_left",
+    "file": "08_Shrine_And_Graves/fox_left",
+    "triangles": 804,
+    "size_m": {
+     "width": 0.46,
+     "depth": 0.703,
+     "height": 1.195
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_fox_left"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fox_right",
+    "file": "08_Shrine_And_Graves/fox_right",
+    "triangles": 804,
+    "size_m": {
+     "width": 0.46,
+     "depth": 0.703,
+     "height": 1.195
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_fox_right"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "gate_red_large",
+    "file": "08_Shrine_And_Graves/gate_red_large",
+    "triangles": 504,
+    "size_m": {
+     "width": 6.096,
+     "depth": 0.596,
+     "height": 5.322
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_GateText",
+     "T_gate_red_large"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "gate_red_leaning",
+    "file": "08_Shrine_And_Graves/gate_red_leaning",
+    "triangles": 498,
+    "size_m": {
+     "width": 3.656,
+     "depth": 1.521,
+     "height": 3.357
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_gate_red_leaning"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "gate_red_small",
+    "file": "08_Shrine_And_Graves/gate_red_small",
+    "triangles": 384,
+    "size_m": {
+     "width": 3.64,
+     "depth": 0.235,
+     "height": 3.386
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_GateText",
+     "T_gate_red_small"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "grave_flower_vases",
+    "file": "08_Shrine_And_Graves/grave_flower_vases",
+    "triangles": 244,
+    "size_m": {
+     "width": 0.508,
+     "depth": 0.258,
+     "height": 0.555
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_CutDry_Orange",
+     "T_CutLeaf_Yellow",
+     "T_grave_flower_vases"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "grave_row_old",
+    "file": "08_Shrine_And_Graves/grave_row_old",
+    "triangles": 268,
+    "size_m": {
+     "width": 1.96,
+     "depth": 0.369,
+     "height": 0.71
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_grave_row_old"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "grave_stone_a",
+    "file": "08_Shrine_And_Graves/grave_stone_a",
+    "triangles": 310,
+    "size_m": {
+     "width": 0.92,
+     "depth": 0.846,
+     "height": 1.377
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_CutLeaf_Yellow",
+     "T_Ink",
+     "T_grave_stone_a"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "grave_stone_b",
+    "file": "08_Shrine_And_Graves/grave_stone_b",
+    "triangles": 216,
+    "size_m": {
+     "width": 0.72,
+     "depth": 0.662,
+     "height": 0.984
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_CutDry_Orange",
+     "T_grave_stone_b"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "grave_stone_small",
+    "file": "08_Shrine_And_Graves/grave_stone_small",
+    "triangles": 216,
+    "size_m": {
+     "width": 0.387,
+     "depth": 0.404,
+     "height": 0.5
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_grave_stone_small"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "incense_burner",
+    "file": "08_Shrine_And_Graves/incense_burner",
+    "triangles": 508,
+    "size_m": {
+     "width": 0.451,
+     "depth": 0.361,
+     "height": 0.439
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_incense_burner"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "offering_box",
+    "file": "08_Shrine_And_Graves/offering_box",
+    "triangles": 258,
+    "size_m": {
+     "width": 1.07,
+     "depth": 0.54,
+     "height": 0.592
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_Ink",
+     "T_offering_box"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "paper_streamers",
+    "file": "08_Shrine_And_Graves/paper_streamers",
+    "triangles": 164,
+    "size_m": {
+     "width": 0.271,
+     "depth": 0.16,
+     "height": 0.66
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_paper_streamers"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "prayer_plaque_rack",
+    "file": "08_Shrine_And_Graves/prayer_plaque_rack",
+    "triangles": 724,
+    "size_m": {
+     "width": 1.98,
+     "depth": 0.96,
+     "height": 2.083
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_prayer_plaque_rack"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "purification_basin",
+    "file": "08_Shrine_And_Graves/purification_basin",
+    "triangles": 428,
+    "size_m": {
+     "width": 1.233,
+     "depth": 0.874,
+     "height": 1.1
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_Ink",
+     "T_purification_basin"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shrine_bell_rope",
+    "file": "08_Shrine_And_Graves/shrine_bell_rope",
+    "triangles": 1022,
+    "size_m": {
+     "width": 0.268,
+     "depth": 0.268,
+     "height": 1.903
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_shrine_bell_rope"
+    ],
+    "moving_parts": [
+     {
+      "name": "shrine_bell_rope_Rope",
+      "motion": "turns 5 degrees",
+      "open_deg": 5.0,
+      "axis": "X"
+     }
+    ]
+   },
+   {
+    "name": "shrine_hall_front",
+    "file": "08_Shrine_And_Graves/shrine_hall_front",
+    "triangles": 1268,
+    "size_m": {
+     "width": 4.9,
+     "depth": 4.655,
+     "height": 4.293
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_shrine_hall_front"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shrine_plaque",
+    "file": "08_Shrine_And_Graves/shrine_plaque",
+    "triangles": 108,
+    "size_m": {
+     "width": 0.51,
+     "depth": 0.064,
+     "height": 0.89
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_shrine_plaque"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shrine_steps_wood",
+    "file": "08_Shrine_And_Graves/shrine_steps_wood",
+    "triangles": 520,
+    "size_m": {
+     "width": 1.87,
+     "depth": 0.975,
+     "height": 1.353
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_shrine_steps_wood"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stone_lantern",
+    "file": "08_Shrine_And_Graves/stone_lantern",
+    "triangles": 624,
+    "size_m": {
+     "width": 0.8,
+     "depth": 0.693,
+     "height": 1.635
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_stone_lantern"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stone_lantern_toppled",
+    "file": "08_Shrine_And_Graves/stone_lantern_toppled",
+    "triangles": 532,
+    "size_m": {
+     "width": 1.949,
+     "depth": 1.62,
+     "height": 0.451
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_stone_lantern_toppled"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "straw_rope_2m",
+    "file": "08_Shrine_And_Graves/straw_rope_2m",
+    "triangles": 918,
+    "size_m": {
+     "width": 2.026,
+     "depth": 0.156,
+     "height": 0.629
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_straw_rope_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "water_bucket_ladle",
+    "file": "08_Shrine_And_Graves/water_bucket_ladle",
+    "triangles": 508,
+    "size_m": {
+     "width": 0.309,
+     "depth": 0.361,
+     "height": 0.354
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_water_bucket_ladle"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wayside_hut",
+    "file": "08_Shrine_And_Graves/wayside_hut",
+    "triangles": 448,
+    "size_m": {
+     "width": 1.3,
+     "depth": 1.2,
+     "height": 1.83
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_CutDry_Orange",
+     "T_wayside_hut"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wayside_statue_bib",
+    "file": "08_Shrine_And_Graves/wayside_statue_bib",
+    "triangles": 740,
+    "size_m": {
+     "width": 0.36,
+     "depth": 0.342,
+     "height": 0.732
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_wayside_statue_bib"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "House Furniture": [
+   {
+    "name": "calendar_wall",
+    "file": "09_House_Furniture/calendar_wall",
+    "triangles": 56,
+    "size_m": {
+     "width": 0.24,
+     "depth": 0.035,
+     "height": 0.3
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_calendar_wall"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "clock_wall_pendulum",
+    "file": "09_House_Furniture/clock_wall_pendulum",
+    "triangles": 532,
+    "size_m": {
+     "width": 0.33,
+     "depth": 0.12,
+     "height": 0.665
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_clock_wall_pendulum"
+    ],
+    "moving_parts": [
+     {
+      "name": "clock_wall_pendulum_Pendulum",
+      "motion": "turns 6 degrees",
+      "open_deg": -6.0,
+      "axis": "Z"
+     }
+    ]
+   },
+   {
+    "name": "dressing_mirror_low",
+    "file": "09_House_Furniture/dressing_mirror_low",
+    "triangles": 696,
+    "size_m": {
+     "width": 0.58,
+     "depth": 0.341,
+     "height": 1.152
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_dressing_mirror_low"
+    ],
+    "moving_parts": [
+     {
+      "name": "dressing_mirror_low_Drawer",
+      "motion": "slides 0.18 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.176
+      ]
+     },
+     {
+      "name": "dressing_mirror_low_Mirror",
+      "motion": "turns 20 degrees",
+      "open_deg": 20.0,
+      "axis": "X"
+     }
+    ]
+   },
+   {
+    "name": "electric_fan",
+    "file": "09_House_Furniture/electric_fan",
+    "triangles": 1624,
+    "size_m": {
+     "width": 0.376,
+     "depth": 0.26,
+     "height": 0.558
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_electric_fan"
+    ],
+    "moving_parts": [
+     {
+      "name": "electric_fan_Head",
+      "motion": "turns 60 degrees",
+      "open_deg": 60.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "floor_cushion",
+    "file": "09_House_Furniture/floor_cushion",
+    "triangles": 308,
+    "size_m": {
+     "width": 0.584,
+     "depth": 0.584,
+     "height": 0.097
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_floor_cushion"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "folding_screen",
+    "file": "09_House_Furniture/folding_screen",
+    "triangles": 240,
+    "size_m": {
+     "width": 2.262,
+     "depth": 0.27,
+     "height": 1.5
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_folding_screen"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "futon_folded",
+    "file": "09_House_Furniture/futon_folded",
+    "triangles": 516,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.749,
+     "height": 0.572
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_futon_folded"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "futon_hung",
+    "file": "09_House_Furniture/futon_hung",
+    "triangles": 456,
+    "size_m": {
+     "width": 2.3,
+     "depth": 0.721,
+     "height": 1.625
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_futon_hung"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "futon_laid",
+    "file": "09_House_Furniture/futon_laid",
+    "triangles": 716,
+    "size_m": {
+     "width": 1.386,
+     "depth": 2.02,
+     "height": 0.224
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_futon_laid"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "hanging_scroll",
+    "file": "09_House_Furniture/hanging_scroll",
+    "triangles": 182,
+    "size_m": {
+     "width": 0.592,
+     "depth": 0.044,
+     "height": 1.485
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_hanging_scroll"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "household_altar",
+    "file": "09_House_Furniture/household_altar",
+    "triangles": 2124,
+    "size_m": {
+     "width": 0.79,
+     "depth": 0.566,
+     "height": 1.504
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_CutLeaf_Yellow",
+     "T_household_altar"
+    ],
+    "moving_parts": [
+     {
+      "name": "household_altar_Door_L",
+      "motion": "turns 112 degrees",
+      "open_deg": -112.0,
+      "axis": "Y"
+     },
+     {
+      "name": "household_altar_Door_R",
+      "motion": "turns 112 degrees",
+      "open_deg": 112.0,
+      "axis": "Y"
+     },
+     {
+      "name": "household_altar_Drawer",
+      "motion": "slides 0.29 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.288
+      ]
+     },
+     {
+      "name": "household_altar_Low_L",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "household_altar_Low_R",
+      "motion": "turns 100 degrees",
+      "open_deg": 100.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "kotatsu",
+    "file": "09_House_Furniture/kotatsu",
+    "triangles": 616,
+    "size_m": {
+     "width": 1.811,
+     "depth": 1.63,
+     "height": 0.381
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_kotatsu"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "low_table",
+    "file": "09_House_Furniture/low_table",
+    "triangles": 320,
+    "size_m": {
+     "width": 0.814,
+     "depth": 0.814,
+     "height": 0.33
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_low_table"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "memorial_photo_frame_empty",
+    "file": "09_House_Furniture/memorial_photo_frame_empty",
+    "triangles": 152,
+    "size_m": {
+     "width": 0.35,
+     "depth": 0.034,
+     "height": 0.42
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_memorial_photo_frame_empty"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "school_bag_red",
+    "file": "09_House_Furniture/school_bag_red",
+    "triangles": 408,
+    "size_m": {
+     "width": 0.25,
+     "depth": 0.406,
+     "height": 0.189
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_school_bag_red"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sewing_machine",
+    "file": "09_House_Furniture/sewing_machine",
+    "triangles": 1544,
+    "size_m": {
+     "width": 0.98,
+     "depth": 0.44,
+     "height": 1.1
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_sewing_machine"
+    ],
+    "moving_parts": [
+     {
+      "name": "sewing_machine_Treadle",
+      "motion": "turns 12 degrees",
+      "open_deg": 12.0,
+      "axis": "X"
+     },
+     {
+      "name": "sewing_machine_Wheel",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     }
+    ]
+   },
+   {
+    "name": "tansu_chest",
+    "file": "09_House_Furniture/tansu_chest",
+    "triangles": 1448,
+    "size_m": {
+     "width": 0.98,
+     "depth": 0.458,
+     "height": 0.996
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_tansu_chest"
+    ],
+    "moving_parts": [
+     {
+      "name": "tansu_chest_Door",
+      "motion": "turns 100 degrees",
+      "open_deg": 100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "tansu_chest_Drawer_01",
+      "motion": "slides 0.27 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.272
+      ]
+     },
+     {
+      "name": "tansu_chest_Drawer_02",
+      "motion": "slides 0.27 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.272
+      ]
+     },
+     {
+      "name": "tansu_chest_Drawer_03",
+      "motion": "slides 0.27 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.272
+      ]
+     },
+     {
+      "name": "tansu_chest_Drawer_04",
+      "motion": "slides 0.27 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.272
+      ]
+     }
+    ]
+   },
+   {
+    "name": "tansu_wide_open",
+    "file": "09_House_Furniture/tansu_wide_open",
+    "triangles": 1208,
+    "size_m": {
+     "width": 1.11,
+     "depth": 0.523,
+     "height": 1.585
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_tansu_wide_open"
+    ],
+    "moving_parts": [
+     {
+      "name": "tansu_wide_open_Door_L",
+      "motion": "turns 105 degrees",
+      "open_deg": -105.0,
+      "axis": "Y"
+     },
+     {
+      "name": "tansu_wide_open_Door_R",
+      "motion": "turns 105 degrees",
+      "open_deg": 105.0,
+      "axis": "Y"
+     },
+     {
+      "name": "tansu_wide_open_Drawer_01",
+      "motion": "slides 0.30 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.296
+      ]
+     },
+     {
+      "name": "tansu_wide_open_Drawer_02",
+      "motion": "slides 0.30 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.296
+      ]
+     }
+    ]
+   },
+   {
+    "name": "telephone_rotary",
+    "file": "09_House_Furniture/telephone_rotary",
+    "triangles": 552,
+    "size_m": {
+     "width": 0.324,
+     "depth": 0.215,
+     "height": 0.176
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_telephone_rotary"
+    ],
+    "moving_parts": [
+     {
+      "name": "telephone_rotary_Handset",
+      "motion": "slides 0.25 m",
+      "slide": [
+       0.0,
+       0.25,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "television_legs",
+    "file": "09_House_Furniture/television_legs",
+    "triangles": 648,
+    "size_m": {
+     "width": 0.683,
+     "depth": 0.472,
+     "height": 1.201
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_television_legs"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "toy_top_and_ball",
+    "file": "09_House_Furniture/toy_top_and_ball",
+    "triangles": 1094,
+    "size_m": {
+     "width": 0.327,
+     "depth": 0.236,
+     "height": 0.119
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_toy_top_and_ball"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wind_chime",
+    "file": "09_House_Furniture/wind_chime",
+    "triangles": 248,
+    "size_m": {
+     "width": 0.086,
+     "depth": 0.086,
+     "height": 0.33
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_wind_chime"
+    ],
+    "moving_parts": [
+     {
+      "name": "wind_chime_Strip",
+      "motion": "turns 14 degrees",
+      "open_deg": 14.0,
+      "axis": "X"
+     }
+    ]
+   }
+  ],
+  "Kitchen and Hearth": [
+   {
+    "name": "bowl_rice",
+    "file": "10_Kitchen_And_Hearth/bowl_rice",
+    "triangles": 328,
+    "size_m": {
+     "width": 0.12,
+     "depth": 0.22,
+     "height": 0.074
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_bowl_rice"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bowl_soup",
+    "file": "10_Kitchen_And_Hearth/bowl_soup",
+    "triangles": 468,
+    "size_m": {
+     "width": 0.123,
+     "depth": 0.12,
+     "height": 0.092
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_bowl_soup"
+    ],
+    "moving_parts": [
+     {
+      "name": "bowl_soup_Lid",
+      "motion": "slides 0.08 m",
+      "slide": [
+       0.0,
+       0.08,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "dried_radish_string",
+    "file": "10_Kitchen_And_Hearth/dried_radish_string",
+    "triangles": 1860,
+    "size_m": {
+     "width": 1.66,
+     "depth": 0.16,
+     "height": 0.671
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_dried_radish_string"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "firewood_stack",
+    "file": "10_Kitchen_And_Hearth/firewood_stack",
+    "triangles": 1068,
+    "size_m": {
+     "width": 1.58,
+     "depth": 0.436,
+     "height": 1.02
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_firewood_stack"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "hearth_pot_hook",
+    "file": "10_Kitchen_And_Hearth/hearth_pot_hook",
+    "triangles": 1180,
+    "size_m": {
+     "width": 0.383,
+     "depth": 0.33,
+     "height": 2.092
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_hearth_pot_hook"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "kettle_iron",
+    "file": "10_Kitchen_And_Hearth/kettle_iron",
+    "triangles": 582,
+    "size_m": {
+     "width": 0.256,
+     "depth": 0.304,
+     "height": 0.296
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_kettle_iron"
+    ],
+    "moving_parts": [
+     {
+      "name": "kettle_iron_Handle",
+      "motion": "turns 70 degrees",
+      "open_deg": 70.0,
+      "axis": "X"
+     }
+    ]
+   },
+   {
+    "name": "pickle_tub",
+    "file": "10_Kitchen_And_Hearth/pickle_tub",
+    "triangles": 588,
+    "size_m": {
+     "width": 0.41,
+     "depth": 0.41,
+     "height": 0.438
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_pickle_tub"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "pot_iron_lid",
+    "file": "10_Kitchen_And_Hearth/pot_iron_lid",
+    "triangles": 534,
+    "size_m": {
+     "width": 0.336,
+     "depth": 0.328,
+     "height": 0.351
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_pot_iron_lid"
+    ],
+    "moving_parts": [
+     {
+      "name": "pot_iron_lid_Lid",
+      "motion": "slides 0.16 m",
+      "slide": [
+       0.0,
+       0.16,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "rice_barrel",
+    "file": "10_Kitchen_And_Hearth/rice_barrel",
+    "triangles": 520,
+    "size_m": {
+     "width": 0.36,
+     "depth": 0.351,
+     "height": 0.284
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_rice_barrel"
+    ],
+    "moving_parts": [
+     {
+      "name": "rice_barrel_Lid",
+      "motion": "slides 0.16 m",
+      "slide": [
+       0.0,
+       0.16,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "rice_cooker",
+    "file": "10_Kitchen_And_Hearth/rice_cooker",
+    "triangles": 878,
+    "size_m": {
+     "width": 0.316,
+     "depth": 0.409,
+     "height": 0.236
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_rice_cooker"
+    ],
+    "moving_parts": [
+     {
+      "name": "rice_cooker_Lid",
+      "motion": "slides 0.15 m",
+      "slide": [
+       0.0,
+       0.15,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "sake_bottle",
+    "file": "10_Kitchen_And_Hearth/sake_bottle",
+    "triangles": 680,
+    "size_m": {
+     "width": 0.191,
+     "depth": 0.161,
+     "height": 0.402
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_sake_bottle"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shelf_kitchen",
+    "file": "10_Kitchen_And_Hearth/shelf_kitchen",
+    "triangles": 3142,
+    "size_m": {
+     "width": 1.24,
+     "depth": 0.351,
+     "height": 1.72
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_shelf_kitchen"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sieve_basket",
+    "file": "10_Kitchen_And_Hearth/sieve_basket",
+    "triangles": 396,
+    "size_m": {
+     "width": 0.488,
+     "depth": 0.451,
+     "height": 0.054
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_sieve_basket"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sink_stone",
+    "file": "10_Kitchen_And_Hearth/sink_stone",
+    "triangles": 760,
+    "size_m": {
+     "width": 1.16,
+     "depth": 0.623,
+     "height": 1.144
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_sink_stone"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stove_clay_double",
+    "file": "10_Kitchen_And_Hearth/stove_clay_double",
+    "triangles": 1784,
+    "size_m": {
+     "width": 1.72,
+     "depth": 1.086,
+     "height": 1.51
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_StainSoot",
+     "T_stove_clay_double"
+    ],
+    "moving_parts": [
+     {
+      "name": "stove_clay_double_Pot_L",
+      "motion": "slides 0.25 m",
+      "slide": [
+       0.0,
+       0.25,
+       0.0
+      ]
+     },
+     {
+      "name": "stove_clay_double_Pot_R",
+      "motion": "slides 0.25 m",
+      "slide": [
+       0.0,
+       0.25,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "tea_cup",
+    "file": "10_Kitchen_And_Hearth/tea_cup",
+    "triangles": 200,
+    "size_m": {
+     "width": 0.07,
+     "depth": 0.067,
+     "height": 0.078
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_tea_cup"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "teapot",
+    "file": "10_Kitchen_And_Hearth/teapot",
+    "triangles": 388,
+    "size_m": {
+     "width": 0.21,
+     "depth": 0.172,
+     "height": 0.114
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_teapot"
+    ],
+    "moving_parts": [
+     {
+      "name": "teapot_Lid",
+      "motion": "slides 0.07 m",
+      "slide": [
+       0.0,
+       0.07,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "tray_tea_set",
+    "file": "10_Kitchen_And_Hearth/tray_tea_set",
+    "triangles": 1044,
+    "size_m": {
+     "width": 0.372,
+     "depth": 0.372,
+     "height": 0.123
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_tray_tea_set"
+    ],
+    "moving_parts": [
+     {
+      "name": "tray_tea_set_Lid",
+      "motion": "slides 0.07 m",
+      "slide": [
+       0.0,
+       0.07,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "water_jar",
+    "file": "10_Kitchen_And_Hearth/water_jar",
+    "triangles": 544,
+    "size_m": {
+     "width": 0.524,
+     "depth": 0.524,
+     "height": 0.683
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_water_jar"
+    ],
+    "moving_parts": [
+     {
+      "name": "water_jar_Lid",
+      "motion": "slides 0.20 m",
+      "slide": [
+       0.0,
+       0.2,
+       0.0
+      ]
+     }
+    ]
+   }
+  ],
+  "School and Bath": [
+   {
+    "name": "abacus",
+    "file": "11_School_And_Bath/abacus",
+    "triangles": 1114,
+    "size_m": {
+     "width": 0.36,
+     "depth": 0.095,
+     "height": 0.018
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_abacus"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "attendant_stand",
+    "file": "11_School_And_Bath/attendant_stand",
+    "triangles": 428,
+    "size_m": {
+     "width": 0.97,
+     "depth": 1.305,
+     "height": 1.279
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_attendant_stand"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "basket_clothes",
+    "file": "11_School_And_Bath/basket_clothes",
+    "triangles": 364,
+    "size_m": {
+     "width": 0.514,
+     "depth": 0.414,
+     "height": 0.232
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_basket_clothes"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bath_boiler",
+    "file": "11_School_And_Bath/bath_boiler",
+    "triangles": 2988,
+    "size_m": {
+     "width": 1.434,
+     "depth": 1.3,
+     "height": 3.015
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_bath_boiler"
+    ],
+    "moving_parts": [
+     {
+      "name": "bath_boiler_Fire_Door",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "bath_tub_tiled",
+    "file": "11_School_And_Bath/bath_tub_tiled",
+    "triangles": 260,
+    "size_m": {
+     "width": 2.03,
+     "depth": 2.03,
+     "height": 0.951
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_bath_tub_tiled"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "blackboard",
+    "file": "11_School_And_Bath/blackboard",
+    "triangles": 168,
+    "size_m": {
+     "width": 2.0,
+     "depth": 0.125,
+     "height": 1.05
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_blackboard"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "letter_strip",
+    "file": "11_School_And_Bath/letter_strip",
+    "triangles": 36,
+    "size_m": {
+     "width": 1.96,
+     "depth": 0.016,
+     "height": 0.268
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_letter_strip"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "locker_wood_bath",
+    "file": "11_School_And_Bath/locker_wood_bath",
+    "triangles": 900,
+    "size_m": {
+     "width": 1.38,
+     "depth": 0.421,
+     "height": 1.324
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_locker_wood_bath"
+    ],
+    "moving_parts": [
+     {
+      "name": "locker_wood_bath_Door_01",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_02",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_03",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_04",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_05",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_06",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_07",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_08",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_09",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_10",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_11",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "locker_wood_bath_Door_12",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "map_wall_village",
+    "file": "11_School_And_Bath/map_wall_village",
+    "triangles": 84,
+    "size_m": {
+     "width": 1.16,
+     "depth": 0.036,
+     "height": 1.14
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_map_wall_village"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "milk_box",
+    "file": "11_School_And_Bath/milk_box",
+    "triangles": 1398,
+    "size_m": {
+     "width": 0.62,
+     "depth": 0.565,
+     "height": 0.92
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_milk_box"
+    ],
+    "moving_parts": [
+     {
+      "name": "milk_box_Door",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "mural_lake_4m",
+    "file": "11_School_And_Bath/mural_lake_4m",
+    "triangles": 60,
+    "size_m": {
+     "width": 3.99,
+     "depth": 0.04,
+     "height": 1.988
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_mural_lake_4m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "register_crossed_out",
+    "file": "11_School_And_Bath/register_crossed_out",
+    "triangles": 48,
+    "size_m": {
+     "width": 0.42,
+     "depth": 0.323,
+     "height": 0.025
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_register_crossed_out"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "school_chair",
+    "file": "11_School_And_Bath/school_chair",
+    "triangles": 196,
+    "size_m": {
+     "width": 0.36,
+     "depth": 0.394,
+     "height": 0.76
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_school_chair"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "school_desk",
+    "file": "11_School_And_Bath/school_desk",
+    "triangles": 228,
+    "size_m": {
+     "width": 0.62,
+     "depth": 0.42,
+     "height": 0.672
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_school_desk"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "school_organ",
+    "file": "11_School_And_Bath/school_organ",
+    "triangles": 924,
+    "size_m": {
+     "width": 1.02,
+     "depth": 0.465,
+     "height": 1.107
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_school_organ"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "teacher_desk",
+    "file": "11_School_And_Bath/teacher_desk",
+    "triangles": 660,
+    "size_m": {
+     "width": 1.24,
+     "depth": 0.64,
+     "height": 0.804
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_teacher_desk"
+    ],
+    "moving_parts": [
+     {
+      "name": "teacher_desk_Drawer_01",
+      "motion": "slides 0.35 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.352
+      ]
+     },
+     {
+      "name": "teacher_desk_Drawer_02",
+      "motion": "slides 0.35 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.352
+      ]
+     },
+     {
+      "name": "teacher_desk_Drawer_03",
+      "motion": "slides 0.35 m",
+      "slide": [
+       0.0,
+       0.0,
+       0.352
+      ]
+     }
+    ]
+   },
+   {
+    "name": "wash_bucket",
+    "file": "11_School_And_Bath/wash_bucket",
+    "triangles": 588,
+    "size_m": {
+     "width": 0.248,
+     "depth": 0.263,
+     "height": 0.125
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_wash_bucket"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "wash_stool",
+    "file": "11_School_And_Bath/wash_stool",
+    "triangles": 80,
+    "size_m": {
+     "width": 0.3,
+     "depth": 0.18,
+     "height": 0.21
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_wash_stool"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Shop and Street": [
+   {
+    "name": "bicycle",
+    "file": "12_Shop_And_Street/bicycle",
+    "triangles": 2524,
+    "size_m": {
+     "width": 0.54,
+     "depth": 1.765,
+     "height": 0.964
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_bicycle"
+    ],
+    "moving_parts": [
+     {
+      "name": "bicycle_Wheel_Front",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "bicycle_Wheel_Rear",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     }
+    ]
+   },
+   {
+    "name": "bus_shelter",
+    "file": "12_Shop_And_Street/bus_shelter",
+    "triangles": 660,
+    "size_m": {
+     "width": 2.9,
+     "depth": 2.051,
+     "height": 2.512
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_bus_shelter"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bus_stop_sign",
+    "file": "12_Shop_And_Street/bus_stop_sign",
+    "triangles": 280,
+    "size_m": {
+     "width": 0.6,
+     "depth": 0.468,
+     "height": 2.514
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_bus_stop_sign"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "cigarette_window",
+    "file": "12_Shop_And_Street/cigarette_window",
+    "triangles": 1144,
+    "size_m": {
+     "width": 1.08,
+     "depth": 0.44,
+     "height": 1.15
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_cigarette_window"
+    ],
+    "moving_parts": [
+     {
+      "name": "cigarette_window_Pane_L",
+      "motion": "slides 0.44 m",
+      "slide": [
+       0.44,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "cigarette_window_Pane_R",
+      "motion": "slides 0.44 m",
+      "slide": [
+       -0.44,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "drinks_machine",
+    "file": "12_Shop_And_Street/drinks_machine",
+    "triangles": 340,
+    "size_m": {
+     "width": 0.76,
+     "depth": 0.691,
+     "height": 1.84
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_drinks_machine"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fire_bell_ladder",
+    "file": "12_Shop_And_Street/fire_bell_ladder",
+    "triangles": 1164,
+    "size_m": {
+     "width": 1.58,
+     "depth": 2.177,
+     "height": 7.742
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_fire_bell_ladder"
+    ],
+    "moving_parts": [
+     {
+      "name": "fire_bell_ladder_Bell",
+      "motion": "turns 8 degrees",
+      "open_deg": 8.0,
+      "axis": "X"
+     }
+    ]
+   },
+   {
+    "name": "handcart",
+    "file": "12_Shop_And_Street/handcart",
+    "triangles": 1616,
+    "size_m": {
+     "width": 0.99,
+     "depth": 2.349,
+     "height": 0.83
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_handcart"
+    ],
+    "moving_parts": [
+     {
+      "name": "handcart_Wheel_L",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "handcart_Wheel_R",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     }
+    ]
+   },
+   {
+    "name": "ice_chest",
+    "file": "12_Shop_And_Street/ice_chest",
+    "triangles": 172,
+    "size_m": {
+     "width": 1.24,
+     "depth": 0.667,
+     "height": 0.904
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_ice_chest"
+    ],
+    "moving_parts": [
+     {
+      "name": "ice_chest_Lid_L",
+      "motion": "slides 0.50 m",
+      "slide": [
+       0.5,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "ice_chest_Lid_R",
+      "motion": "slides 0.50 m",
+      "slide": [
+       -0.5,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "name": "notice_board",
+    "file": "12_Shop_And_Street/notice_board",
+    "triangles": 340,
+    "size_m": {
+     "width": 2.1,
+     "depth": 0.84,
+     "height": 2.055
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_notice_board"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "pickup_small",
+    "file": "12_Shop_And_Street/pickup_small",
+    "triangles": 3678,
+    "size_m": {
+     "width": 1.71,
+     "depth": 3.299,
+     "height": 1.712
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_pickup_small"
+    ],
+    "moving_parts": [
+     {
+      "name": "pickup_small_Door_L",
+      "motion": "turns 62 degrees",
+      "open_deg": -62.0,
+      "axis": "Y"
+     },
+     {
+      "name": "pickup_small_Door_R",
+      "motion": "turns 62 degrees",
+      "open_deg": 62.0,
+      "axis": "Y"
+     },
+     {
+      "name": "pickup_small_Tailgate",
+      "motion": "turns 95 degrees",
+      "open_deg": -95.0,
+      "axis": "X"
+     },
+     {
+      "name": "pickup_small_Wheel_FL",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "pickup_small_Wheel_FR",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "pickup_small_Wheel_RL",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "pickup_small_Wheel_RR",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     }
+    ]
+   },
+   {
+    "name": "post_box_round",
+    "file": "12_Shop_And_Street/post_box_round",
+    "triangles": 632,
+    "size_m": {
+     "width": 0.47,
+     "depth": 0.463,
+     "height": 1.33
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_post_box_round"
+    ],
+    "moving_parts": [
+     {
+      "name": "post_box_round_Door",
+      "motion": "turns 95 degrees",
+      "open_deg": -95.0,
+      "axis": "Y"
+     }
+    ]
+   },
+   {
+    "name": "road_mirror",
+    "file": "12_Shop_And_Street/road_mirror",
+    "triangles": 532,
+    "size_m": {
+     "width": 0.636,
+     "depth": 0.359,
+     "height": 2.644
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_road_mirror"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shop_counter",
+    "file": "12_Shop_And_Street/shop_counter",
+    "triangles": 600,
+    "size_m": {
+     "width": 1.84,
+     "depth": 0.64,
+     "height": 1.078
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_shop_counter"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "shop_shelf_full",
+    "file": "12_Shop_And_Street/shop_shelf_full",
+    "triangles": 1248,
+    "size_m": {
+     "width": 1.83,
+     "depth": 0.43,
+     "height": 1.948
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_shop_shelf_full"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "street_lamp_pole",
+    "file": "12_Shop_And_Street/street_lamp_pole",
+    "triangles": 454,
+    "size_m": {
+     "width": 0.424,
+     "depth": 1.0,
+     "height": 4.335
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_GlowWarm",
+     "T_street_lamp_pole"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sweets_jars",
+    "file": "12_Shop_And_Street/sweets_jars",
+    "triangles": 1540,
+    "size_m": {
+     "width": 0.74,
+     "depth": 0.42,
+     "height": 0.396
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_sweets_jars"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "utility_pole",
+    "file": "12_Shop_And_Street/utility_pole",
+    "triangles": 942,
+    "size_m": {
+     "width": 0.492,
+     "depth": 1.4,
+     "height": 6.995
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_utility_pole"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "utility_pole_transformer",
+    "file": "12_Shop_And_Street/utility_pole_transformer",
+    "triangles": 1566,
+    "size_m": {
+     "width": 0.917,
+     "depth": 1.4,
+     "height": 6.995
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_utility_pole_transformer"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "village_bus",
+    "file": "12_Shop_And_Street/village_bus",
+    "triangles": 6802,
+    "size_m": {
+     "width": 2.51,
+     "depth": 6.676,
+     "height": 3.09
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_FrostGlass_Green",
+     "T_Ink",
+     "T_village_bus"
+    ],
+    "moving_parts": [
+     {
+      "name": "village_bus_Door",
+      "motion": "turns 86 degrees",
+      "open_deg": -86.0,
+      "axis": "Y"
+     },
+     {
+      "name": "village_bus_Wheel_FL",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "village_bus_Wheel_FR",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "village_bus_Wheel_RL",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "village_bus_Wheel_RR",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     }
+    ]
+   }
+  ],
+  "Festival and Dolls": [
+   {
+    "name": "banner_tall",
+    "file": "13_Festival_And_Dolls/banner_tall",
+    "triangles": 650,
+    "size_m": {
+     "width": 0.907,
+     "depth": 0.433,
+     "height": 4.69
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_banner_tall"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "doll_attendant",
+    "file": "13_Festival_And_Dolls/doll_attendant",
+    "triangles": 700,
+    "size_m": {
+     "width": 0.18,
+     "depth": 0.199,
+     "height": 0.212
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_doll_attendant"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "doll_emperor",
+    "file": "13_Festival_And_Dolls/doll_emperor",
+    "triangles": 680,
+    "size_m": {
+     "width": 0.235,
+     "depth": 0.204,
+     "height": 0.288
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_doll_emperor"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "doll_empress",
+    "file": "13_Festival_And_Dolls/doll_empress",
+    "triangles": 768,
+    "size_m": {
+     "width": 0.235,
+     "depth": 0.204,
+     "height": 0.25
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_doll_empress"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "doll_on_well",
+    "file": "13_Festival_And_Dolls/doll_on_well",
+    "triangles": 632,
+    "size_m": {
+     "width": 0.18,
+     "depth": 0.181,
+     "height": 0.211
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_doll_on_well"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "doll_stand_steps",
+    "file": "13_Festival_And_Dolls/doll_stand_steps",
+    "triangles": 1322,
+    "size_m": {
+     "width": 1.538,
+     "depth": 1.358,
+     "height": 1.378
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_CutLeaf_Yellow",
+     "T_PaperGlow",
+     "T_Persimmon_Orange",
+     "T_doll_stand_steps"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "festival_drum_stand",
+    "file": "13_Festival_And_Dolls/festival_drum_stand",
+    "triangles": 1616,
+    "size_m": {
+     "width": 0.98,
+     "depth": 0.944,
+     "height": 1.403
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_festival_drum_stand"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "festival_shrine_portable",
+    "file": "13_Festival_And_Dolls/festival_shrine_portable",
+    "triangles": 2880,
+    "size_m": {
+     "width": 1.54,
+     "depth": 2.64,
+     "height": 2.221
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_festival_shrine_portable"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lantern_box_standing",
+    "file": "13_Festival_And_Dolls/lantern_box_standing",
+    "triangles": 280,
+    "size_m": {
+     "width": 0.46,
+     "depth": 0.46,
+     "height": 1.723
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_LanternBox",
+     "T_lantern_box_standing"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lantern_long_white",
+    "file": "13_Festival_And_Dolls/lantern_long_white",
+    "triangles": 370,
+    "size_m": {
+     "width": 0.348,
+     "depth": 0.348,
+     "height": 0.891
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_lantern_long_white"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lantern_string_4m",
+    "file": "13_Festival_And_Dolls/lantern_string_4m",
+    "triangles": 1666,
+    "size_m": {
+     "width": 4.005,
+     "depth": 0.292,
+     "height": 0.621
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_LanternC",
+     "T_lantern_string_4m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "mask_fox",
+    "file": "13_Festival_And_Dolls/mask_fox",
+    "triangles": 278,
+    "size_m": {
+     "width": 0.201,
+     "depth": 0.094,
+     "height": 0.224
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_mask_fox"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "mask_old_man",
+    "file": "13_Festival_And_Dolls/mask_old_man",
+    "triangles": 278,
+    "size_m": {
+     "width": 0.181,
+     "depth": 0.075,
+     "height": 0.219
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_mask_old_man"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "mask_round_face",
+    "file": "13_Festival_And_Dolls/mask_round_face",
+    "triangles": 278,
+    "size_m": {
+     "width": 0.204,
+     "depth": 0.061,
+     "height": 0.216
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_mask_round_face"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "stall_festival",
+    "file": "13_Festival_And_Dolls/stall_festival",
+    "triangles": 1800,
+    "size_m": {
+     "width": 2.4,
+     "depth": 1.729,
+     "height": 2.444
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_LanternC",
+     "T_stall_festival"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Yard and Field": [
+   {
+    "name": "basket_back",
+    "file": "14_Yard_And_Field/basket_back",
+    "triangles": 572,
+    "size_m": {
+     "width": 0.434,
+     "depth": 0.443,
+     "height": 0.531
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_basket_back"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "hoe",
+    "file": "14_Yard_And_Field/hoe",
+    "triangles": 60,
+    "size_m": {
+     "width": 1.251,
+     "depth": 0.333,
+     "height": 0.14
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_hoe"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "jizo_stick_windmill",
+    "file": "14_Yard_And_Field/jizo_stick_windmill",
+    "triangles": 212,
+    "size_m": {
+     "width": 0.151,
+     "depth": 0.079,
+     "height": 0.518
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_jizo_stick_windmill"
+    ],
+    "moving_parts": [
+     {
+      "name": "jizo_stick_windmill_Wheel",
+      "motion": "spins",
+      "axis": "Z",
+      "spin": 1
+     }
+    ]
+   },
+   {
+    "name": "mortar_and_mallet",
+    "file": "14_Yard_And_Field/mortar_and_mallet",
+    "triangles": 296,
+    "size_m": {
+     "width": 0.552,
+     "depth": 0.878,
+     "height": 0.691
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_mortar_and_mallet"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "pump_hut",
+    "file": "14_Yard_And_Field/pump_hut",
+    "triangles": 1058,
+    "size_m": {
+     "width": 2.1,
+     "depth": 1.764,
+     "height": 2.097
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_pump_hut"
+    ],
+    "moving_parts": [
+     {
+      "name": "pump_hut_Door",
+      "motion": "turns 100 degrees",
+      "open_deg": -100.0,
+      "axis": "Y"
+     },
+     {
+      "name": "pump_hut_Handle",
+      "motion": "turns 32 degrees",
+      "open_deg": 32.0,
+      "axis": "X"
+     }
+    ]
+   },
+   {
+    "name": "rake_bamboo",
+    "file": "14_Yard_And_Field/rake_bamboo",
+    "triangles": 434,
+    "size_m": {
+     "width": 1.467,
+     "depth": 0.532,
+     "height": 0.067
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_rake_bamboo"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "rice_drying_rack_2m",
+    "file": "14_Yard_And_Field/rice_drying_rack_2m",
+    "triangles": 1884,
+    "size_m": {
+     "width": 2.088,
+     "depth": 0.881,
+     "height": 1.506
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_RiceCut_Yellow",
+     "T_rice_drying_rack_2m"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "rice_sheaf",
+    "file": "14_Yard_And_Field/rice_sheaf",
+    "triangles": 262,
+    "size_m": {
+     "width": 0.827,
+     "depth": 0.828,
+     "height": 0.78
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_RiceCut_Yellow",
+     "T_rice_sheaf"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sack_rice_straw",
+    "file": "14_Yard_And_Field/sack_rice_straw",
+    "triangles": 664,
+    "size_m": {
+     "width": 0.728,
+     "depth": 0.427,
+     "height": 0.438
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_sack_rice_straw"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sandals_twelve_row",
+    "file": "14_Yard_And_Field/sandals_twelve_row",
+    "triangles": 1728,
+    "size_m": {
+     "width": 2.731,
+     "depth": 0.265,
+     "height": 0.05
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_sandals_twelve_row"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "scarecrow_a",
+    "file": "14_Yard_And_Field/scarecrow_a",
+    "triangles": 760,
+    "size_m": {
+     "width": 1.461,
+     "depth": 0.462,
+     "height": 1.907
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_scarecrow_a"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "scarecrow_b",
+    "file": "14_Yard_And_Field/scarecrow_b",
+    "triangles": 622,
+    "size_m": {
+     "width": 1.345,
+     "depth": 0.2,
+     "height": 1.815
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_scarecrow_b"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "straw_hat",
+    "file": "14_Yard_And_Field/straw_hat",
+    "triangles": 270,
+    "size_m": {
+     "width": 0.464,
+     "depth": 0.464,
+     "height": 0.137
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_straw_hat"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "straw_raincoat",
+    "file": "14_Yard_And_Field/straw_raincoat",
+    "triangles": 878,
+    "size_m": {
+     "width": 0.742,
+     "depth": 0.111,
+     "height": 1.065
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_straw_raincoat"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "straw_sandals",
+    "file": "14_Yard_And_Field/straw_sandals",
+    "triangles": 328,
+    "size_m": {
+     "width": 0.223,
+     "depth": 0.282,
+     "height": 0.05
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_straw_sandals"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "straw_sandals_child",
+    "file": "14_Yard_And_Field/straw_sandals_child",
+    "triangles": 192,
+    "size_m": {
+     "width": 0.15,
+     "depth": 0.176,
+     "height": 0.032
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_straw_sandals_child"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "thresher_foot",
+    "file": "14_Yard_And_Field/thresher_foot",
+    "triangles": 1600,
+    "size_m": {
+     "width": 1.026,
+     "depth": 0.92,
+     "height": 0.8
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_thresher_foot"
+    ],
+    "moving_parts": [
+     {
+      "name": "thresher_foot_Drum",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     },
+     {
+      "name": "thresher_foot_Treadle",
+      "motion": "turns 9 degrees",
+      "open_deg": -9.0,
+      "axis": "X"
+     }
+    ]
+   },
+   {
+    "name": "umbrella_oiled",
+    "file": "14_Yard_And_Field/umbrella_oiled",
+    "triangles": 508,
+    "size_m": {
+     "width": 0.109,
+     "depth": 0.109,
+     "height": 0.98
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_umbrella_oiled"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "umbrella_oiled_open",
+    "file": "14_Yard_And_Field/umbrella_oiled_open",
+    "triangles": 498,
+    "size_m": {
+     "width": 1.092,
+     "depth": 0.746,
+     "height": 0.967
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_umbrella_oiled_open"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "well_hand_crank",
+    "file": "14_Yard_And_Field/well_hand_crank",
+    "triangles": 1784,
+    "size_m": {
+     "width": 2.315,
+     "depth": 1.428,
+     "height": 2.6
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_well_hand_crank"
+    ],
+    "moving_parts": [
+     {
+      "name": "well_hand_crank_Windlass",
+      "motion": "spins",
+      "axis": "X",
+      "spin": 1
+     }
+    ]
+   },
+   {
+    "name": "wooden_clogs",
+    "file": "14_Yard_And_Field/wooden_clogs",
+    "triangles": 208,
+    "size_m": {
+     "width": 0.311,
+     "depth": 0.274,
+     "height": 0.099
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_wooden_clogs"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Plants": [
+   {
+    "name": "bamboo_clump",
+    "file": "15_Plants/bamboo_clump",
+    "triangles": 4156,
+    "size_m": {
+     "width": 3.767,
+     "depth": 4.256,
+     "height": 7.129
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutBamboo_Dark",
+     "T_CutTuftWide_Green",
+     "T_bamboo_clump"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "bamboo_tall",
+    "file": "15_Plants/bamboo_tall",
+    "triangles": 628,
+    "size_m": {
+     "width": 2.983,
+     "depth": 2.664,
+     "height": 6.78
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutBamboo_Dark",
+     "T_bamboo_tall"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "fern_clump",
+    "file": "15_Plants/fern_clump",
+    "triangles": 54,
+    "size_m": {
+     "width": 0.878,
+     "depth": 1.049,
+     "height": 0.391
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutFern_Dark"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "grass_tuft",
+    "file": "15_Plants/grass_tuft",
+    "triangles": 10,
+    "size_m": {
+     "width": 0.509,
+     "depth": 0.495,
+     "height": 0.55
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutTuftWide_Green",
+     "T_CutTuft_Dim"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "moss_patch",
+    "file": "15_Plants/moss_patch",
+    "triangles": 256,
+    "size_m": {
+     "width": 0.884,
+     "depth": 0.684,
+     "height": 0.048
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_moss_patch"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "moss_patch_b",
+    "file": "15_Plants/moss_patch_b",
+    "triangles": 256,
+    "size_m": {
+     "width": 0.592,
+     "depth": 1.136,
+     "height": 0.041
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_moss_patch_b"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "spider_lilies",
+    "file": "15_Plants/spider_lilies",
+    "triangles": 16,
+    "size_m": {
+     "width": 0.816,
+     "depth": 0.754,
+     "height": 0.475
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_SpiderLily_Orange"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tree_cedar",
+    "file": "15_Plants/tree_cedar",
+    "triangles": 594,
+    "size_m": {
+     "width": 5.524,
+     "depth": 6.548,
+     "height": 10.979
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutCedar_Dim",
+     "T_tree_cedar"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tree_persimmon",
+    "file": "15_Plants/tree_persimmon",
+    "triangles": 672,
+    "size_m": {
+     "width": 5.059,
+     "depth": 4.76,
+     "height": 4.588
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutLeaf_Yellow",
+     "T_Persimmon_Orange",
+     "T_tree_persimmon"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "tree_pine_garden",
+    "file": "15_Plants/tree_pine_garden",
+    "triangles": 724,
+    "size_m": {
+     "width": 2.58,
+     "depth": 1.704,
+     "height": 2.632
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutPine_Yellow",
+     "T_tree_pine_garden"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "weeds_tall",
+    "file": "15_Plants/weeds_tall",
+    "triangles": 12,
+    "size_m": {
+     "width": 0.706,
+     "depth": 0.533,
+     "height": 0.52
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_CutTuftWide_Green",
+     "T_CutWeeds_Dim"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Lamps and Signs": [
+   {
+    "name": "decal_moss_streak",
+    "file": "16_Lamps_And_Signs/decal_moss_streak",
+    "triangles": 2,
+    "size_m": {
+     "width": 1.4,
+     "depth": 0.0,
+     "height": 0.9
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_StainMoss"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "decal_soot",
+    "file": "16_Lamps_And_Signs/decal_soot",
+    "triangles": 2,
+    "size_m": {
+     "width": 1.0,
+     "depth": 0.0,
+     "height": 1.4
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_StainSoot"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "decal_water_stain",
+    "file": "16_Lamps_And_Signs/decal_water_stain",
+    "triangles": 2,
+    "size_m": {
+     "width": 1.6,
+     "depth": 0.0,
+     "height": 1.4
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_StainWater"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lamp_bulb_bare",
+    "file": "16_Lamps_And_Signs/lamp_bulb_bare",
+    "triangles": 210,
+    "size_m": {
+     "width": 0.1,
+     "depth": 0.095,
+     "height": 0.595
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_lamp_bulb_bare"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lamp_ceiling_shade",
+    "file": "16_Lamps_And_Signs/lamp_ceiling_shade",
+    "triangles": 370,
+    "size_m": {
+     "width": 0.36,
+     "depth": 0.36,
+     "height": 0.6
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_GlowWarm",
+     "T_lamp_ceiling_shade"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lamp_paper_stand",
+    "file": "16_Lamps_And_Signs/lamp_paper_stand",
+    "triangles": 380,
+    "size_m": {
+     "width": 0.32,
+     "depth": 0.32,
+     "height": 0.827
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_PaperGlow",
+     "T_lamp_paper_stand"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "lantern_paper",
+    "file": "16_Lamps_And_Signs/lantern_paper",
+    "triangles": 370,
+    "size_m": {
+     "width": 0.324,
+     "depth": 0.324,
+     "height": 0.726
+    },
+    "stands_on": "ceiling",
+    "textures": [
+     "T_lantern_paper"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "notice_paper_a",
+    "file": "16_Lamps_And_Signs/notice_paper_a",
+    "triangles": 140,
+    "size_m": {
+     "width": 0.26,
+     "depth": 0.013,
+     "height": 0.52
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_notice_paper_a"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "poster_festival",
+    "file": "16_Lamps_And_Signs/poster_festival",
+    "triangles": 140,
+    "size_m": {
+     "width": 0.48,
+     "depth": 0.032,
+     "height": 0.96
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_poster_festival"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "seal_strips",
+    "file": "16_Lamps_And_Signs/seal_strips",
+    "triangles": 48,
+    "size_m": {
+     "width": 0.474,
+     "depth": 0.007,
+     "height": 0.653
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_seal_strips"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sign_bath",
+    "file": "16_Lamps_And_Signs/sign_bath",
+    "triangles": 92,
+    "size_m": {
+     "width": 1.2,
+     "depth": 0.065,
+     "height": 0.6
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_sign_bath"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sign_bus_name",
+    "file": "16_Lamps_And_Signs/sign_bus_name",
+    "triangles": 140,
+    "size_m": {
+     "width": 0.6,
+     "depth": 0.034,
+     "height": 0.6
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_sign_bus_name"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sign_fire_water",
+    "file": "16_Lamps_And_Signs/sign_fire_water",
+    "triangles": 128,
+    "size_m": {
+     "width": 0.56,
+     "depth": 0.197,
+     "height": 2.378
+    },
+    "stands_on": "floor",
+    "textures": [
+     "T_sign_fire_water"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sign_school",
+    "file": "16_Lamps_And_Signs/sign_school",
+    "triangles": 92,
+    "size_m": {
+     "width": 0.36,
+     "depth": 0.049,
+     "height": 1.44
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_sign_school"
+    ],
+    "moving_parts": []
+   },
+   {
+    "name": "sign_shop",
+    "file": "16_Lamps_And_Signs/sign_shop",
+    "triangles": 92,
+    "size_m": {
+     "width": 2.06,
+     "depth": 0.21,
+     "height": 0.535
+    },
+    "stands_on": "wall",
+    "textures": [
+     "T_sign_shop"
+    ],
+    "moving_parts": []
+   }
+  ],
+  "Far View": [
+   {
+    "name": "sky_evening_ridges",
+    "file": "17_Far_View/sky_evening_ridges",
+    "triangles": 288,
+    "size_m": {
+     "width": 220.0,
+     "depth": 220.0,
+     "height": 188.0
+    },
+    "stands_on": "free",
+    "textures": [
+     "T_SkyEvening"
+    ],
+    "moving_parts": []
+   }
+  ]
+ },
+ "textures": 498
+}

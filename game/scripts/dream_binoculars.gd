@@ -20,6 +20,8 @@ extends LPDreamLevel
 @export var waymark_paths: Array[NodePath] = []
 @export var charm_paths: Array[NodePath] = []
 @export var follower_path: NodePath
+## The same figure far back down the path (Hachishaku-sama standing over the ferns, under the torii), now and then.
+@export var follower_far_path: NodePath
 @export var girl_path: NodePath
 @export var ahead_path: NodePath
 @export var girl_spots: NodePath
@@ -60,6 +62,8 @@ extends LPDreamLevel
 @export var cave_rect: Rect2 = Rect2()
 ## Lore entries needed (with the kept tag) for the true ending.
 @export var true_lore_needed: int = 10
+## The shrine terrace's height (the cave's exit climbs to it).
+@export var plat_y: float = 3.0
 @export_group("Sounds")
 @export var follower_steps: Array[AudioStream] = []
 @export var wood_steps: Array[AudioStream] = []
@@ -89,6 +93,8 @@ extends LPDreamLevel
 @export var paper_sound: AudioStream
 @export var tape_static: AudioStream
 @export var suzu_sound: AudioStream  # the shrine's bell rope, shaken by the wind as he comes up onto the platform
+## Hachishaku-sama's voice: a low "po... po... po..." (clips picked at random).
+@export var po_sounds: Array[AudioStream] = []
 @export_group("Tuning")
 ## Seconds a full lantern burns.
 @export var oil_seconds: float = 170.0
@@ -139,6 +145,14 @@ var _fired: Dictionary = {}
 var _warned_low: int = 0
 var _off_line_t: float = 0.0
 var _whisper_cd: float = 0.0
+## Hachishaku-sama: her head is up here under the hat (she is 2.4 m tall); where looking at her counts.
+const HEAD_Y := 2.2
+const LOOK_Y := 1.5
+var follower_far: Node3D
+var _po_cd: float = 9.0
+var _far_cd: float = 55.0
+var _far_seen_t: float = 0.0
+var _far_armed: bool = false
 var _lantern_flicker: float = 0.0
 # the girl, seen through the binoculars (in the cave she shows the way and stays)
 var girl_spot: String = ""
@@ -216,6 +230,11 @@ func _ready() -> void:
 		waymarks.append(w)
 		lit.append(false)
 	follower = get_node(follower_path) as Node3D
+	follower_far = get_node_or_null(follower_far_path) as Node3D
+	if follower_far != null:
+		follower_far.visible = false
+		for a: Node in follower_far.find_children("*", "AnimationPlayer", true, false):
+			(a as AnimationPlayer).speed_scale = 0.0  # standing still, hands out
 	girl = get_node(girl_path) as Node3D
 	ahead = get_node_or_null(ahead_path) as Node3D
 	lantern = get_node(lantern_light_path) as OmniLight3D
@@ -341,7 +360,7 @@ func _safe() -> bool:
 
 
 func _in_cave() -> bool:
-	return cave_rect.has_point(_flat(player.global_position)) and player.global_position.y < 1.5
+	return cave_rect.has_point(_flat(player.global_position)) and player.global_position.y < plat_y - 0.1
 
 
 # ------------------------------------------------------------------------------------------------ every frame
@@ -476,6 +495,7 @@ func _grove_off() -> float:
 
 func _calm_follower() -> void:
 	follower.visible = false
+	_hide_far()
 	if _breath.playing:
 		_breath.stop()
 	if _heart.playing:
@@ -509,10 +529,10 @@ func _tick_follower(delta: float, moved: float) -> void:
 			var to := Vector3(pos.x - at.x, 0, pos.z - at.z)
 			if to.length() > 0.01:
 				follower.rotation.y = atan2(to.x, to.z)
-			var head := at + Vector3(0, 1.3, 0)
+			var head := at + Vector3(0, LOOK_Y, 0)
 			follower.visible = _looking_at(head, 62.0)
 			looking = _looking_at(head, 44.0)
-			_breath.global_position = head
+			_breath.global_position = at + Vector3(0, HEAD_Y, 0)
 	else:
 		follower.visible = false
 	if looking:
@@ -547,6 +567,8 @@ func _tick_follower(delta: float, moved: float) -> void:
 		_whisper_cd = 12.0
 		_play_at(whisper_sound, pos - move_dir * 1.2 + Vector3(0, 1.6, 0), -6.0)
 		hud.show_thought(&"binoculars_thought_name", 3.5)
+	_tick_po(delta, closeness)
+	_tick_far(delta)
 	# its steps: one for each of his, a moment late; one more after he stops
 	if moved > 0.0005:
 		_step_acc += moved
@@ -745,7 +767,7 @@ func _tick_cave(delta: float) -> void:
 			oil = maxf(oil, 0.75)
 			girl.visible = false
 			girl_guide = false
-		elif not _in_cave() and player.global_position.y > 1.3 and _once("cave_mouth"):
+		elif not _in_cave() and player.global_position.y > plat_y - 0.3 and _once("cave_mouth"):
 			_cave_exit()  # out onto the platform without passing the mouth zone
 	var up := inside and lantern_out and bino != null and bino.is_raised()
 	_glass_sight.light_energy = move_toward(_glass_sight.light_energy, 0.95 if up else 0.0, delta * 4.0)
@@ -786,7 +808,8 @@ func _cave_exit() -> void:
 	var anim := follower.get_node_or_null("Animator") as JHCreatureAnimator
 	if anim != null:
 		anim.play_once(&"Scream")
-	player.look_toward(face + Vector3(0, 1.25, 0), 0.12)
+	player.look_toward(face + Vector3(0, HEAD_Y, 0), 0.12)
+	_po(face + Vector3(0, HEAD_Y, 0), 0.0)
 	JHJumpscare.hit(self, [scream_sound, hit_sound] as Array[AudioStream], 3.0, 0.7)
 	await get_tree().create_timer(0.9).timeout
 	follower.visible = false
@@ -1205,6 +1228,7 @@ func _play_secret() -> void:
 func _return_binoculars() -> void:
 	phase = Phase.SHRINE
 	follower.visible = false
+	_hide_far()
 	_breath.stop()
 	_heart.stop()
 	_vig_mat.set_shader_parameter(&"strength", 0.0)
@@ -1249,7 +1273,8 @@ func _pray() -> void:
 	var to := player.global_position - follower.global_position
 	follower.rotation.y = atan2(to.x, to.z)
 	_play_at(slam_sound, follower.global_position + Vector3(0, 1.0, 0), 2.0)
-	player.look_toward(follower.global_position + Vector3(0, 1.2, 0), 0.35)
+	player.look_toward(follower.global_position + Vector3(0, HEAD_Y, 0), 0.35)
+	_po(follower.global_position + Vector3(0, HEAD_Y, 0), 0.0)
 	await get_tree().create_timer(0.5).timeout
 	JHJumpscare.hit(self, [scream_sound, hit_sound] as Array[AudioStream], 3.0, 0.7)
 	var anim := follower.get_node_or_null("Animator") as JHCreatureAnimator
@@ -1300,8 +1325,12 @@ func _tick_chase(delta: float) -> void:
 	if dir.length() > 0.01:
 		follower.rotation.y = atan2(dir.x, dir.z)
 	follower.visible = true
-	_breath.global_position = at + Vector3(0, 1.3, 0)
+	_breath.global_position = at + Vector3(0, HEAD_Y, 0)
 	var near_k := clampf(1.0 - (gap - 2.0) / 10.0, 0.0, 1.0)
+	_po_cd -= delta
+	if _po_cd <= 0.0:
+		_po_cd = randf_range(3.5, 5.5)
+		_po(at + Vector3(0, HEAD_Y, 0), lerpf(-12.0, 0.0, near_k))
 	_breath.volume_db = lerpf(-30.0, 0.0, near_k)
 	if not _breath.playing:
 		_breath.play()
@@ -1503,9 +1532,9 @@ func _final(forced: bool) -> void:
 	follower.visible = true
 	if forced:
 		# he turns round by himself: slowly, then all at once
-		await player.look_toward(behind + Vector3(0, 1.3, 0), 1.8).finished
+		await player.look_toward(behind + Vector3(0, HEAD_Y, 0), 1.8).finished
 	else:
-		player.look_toward(behind + Vector3(0, 1.3, 0), 0.15)
+		player.look_toward(behind + Vector3(0, HEAD_Y, 0), 0.15)
 	JHJumpscare.hit(self, catch_sounds, 6.0)
 	await get_tree().create_timer(0.35).timeout
 	hud.fade_to(1.0, 0.05)
@@ -1521,6 +1550,7 @@ func on_retry() -> void:
 	_heart.stop()
 	_vig_mat.set_shader_parameter(&"strength", 0.0)
 	follower.visible = false
+	_hide_far()
 	girl.visible = false
 	girl_guide = false
 	oil = maxf(oil, 0.75)
@@ -1550,6 +1580,69 @@ func on_retry() -> void:
 		chase_s = 0.0
 		chase_wait = 2.2
 		_fired.erase("chase_mid")
+
+
+# ------------------------------------------------------------------------------------------------ her voice, far off
+
+## "Po... po... po..." from her, now and then while she follows: more often the closer she is.
+func _tick_po(delta: float, closeness: float) -> void:
+	_po_cd -= delta
+	if _po_cd > 0.0:
+		return
+	_po_cd = lerpf(20.0, 8.0, closeness) * randf_range(0.8, 1.2)
+	var bp: Variant = _behind_point(dist)
+	var at: Vector3 = bp if bp != null else player.global_position - move_dir * dist
+	_po(at + Vector3(0, HEAD_Y, 0), lerpf(-16.0, -3.0, closeness))
+	if _once("po_first"):
+		hud.show_thought(&"binoculars_thought_po", 4.5)
+
+
+func _po(at: Vector3, db: float) -> void:
+	if po_sounds.is_empty():
+		return
+	_play_at(po_sounds.pick_random(), at, db, randf_range(0.97, 1.03))
+
+
+## Now and then she stands far back down the path, still, taller than anything there: only while he looks
+## back at that spot; once seen she is gone when he looks away. It changes nothing (the one behind is where it is).
+func _tick_far(delta: float) -> void:
+	if follower_far == null:
+		return
+	if not _far_armed:
+		_far_cd -= delta
+		if _far_cd > 0.0 or lantern_out or _in_cave() or dist < 6.0:
+			return
+		var bp: Variant = _behind_point(dist + randf_range(20.0, 28.0))
+		if bp == null:
+			_far_cd = 5.0
+			return
+		var at: Vector3 = bp
+		follower_far.global_position = at
+		var to := player.global_position - at
+		follower_far.rotation.y = atan2(to.x, to.z)
+		_far_armed = true
+		_far_seen_t = 0.0
+	var head := follower_far.global_position + Vector3(0, HEAD_Y - 0.3, 0)
+	var far_d := player.global_position.distance_to(follower_far.global_position)
+	if lantern_out or _in_cave() or far_d < 12.0 or far_d > 45.0 or (_far_seen_t > 0.7 and not _looking_at(head, 60.0)):
+		_hide_far()
+		return
+	follower_far.visible = _looking_at(head, 62.0)
+	if _looking_at(head, 28.0):
+		_far_seen_t += delta
+		if _far_seen_t > 0.7 and _once("far_tall"):
+			hud.show_thought(&"binoculars_thought_far_tall", 4.0)
+			_po(head, -14.0)
+
+
+func _hide_far() -> void:
+	if follower_far == null:
+		return
+	if _far_armed:
+		_far_cd = randf_range(70.0, 110.0)
+	_far_armed = false
+	follower_far.visible = false
+	_far_seen_t = 0.0
 
 
 func _play_at(s: AudioStream, at: Vector3, db: float, pitch: float = 1.0) -> void:

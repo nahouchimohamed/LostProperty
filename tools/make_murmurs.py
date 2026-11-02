@@ -203,5 +203,59 @@ def main() -> None:
         print(f"{name}: {MUMBLES} mumbles, {HUMS} hums -> {folder}")
 
 
+# Hachishaku-sama (the shrine dream): not speech, one low syllable "po" said over and over, slow and flat.
+# A lip pop (a click of breath noise after a short silence) and a short round "o" from a deep, wide voice.
+PO_VOICE = dict(f0=92.0, mouth=0.9, breath=0.18, lowpass=1900.0, seed=67)
+PO_CLIPS = [  # (count, gap between them in seconds, pitch factor)
+    (3, 0.55, 1.0), (3, 0.62, 0.96), (4, 0.5, 1.02), (2, 0.7, 0.94), (1, 0.0, 1.0), (5, 0.45, 0.98),
+]
+
+
+def po_syllable(v: dict, rng: np.random.Generator, pitch: float) -> np.ndarray:
+    length = rng.uniform(0.2, 0.26)
+    n = int((0.05 + length) * SR)
+    t = np.arange(n) / SR
+    start = int(0.05 * SR)  # lips closed: silence, then the pop
+    out = np.zeros(n)
+    pop = int(0.012 * SR)
+    out[start:start + pop] = rng.standard_normal(pop) * np.exp(-np.arange(pop) / (0.003 * SR)) * 0.6
+    m = n - start
+    tt = t[:m]
+    f0 = v["f0"] * pitch * (1.05 - 0.12 * tt / length) * (1.0 + 0.004 * rng.standard_normal())
+    formants = np.tile(np.array(VOWELS["o"], dtype=float) * v["mouth"], (m, 1))
+    voice = voiced(f0, formants, rng)
+    voice /= max(np.abs(voice).max(), 1e-9)
+    breath = shaped_noise(m, formants, rng)
+    breath /= max(np.abs(breath).max(), 1e-9)
+    env = np.minimum(tt / 0.018, 1.0) * np.exp(-tt / (length * 0.55))
+    out[start:] += ((1.0 - v["breath"]) * voice + v["breath"] * breath) * env
+    return out
+
+
+def po_clip(v: dict, rng: np.random.Generator, count: int, gap: float, pitch: float) -> np.ndarray:
+    parts = []
+    for i in range(count):
+        parts.append(po_syllable(v, rng, pitch * (1.0 + rng.uniform(-0.015, 0.015))))
+        if i < count - 1:
+            parts.append(np.zeros(int(gap * rng.uniform(0.9, 1.1) * SR)))
+    parts.append(np.zeros(int(0.35 * SR)))
+    x = np.concatenate(parts)
+    x = spectral_shape(x, v["lowpass"], None)
+    x = small_room(x, rng, mix=0.3)
+    fade = int(0.012 * SR)
+    x[-fade:] *= np.linspace(1.0, 0.0, fade)
+    return x / max(np.abs(x).max(), 1e-9) * 0.7
+
+
+def make_po() -> None:
+    rng = np.random.default_rng(PO_VOICE["seed"])
+    folder = OUT / "hachishaku"
+    folder.mkdir(parents=True, exist_ok=True)
+    for i, (count, gap, pitch) in enumerate(PO_CLIPS):
+        write_wav(folder / f"hachishaku_po_{i:02d}.wav", po_clip(PO_VOICE, rng, count, gap, pitch))
+    print(f"hachishaku: {len(PO_CLIPS)} po clips -> {folder}")
+
+
 if __name__ == "__main__":
     main()
+    make_po()

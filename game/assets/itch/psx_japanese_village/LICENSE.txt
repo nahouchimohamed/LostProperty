@@ -1,0 +1,7 @@
+PSX Japanese Mountain Village - Commercial & Personal Use Licence
+
+You may use, modify, and integrate these 3D models, textures, and shaders in personal and commercial
+games, films, and interactive projects without attribution required.
+
+You may NOT resell, redistribute, or repackage the raw models or textures standalone or inside another
+asset pack.

@@ -280,36 +280,48 @@ func _it() -> JHKillStyle:
 	return s
 
 
-## The one who walks behind (binoculars): his head is turned to look back, slowly; it is there, the wind
-## takes his lantern out, and in the dark it comes.
+## Hachishaku-sama (binoculars): a hand on his shoulder from behind; the view is pulled round and up to her,
+## bent down from far above under the hat; "po... po... po..." close; her face comes down to his; black.
 func _follower() -> JHKillStyle:
+	var po := "res://game/assets/made_here/murmurs/hachishaku/hachishaku_po_%02d.wav"
 	var s := JHKillStyle.new()
-	s.place = "keep"
-	s.start_distance = 1.15
-	s.min_gap = 0.36
-	s.face_light = 0.35
-	s.face_light_color = Color(1.0, 0.75, 0.45)
-	s.face_light_range = 2.0
+	s.place = "behind"
+	s.start_distance = 0.8
+	s.min_gap = 0.3
+	s.face_light = 0.4
+	s.face_light_color = Color(1.0, 0.78, 0.5)
+	s.face_light_range = 2.6
+	s.look_offset = Vector3(0, -0.04, 0)
+	s.track_speed = 6.0
 	s.steps = [
-		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 0.0, "at": "monster", "cut": 2.5},
-		{"do": "turn", "t": 1.7},
-		{"do": "clip", "names": ["Idle_Watchful", "Zombie Idle"], "speed": 0.5},
-		{"do": "wait", "t": 1.9},
-		{"do": "pose", "turns": {"@head": Vector3(0, 0, -30)}, "t": 0.5},
-		{"do": "wait", "t": 0.6},
-		{"do": "sound", "stream": _a("res://game/assets/itch/psx_horror_pack/Soundtracks/Ambience/AMBIENCE WIND.wav"), "db": 4.0, "cut": 1.4},
-		{"do": "lights_out", "radius": 4.0, "interval": 0.0, "player": true},
-		{"do": "cue", "name": "lantern_out"},
-		{"do": "light", "energy": 0.0, "t": 0.08},
-		{"do": "wait", "t": 0.6},
+		# the hand on the shoulder: cloth, a small jolt, the view tugged
+		{"do": "sound", "stream": _a("res://game/assets/kenney/rpg_audio/Audio/cloth3.ogg"), "db": 2.0},
+		{"do": "shake", "amount": 0.018, "t": 0.35},
+		{"do": "tilt", "deg": -7.0, "t": 0.3},
+		{"do": "clip", "names": ["mixamo_com"], "speed": 0.0, "seek": 0.3, "else": []},
+		{"do": "wait", "t": 0.5},
+		{"do": "sound", "stream": _a(po % 0), "db": -1.0, "at": "monster"},
+		{"do": "wait", "t": 0.5},
+		# pulled round: she is there, high above, the hat, the head bowed
+		{"do": "turn", "t": 1.4},
+		{"do": "tilt", "deg": 0.0, "t": 1.0},
+		{"do": "wait", "t": 1.7},
+		# she bends down to him, slowly; the voice right at his face
+		{"do": "sound", "stream": _a(po % 2), "db": 3.0, "at": "monster"},
+		{"do": "pose", "turns": {"@spine": Vector3(26, 0, 0), "@chest": Vector3(22, 0, 0), "@neck": Vector3(-12, 0, 0), "@head": Vector3(-24, 0, 16)}, "t": 2.2},  # bent at the waist, the face kept upright under the brim
+		{"do": "approach", "to": 0.55, "t": 2.2, "ease": "inout"},
+		{"do": "fov", "by": -8.0, "t": 2.4},
+		{"do": "wait", "t": 2.0},
+		{"do": "eye_level", "t": 1.0, "extra": 0.04},
+		{"do": "approach", "to": 0.4, "t": 1.0, "ease": "inout"},
+		{"do": "sound", "stream": _a(po % 4), "db": 5.0, "at": "monster", "pitch": 0.9},
+		{"do": "wait", "t": 1.1},
 		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
 		{"do": "wait", "t": 0.4},
-		{"do": "clip", "names": ["Zombie Attack", "Attack_Lunge"], "speed": 1.6},
-		{"do": "approach", "to": 0.35, "t": 0.14, "ease": "in"},
-		{"do": "light", "energy": 0.3, "t": 0.05},
+		{"do": "approach", "to": 0.22, "t": 0.14, "ease": "in"},
 		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.8},
-		{"do": "wait", "t": 0.3},
+		{"do": "wait", "t": 0.2},
 		{"do": "black", "t": 0.05},
-		{"do": "wait", "t": 0.4},
+		{"do": "wait", "t": 0.5},
 	]
 	return s

@@ -2407,7 +2407,7 @@ binoculars_thought_secret_after,Haru. I don't know anyone called Haru.,ハル。
 binoculars_thought_bench_tag,There's a paper tag on the strap. ...It wasn't there before.,ストラップに紙の札がついている。……前はなかった。,needs_native_review
 binoculars_thought_true_bench,My binoculars. They came down after me. ...The tag said three thirty-three.,俺の双眼鏡。追いかけて下りてきた。……札には三時三十三分とあった。,needs_native_review
 binoculars_obj_true_look,Look up the mountain through the binoculars.,双眼鏡で山を見上げる,needs_native_review
-binoculars_thought_true_seen,"It's standing up the road, in the dark. Waiting. It was never the small one. It's the glass it wants.",道の先、暗闇に立っている。待っている。小さいほうじゃなかった。あれが欲しいのは、このレンズだ。,needs_native_review
+binoculars_thought_true_seen,"It's standing up the road, in the dark. Waiting. It was never the one behind me. It's the glass it wants.",道の先、暗闇に立っている。待っている。後ろのやつじゃなかった。あれが欲しいのは、このレンズだ。,needs_native_review
 binoculars_obj_true_put,Put the binoculars down on the bench.,双眼鏡をベンチに置く,needs_native_review
 binoculars_prompt_put,Put them down (hold),置く（長押し）,needs_native_review
 binoculars_thought_true_put,Keep them. I won't look back.,持っていけ。もう振り返らない。,needs_native_review
@@ -2991,8 +2991,8 @@ booth_back_letter,49.0,49.0,needs_native_review
 cv_help_kill,K: see its kill,K：殺し方を見る,needs_native_review
 cv_it_name,It,鬼,needs_native_review
 cv_it_role,"The Cassette: the girl who hid in 1987, still wrapped in the curtain she hid in. It moves only in the dark, and when it finds you, it says so.",カセット：一九八七年に隠れた少女。隠れたカーテンに包まれたまま。暗い所でしか動かず、見つけると、そう言う。,needs_native_review
-cv_follower_name,The one who walks behind,後ろを歩くもの,needs_native_review
-cv_follower_role,"The Binoculars: it follows up the mountain path, closer each time you look back. When the lantern goes out, it comes.",双眼鏡：山道をついて来る。振り返るたびに近くなる。提灯が消えると、来る。,needs_native_review
+cv_follower_name,Hachishaku-sama (the one who walks behind),八尺様（後ろを歩くもの）,needs_native_review
+cv_follower_role,"The Binoculars: a woman in white, eight feet tall, under a wide white hat. She follows up the mountain path, closer each time you look back. Po... po... po...",双眼鏡：白い服の、八尺もある女。つばの広い白い帽子。山道をついて来て、振り返るたびに近くなる。ぽ……ぽ……ぽ……,needs_native_review
 cv_mx_parasite_name,The Parasite (Mixamo tryout),パラサイト（Mixamo試作）,needs_native_review
 cv_mx_parasite_role,Tryout for the hospital's thing in the doctor's coat.,病院の白衣の怪物の試作。,needs_native_review
 cv_mx_zombiegirl_name,The car-park girl (Mixamo tryout),駐車場の女（Mixamo試作）,needs_native_review
@@ -3032,3 +3032,5 @@ maze_thanks_watch,"It's time, Fumiko. ...Thank you for bringing it home.",文子
 maze_thanks_cassette,You found it. Now somebody will remember me. Thank you.,見つけてくれたんだ。これで誰かが覚えててくれる。ありがとう。,needs_native_review
 maze_thanks_binoculars,I can see the way down now. Thank you.,下りる道が、やっと見える。ありがとう。,needs_native_review
 tape_thought_chair_patient,He is slumped in the chair again. As if he never moved.,また車椅子にうなだれている。一度も動かなかったみたいに。,needs_native_review
+binoculars_thought_po,"Po... po... po... Behind me. A low voice, like a man's. Saying nothing.",ぽ……ぽ……ぽ……。後ろで。男みたいな低い声。何も言っていない。,needs_native_review
+binoculars_thought_far_tall,"Far back down the path. Something white, standing. Too tall. A wide hat.",ずっと下の道に、白いものが立っている。背が高すぎる。つばの広い帽子。,needs_native_review
