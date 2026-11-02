@@ -1,0 +1,11 @@
+Model Information:
+* title:	Omamori
+* source:	https://sketchfab.com/3d-models/omamori-f27b5baa3e63461587e43e76e61b1f6b
+* author:	Fundamental 3D (https://sketchfab.com/malcolmdjgr)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Omamori" (https://sketchfab.com/3d-models/omamori-f27b5baa3e63461587e43e76e61b1f6b) by Fundamental 3D (https://sketchfab.com/malcolmdjgr) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -333,6 +333,12 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Pills Bottle PSX (pill bottle with cap and one pill, 184 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/pills-bottle-psx
 - "Syringe PSX - Horror Prop (plunger and fluid are separate meshes, 228 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/psx-syringe
 - "Josh + 27 Mixamo clips (rigged character: zombie set, walks, sitting, praying, sleeping, sad/dizzy idles, looking around, punching)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
+- This work is based on "Simple Keycard" (https://sketchfab.com/3d-models/simple-keycard-fd8d344f83394987aff12a30d91013fb) by hyrsh (https://sketchfab.com/hyrsh) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "ID Card Holder" (https://sketchfab.com/3d-models/id-card-holder-1d6df5d3693f41499b9408d527b39dd1) by Joe Poehlmann (https://sketchfab.com/joepoehlmann) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "British Bone Saw - Low-poly" (https://sketchfab.com/3d-models/british-bone-saw-low-poly-88f6b64a5b734360aeb48d81152e6583) by JCarpenter_48 (https://sketchfab.com/jcarpenter48) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "PS1 Style Horror Wheelchair Prop" (https://sketchfab.com/3d-models/ps1-style-horror-wheelchair-prop-f46790bbe8b14550a5b8cff8d7d2da56) by Jan_Strydom (https://sketchfab.com/JanStrydom) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Designer Leather Pencil Case" (https://sketchfab.com/3d-models/designer-leather-pencil-case-0f44286d1a2d49fabce767ef1cd365a5) by Eric Augustinowicz (https://sketchfab.com/ejaugust) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Omamori" (https://sketchfab.com/3d-models/omamori-f27b5baa3e63461587e43e76e61b1f6b) by Fundamental 3D (https://sketchfab.com/malcolmdjgr) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
 ## Music and sound
 
@@ -486,6 +492,7 @@ could not confirm that they were not:
 - woman humming cathedral (sound) by Pennywind: Possibly AI (unknown): uploaded 2025-07-21, sounds like a real recording but no statement either way
 - SlidingDoors (sound) by Sandwichbill: Possibly AI (unknown): uploaded 2026-01-26, sounds like a real recording but no statement either way
 - Hatoyama Chime 4:55pm (sound) by mateo2322: Possibly AI (unknown): uploaded 2025-06-15, sounds like a real recording but no statement either way
+- PS1-style horror wheelchair (rusty, blood-stained) by Jan_Strydom (https://sketchfab.com/JanStrydom): Possibly AI (unknown): published 2024-04, no statement either way; the maker has years of hand-made models (one weapon in 4 texture styles), made for a student 
 
 ## Voices
 

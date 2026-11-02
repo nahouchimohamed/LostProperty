@@ -468,12 +468,12 @@ tape_line_start2,"Kenji's off planting his recorder. Three shots, then the back 
 tape_line_reception,Got it. Now the famous one. Room 4.,撮れた。次は有名なやつ。4号室。,needs_native_review
 tape_line_room4,...Did something just get up?,……今、何か起き上がった？,needs_native_review
 tape_line_ward,That's the ward. That's enough. Back door. Now.,大部屋、撮れた。もう十分。裏口、今すぐ。,needs_native_review
-dream_radio_name,A guard's radio (take it home),警備員の無線機（持ち帰る）,needs_native_review
-dream_radio_tag,"Tag: Two-way radio. Found switched on, in the bin outside. 9 Dec. It still crackles.",札：無線機　表のゴミ箱に電源が入ったまま　12/9　まだ鳴る,needs_native_review
-dream_radio_take,It's still warm. Who throws away a radio that's on?,まだ温かい。電源の入った無線機を誰が捨てるの？,needs_native_review
-dream_radio_intro,"Haru leaves the radio on the table, still switched on.
-At 2 a.m., in a car park under Kagehara General, a man's voice asks for Okabe.","ハルは電源の入ったままの無線機をテーブルに置いて眠った。
-午前二時、影原総合病院の地下駐車場で、男の声が岡部を呼ぶ。",needs_native_review
+dream_radio_name,A guard's ID card (take it home),警備員の身分証（持ち帰る）,needs_native_review
+dream_radio_tag,"Tag: Staff ID in a clip-on holder. Found in the bin outside. 9 Dec. Supervisor, room A20.",札：身分証（クリップ式のケース入り）　表のゴミ箱　12/9　主任　A20,needs_native_review
+dream_radio_take,Where the photo should be there's only a white outline of a man. Who throws away their own ID?,写真の欄には、白い人の形があるだけ。自分の身分証を、誰が捨てるの？,needs_native_review
+dream_radio_intro,"Haru leaves the ID card on the table, face down.
+At 2 a.m., in a car park under Kagehara General, a man's voice on a radio asks for Okabe.","ハルは身分証を裏返してテーブルに置き、眠った。
+午前二時、影原総合病院の地下駐車場で、無線の男の声が岡部を呼ぶ。",needs_native_review
 dream_radio_outro,"Okabe walked up the ramp into the morning. Nobody saw him reach the street.
 His radio was found in a bin, still switched on.
 Still calling for the next one.","岡部は朝の光の中へスロープを上っていった。通りに出た彼を見た者はいない。
@@ -752,11 +752,11 @@ Whoever's been talking to you on that radio, it isn't us.
 無線であなたと話している人がいるなら、それはこちらではありません。
 ……まだそこにいますか？切らないで。それと、扉は絶対に……」
 （回線が切れる。）",needs_native_review
-dream_cassette_name,A cassette player (take it home),カセットプレーヤー（持ち帰る）,needs_native_review
-dream_cassette_tag,Tag: Cassette player. Bus stop by Minami High. Tape still inside. 16 Dec.,札：カセットプレーヤー　南高前のバス停　12/16　テープ入ったまま,needs_native_review
-dream_cassette_take,There's a name on it in marker. Kanzaki. ...Just for tonight.,マジックで名前が書いてある。神崎。……今夜だけ。,needs_native_review
-dream_cassette_intro,"Haru presses play before she falls asleep.
-A girl's voice, very close: ""Mou ii kai?""","眠る前に、ハルは再生ボタンを押した。
+dream_cassette_name,A pencil case (take it home),ペンケース（持ち帰る）,needs_native_review
+dream_cassette_tag,"Tag: Pencil case, brown leather. Bus stop by Minami High. Pens still inside. 16 Dec.",札：ペンケース（茶色の革）　南高前のバス停　12/16　ペン入ったまま,needs_native_review
+dream_cassette_take,There's a name inside it in marker. Kanzaki. ...Just for tonight.,内側にマジックで名前が書いてある。神崎。……今夜だけ。,needs_native_review
+dream_cassette_intro,"Haru unzips the pencil case before she falls asleep. Pencils, an eraser, a folded note.
+A girl's voice, very close: ""Mou ii kai?""","眠る前に、ハルはペンケースのファスナーを開けた。鉛筆、消しゴム、折りたたんだメモ。
 すぐ近くで女の子の声がする。「もういいかい？」",needs_native_review
 dream_cassette_outro,"Mio got out through the gym's back door and ran for the last bus. She was never seen again.
 At dawn her cassette player was found at the Minami High-mae bus stop. On the tape, after Yui's message, someone new is counting. It is Mio's voice.","澪は体育館の裏口から抜け出し、最終バスへ走った。それきり、誰も彼女を見ていない。
@@ -1581,11 +1581,11 @@ If you are listening to this, you are on my rounds now.
 これを聞いているなら、君も、もう私の回診の中だ。
 ［すぐそばで、息］［カチッ］",needs_native_review
 cassette_chalk_music,"Music: ""Furusato"" — practise for the closing ceremony",音楽　「ふるさと」　終業式に向けて練習,needs_native_review
-dream_binoculars_name,A pair of binoculars (take it home),双眼鏡（持ち帰る）,needs_native_review
-dream_binoculars_tag,Tag: Binoculars. Left on the bench at the mountain bus stop. Strap torn. 19 Dec.,札：双眼鏡。山のバス停のベンチに置き忘れ。ストラップ切れ。12月19日。,needs_native_review
-dream_binoculars_take,"Old glass, heavy. Through them the dark looks... deeper.",古いレンズで、重い。覗くと、暗闇が……深く見える。,needs_native_review
-dream_binoculars_intro,"Haru falls asleep with the binoculars on the pillow.
-Mt. Kagehara. The last bus. Cedars, and someone's lantern.","ハルは双眼鏡を枕元に置いたまま眠りに落ちる。
+dream_binoculars_name,An omamori charm (take it home),お守り（持ち帰る）,needs_native_review
+dream_binoculars_tag,"Tag: Omamori, from the shrine on Mt. Kagehara. Left on the bench at the mountain bus stop. 19 Dec.",札：お守り。影原山の神社のもの。山のバス停のベンチに置き忘れ。12月19日。,needs_native_review
+dream_binoculars_take,"Never open an omamori, Grandma used to say. This one is warm... and something inside it moved.",お守りは開けちゃだめ、っておばあちゃんが言ってた。これは温かい……中で何かが動いた。,needs_native_review
+dream_binoculars_intro,"Haru falls asleep with the omamori under her pillow.
+Mt. Kagehara. The last bus. Cedars, and someone's lantern.","ハルはお守りを枕の下に入れて眠りに落ちる。
 影原山。最終バス。杉の木立と、誰かのランタン。",needs_native_review
 dream_binoculars_outro,"He looked back.
 In the morning the binoculars were on the bench at the bus stop, a paper tag tied to the strap. Mori Kaito was never found.","彼は振り返った。
@@ -1917,10 +1917,10 @@ binoculars_obj_bus,Wait for the bus.,バスを待つ,needs_native_review
 binoculars_thought_bench,My binoculars. I left them on the altar. I left them up there.,俺の双眼鏡。祭壇に置いてきた。あそこに置いてきたのに。,needs_native_review
 binoculars_thought_bus_steps,Footsteps. Behind me. A moment after mine. Don't look back. Don't...,足音。後ろだ。一歩遅れて。振り返るな。振り返る……,needs_native_review
 link_call_tape,"You took something home that wasn't yours, didn't you? A camera. Its owner looked for it for a long time.",自分のものじゃない物を、持って帰りましたね。カメラ。持ち主は、ずっと探していました。,needs_native_review
-link_call_radio,"You took something home that wasn't yours, didn't you? A radio. If it crackles at two, don't answer it.",自分のものじゃない物を、持って帰りましたね。無線機。二時に鳴っても、応えないでください。,needs_native_review
+link_call_radio,"You took something home that wasn't yours, didn't you? A guard's ID card. If a radio crackles at two, don't answer it.",自分のものじゃない物を、持って帰りましたね。警備員の身分証。二時に無線が鳴っても、応えないでください。,needs_native_review
 link_call_watch,"You took something home that wasn't yours, didn't you? An old watch. Don't wind it. Let it rest.",自分のものじゃない物を、持って帰りましたね。古い時計。ねじは巻かないで。休ませてあげてください。,needs_native_review
-link_call_cassette,"You took something home that wasn't yours, didn't you? A cassette player. Don't play it at night.",自分のものじゃない物を、持って帰りましたね。カセットプレーヤー。夜には再生しないでください。,needs_native_review
-link_call_binoculars,"You took something home that wasn't yours, didn't you? Binoculars. Don't look toward the mountain with them.",自分のものじゃない物を、持って帰りましたね。双眼鏡。それで山の方を見ないでください。,needs_native_review
+link_call_cassette,"You took something home that wasn't yours, didn't you? A pencil case. Don't open it at night.",自分のものじゃない物を、持って帰りましたね。ペンケース。夜には開けないでください。,needs_native_review
+link_call_binoculars,"You took something home that wasn't yours, didn't you? An omamori. Don't open it, and don't look toward the mountain.",自分のものじゃない物を、持って帰りましたね。お守り。開けないでください。それから、山の方を見ないで。,needs_native_review
 link_paper_tape,KAGEHARA SHIMBUN. Trespass reported at the old Shirasagi Hospital. Only a camcorder and a bottle of pills found. No owner has come forward.,"影原新聞　地域版
 旧白鷺病院に侵入の通報。
 現場にはビデオカメラと薬の瓶だけ。
@@ -1937,16 +1937,16 @@ link_paper_watch,"KAGEHARA SHIMBUN. A house on the fifth block ""has always stoo
 近所の人は「ずっと空き家だった」と言う。
 だが家の中の時計は、すべて動いていた。",needs_native_review
 link_paper_watch_tr,"""KAGEHARA SHIMBUN, local page. Neighbours say a house on Kagehara's fifth block 'has always stood empty'. Inside, every clock was wound and running.""",「影原新聞　地域版。影原町五丁目の一軒家。近所の人は『ずっと空き家だった』と言う。だが家の中の時計は、すべて巻かれて、動いていた。」,needs_native_review
-link_paper_cassette,KAGEHARA SHIMBUN. A cassette player handed in at Minami High. One classroom has a desk too many. Nobody knows whose.,"影原新聞　地域版
-南高校にカセットプレーヤーの落とし物。
+link_paper_cassette,KAGEHARA SHIMBUN. A pencil case handed in at Minami High. One classroom has a desk too many. Nobody knows whose.,"影原新聞　地域版
+南高校にペンケースの落とし物。
 ある教室で、机が一つ多い。
 誰の机なのか、誰も答えられない。",needs_native_review
-link_paper_cassette_tr,"""KAGEHARA SHIMBUN, local page. A cassette player was handed in at Minami High. A teacher says one classroom has a desk too many, and nobody can say whose it is.""",「影原新聞　地域版。南高校にカセットプレーヤーの落とし物。ある教室で机が一つ多いと教師は話す。誰の机なのか、誰も答えられない。」,needs_native_review
-link_paper_binoculars,KAGEHARA SHIMBUN. Binoculars found at the Mt. Kagehara trailhead. One line of the climbers' book is blank but for a date. No search is planned.,"影原新聞　地域版
-影原山の登山口で双眼鏡が見つかる。
+link_paper_cassette_tr,"""KAGEHARA SHIMBUN, local page. A pencil case was handed in at Minami High. A teacher says one classroom has a desk too many, and nobody can say whose it is.""",「影原新聞　地域版。南高校にペンケースの落とし物。ある教室で机が一つ多いと教師は話す。誰の机なのか、誰も答えられない。」,needs_native_review
+link_paper_binoculars,KAGEHARA SHIMBUN. An omamori found at the Mt. Kagehara bus stop. One line of the climbers' book is blank but for a date. No search is planned.,"影原新聞　地域版
+影原山のバス停でお守りが見つかる。
 登山届の一行が、日付だけで空白。
 捜索の予定はない。",needs_native_review
-link_paper_binoculars_tr,"""KAGEHARA SHIMBUN, local page. A pair of binoculars was found at the Mt. Kagehara trailhead. One line of the climbers' register is blank except for the date. No search is planned.""",「影原新聞　地域版。影原山の登山口で双眼鏡が見つかる。登山届の一行が、日付だけで空白。捜索の予定はない。」,needs_native_review
+link_paper_binoculars_tr,"""KAGEHARA SHIMBUN, local page. An omamori was found on the bench at the Mt. Kagehara bus stop. One line of the climbers' register is blank except for the date. No search is planned.""",「影原新聞　地域版。影原山のバス停のベンチでお守りが見つかる。登山届の一行が、日付だけで空白。捜索の予定はない。」,needs_native_review
 link_thought_paper,Today's paper. ...Why does that one make my chest hurt?,今日の新聞。……どうして、この記事で胸が痛むんだろう。,needs_native_review
 link_day_tape,"Ishida Sora.
 I don't know why I know that name.","石田空。
@@ -2002,10 +2002,10 @@ link_prompt_kept,Write a name on the tag,札に名前を書く,needs_native_revi
 link_tag_title_kept,KEPT — WHOSE WAS THIS?,預かり — これは誰のもの？,needs_native_review
 link_tag_field_kept,The owner's name,持ち主の名前,needs_native_review
 link_kept_item_tape,An old camcorder,古いビデオカメラ,needs_native_review
-link_kept_item_radio,A guard's radio,警備員の無線機,needs_native_review
+link_kept_item_radio,A guard's ID card,警備員の身分証,needs_native_review
 link_kept_item_watch,An old pocket watch,古い懐中時計,needs_native_review
-link_kept_item_cassette,A cassette player,カセットプレーヤー,needs_native_review
-link_kept_item_binoculars,A pair of binoculars,双眼鏡,needs_native_review
+link_kept_item_cassette,A pencil case,ペンケース,needs_native_review
+link_kept_item_binoculars,An omamori,お守り,needs_native_review
 link_kept_written_tape,Ishida Sora,石田　空,needs_native_review
 link_kept_written_radio,Okabe Tetsuo,岡部　哲夫,needs_native_review
 link_kept_written_watch,Tanabe Isao,田辺　勲,needs_native_review
@@ -3017,10 +3017,10 @@ maze_obj_returned,%d of %d returned,返した：%d／%d,needs_native_review
 maze_thought_not_carried,Something belongs here. I don't have it with me.,ここに置かれるはずの物がある。でも、私は持っていない。,needs_native_review
 maze_thought_all,They're all home. ...It's letting me go.,みんな、帰れた。……あれが、私を帰してくれる。,needs_native_review
 maze_place_tape,Leave his medicine by the bed,彼の薬をベッドのそばに置く,needs_native_review
-maze_place_radio,Leave his things on the guard's desk,警備員の机に、彼の物を置く,needs_native_review
+maze_place_radio,Leave his ID card on the guard's desk,警備員の机に、彼の身分証を置く,needs_native_review
 maze_place_watch,Lay the mask on the low table,能面をちゃぶ台に置く,needs_native_review
-maze_place_cassette,Leave her things on the front desk,一番前の机に、彼女の物を置く,needs_native_review
-maze_place_binoculars,Leave his things on the altar,祭壇に、彼の物を供える,needs_native_review
+maze_place_cassette,Leave her pencil case on the front desk,一番前の机に、彼女のペンケースを置く,needs_native_review
+maze_place_binoculars,Offer his omamori at the altar,祭壇に、彼のお守りを供える,needs_native_review
 maze_speaker_tape,A young man's voice,青年の声,needs_native_review
 maze_speaker_radio,A man's voice,男の人の声,needs_native_review
 maze_speaker_watch,An old man's voice,老人の声,needs_native_review

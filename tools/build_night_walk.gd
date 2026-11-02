@@ -1987,7 +1987,8 @@ func _lost_crate(_b: Node3D) -> void:
 	var c := node3d(lvl, "LostCrate", Vector3.ZERO, 0.0)  # at the origin: its children use world positions
 	var crate := lvl.find_child("Crate3", true, false) as Node3D
 	var ct := aabb_of(crate)
-	_marker(c, "Slot0", Vector3(ct.get_center().x, ct.end.y, ct.get_center().z), 0.0)
+	# an open plastic crate: the things lie on its bottom inside (its box's top is the rim)
+	_marker(c, "Slot0", Vector3(ct.get_center().x, ct.position.y + 0.025, ct.get_center().z), 0.0)
 	var bins := lvl.find_child("RecyclingBins", true, false) as Node3D
 	var bt := aabb_of(bins)
 	_marker(c, "Slot1", Vector3(bt.get_center().x + 0.25, bt.end.y, bt.get_center().z), 0.0)

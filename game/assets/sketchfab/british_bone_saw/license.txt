@@ -1,0 +1,11 @@
+Model Information:
+* title:	British Bone Saw - Low-poly
+* source:	https://sketchfab.com/3d-models/british-bone-saw-low-poly-88f6b64a5b734360aeb48d81152e6583
+* author:	JCarpenter_48 (https://sketchfab.com/jcarpenter48)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "British Bone Saw - Low-poly" (https://sketchfab.com/3d-models/british-bone-saw-low-poly-88f6b64a5b734360aeb48d81152e6583) by JCarpenter_48 (https://sketchfab.com/jcarpenter48) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
