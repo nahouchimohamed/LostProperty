@@ -1,100 +1,230 @@
 [gd_resource type="Resource" script_class="JHKillStyle" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_o6y4l"]
-[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/VOC/VOC_01.wav" id="2_30pba"]
-[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="3_5oyn7"]
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_tkeot"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactWood_light_000.ogg" id="2_ul6ot"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactWood_light_001.ogg" id="3_v0irr"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactWood_light_002.ogg" id="4_lpbi0"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactWood_light_003.ogg" id="5_q8uig"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactWood_light_004.ogg" id="6_s8w1u"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/STING/STING_08.wav" id="7_yb0ai"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/VOC/VOC_01.wav" id="8_kb4ij"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="9_h5ce0"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/rpg_audio/Audio/knifeSlice2.ogg" id="10_a5t0q"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/blood slpash 1.wav" id="11_j4l85"]
+[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/impactSoft_heavy_002.ogg" id="12_8lpki"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/psx_horror_pack/sfx/Creepy Events Sounds/blood splash 2.wav" id="13_c27xm"]
 
 [resource]
-script = ExtResource("1_o6y4l")
-place = "behind"
-start_distance = 0.95
+script = ExtResource("1_tkeot")
+place = "front"
+start_distance = 0.75
 min_gap = 0.3
-face_light = 0.4
-face_light_color = Color(0.9, 0.86, 0.78, 1)
+face_light = 0.45
+face_light_color = Color(0.9, 0.86, 0.8, 1)
+face_light_range = 2.2
 steps = Array[Dictionary]([{
-"at": "monster",
-"cut": 2.0,
-"db": 0.0,
-"do": "sound",
-"stream": ExtResource("2_30pba")
-}, {
-"do": "wait",
-"t": 0.35
-}, {
-"do": "turn",
-"t": 1.1
+"do": "hide"
 }, {
 "do": "clip",
-"names": ["Idle_Watchful", "Zombie Idle"],
-"speed": 0.4
+"else": [],
+"names": ["Zombie Crawl"],
+"seek": 0.05,
+"speed": 0.0
+}, {
+"db": -6.0,
+"do": "sound",
+"pitch": 1.15,
+"stream": ExtResource("2_ul6ot")
 }, {
 "do": "wait",
-"t": 0.9
+"t": 0.08
 }, {
-"do": "eye_level",
-"extra": 0.05,
-"t": 0.9
+"db": -4.5,
+"do": "sound",
+"pitch": 0.92,
+"stream": ExtResource("3_v0irr")
 }, {
-"do": "pose",
-"t": 0.9,
-"turns": {
-"@head": Vector3(0, 0, 32)
-}
+"do": "wait",
+"t": 0.15
 }, {
-"at": "monster",
-"cut": 2.2,
+"db": -3.0,
+"do": "sound",
+"pitch": 1.15,
+"stream": ExtResource("4_lpbi0")
+}, {
+"do": "wait",
+"t": 0.08
+}, {
+"db": -1.5,
+"do": "sound",
+"pitch": 0.92,
+"stream": ExtResource("5_q8uig")
+}, {
+"do": "wait",
+"t": 0.15
+}, {
+"db": 0.0,
+"do": "sound",
+"pitch": 1.15,
+"stream": ExtResource("6_s8w1u")
+}, {
+"do": "wait",
+"t": 0.08
+}, {
+"db": 1.5,
+"do": "sound",
+"pitch": 0.92,
+"stream": ExtResource("2_ul6ot")
+}, {
+"do": "wait",
+"t": 0.15
+}, {
 "db": 3.0,
 "do": "sound",
-"pitch": 1.25,
-"stream": ExtResource("2_30pba")
-}, {
-"do": "approach",
-"ease": "lin",
-"t": 1.4,
-"to": 0.55
+"pitch": 1.15,
+"stream": ExtResource("3_v0irr")
 }, {
 "do": "wait",
-"t": 1.2
+"t": 0.08
+}, {
+"do": "show"
+}, {
+"cut": 1.4,
+"db": 2.0,
+"do": "sound",
+"stream": ExtResource("7_yb0ai")
+}, {
+"do": "turn",
+"t": 0.22
+}, {
+"amount": 0.02,
+"do": "shake",
+"t": 0.3
+}, {
+"do": "pose",
+"t": 0.6,
+"turns": {
+"@head": Vector3(-14, 0, 26)
+}
+}, {
+"do": "wait",
+"t": 0.9
+}, {
+"at": "monster",
+"cut": 1.2,
+"db": 0.0,
+"do": "sound",
+"pitch": 1.3,
+"stream": ExtResource("8_kb4ij")
+}, {
+"do": "wait",
+"t": 0.5
 }, {
 "db": 2.0,
 "do": "sound",
 "keep": true,
-"stream": ExtResource("3_5oyn7")
+"stream": ExtResource("9_h5ce0")
 }, {
 "do": "wait",
 "t": 0.3
 }, {
-"do": "clip",
-"else": [{
 "do": "pose",
-"t": 0.1,
+"ease": "out",
+"t": 0.12,
 "turns": {
-"@arm_l": Vector3(0, -80, 10),
-"@arm_r": Vector3(0, 80, -10)
+"@arm_l": Vector3(-80, 0, 10),
+"@arm_r": Vector3(-80, 0, -10),
+"@head": Vector3(-20, 0, 10)
 }
-}],
-"names": ["Zombie Attack", "Attack_Lunge"],
-"speed": 1.6
+}, {
+"do": "offset",
+"ease": "out",
+"t": 0.14,
+"y": 1.05
 }, {
 "do": "approach",
 "ease": "in",
-"t": 0.12,
-"to": 0.28
+"t": 0.14,
+"to": 0.32
 }, {
 "do": "wait",
-"t": 0.1
+"t": 0.12
 }, {
-"db": 4.0,
+"db": 5.0,
 "do": "jumpscare",
 "sounds": [],
-"strength": 0.8
+"strength": 0.85
+}, {
+"db": 2.0,
+"do": "sound",
+"pitch": 0.6,
+"stream": ExtResource("10_a5t0q")
+}, {
+"db": 0.0,
+"do": "sound",
+"stream": ExtResource("11_j4l85")
+}, {
+"color": Color(0.7, 0, 0, 0.7),
+"do": "flash",
+"t": 0.4
+}, {
+"color": Color(0.45, 0, 0, 0.42),
+"do": "tint",
+"t": 0.5
+}, {
+"back": 0.0,
+"do": "fall",
+"height": 0.14,
+"roll": 9.0,
+"t": 0.32
 }, {
 "do": "wait",
-"t": 0.25
+"t": 0.3
+}, {
+"db": 3.0,
+"do": "sound",
+"stream": ExtResource("12_8lpki")
+}, {
+"amount": 0.06,
+"do": "shake",
+"t": 0.6
+}, {
+"do": "offset",
+"ease": "in",
+"t": 0.3,
+"y": 0.0
+}, {
+"do": "rest"
+}, {
+"do": "clip",
+"else": [],
+"names": ["Zombie Crawl"],
+"seek": 2.6,
+"speed": 0.0
+}, {
+"do": "wait",
+"t": 0.5
+}, {
+"do": "eye_level",
+"extra": 0.02,
+"t": 0.7
+}, {
+"do": "approach",
+"ease": "inout",
+"t": 0.9,
+"to": 0.45
+}, {
+"at": "monster",
+"db": -4.0,
+"do": "sound",
+"stream": ExtResource("13_c27xm")
+}, {
+"do": "wait",
+"t": 1.2
 }, {
 "do": "black",
-"t": 0.05
+"t": 0.6
 }, {
 "do": "wait",
-"t": 0.4
+"t": 0.5
 }])

@@ -2989,8 +2989,8 @@ menu_places,Places,場所,needs_native_review
 binoculars_back_diary,11・03,11・03,needs_native_review
 booth_back_letter,49.0,49.0,needs_native_review
 cv_help_kill,K: see its kill,K：殺し方を見る,needs_native_review
-cv_it_name,It,鬼,needs_native_review
-cv_it_role,"The Cassette: the girl who hid in 1987, still wrapped in the curtain she hid in. It moves only in the dark, and when it finds you, it says so.",カセット：一九八七年に隠れた少女。隠れたカーテンに包まれたまま。暗い所でしか動かず、見つけると、そう言う。,needs_native_review
+cv_it_name,Teke Teke (It),テケテケ（鬼）,needs_native_review
+cv_it_role,"The Cassette: the girl who hid in 1987, come back with nothing below the waist. She drags herself along the dark corridors on her hands, fast: teke, teke. She moves only while no light is on her.",カセット：一九八七年に隠れた少女。腰から下のない姿で戻ってきた。暗い廊下を両手で素早く這ってくる。テケ、テケ。光が当たっている間は動けない。,needs_native_review
 cv_follower_name,Hachishaku-sama (the one who walks behind),八尺様（後ろを歩くもの）,needs_native_review
 cv_follower_role,"The Binoculars: a woman in white, eight feet tall, under a wide white hat. She follows up the mountain path, closer each time you look back. Po... po... po...",双眼鏡：白い服の、八尺もある女。つばの広い白い帽子。山道をついて来て、振り返るたびに近くなる。ぽ……ぽ……ぽ……,needs_native_review
 cv_mx_parasite_name,The Parasite (Mixamo tryout),パラサイト（Mixamo試作）,needs_native_review
@@ -3031,6 +3031,6 @@ maze_thanks_radio,"Okabe, signing off. ...Thank you, miss.",岡部、交代し�
 maze_thanks_watch,"It's time, Fumiko. ...Thank you for bringing it home.",文子、もう時間だ。……持って帰ってくれて、ありがとう。,needs_native_review
 maze_thanks_cassette,You found it. Now somebody will remember me. Thank you.,見つけてくれたんだ。これで誰かが覚えててくれる。ありがとう。,needs_native_review
 maze_thanks_binoculars,I can see the way down now. Thank you.,下りる道が、やっと見える。ありがとう。,needs_native_review
-tape_thought_chair_patient,He is slumped in the chair again. As if he never moved.,また車椅子にうなだれている。一度も動かなかったみたいに。,needs_native_review
 binoculars_thought_po,"Po... po... po... Behind me. A low voice, like a man's. Saying nothing.",ぽ……ぽ……ぽ……。後ろで。男みたいな低い声。何も言っていない。,needs_native_review
 binoculars_thought_far_tall,"Far back down the path. Something white, standing. Too tall. A wide hat.",ずっと下の道に、白いものが立っている。背が高すぎる。つばの広い帽子。,needs_native_review
+tape_thought_chair_patient,He is slumped in the chair again. As if he never moved.,また車椅子にうなだれている。一度も動かなかったみたいに。,needs_native_review

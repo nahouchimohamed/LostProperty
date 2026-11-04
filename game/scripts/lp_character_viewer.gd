@@ -35,7 +35,11 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_fumiko", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.5, "hide": ["Cane"], "tint": Color(0.86, 0.88, 0.92), "glow": 0.13, "kill": KILLS + "watch_fumiko.tres"},
 	{"key": "cv_yui", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_003.png", "h": 1.58, "hide": ["zf_head_02"], "tint": Color(0.62, 0.66, 0.74)},
 	{"key": "cv_wrapped", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "custodian.tres"},
-	{"key": "cv_it", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "cassette_it.tres"},
+	# Teke Teke (the school's It): the secretary re-rig in a navy uniform, legs gone at the hips, her two crawls
+	{"key": "cv_it", "kind": "clips", "file": VX + "secretary_psx/rigged/secretary_rigged.glb", "h": 0.8, "scale": Vector3.ONE,
+		"skin_tex": VX + "secretary_psx/textures/secretary_teketeke_baseColor.png", "tint": Color.WHITE,
+		"hide_bones": ["mixamorig_LeftUpLeg", "mixamorig_RightUpLeg"], "only_clips": ["Zombie Crawl", "Running Crawl"],
+		"lift": {"Zombie Crawl": 0.26, "Running Crawl": 0.0}, "kill_lift": 0.26, "monster": true, "kill": KILLS + "cassette_it.tres"},
 	# Hachishaku-sama: the figure scene the shrine dream uses (tools/build_dream_binoculars.gd, bn_hachi_scene)
 	{"key": "cv_follower", "kind": "clips", "file": "res://game/levels/dreams/binoculars/hachishaku.tscn", "h": 2.6, "scale": Vector3.ONE, "monster": true, "kill": KILLS + "binoculars_follower.tres"},
 	{"key": "cv_pale", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.63, "tint": Color(0.74, 0.76, 0.8), "pose": PALE_POSE, "ghost": true, "walk": true, "monster": true},
@@ -207,6 +211,8 @@ func _show(i: int) -> void:
 			else:
 				rest.append(c)
 		_clips = calm + rest
+		if e.has("only_clips"):
+			_clips = PackedStringArray(e["only_clips"])
 	elif _walker != null:
 		_clips = PackedStringArray([tr(&"cv_clip_pose"), tr(&"cv_clip_walk")])
 	else:
@@ -230,6 +236,9 @@ func _play() -> void:
 		if a != null:
 			a.loop_mode = Animation.LOOP_LINEAR
 		_player.play(_clips[_clip], 0.2)
+	var lift: Dictionary = (ROSTER[_i] as Dictionary).get("lift", {})
+	if _model != null and lift.has(_clips[_clip]):
+		_model.position.y = float(lift[_clips[_clip]])
 	if _actor != null:
 		_actor.position = Vector3.ZERO
 
@@ -273,6 +282,12 @@ func _make_clips(e: Dictionary) -> void:
 		m.roughness = 1.0
 		for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
 			(c as MeshInstance3D).material_override = m
+	if e.has("hide_bones"):
+		var sks := _model.find_children("*", "Skeleton3D", true, false)
+		if not sks.is_empty():
+			var hb := LPHideBones.new()
+			hb.bones = PackedStringArray(e["hide_bones"])
+			(sks[0] as Skeleton3D).add_child(hb)
 	_player = _first_player()
 
 
@@ -420,6 +435,8 @@ func play_kill() -> void:
 		_play()
 	_actor.position = Vector3.ZERO
 	_actor.rotation.y = 0.0
+	if e.has("kill_lift") and _model != null:
+		_model.position.y = float(e["kill_lift"])
 	var victim := (load(VICTIM) as PackedScene).instantiate() as JHPlayer
 	victim.name = "Victim"
 	add_child(victim)

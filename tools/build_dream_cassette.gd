@@ -9,7 +9,7 @@ extends "res://tools/build_dream_hospital.gd"
 ## still). Two keys open the gym's back door. Secret: knock back on the locked girls' toilet and it opens
 ## (the kept tag hangs in the third stall). True ending: the Custodian keeps her.
 ## Room shell (walls, floor, ceiling, trim, glass) from sourced textures; every prop is a sourced model
-## (Poly Haven CC0, Sketchfab door and locker, poly.pizza batteries/keys/books, itch "The Wrapped" as It,
+## (Poly Haven CC0, Sketchfab door and locker, poly.pizza batteries/keys/books, the user's Mixamo secretary as It (Teke Teke),
 ## Katcho female as Yui, vinrax scientist as the Custodian, Sketchfab black cat). Round 4 (27 Dec): the user's
 ## downloads: Japanese desks and chairs, getabako and duckboards, the wall blackboard, lectern and cubbies, an
 ## upright piano, squat toilets, old lockers; the gym's room tone, chalk, crickets, a real basketball and chime.
@@ -532,8 +532,9 @@ func _corridor() -> void:
 	# a few things along the walls, never in the walking line
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin1", Vector3(-17.0, 0, -2.6), 0.6, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	# banks of old steel lockers between the classroom doors (the user's download; one door hangs open)
+	# (their meshes' stored bounds are too big: placed by their real vertices, flush to the wall, one solid box each)
 	for e: Array in [["LockersA", -20.4], ["LockersB", -11.9], ["LockersC", 11.0]]:
-		against(p, cs_pieces["locker"], e[0], Vector3(e[1], 0, -3.0 + T * 0.5), Vector3(0, 0, 1), 2.07, 1, "", true, 90.0)
+		cs_flush(p, cs_pieces["locker"], e[0], Vector3(e[1], 0, -3.0 + T * 0.5), Vector3(0, 0, 1), 2.07, 90.0)
 	# notices on the corridor walls
 	note(p, "Note_run", Vector3(-18.0, 1.5, -3.0 + T * 0.5), 0.0, Vector2(0.36, 0.5), &"cassette_poster_run", 40, -1.0)
 	note(p, "Note_lostposter", Vector3(8.6, 1.5, -T * 0.5), 180.0, Vector2(0.36, 0.5), &"cassette_poster_lost", 40, 1.5)
@@ -542,8 +543,9 @@ func _corridor() -> void:
 		cs_slide_door(p, "SlideDoor" + e[0], e[1], -3.0, true, 1.0, -1.0, e[2], WAY_TOP, e[3])
 	for e: Array in [["Staff1", 12.6], ["Staff2", 19.6]]:
 		cs_slide_door(p, "SlideDoor" + e[0], e[1], 0.0, true, -1.0, -1.0, 1.2, WAY_TOP, 1.0)
+	# (by the windows, in the gaps between the locker banks: the way past stays at least 1.2 m wide)
 	for i in 3:
-		standing(p, PH + "potted_plant_02/potted_plant_02.gltf", "WinPlant%d" % i, Vector3(-27.0 + i * 9.0, 0, -0.45), 0.9, 30.0 * i, 1)
+		standing(p, PH + "potted_plant_02/potted_plant_02.gltf", "WinPlant%d" % i, Vector3([-27.0, -16.2, -8.6][i], 0, -0.45), 0.9, 30.0 * i, 1)
 	against(p, PH + "fire_alarm/fire_alarm.gltf", "Alarm", Vector3(-9.9, 1.4, -3.0 + T * 0.5), Vector3(0, 0, 1), 0.14, 1, "", false)
 	var clock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(0, 2.3, -3.0 + T * 0.5 + 0.03), 0.34, 0.0, -1)
 	clock.global_position.z = -3.0 + T * 0.5 + 0.01
@@ -1090,16 +1092,42 @@ func _it_graph() -> void:
 			m.set_meta(&"gates", gs)
 
 
-## The one who is It: the girl who hid in 1987, still wrapped in the curtain she hid in (itch "The Wrapped").
+## The one who is It: the girl who hid in 1987, come back as Teke Teke, a schoolgirl with nothing below the
+## waist who drags herself along the floor on her hands, fast ("teke teke" is the sound of it). Body: the
+## user's Mixamo re-rig of vinrax's secretary, recoloured into a navy uniform (tools/make_teketeke_texture.py),
+## her legs shrunk away at the hips (LPHideBones); her own Mixamo crawls: "Zombie Crawl" (dragging, lifted
+## so her chest lies on the floor) and "Running Crawl" (fast, on her hands).
+const TK_RIG := "res://game/assets/sketchfab/secretary_psx/rigged/secretary_rigged.glb"
+const TK_TEX := "res://game/assets/sketchfab/secretary_psx/textures/secretary_teketeke_baseColor.png"
+## How far each crawl lifts her model (the Mixamo drag sinks her chest into the floor; the run does not).
+const TK_LIFT := {"Zombie Crawl": 0.26, "Running Crawl": 0.0}
+
+
 func _it() -> Node3D:
 	var ppl := node3d(lvl, "People")
 	var it := node3d(ppl, "It", Vector3(21.0, 0, -1.5), -90.0)
-	_custodian_body(it)
+	var m := instance(it, TK_RIG, "Model", Vector3(0, float(TK_LIFT["Zombie Crawl"]), 0))
+	lvl.set_editable_instance(m, true)
+	var nm := StandardMaterial3D.new()
+	nm.albedo_texture = load(TK_TEX)
+	nm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	nm.roughness = 1.0
+	nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	var mat := mat2("m_teketeke", nm)
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).material_override = mat
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	add(sk, scripted(SkeletonModifier3D.new(), "res://game/scripts/lp_hide_bones.gd", {
+		"bones": PackedStringArray(["mixamorig_LeftUpLeg", "mixamorig_RightUpLeg"])}), "NoLegs")
+	add(it, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": &"Zombie Crawl", "walk_clip": &"Zombie Crawl", "run_clip": &"Running Crawl",
+		"walk_speed": 0.2, "run_speed": 1.9, "move_playback": 1.6}), "Animator")
+	it.set_meta(&"clip_lift", TK_LIFT)
 	var breath := AudioStreamPlayer3D.new()
 	breath.stream = load(CREEPY + "demon breathing.wav")
 	breath.volume_db = -8.0
 	breath.unit_size = 2.5
-	breath.position = Vector3(0, 1.7, 0)
+	breath.position = Vector3(0, 0.45, 0)
 	add(it, breath, "Breath")
 	return it
 
@@ -1230,6 +1258,15 @@ func _c_systems(it: Node3D, yui: Node3D) -> void:
 	level_cfg["door_sound"] = load("res://game/assets/freesound/346776_sliding_door_wood/slide_shut.ogg")
 	level_cfg["door_close_sound"] = load(CREEPY + "closing wood door.wav")
 	level_cfg["it_step"] = sfx(KN + "impact_sounds/Audio/footstep_wood_003.ogg")
+	# Teke Teke: two quick knocks of her hands (elbows) on the wooden floor, and her body dragged after them
+	var taps: Array[AudioStream] = []
+	for i in 5:
+		taps.append(sfx(KN + "impact_sounds/Audio/impactWood_light_00%d.ogg" % i))
+	level_cfg["teke_taps"] = taps
+	var drag: Array[AudioStream] = []
+	for i in 4:
+		drag.append(sfx(KN + "rpg_audio/Audio/cloth%d.ogg" % (i + 1)))
+	level_cfg["teke_drag"] = drag
 	# round 2
 	var girl: Array[AudioStream] = []
 	for i in 8:
@@ -1723,6 +1760,39 @@ func cs_gym_points() -> void:
 # cubbies, the upright piano, squat toilets, old lockers in the corridors, and the school's own sounds.
 
 var cs_pieces: Dictionary = {}  # piece name -> path of its small scene
+
+
+## A model with its back flush to the wall at `at` (facing `nrm`), measured by its real vertices (some files'
+## stored mesh bounds are far too big), with one solid box exactly its size.
+func cs_flush(p: Node3D, path: String, nm: String, at: Vector3, nrm: Vector3, height: float, turn: float) -> Node3D:
+	var n := against(p, path, nm, at, nrm, height, 1, "", false, turn)
+	var b := cs_vbox(n)
+	var back := b.position.x if nrm.x > 0.5 else (b.end.x if nrm.x < -0.5 else (b.position.z if nrm.z > 0.5 else b.end.z))
+	var wall := at.x if absf(nrm.x) > 0.5 else at.z
+	var shift := wall - back + 0.01 * (1.0 if (nrm.x + nrm.z) > 0.0 else -1.0)
+	if absf(nrm.x) > 0.5:
+		n.global_position.x += shift
+	else:
+		n.global_position.z += shift
+	b = cs_vbox(n)
+	box_body(p, nm + "_Body", b.get_center(), b.size, L_WALL)
+	return n
+
+
+## World bounds of the visible meshes under n, from their vertices.
+func cs_vbox(n: Node3D) -> AABB:
+	var lo := Vector3(1e9, 1e9, 1e9)
+	var hi := -lo
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		for si in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+				var w := mi.global_transform * v
+				lo = lo.min(w)
+				hi = hi.max(w)
+	return AABB(lo, hi - lo)
 
 
 ## Takes some meshes out of a big sourced model (a whole entrance hall or classroom kit) into a small scene of

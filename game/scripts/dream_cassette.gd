@@ -45,6 +45,9 @@ extends LPDreamLevel
 @export var door_sound: AudioStream
 @export var door_close_sound: AudioStream
 @export var it_step: AudioStream
+## Teke Teke's sound: two quick knocks of her hands on the floor ("te-ke"), now and then her body dragged after.
+@export var teke_taps: Array[AudioStream] = []
+@export var teke_drag: Array[AudioStream] = []
 @export_group("Round 2")
 @export var ui_font: Font
 @export var exit_door: NodePath
@@ -103,6 +106,7 @@ var lore: JHLoreReader
 var it: Node3D
 var it_anim: AnimationPlayer
 var it_animator: Node
+var _it_model: Node3D
 var it_breath: AudioStreamPlayer3D
 var yui: Node3D
 var yui_anim: AnimationPlayer
@@ -160,6 +164,7 @@ func _ready() -> void:
 	it_animator = it.get_node_or_null("Animator")
 	var aps := it.find_children("*", "AnimationPlayer", true, false)
 	it_anim = aps[0] as AnimationPlayer if not aps.is_empty() else null
+	_it_model = it.get_node_or_null("Model") as Node3D
 	it.visible = false
 	yui = get_node(yui_path) as Node3D
 	var aaps := yui.find_children("*", "AnimationPlayer", true, false)
@@ -353,6 +358,7 @@ func _process(delta: float) -> void:
 		return
 	_tick_torch(delta)
 	_tick_rooms(delta)
+	_tick_lift(delta)
 	if _busy:
 		return
 	_tick_it(delta)
@@ -435,7 +441,7 @@ func it_lit() -> bool:
 	var from := torch.global_position
 	var axis := -torch.global_basis.z
 	var cosang := cos(deg_to_rad(torch.spot_angle * 0.92))
-	for h: float in [0.9, 1.6]:
+	for h: float in [0.25, 0.5]:  # her chest and head, low on the floor (Teke Teke has no legs)
 		var p := it.global_position + Vector3(0, h, 0)
 		var to := p - from
 		if to.length() > torch.spot_range or axis.dot(to.normalized()) < cosang:
@@ -548,8 +554,8 @@ func _tick_it(delta: float) -> void:
 	it.global_rotation.y = atan2(step.x, step.z)
 	_step_t -= delta
 	if _step_t <= 0.0:
-		_step_t = 0.42 if speed > 2.0 else 0.6
-		_play(it_step, it.global_position + Vector3(0, 0.1, 0), -10.0, randf_range(0.7, 0.85))
+		_step_t = 0.34 if speed > 2.0 else 0.5
+		_teke(it.global_position + Vector3(0, 0.1, 0), -9.0)
 
 
 func _next_target() -> Vector3:
@@ -1064,6 +1070,34 @@ func on_retry() -> void:
 		it_on = true
 	if Story.has(&"cassette_pa_on") and not Story.has(&"cassette_door_open"):
 		_pa_sequence()
+
+
+## One "te-ke": her two hands knock on the floor, a beat apart; every few, the drag of her body.
+func _teke(at: Vector3, db: float) -> void:
+	if teke_taps.is_empty():
+		_play(it_step, at, db - 1.0, randf_range(0.7, 0.85))
+		return
+	_play(teke_taps[randi() % teke_taps.size()], at, db, randf_range(1.05, 1.2))
+	_teke_n += 1
+	if not teke_drag.is_empty() and _teke_n % 3 == 0:
+		_play(teke_drag[randi() % teke_drag.size()], at, db - 3.0, randf_range(0.7, 0.8))
+	await get_tree().create_timer(randf_range(0.07, 0.1)).timeout
+	if not _ended:
+		_play(teke_taps[randi() % teke_taps.size()], it.global_position + Vector3(0, 0.1, 0), db - 2.0, randf_range(0.85, 0.95))
+
+
+var _teke_n: int = 0
+
+
+## Her model sits higher for the slow drag than for the fast crawl (the clips put her chest at different
+## heights); the builder lists the lift per clip in the meta "clip_lift".
+func _tick_lift(delta: float) -> void:
+	if it_anim == null or _it_model == null:
+		return
+	var lifts: Dictionary = it.get_meta(&"clip_lift", {})
+	var cur := String(it_anim.current_animation)
+	if lifts.has(cur):
+		_it_model.position.y = move_toward(_it_model.position.y, float(lifts[cur]), delta * 1.2)
 
 
 func _play(s: AudioStream, at: Vector3, db: float, pitch: float = 1.0) -> void:
@@ -1644,7 +1678,7 @@ func _gym_steps(delta: float, gap: float) -> void:
 	_gym_step_t -= delta
 	if _gym_step_t <= 0.0:
 		_gym_step_t = gap
-		_play(it_step, it.global_position + Vector3(0, 0.1, 0), -8.0, randf_range(0.7, 0.85))
+		_teke(it.global_position + Vector3(0, 0.1, 0), -7.0)
 
 
 func _ball_far() -> void:

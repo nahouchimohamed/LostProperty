@@ -246,37 +246,66 @@ func _fumiko() -> JHKillStyle:
 	return s
 
 
-## "It" (cassette): found you. It is behind him; his head is turned round to it; it crouches down to look
-## him in the eye, giggles, and comes.
+## Teke Teke (cassette): the knocking comes up fast behind the dark; then she is there, right at his feet on
+## the floor, and the view is pulled down to her face. A beat. She springs up at him; the cut: the view drops
+## straight to the floor (he is in two halves now, like her), red, shaking, and her face comes down to his.
 func _it() -> JHKillStyle:
 	var s := JHKillStyle.new()
-	s.place = "behind"
-	s.start_distance = 0.95
+	s.place = "front"
+	s.start_distance = 0.75
 	s.min_gap = 0.3
-	s.face_light = 0.4
-	s.face_light_color = Color(0.9, 0.86, 0.78)
+	s.face_light = 0.45
+	s.face_light_color = Color(0.9, 0.86, 0.8)
+	s.face_light_range = 2.2
+	var taps: Array = []
+	for i in 7:
+		taps.append({"do": "sound", "stream": _a(KN + "impactWood_light_00%d.ogg" % (i % 5)), "db": -6.0 + i * 1.5,
+			"pitch": 1.15 if i % 2 == 0 else 0.92})
+		taps.append({"do": "wait", "t": 0.08 if i % 2 == 0 else 0.15})
 	s.steps = [
-		{"do": "sound", "stream": _a(TH + "VOC/VOC_01.wav"), "db": 0.0, "at": "monster", "cut": 2.0},
-		{"do": "wait", "t": 0.35},
-		{"do": "turn", "t": 1.1},
-		{"do": "clip", "names": ["Idle_Watchful", "Zombie Idle"], "speed": 0.4},
+		{"do": "hide"},
+		{"do": "clip", "names": ["Zombie Crawl"], "speed": 0.0, "seek": 0.05, "else": []},
+	]
+	s.steps.append_array(taps)
+	s.steps.append_array([
+		# there, at his feet: the view is dragged down to her
+		{"do": "show"},
+		{"do": "sound", "stream": _a(TH + "STING/STING_08.wav"), "db": 2.0, "cut": 1.4},
+		{"do": "turn", "t": 0.22},
+		{"do": "shake", "amount": 0.02, "t": 0.3},
+		{"do": "pose", "turns": {"@head": Vector3(-14, 0, 26)}, "t": 0.6},
 		{"do": "wait", "t": 0.9},
-		{"do": "eye_level", "t": 0.9, "extra": 0.05},
-		{"do": "pose", "turns": {"@head": Vector3(0, 0, 32)}, "t": 0.9},
-		{"do": "sound", "stream": _a(TH + "VOC/VOC_01.wav"), "db": 3.0, "pitch": 1.25, "at": "monster", "cut": 2.2},
-		{"do": "approach", "to": 0.55, "t": 1.4, "ease": "lin"},
-		{"do": "wait", "t": 1.2},
+		{"do": "sound", "stream": _a(TH + "VOC/VOC_01.wav"), "db": 0.0, "pitch": 1.3, "at": "monster", "cut": 1.2},
+		{"do": "wait", "t": 0.5},
 		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
 		{"do": "wait", "t": 0.3},
-		{"do": "clip", "names": ["Zombie Attack", "Attack_Lunge"], "speed": 1.6, "else": [
-			{"do": "pose", "turns": {"@arm_l": Vector3(0, -80, 10), "@arm_r": Vector3(0, 80, -10)}, "t": 0.1}]},
-		{"do": "approach", "to": 0.28, "t": 0.12, "ease": "in"},
-		{"do": "wait", "t": 0.1},
-		{"do": "jumpscare", "sounds": [], "db": 4.0, "strength": 0.8},
-		{"do": "wait", "t": 0.25},
-		{"do": "black", "t": 0.05},
-		{"do": "wait", "t": 0.4},
-	]
+		# she springs up at him, hands first
+		{"do": "pose", "turns": {"@arm_l": Vector3(-80, 0, 10), "@arm_r": Vector3(-80, 0, -10), "@head": Vector3(-20, 0, 10)}, "t": 0.12, "ease": "out"},
+		{"do": "offset", "y": 1.05, "t": 0.14, "ease": "out"},
+		{"do": "approach", "to": 0.32, "t": 0.14, "ease": "in"},
+		{"do": "wait", "t": 0.12},
+		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.85},
+		{"do": "sound", "stream": _a("res://game/assets/kenney/rpg_audio/Audio/knifeSlice2.ogg"), "db": 2.0, "pitch": 0.6},
+		{"do": "sound", "stream": _a(CREEPY + "blood slpash 1.wav"), "db": 0.0},
+		# the cut: the view drops straight to the floor, red
+		{"do": "flash", "color": Color(0.7, 0.0, 0.0, 0.7), "t": 0.4},
+		{"do": "tint", "color": Color(0.45, 0.0, 0.0, 0.42), "t": 0.5},
+		{"do": "fall", "t": 0.32, "height": 0.14, "roll": 9.0, "back": 0.0},
+		{"do": "wait", "t": 0.3},
+		{"do": "sound", "stream": _a(KN + "impactSoft_heavy_002.ogg"), "db": 3.0},
+		{"do": "shake", "amount": 0.06, "t": 0.6},
+		{"do": "offset", "y": 0.0, "t": 0.3, "ease": "in"},
+		{"do": "rest"},
+		{"do": "clip", "names": ["Zombie Crawl"], "speed": 0.0, "seek": 2.6, "else": []},
+		{"do": "wait", "t": 0.5},
+		# on the floor with him: her face comes down level with his
+		{"do": "eye_level", "t": 0.7, "extra": 0.02},
+		{"do": "approach", "to": 0.45, "t": 0.9, "ease": "inout"},
+		{"do": "sound", "stream": _a(CREEPY + "blood splash 2.wav"), "db": -4.0, "at": "monster"},
+		{"do": "wait", "t": 1.2},
+		{"do": "black", "t": 0.6},
+		{"do": "wait", "t": 0.5},
+	])
 	return s
 
 
