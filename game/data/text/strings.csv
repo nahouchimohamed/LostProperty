@@ -759,8 +759,8 @@ dream_cassette_intro,"Haru unzips the pencil case before she falls asleep. Penci
 A girl's voice, very close: ""Mou ii kai?""","眠る前に、ハルはペンケースのファスナーを開けた。鉛筆、消しゴム、折りたたんだメモ。
 すぐ近くで女の子の声がする。「もういいかい？」",needs_native_review
 dream_cassette_outro,"Mio got out through the gym's back door and ran for the last bus. She was never seen again.
-At dawn her cassette player was found at the Minami High-mae bus stop. On the tape, after Yui's message, someone new is counting. It is Mio's voice.","澪は体育館の裏口から抜け出し、最終バスへ走った。それきり、誰も彼女を見ていない。
-明け方、南高前のバス停でカセットプレーヤーが見つかった。テープには、結の声のあとに、新しく誰かが数を数えている。澪の声だ。",needs_native_review
+At dawn her pencil case was found at the Minami High-mae bus stop. Inside, with her pens, was a cassette tape. After Yui's message, someone new is counting on it. It is Mio's voice.","澪は体育館の裏口から抜け出し、最終バスへ走った。それきり、誰も彼女を見ていない。
+明け方、南高前のバス停で彼女の筆箱が見つかった。ペンと一緒に、カセットテープが一本入っていた。結の声のあとに、新しく誰かが数を数えている。澪の声だ。",needs_native_review
 dream_cassette_title,The Cassette,カセット,needs_native_review
 lore_close_hint,E / right click: close,E／右クリック：閉じる,needs_native_review
 cassette_lore_counter,Found: %d / %d,見つけたもの：%d／%d,needs_native_review
@@ -1588,9 +1588,9 @@ dream_binoculars_intro,"Haru falls asleep with the omamori under her pillow.
 Mt. Kagehara. The last bus. Cedars, and someone's lantern.","ハルはお守りを枕の下に入れて眠りに落ちる。
 影原山。最終バス。杉の木立と、誰かのランタン。",needs_native_review
 dream_binoculars_outro,"He looked back.
-In the morning the binoculars were on the bench at the bus stop, a paper tag tied to the strap. Mori Kaito was never found.","彼は振り返った。
-朝、バス停のベンチに双眼鏡があった。ストラップには紙の札が結ばれていた。森海斗は見つからなかった。",needs_native_review
-dream_binoculars_title,The Binoculars,双眼鏡,needs_native_review
+In the morning the omamori was on the bench at the bus stop, a paper tag tied to its cord. Mori Kaito was never found.","彼は振り返った。
+朝、バス停のベンチにお守りがあった。紐には紙の札が結ばれていた。森海斗は見つからなかった。",needs_native_review
+dream_binoculars_title,The Omamori,お守り,needs_native_review
 binoculars_sign_trail,Mt. Kagehara trailhead. Summit 2 h. The old shrine path is closed.,"影原山登山口
 山頂まで二時間
 旧参道は通行止め",needs_native_review
@@ -1628,12 +1628,12 @@ binoculars_poster_kaito_ja,"MISSING
 Mori Kaito (31)
 18 December
 Last seen near the mountain bus stop
-Carrying binoculars
+Green jacket, grey rucksack
 Information: Kagehara police box","尋ね人
 森 海斗（三十一歳）
 十二月十八日
 山のバス停付近で目撃されたのが最後
-双眼鏡を所持
+緑の上着、灰色のリュック
 心当たりの方は影原駐在所まで",needs_native_review
 binoculars_lore_poster_title,A missing-person poster,尋ね人の貼り紙,needs_native_review
 binoculars_lore_poster_text,"MISSING
@@ -1657,7 +1657,7 @@ binoculars_lore_poster_kaito_text,"MISSING
 
 Mori Kaito, 31
 Last seen near the mountain bus stop, 18 December.
-Carrying a pair of binoculars.
+Green jacket, grey rucksack.
 
 Any information: Kagehara police box.
 
@@ -1665,7 +1665,7 @@ Any information: Kagehara police box.
 
 森 海斗（三十一歳）
 十二月十八日、山のバス停付近で目撃されたのが最後。
-双眼鏡を所持。
+緑の上着、灰色のリュック。
 
 心当たりの方は影原駐在所まで。
 
@@ -1757,7 +1757,7 @@ binoculars_lore_rec1_title,"Tape: 18 Dec, 20:40",テープ：12月18日 20:40,ne
 binoculars_lore_rec1_text,"[wind, footsteps on leaves]
 
 KAITO: Eighteenth of December, twenty to nine. Just past the stream. Ural owls on the north slope, two at least.
-The binoculars are incredible. I found them in the old hut in November, just lying there. The glass must be from before the war. You can see the charms on the trees a long way off, even in this.
+I found an omamori in the old hut in November, just lying on the shelf. A child's, faded red. I've carried it ever since. Lucky, I thought. You can still see the charms on the trees, even in this.
 
 [pause]
 
@@ -1765,7 +1765,7 @@ KAITO: ...Someone's walking behind me. I can hear them stop when I stop.
 I'm not going to look. That's stupid. I'm not going to look.","［風。落ち葉を踏む足音］
 
 海斗：十二月十八日、八時四十分。沢を越えたところ。北斜面にフクロウ、少なくとも二羽。
-この双眼鏡はすごい。十一月に古い小屋で見つけた。置きっぱなしになってた。戦前のレンズだろうな。この暗さでも、木の御札がずっと遠くまで見える。
+十一月に古い小屋でお守りを見つけた。棚に置きっぱなしになってた。子どものだ。色褪せた赤。それからずっと持ち歩いてる。縁起がいいと思って。この暗さでも、木の御札はまだ見える。
 
 ［間］
 
@@ -1799,29 +1799,29 @@ VOICE (a child, very close): Turn round.
 声（子ども、すぐ近くで）：振り向いて。
 
 ［テープが止まる］",needs_native_review
-binoculars_lore_diary_body,"Onodera Genzō, keeper of the shrine, 1974. Two years since 3 November. Through my glass I see Chizuru between the cedars. The steps behind me are not hers. The storehouse lock is her day. If the glass leaves the mountain, bring it back to the shrine.",宮守　小野寺源蔵　昭和四十九年。十一月三日から二年。遠眼鏡を覗くと、杉の間に千鶴が見える。後ろの足音はあの子のものではない。蔵の錠は、あの子の日。遠眼鏡が山を下りたら、必ず社に返すこと。,needs_native_review
+binoculars_lore_diary_body,"Onodera Genzō, keeper of the shrine, 1974. Two years since 3 November. At dusk I see Chizuru between the cedars. The steps behind me are not hers. The storehouse lock is her day. If her omamori leaves the mountain, bring it back to the shrine.",宮守　小野寺源蔵　昭和四十九年。十一月三日から二年。夕暮れ、杉の間に千鶴が見える。後ろの足音はあの子のものではない。蔵の錠は、あの子の日。あの子のお守りが山を下りたら、必ず社に返すこと。,needs_native_review
 binoculars_lore_diary_title,A page from the shrine keeper's diary,宮守の日記の一頁,needs_native_review
 binoculars_lore_diary_text,"From the diary of Onodera Genzō, keeper of the shrine. 1974.
 
 Two years since that night. Chizuru followed me up at dusk, and I called to her from the steps, and she turned round to answer. That was all it took.
 
-Through my glass I see her between the cedars, always a little way off. When I lower it she is gone.
+At dusk I see her between the cedars, always a little way off. When I look straight at her, she is gone.
 
 The steps behind me are not hers. Whatever walks behind you only wants to be seen. Do not give it that.
 
 I have locked the storehouse with her day, so that I cannot forget it. Four numbers: the month, then the day. I have written them on the back of this page.
 
-If the glass ever leaves this mountain, it must be brought back to the shrine, or the mountain will come down to fetch it.","宮守　小野寺源蔵の日記より　昭和四十九年
+Her omamori I keep in the hut. If it ever leaves this mountain, it must be brought back to the shrine, or the mountain will come down to fetch it.","宮守　小野寺源蔵の日記より　昭和四十九年
 
 あの晩から二年。千鶴は夕暮れに私の後をついて登ってきた。石段から名を呼ぶと、あの子は返事をしようと振り返った。それだけのことだった。
 
-遠眼鏡を覗くと、杉の間にあの子が見える。いつも少し離れたところに。下ろすと、いない。
+夕暮れ、杉の間にあの子が見える。いつも少し離れたところに。まっすぐ見ると、いない。
 
 後ろの足音はあの子のものではない。後ろを歩くものは、ただ見られたいのだ。見てやってはならない。
 
 蔵には、あの子の日で錠をかけた。忘れることのないように。数字は四つ、月と、日。この紙の裏に書いておく。
 
-この遠眼鏡が山を下りることがあれば、必ず社に返すこと。さもなくば、山が取りに下りてくる。",needs_native_review
+あの子のお守りは小屋に置いてある。これが山を下りることがあれば、必ず社に返すこと。さもなくば、山が取りに下りてくる。",needs_native_review
 binoculars_lore_ema_title,Prayer plaques on the shrine wall,社の壁の絵馬,needs_native_review
 binoculars_lore_ema_text,"""Let me pass the high school exam."" Kenta, 1969
 ""Let Chizuru come home."" Grandfather, 1972
@@ -1829,14 +1829,14 @@ binoculars_lore_ema_text,"""Let me pass the high school exam."" Kenta, 1969
 ""Make the footsteps stop."" 1985
 ""Let it walk behind someone else."" 1998
 ""I'm sorry I turned round."" Chizuru
-""I took the glass. I'll bring it back. I promise."" K. Mori
+""I took the omamori. I'll bring it back. I promise."" K. Mori
 ""Don't look back."" K. Mori","「高校に合格できますように」健太　昭和四十四年
 「千鶴が帰ってきますように」祖父　昭和四十七年
 「千鶴が帰ってきますように」祖父　昭和四十八年
 「足音が止みますように」昭和六十年
 「あれが誰か他の人の後ろを歩きますように」平成十年
 「振り返ってごめんなさい」ちづる
-「遠眼鏡を持ち出しました。必ず返します」森
+「お守りを持ち出しました。必ず返します」森
 「振り返るな」森",needs_native_review
 binoculars_ema_0,"Let me pass the high school exam. Kenta, 1969",高校に合格できますように　健太　昭和四十四年,needs_native_review
 binoculars_ema_1,Let Chizuru come home. Grandfather,千鶴が帰ってきますように　祖父,needs_native_review
@@ -1844,26 +1844,26 @@ binoculars_ema_2,"Let Chizuru come home. Grandfather, 1973",千鶴が帰って�
 binoculars_ema_3,Make the footsteps stop.,足音が止みますように,needs_native_review
 binoculars_ema_4,Let it walk behind someone else.,あれが誰か他の人の後ろを歩きますように,needs_native_review
 binoculars_ema_5,I'm sorry I turned round. Chizuru,振り返ってごめんなさい　ちづる,needs_native_review
-binoculars_ema_6,I took the glass. I'll bring it back. K. Mori,遠眼鏡を持ち出しました。必ず返します　森,needs_native_review
+binoculars_ema_6,I took the omamori. I'll bring it back. K. Mori,お守りを持ち出しました。必ず返します　森,needs_native_review
 binoculars_ema_7,Don't look back. K. Mori,振り返るな　森,needs_native_review
 binoculars_lore_rec3_title,"Tape: 19 Dec, 03:02",テープ：12月19日 3:02,needs_native_review
 binoculars_lore_rec3_text,"KAITO: If anyone finds this. It's three in the morning. I've been walking down for hours and the path keeps bringing me back up to the shrine.
-It's right behind me now. It breathes like it's been running. It sounds small. Like a child.
+It's right behind me now. It breathes like it's been running. It's tall. Taller than me. I can hear it stoop under the branches.
 
 [a step. A second step, a moment later.]
 
-KAITO: The binoculars aren't mine. They belong here. If you find them, bring them back. Put them on the altar and pray, and then run, and whatever you hear, don't...
+KAITO: The omamori isn't mine. It belongs here. If you find it, bring it back. Put it on the altar and pray, and then run, and whatever you hear, don't...
 
 [he stops]
 
 KAITO (very quietly): ...Chizuru?
 
 [the tape runs on in silence]","海斗：誰かがこれを見つけたら。今、午前三時。何時間も下ってるのに、道はまたこの社に戻ってくる。
-あれはもう、すぐ後ろにいる。走ってきたみたいな息をしてる。小さい。子どもみたいだ。
+あれはもう、すぐ後ろにいる。走ってきたみたいな息をしてる。背が高い。俺より高い。枝の下で身をかがめる音がする。
 
 ［一歩。少し遅れて、もう一歩］
 
-海斗：この双眼鏡は俺のじゃない。ここのものだ。見つけたら返してくれ。祭壇に置いて、拝んで、それから走れ。何が聞こえても、絶対に……
+海斗：このお守りは俺のじゃない。ここのものだ。見つけたら返してくれ。祭壇に置いて、拝んで、それから走れ。何が聞こえても、絶対に……
 
 ［言葉が止まる］
 
@@ -1871,11 +1871,11 @@ KAITO (very quietly): ...Chizuru?
 
 ［テープは無音のまま回り続ける］",needs_native_review
 binoculars_camp_back_ja,Welcome back.,おかえり,needs_native_review
-binoculars_prompt_bench,Pick up the binoculars,双眼鏡を拾う,needs_native_review
+binoculars_prompt_bench,Pick up the omamori,お守りを拾う,needs_native_review
 binoculars_prompt_lantern,Light the lantern and fill yours (hold),灯籠に火を入れ、ランタンに油を足す（長押し）,needs_native_review
 binoculars_prompt_listen,Play the tape,テープを再生する,needs_native_review
 binoculars_prompt_read,Read,読む,needs_native_review
-binoculars_prompt_return,Put the binoculars back (hold),双眼鏡を返す（長押し）,needs_native_review
+binoculars_prompt_return,Put the omamori back (hold),お守りを返す（長押し）,needs_native_review
 binoculars_prompt_pray,Pray (hold),拝む（長押し）,needs_native_review
 binoculars_thought_start,"The old shrine path. Owls up there, they said. Keep the lantern lit.",旧参道。上にフクロウがいるらしい。灯りを絶やさないように。,needs_native_review
 binoculars_hint_binoculars,(Hold right mouse to look through the binoculars. They see further in the dark. The wheel zooms.),（右クリック長押しで双眼鏡を覗く。暗くても遠くまで見える。ホイールで拡大）,needs_native_review
@@ -1893,19 +1893,19 @@ binoculars_thought_refill,Filled it up.,油を足した。,needs_native_review
 binoculars_thought_checkpoint,The flame catches. For a moment it feels safe here.,火が灯った。ここは少しだけ安全な気がする。,needs_native_review
 binoculars_thought_fallen,A tree's come down across the path. There must be a way round.,倒木で道がふさがっている。どこかに回り道があるはずだ。,needs_native_review
 binoculars_obj_detour,Find a way round the fallen tree.,倒木を迂回する道を探す,needs_native_review
-binoculars_thought_girl,There was a girl out there. Through the glass. Now there's nothing.,向こうに女の子がいた。レンズ越しに。今は何もいない。,needs_native_review
+binoculars_thought_girl,"There was a girl out there, between the trees. I looked straight at her and she was gone.",木の間に女の子がいた。まっすぐ見たら、いなくなった。,needs_native_review
 binoculars_thought_girl_near,She was right there. Right there.,すぐそこにいた。すぐそこに。,needs_native_review
 binoculars_thought_ahead,It's ahead of me. Then what's walking behind...,前にいる。じゃあ、後ろを歩いてるのは……,needs_native_review
 binoculars_thought_l2_out,It was lit. Someone lit it. It went out as I came.,灯っていた。誰かが灯した。近づいたら消えた。,needs_native_review
 binoculars_obj_camp,An old camp. Find which way the charms go on.,古い野営地。御札の続く方を探す,needs_native_review
 binoculars_thought_loop,The camp. I walked away from it in a straight line. The lamp's lit.,野営地だ。まっすぐ離れたはずなのに。ランプが灯っている。,needs_native_review
-binoculars_obj_grove,The path is gone. Find the charms through the binoculars.,道が消えた。双眼鏡で御札を探す,needs_native_review
-binoculars_hint_grove,(Off the line of charms it walks closer. Look through the binoculars.),（御札の筋から外れると、あれが近づく。双眼鏡で覗いて）,needs_native_review
+binoculars_obj_grove,The path is gone. Follow the red charms on the trees.,道が消えた。木の赤い御札をたどる,needs_native_review
+binoculars_hint_grove,(Off the line of charms it walks closer. Keep the red charms in your lantern light.),（御札の筋から外れると、あれが近づく。赤い御札をランタンの明かりで探して）,needs_native_review
 binoculars_thought_grove_lost,I've lost the charms. It's closer. Find them.,御札を見失った。近づいてくる。探さないと。,needs_native_review
 binoculars_obj_shrine,The shrine is close. Keep going up.,社は近い。登り続ける,needs_native_review
 binoculars_thought_steps,"The steps have come down. Rocks, a whole tree. There's a board nailed up at the top.",石段が崩れている。岩と、木が丸ごと一本。上に板が打ちつけてある。,needs_native_review
 binoculars_obj_return,Put back what you took.,持ち出したものを返す,needs_native_review
-binoculars_thought_rec3,The binoculars. They were never mine.,双眼鏡だ。最初から俺のものじゃなかった。,needs_native_review
+binoculars_thought_rec3,The omamori. It was never mine.,お守りだ。最初から俺のものじゃなかった。,needs_native_review
 binoculars_thought_pray_first,Not yet. I have to give back what I took.,まだだ。持ち出したものを返さないと。,needs_native_review
 binoculars_thought_returned,There. I've brought it back.,返した。持ってきたぞ。,needs_native_review
 binoculars_obj_pray,Pray at the offering box.,賽銭箱の前で拝む,needs_native_review
@@ -1914,7 +1914,7 @@ binoculars_obj_run,RUN. Down the east steps.,走れ。東の石段を下りる,n
 binoculars_thought_run,Run. Don't stop.,走れ。止まるな。,needs_native_review
 binoculars_thought_bus,The bus stop. I'm down. The last bus will come. I just have to wait.,バス停だ。下りてこれた。最終バスが来る。待つだけだ。,needs_native_review
 binoculars_obj_bus,Wait for the bus.,バスを待つ,needs_native_review
-binoculars_thought_bench,My binoculars. I left them on the altar. I left them up there.,俺の双眼鏡。祭壇に置いてきた。あそこに置いてきたのに。,needs_native_review
+binoculars_thought_bench,My omamori. I left it on the altar. I left it up there.,俺のお守り。祭壇に置いてきた。あそこに置いてきたのに。,needs_native_review
 binoculars_thought_bus_steps,Footsteps. Behind me. A moment after mine. Don't look back. Don't...,足音。後ろだ。一歩遅れて。振り返るな。振り返る……,needs_native_review
 link_call_tape,"You took something home that wasn't yours, didn't you? A camera. Its owner looked for it for a long time.",自分のものじゃない物を、持って帰りましたね。カメラ。持ち主は、ずっと探していました。,needs_native_review
 link_call_radio,"You took something home that wasn't yours, didn't you? A guard's ID card. If a radio crackles at two, don't answer it.",自分のものじゃない物を、持って帰りましたね。警備員の身分証。二時に無線が鳴っても、応えないでください。,needs_native_review
@@ -2033,7 +2033,7 @@ link_dream_tape_title_true,The Tape — remembered,テープ　— 思い出し�
 link_dream_radio_title_true,The Radio — remembered,無線　— 思い出した,needs_native_review
 link_dream_watch_title_true,The Pocket Watch — remembered,懐中時計　— 思い出した,needs_native_review
 link_dream_cassette_title_true,The Cassette — remembered,カセット　— 思い出した,needs_native_review
-link_dream_binoculars_title_true,The Binoculars — remembered,双眼鏡　— 思い出した,needs_native_review
+link_dream_binoculars_title_true,The Omamori — remembered,お守り ― 思い出された,needs_native_review
 dream_radio_outro_true,"At five, Okabe Tetsuo opened the door. Somebody should have opened it for her, once.
 What stood outside was not her. It folded its hands like a clerk at a counter, and it kept him.
 His radio was tagged and left switched on, for the next one. Nobody remembers him now.","五時、岡部哲夫は扉を開けた。一度くらい、誰かが彼女のために開けるべきだった。
@@ -2231,10 +2231,10 @@ radio_prompt_door_true,Open the door for her,彼女のために扉を開ける,n
 radio_radio_kept,"You opened it. Nobody opened it for her. ...Thank you, Okabe. You can stay now.",開けたな。誰も彼女には開けなかったのに。……ありがとう、岡部。もう、ここにいていい。,needs_native_review
 radio_line_kept,It isn't her.,彼女じゃない。,needs_native_review
 radio_speaker_kept,Base? (radio),本部？（無線）,needs_native_review
-dream_binoculars_outro_true,"He put the binoculars down and did not look back.
-Something tall, that keeps what the town forgets, picked them up and tied a tag to the strap.
-By spring, nobody remembered there had been a Mori Kaito to look for.","彼は双眼鏡を置き、振り返らなかった。
-町が忘れたものを預かる、背の高い何かがそれを拾い上げ、ストラップに札を結んだ。
+dream_binoculars_outro_true,"He put the omamori down and did not look back.
+Something tall, that keeps what the town forgets, picked it up and tied a tag to the cord.
+By spring, nobody remembered there had been a Mori Kaito to look for.","彼はお守りを置き、振り返らなかった。
+町が忘れたものを預かる、背の高い何かがそれを拾い上げ、紐に札を結んだ。
 春が来るころには、森海斗という人を探していたことさえ、誰も覚えていなかった。",needs_native_review
 binoculars_prompt_bag,Look in the bag,袋の中を見る,needs_native_review
 binoculars_lore_bag_title,A Yoake Mart carrier bag,夜明けマートのレジ袋,needs_native_review
@@ -2275,13 +2275,13 @@ binoculars_receipt_ja,"Yoake Mart, Kagehara Station. 19 Dec 03:33. Salmon onigir
 鮭おにぎり　140円
 モリ カイト 様
 担当　黒田",needs_native_review
-binoculars_hint_far,(Something's written up there. Too far to read in this dark. Look through the binoculars.),（上に何か書いてある。暗くて遠すぎて読めない。双眼鏡で覗いてみよう）,needs_native_review
+binoculars_hint_far,(Something's nailed to the cedar beside the steps.),（石段の脇の杉に、何か打ちつけてある）,needs_native_review
 binoculars_far_sign_ja,Steps collapsed. Closed. To the shrine: by the womb path behind the keeper's storehouse.,"参道崩落
 通行止
 社へは
 宮守の蔵の裏
 胎内道より",needs_native_review
-binoculars_thought_far_sign,"Through the glass: ""Steps collapsed. Closed. To the shrine: by the womb path, behind the keeper's storehouse.""",レンズ越しに読める。「参道崩落　通行止　社へは宮守の蔵の裏、胎内道より」,needs_native_review
+binoculars_thought_far_sign,"The board: ""Steps collapsed. Closed. To the shrine: by the womb path, behind the keeper's storehouse.""",板に書いてある。「参道崩落　通行止　社へは宮守の蔵の裏、胎内道より」,needs_native_review
 binoculars_obj_kura,Find the keeper's storehouse behind his house.,宮守の家の裏にある蔵を探す,needs_native_review
 binoculars_kura_sign_ja,Keeper's storehouse,"宮守
 蔵",needs_native_review
@@ -2304,24 +2304,24 @@ binoculars_obj_cave,Go through the womb path behind the storehouse.,蔵の裏の
 binoculars_lore_keeper_title,The keeper's last page,宮守の最後の頁,needs_native_review
 binoculars_lore_keeper_text,"Onodera Genzō. 1979. My last page, I think.
 
-I have seen what stands behind the one that walks behind. Through the glass, at the top of the steps: tall, taller than a door, standing the way a shopkeeper stands behind his counter, hands folded. Paper tags hang from it like leaves.
+I have seen what stands behind the one that walks behind. At the top of the steps, the night the lanterns went out: tall, taller than a door, standing the way a shopkeeper stands behind his counter, hands folded. Paper tags hang from it like leaves.
 
 It does not chase. It waits. Whatever the mountain lets go of, it keeps: things, and people. Chizuru's ribbon. My wife's comb. Soon, I think, me.
 
 Nobody in the village says my name any more. The postman walked past me today as if I were a tree.
 
-I am leaving the glass in the hut. Whoever carries it down the mountain: it will come for it. Not the small one. The tall one.","小野寺源蔵　昭和五十四年。おそらく、これが最後の頁になる。
+I am leaving her omamori in the hut. Whoever carries it down the mountain: it will come for it. Not the one that walks behind. The one that waits.","小野寺源蔵　昭和五十四年。おそらく、これが最後の頁になる。
 
-後ろを歩くものの、さらに後ろに立つものを見た。遠眼鏡の中、石段の上に。背は高く、戸口よりも高い。帳場の主のように手を組んで立ち、紙の札を木の葉のように下げている。
+後ろを歩くものの、さらに後ろに立つものを見た。灯籠の消えた晩、石段の上に。背は高く、戸口よりも高い。帳場の主のように手を組んで立ち、紙の札を木の葉のように下げている。
 
 あれは追ってこない。待っている。山が手放したものを、あれは預かる。物も、人も。千鶴のリボン。妻の櫛。次は、おそらく私だ。
 
 村の誰も、もう私の名を口にしない。今日、郵便屋が私の前を素通りした。木の前を通るように。
 
-遠眼鏡は小屋に置いていく。これを山から持ち出す者がいれば、あれが取りに来る。小さいほうではない。背の高いほうが。",needs_native_review
-binoculars_keeper_ja,"Onodera Genzō, 1979. I saw what stands behind the one that walks behind. I am leaving the glass in the hut.","昭和五十四年　小野寺源蔵
+あの子のお守りは小屋に置いていく。これを山から持ち出す者がいれば、あれが取りに来る。後ろを歩くものではない。待っているほうが。",needs_native_review
+binoculars_keeper_ja,"Onodera Genzō, 1979. I saw what stands behind the one that walks behind. I am leaving her omamori in the hut.","昭和五十四年　小野寺源蔵
 後ろを歩くものの、さらに後ろに立つものを見た。背が高く、帳場の主のように手を組み、紙の札を木の葉のように下げている。
-遠眼鏡は小屋に置いていく。",needs_native_review
+あの子のお守りは小屋に置いていく。",needs_native_review
 binoculars_lore_ledger_title,The keeping ledger of Kagehara Shrine,影原神社　預かり帳,needs_native_review
 binoculars_lore_ledger_text,"KEEPING LEDGER - Kagehara Shrine
 
@@ -2336,7 +2336,7 @@ Showa 54 (1979) - reading glasses, a comb. Onodera Genzō. Not collected.
 Heisei 10 (1998) - rucksack, oil lantern. Nishimura Y. Not collected.
 
 (The last lines are newer, in a long, careful hand that leans the wrong way:)
-19 Dec, 3:33 - binoculars. Mori Kaito.
+19 Dec, 3:33 - omamori (red, a child's). Mori Kaito.
 - name tag. Tachibana Aoi.
 - (nothing written yet). Minase.","預かり帳　影原神社
 
@@ -2351,20 +2351,20 @@ Heisei 10 (1998) - rucksack, oil lantern. Nishimura Y. Not collected.
 平成十年　背負い袋、石油ランタン　西村　引き取り手なし
 
 （最後の数行は新しい。細長く丁寧な、逆向きに傾いた字で）
-十二月十九日　午前三時三十三分　双眼鏡　森海斗
+十二月十九日　午前三時三十三分　お守り（赤、子どものもの）　森海斗
 ―　名札　立花葵
 ―　（品名未記入）　水瀬",needs_native_review
-binoculars_ledger_ja,"Keeping ledger. Kept for forty-nine days. After the hour of the ox, do not write your own name on the tag. 1972 red ribbon, Onodera Chizuru... binoculars, Mori Kaito.","預かり帳
+binoculars_ledger_ja,"Keeping ledger. Kept for forty-nine days. After the hour of the ox, do not write your own name on the tag. 1972 red ribbon, Onodera Chizuru... omamori, Mori Kaito.","預かり帳
 落とし物は四十九日のあいだ持ち主を待つ
 丑の刻を過ぎて納められし物の札に己が名を書くべからず
 昭和四十七年　赤いリボン　小野寺千鶴
 ……
-双眼鏡　森海斗",needs_native_review
+お守り　森海斗",needs_native_review
 binoculars_tag_item_ja,Kept,預かり,needs_native_review
 binoculars_thought_cave_out,The wind... it's out. I can't see my own hands.,風が……消えた。自分の手も見えない。,needs_native_review
-binoculars_hint_cave,(The binoculars see in the dark: hold right mouse. Keep moving. It comes closer while you wait.),（双眼鏡なら暗闇でも見える。右クリック長押し。止まらないこと。待っていると、あれが近づいてくる）,needs_native_review
-binoculars_obj_cave_girl,Follow the girl in the glass.,レンズの中の女の子についていく,needs_native_review
-binoculars_thought_cave_girl,The girl. She's standing in one of the ways. Only in the glass.,あの子だ。分かれ道のひとつに立っている。レンズの中にだけ。,needs_native_review
+binoculars_hint_cave,(Your lantern is almost dead. Someone has lit candles in the dark: follow them. Keep moving. It comes closer while you wait.),（ランタンはほとんど消えている。暗闇に誰かが蝋燭を灯している。それをたどって。止まらないこと。待っていると、あれが近づいてくる）,needs_native_review
+binoculars_obj_cave_girl,Follow the candles.,蝋燭をたどる,needs_native_review
+binoculars_thought_cave_girl,A candle. Somebody lit it. ...The girl. She's standing in one of the ways.,蝋燭だ。誰かが灯した。……あの子だ。分かれ道のひとつに立っている。,needs_native_review
 binoculars_thought_crack,A crack in the rock. Moonlight. I can breathe.,岩の裂け目。月明かり。息ができる。,needs_native_review
 binoculars_thought_shoes,"Shoes. Lined up in pairs, like at someone's front door. Small ones, too.",靴だ。誰かの玄関みたいに、揃えて並べてある。小さいのもある。,needs_native_review
 binoculars_thought_tags_dead,"Paper tags. Hundreds of them, hanging. All blank.",紙の札。何百も、ぶら下がっている。全部、白紙だ。,needs_native_review
@@ -2377,20 +2377,20 @@ binoculars_lore_kept_text,"KEPT
 
 Mori Kaito
 19 December, 3:33 a.m.
-One pair of binoculars.
+One omamori, red, a child's.
 
 (A long, careful hand that leans the wrong way: the same hand as the newest lines in the ledger. The ink is still wet.)","預かり
 
 森 海斗
 十二月十九日　午前三時三十三分
-双眼鏡　一点
+お守り　一点（赤、子どものもの）
 
 （細長く丁寧な、逆向きに傾いた字。帳面のいちばん新しい行と同じ手だ。墨はまだ乾いていない）",needs_native_review
-binoculars_kept_ja,"Kept. Mori Kaito. 19 Dec, 3:33 a.m. Binoculars.","預かり
+binoculars_kept_ja,"Kept. Mori Kaito. 19 Dec, 3:33 a.m. Omamori.","預かり
 森 海斗
 12月19日
 午前3時33分
-双眼鏡",needs_native_review
+お守り",needs_native_review
 binoculars_thought_exit_front,In front of me. It was in FRONT of me.,前だ。前にいた。,needs_native_review
 binoculars_thought_relit,The wind's dropped. The wick catches again.,風がやんだ。芯にまた火がつく。,needs_native_review
 binoculars_thought_upper_cust,Someone at the top of the steps. Tall. Standing like... a shop clerk.,石段の上に誰かいる。背が高い。まるで……店員みたいに立っている。,needs_native_review
@@ -2400,17 +2400,17 @@ binoculars_thought_secret_seen,Something on the ledge. Only in the glass... no. 
 binoculars_speaker_tape,A woman's voice (tape),女の人の声（テープ）,needs_native_review
 binoculars_secret_1,...Is it recording? ...Okay.,……録れてる？……よし。,needs_native_review
 binoculars_secret_2,I don't know who'll hear this. My name's Haru. I work nights at a shop in Kagehara.,誰が聞くのか分からないけど。私、ハルっていいます。影原のお店で夜勤をしてます。,needs_native_review
-binoculars_secret_3,There's a pair of binoculars on the desk in the back. The tag says Mori Kaito.,裏の机に双眼鏡があって。札には、森海斗って書いてあります。,needs_native_review
+binoculars_secret_3,There's an omamori on the desk in the back. The tag says Mori Kaito.,裏の机にお守りがあって。札には、森海斗って書いてあります。,needs_native_review
 binoculars_secret_4,"Mori Kaito. I'm saying it out loud, so that somebody remembers.",森海斗さん。声に出して言っておきます。誰かが覚えていられるように。,needs_native_review
 binoculars_secret_5,I'll write your name on the tag. Properly. I promise.,札には、ちゃんとあなたの名前を書きます。約束します。,needs_native_review
 binoculars_thought_secret_after,Haru. I don't know anyone called Haru.,ハル。ハルなんて人、知らない。,needs_native_review
-binoculars_thought_bench_tag,There's a paper tag on the strap. ...It wasn't there before.,ストラップに紙の札がついている。……前はなかった。,needs_native_review
-binoculars_thought_true_bench,My binoculars. They came down after me. ...The tag said three thirty-three.,俺の双眼鏡。追いかけて下りてきた。……札には三時三十三分とあった。,needs_native_review
-binoculars_obj_true_look,Look up the mountain through the binoculars.,双眼鏡で山を見上げる,needs_native_review
-binoculars_thought_true_seen,"It's standing up the road, in the dark. Waiting. It was never the one behind me. It's the glass it wants.",道の先、暗闇に立っている。待っている。後ろのやつじゃなかった。あれが欲しいのは、このレンズだ。,needs_native_review
-binoculars_obj_true_put,Put the binoculars down on the bench.,双眼鏡をベンチに置く,needs_native_review
-binoculars_prompt_put,Put them down (hold),置く（長押し）,needs_native_review
-binoculars_thought_true_put,Keep them. I won't look back.,持っていけ。もう振り返らない。,needs_native_review
+binoculars_thought_bench_tag,There's a paper tag on the cord. ...It wasn't there before.,紐に紙の札がついている。……前はなかった。,needs_native_review
+binoculars_thought_true_bench,My omamori. It came down after me. ...The tag said three thirty-three.,俺のお守り。追いかけて下りてきた。……札には三時三十三分とあった。,needs_native_review
+binoculars_obj_true_look,Look up the road.,道の先を見上げる,needs_native_review
+binoculars_thought_true_seen,"It's standing up the road, in the dark. Waiting. It was never the one behind me. It wants the omamori.",道の先、暗闇に立っている。待っている。後ろのやつじゃなかった。あれが欲しいのは、このお守りだ。,needs_native_review
+binoculars_obj_true_put,Put the omamori down on the bench.,お守りをベンチに置く,needs_native_review
+binoculars_prompt_put,Put it down (hold),置く（長押し）,needs_native_review
+binoculars_thought_true_put,Keep it. I won't look back.,持っていけ。もう振り返らない。,needs_native_review
 binoculars_thought_true_steps,The steps behind me have stopped.,後ろの足音が、止んだ。,needs_native_review
 binoculars_thought_true_kept,Kept.,預かり。,needs_native_review
 dream_watch_outro_true,"This time he went to her.
@@ -2714,8 +2714,8 @@ tape_end_3,"Thank you for coming back for me, Sora.",迎えに来てくれてあ
 tape_end_4,Kept.,お預かりします。,needs_native_review
 tape_lore_counter,Found: %d / %d,見つけたもの：%d／%d,needs_native_review
 dream_cassette_outro_true,"Kanzaki Mio was kept on the night of 16 December. By spring, nobody at Minami High could remember her name.
-Her cassette player turned up at the bus stop with a paper tag tied to it. Years later, it turned up again: on a desk at Yoake Mart.","神崎澪は12月16日の夜、預かられた。春には、南高の誰も彼女の名前を思い出せなくなっていた。
-カセットプレーヤーは紙の札を結ばれて、バス停で見つかった。何年もたってから、もう一度見つかった。夜明けマートの机の上で。",needs_native_review
+Her pencil case turned up at the bus stop with a paper tag tied to it. Years later, it turned up again: on a desk at Yoake Mart.","神崎澪は12月16日の夜、預かられた。春には、南高の誰も彼女の名前を思い出せなくなっていた。
+筆箱は紙の札を結ばれて、バス停で見つかった。何年もたってから、もう一度見つかった。夜明けマートの机の上で。",needs_native_review
 cassette_obj_gym,"The emergency exit is open. Through the gym, out the back.",非常口が開いた。体育館を抜けて、裏から出る。,needs_native_review
 cassette_obj_gym_rules,"Hide-and-seek. While she counts, move. When she asks, hide and keep still.",かくれんぼ。数えている間に動く。聞かれたら、隠れてじっとする。,needs_native_review
 cassette_obj_key1,Two padlocks on the back door. Try the PE store for keys.,裏口に南京錠が二つ。体育倉庫で鍵を探す。,needs_native_review
@@ -2725,8 +2725,8 @@ cassette_hint_gym,"She counts to ten: move. ""Mou ii kai?"": hide where she can'
 cassette_thought_front_game,Still locked. The game isn't over. ...The emergency exit is open now.,まだ開かない。かくれんぼは終わっていない。……非常口が開いている。,needs_native_review
 cassette_thought_knock_back,Three knocks. ...I knock back. Three times.,三回のノック。……ノックを返す。三回。,needs_native_review
 cassette_thought_toilet_in,Nobody in here. The third stall is open.,誰もいない。三番目の個室だけ、開いている。,needs_native_review
-cassette_thought_kept,My name. Today's date. My cassette player. ...Who wrote this?,わたしの名前。今日の日付。わたしのカセットプレーヤー。……誰が書いたの？,needs_native_review
-cassette_thought_kept_end,"A paper tag, tied to my cassette player. My name, in handwriting I don't know.",カセットプレーヤーに紙の札が結ばれている。知らない筆跡で、わたしの名前。,needs_native_review
+cassette_thought_kept,My name. Today's date. My pencil case. ...Who wrote this?,わたしの名前。今日の日付。わたしの筆箱。……誰が書いたの？,needs_native_review
+cassette_thought_kept_end,"A paper tag, tied to my pencil case. My name, in handwriting I don't know.",筆箱に紙の札が結ばれている。知らない筆跡で、わたしの名前。,needs_native_review
 cassette_thought_cat,"A black cat by a bowl with ""Komugi"" written on it. Somebody still feeds it.",黒い猫。「こむぎ」と書かれたお皿のそば。まだ誰かがえさをあげている。,needs_native_review
 cassette_thought_bus,"The bus timetable. ""Minami High-mae. Kagehara Station - Mt. Kagehara Trailhead."" Last bus 22:41. Someone has circled the 22:41.",バスの時刻表。「南高前　影原駅―影原山登山口」。最終22:41。誰かが22:41に丸をつけている。,needs_native_review
 cassette_thought_flyer,"A flyer: ""Yoake Mart, Kagehara Station-mae. Night staff wanted. Ask for Mr. Kuroda."" Yui wrote on it: ""us? after exams!!""",チラシ：「夜明けマート影原駅前店　深夜スタッフ募集　店長・黒田まで」。結の字で「わたしたち？　テストのあと！！」,needs_native_review
@@ -2778,10 +2778,10 @@ Choir: ""Furusato""","終業式　12月20日
 cassette_paper_kept,"預かり
 神崎 澪
 12月16日
-カセットプレーヤー（テープ入り）","預かり
+筆箱（ペン入り）","預かり
 神崎 澪
 12月16日
-カセットプレーヤー（テープ入り）",needs_native_review
+筆箱（ペン入り）",needs_native_review
 cassette_paper_kept_short,預かり　神崎 澪,預かり　神崎 澪,needs_native_review
 cassette_paper_tag_blank,預かり,預かり,needs_native_review
 cassette_paper_bus,Minami High-mae. Kagehara Bus: Kagehara Station - Mt. Kagehara Trailhead. Last bus 22:41,南高前　影原バス　影原駅―影原山登山口　最終 22:41,needs_native_review
@@ -2792,7 +2792,7 @@ cassette_lore_kept_b,"預かり (KEPT)
 
 Kanzaki Mio (神崎 澪)
 16 December, after 2:00 a.m.
-Cassette player, tape still inside.
+Pencil case, pens still inside.
 
 The handwriting is very neat, like a shop clerk's. The string is tied in a careful bow.
 
@@ -2802,7 +2802,7 @@ Under that, in pencil, in a different hand, pressed so hard it tore the paper: "
 
 神崎 澪
 12月16日　午前二時以降
-カセットプレーヤー（テープ入り）
+筆箱（ペン入り）
 
 とてもきれいな字。店員が書くような字だ。糸は丁寧に蝶結びにしてある。
 
@@ -2856,7 +2856,7 @@ cv_place_tape,The Tape: Shirasagi Hospital,テープ：白鷺病院,needs_native
 cv_place_radio,The Radio: the car park under Kagehara General,無線機：影原総合病院の地下駐車場,needs_native_review
 cv_place_watch,The Pocket Watch: Isao's old house,懐中時計：勲の古い家,needs_native_review
 cv_place_cassette,The Cassette: Minami High at night,カセット：夜の南高校,needs_native_review
-cv_place_binoculars,The Binoculars: the shrine path on Mt. Kagehara,双眼鏡：影原山の参道,needs_native_review
+cv_place_binoculars,The Omamori: the shrine path on Mt. Kagehara,お守り：影原山の参道,needs_native_review
 radio_sign_exit,EXIT,非常口,needs_native_review
 radio_sign_guard,Guard room,守衛室,needs_native_review
 radio_sign_height,Headroom 2.3 m,高さ制限 2.3m,needs_native_review
@@ -2992,7 +2992,7 @@ cv_help_kill,K: see its kill,K：殺し方を見る,needs_native_review
 cv_it_name,Teke Teke (It),テケテケ（鬼）,needs_native_review
 cv_it_role,"The Cassette: the girl who hid in 1987, come back with nothing below the waist. She drags herself along the dark corridors on her hands, fast: teke, teke. She moves only while no light is on her.",カセット：一九八七年に隠れた少女。腰から下のない姿で戻ってきた。暗い廊下を両手で素早く這ってくる。テケ、テケ。光が当たっている間は動けない。,needs_native_review
 cv_follower_name,Hachishaku-sama (the one who walks behind),八尺様（後ろを歩くもの）,needs_native_review
-cv_follower_role,"The Binoculars: a woman in white, eight feet tall, under a wide white hat. She follows up the mountain path, closer each time you look back. Po... po... po...",双眼鏡：白い服の、八尺もある女。つばの広い白い帽子。山道をついて来て、振り返るたびに近くなる。ぽ……ぽ……ぽ……,needs_native_review
+cv_follower_role,"The Omamori: a woman in white, eight feet tall, under a wide white hat. She follows up the mountain path, closer each time you look back. Po... po... po...",お守り：白い服の、八尺もある女。つばの広い白い帽子。山道をついて来て、振り返るたびに近くなる。ぽ……ぽ……ぽ……,needs_native_review
 cv_mx_parasite_name,The Parasite (Mixamo tryout),パラサイト（Mixamo試作）,needs_native_review
 cv_mx_parasite_role,Tryout for the hospital's thing in the doctor's coat.,病院の白衣の怪物の試作。,needs_native_review
 cv_mx_zombiegirl_name,The car-park girl (Mixamo tryout),駐車場の女（Mixamo試作）,needs_native_review
@@ -3034,3 +3034,4 @@ maze_thanks_binoculars,I can see the way down now. Thank you.,下りる道が、
 binoculars_thought_po,"Po... po... po... Behind me. A low voice, like a man's. Saying nothing.",ぽ……ぽ……ぽ……。後ろで。男みたいな低い声。何も言っていない。,needs_native_review
 binoculars_thought_far_tall,"Far back down the path. Something white, standing. Too tall. A wide hat.",ずっと下の道に、白いものが立っている。背が高すぎる。つばの広い帽子。,needs_native_review
 tape_thought_chair_patient,He is slumped in the chair again. As if he never moved.,また車椅子にうなだれている。一度も動かなかったみたいに。,needs_native_review
+binoculars_prompt_sign,Read the board,板を読む,needs_native_review

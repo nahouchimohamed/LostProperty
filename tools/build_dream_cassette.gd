@@ -1284,6 +1284,8 @@ func _c_systems(it: Node3D, yui: Node3D) -> void:
 	level_cfg["roof_steps"] = sfx(KN + "impact_sounds/Audio/footstep_concrete_002.ogg")
 	level_cfg["low_sting"] = load("res://game/assets/itch/threshold/STING/STING_05.wav")
 	level_cfg["bell_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_000.ogg")
+	level_cfg["school_bell"] = load(CS_FS + "370181_electronic_school_bell/electronic_school_bell.wav")
+	level_cfg["piano_gliss"] = load(CS_FS + "155843_piano_strings_gliss/piano_strings_gliss.wav")
 	level_cfg["hit_big"] = [load("res://game/assets/itch/threshold/HIT/HIT_03.wav"), load(CREEPY + "scary impact.wav"),
 		load("res://game/assets/itch/threshold/STING/STING_09.wav")] as Array[AudioStream]
 

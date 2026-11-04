@@ -71,6 +71,10 @@ extends LPDreamLevel
 @export var roof_steps: AudioStream
 @export var low_sting: AudioStream
 @export var bell_sound: AudioStream
+## The school's electric bell, ringing through the empty building when It wakes; a hand dragged across the
+## music room piano's strings before its few notes.
+@export var school_bell: AudioStream
+@export var piano_gliss: AudioStream
 @export var hit_big: Array[AudioStream] = []
 
 @export_group("Tuning")
@@ -651,6 +655,8 @@ func _wake_it(door_point: String) -> void:
 	_place_it(points.get(door_point, points["C7"]))
 	it_on = true
 	_woke = true
+	if school_bell != null:
+		_play(school_bell, Vector3(player.global_position.x, 2.7, -1.5), -9.0)
 	_freeze = 2.0
 	JHJumpscare.hit(self, [sting_big] as Array[AudioStream], 0.0, 0.6)
 	_obj_tapes()
@@ -768,6 +774,9 @@ func _footsteps_above() -> void:
 
 func _piano() -> void:
 	var at := Vector3(8.0, 1.0, -8.0)
+	if piano_gliss != null:
+		_play(piano_gliss, at, -6.0, 0.9)
+		await get_tree().create_timer(2.4).timeout
 	for p: float in [0.5, 0.59, 0.45, 0.67, 0.5]:
 		_play(note_sound, at, -8.0, p)
 		await get_tree().create_timer(0.75).timeout
