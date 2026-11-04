@@ -608,7 +608,8 @@ func _genkan() -> void:
 	var ng := gate(p, "NeighbourNote", ["watch_ge2"], ["watch_L4"])
 	# on the inner leaf's bars (their inner face is at z 11.954)
 	var nn := note(ng, "Note_neighbour", Vector3(-0.6, 1.35, 11.951), 180.0, Vector2(0.18, 0.24), &"watch_paper_neighbour", 40, 4.0)
-	var nu := use_body(ng, "NoteUse", nn.position, Vector3(0.26, 0.32, 0.1))
+	# its use box reaches out past the door's own (front face z 11.76), or aiming at the note only finds the door
+	var nu := use_body(ng, "NoteUse", Vector3(nn.position.x, nn.position.y, 11.84), Vector3(0.26, 0.32, 0.24))
 	interact(nu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:neighbour", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip3.ogg")})
 
 

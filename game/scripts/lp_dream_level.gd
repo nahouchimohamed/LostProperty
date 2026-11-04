@@ -8,6 +8,10 @@ extends Node3D
 signal checkpoint_reached(marker: Node3D)
 
 const LORE_STYLES := "res://game/data/lore/note_styles.tres"
+## A paper whose Japanese is at least this long (or has a line break) is read in the reader, not at a glance.
+const READABLE_CHARS := 15
+## The layer of use boxes (tools/build_apartment.gd L_USE).
+const USE_LAYER := 4
 
 @export var player_path: NodePath
 @export var hud_path: NodePath
@@ -46,6 +50,8 @@ func _ready() -> void:
 		if lore_node != null and lore_node.style_set == null and ResourceLoader.exists(LORE_STYLES):
 			lore_node.set_style_set(load(LORE_STYLES) as JHLoreStyleSet)
 	EventBus.event.connect(_on_event_base)
+	# papers with real writing on them (a notice, a card) open in the reader with E, like the lore notes
+	JHPaperTidy.make_readable.call_deferred(self, "Note_", READABLE_CHARS, &"prompt_read", USE_LAYER)
 	for p: NodePath in hunters:
 		var h := get_node_or_null(p) as JHNoiseHunter
 		if h != null:

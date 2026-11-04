@@ -4,6 +4,8 @@ extends Node
 ## in Japanese, or any node carrying the meta "read_key" = a text key), its translation appears
 ## as the HUD's translation subtitle (EventBus.translation_requested), as if the character read it out.
 ## Nothing to press. Off while the game itself is in Japanese. Runs as an autoload on every level.
+## It also settles every plain paper of a new level onto what it lies on (JHPaperTidy.settle), whatever the
+## language.
 
 ## How far away writing can be read; big writing (a sign, words across a wall) farther, by its size.
 @export var max_distance: float = 3.5
@@ -27,15 +29,16 @@ var _tick: float = 0.0
 
 
 func _process(delta: float) -> void:
-	if TranslationServer.get_locale().begins_with("ja"):
-		return
 	var tree := get_tree()
 	if tree.current_scene != _scene:
 		_scene = tree.current_scene
 		_items.clear()
 		_best = null
 		if _scene != null:
+			_tidy.call_deferred(_scene)
 			_scan.call_deferred()
+		return
+	if TranslationServer.get_locale().begins_with("ja"):
 		return
 	_tick += delta
 	if _tick < 0.08:
@@ -90,6 +93,12 @@ func _pick(cam: Camera3D) -> Dictionary:
 		best_dot = d
 		best = it
 	return best
+
+
+func _tidy(scene: Node) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(scene) and scene.is_inside_tree() and JHPaperTidy.enabled():
+		JHPaperTidy.settle(scene)
 
 
 func _scan() -> void:

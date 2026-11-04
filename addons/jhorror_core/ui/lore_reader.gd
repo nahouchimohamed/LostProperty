@@ -191,14 +191,30 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 	var s := String(id)
 	if s.begins_with("lore:"):
 		open(StringName(s.trim_prefix("lore:")))
+	elif s.begins_with("paper:"):
+		open_paper(StringName(s.trim_prefix("paper:")))
+
+
+## Open a loose paper that is not one of the level's entries (a notice, a card on a wall): its text key is
+## both what is written on it and, translated, the panel's text. Not counted, sets no flag. The event
+## "paper:<text key>" does the same.
+func open_paper(body_key: StringName, title_key: StringName = &"") -> void:
+	if body_key == &"" or is_open():
+		return
+	_show(StringName("paper:" + String(body_key)), {"title": title_key, "body": body_key}, false)
 
 
 func open(id: StringName) -> void:
 	var e: Dictionary = entries.get(id, entries.get(String(id), {}))
 	if e.is_empty() or is_open():
 		return
+	_show(id, e, true)
+
+
+func _show(id: StringName, e: Dictionary, counted: bool) -> void:
 	_open = id
-	Story.set_flag(StringName("lore_%s" % id), true)
+	if counted:
+		Story.set_flag(StringName("lore_%s" % id), true)
 	_is_tape = bool(e.get("recording", false))
 	var body_key := StringName(str(e.get("body", "")))
 	_style = style_set.style_for(body_key, _is_tape) if style_set != null else {}
@@ -213,7 +229,7 @@ func open(id: StringName) -> void:
 	_reveal = 0.0 if _is_tape else float(_full.length())
 	_body.text = "" if _is_tape else _full
 	_scroll.scroll_vertical = 0
-	_count.text = tr(counter_key) % [found_count(), entries.size()] if entries.size() > 1 else ""
+	_count.text = tr(counter_key) % [found_count(), entries.size()] if entries.size() > 1 and counted else ""
 	_hint.text = tr(&"lore_tape_hint" if _is_tape else &"lore_inspect_hint")
 	if _is_tape:
 		_view.show_model(_style)

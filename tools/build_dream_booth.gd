@@ -406,9 +406,10 @@ func _booth() -> void:
 	rt.visible = false
 	level_cfg["radio_tag"] = "Booth/RadioTag"
 	# the channel card taped on the back wall by the phone
-	note(b, "Note_card", Vector3(1.62, 1.32, z1 - 0.002), 180.0, Vector2(0.2, 0.16), &"radio_card", 40, 2.0)
-	var cu := use_body(it_root, "CardUse", Vector3(1.62, 1.32, z1 - 0.05), Vector3(0.28, 0.24, 0.1))
-	interact(cu, "Read", {"prompt_key": &"radio_prompt_card", "thought_key": &"radio_line_card", "thought_seconds": 5.0})
+	# (left of the locker, whose use box covered it where it was; read in the reader like every paper)
+	note(b, "Note_card", Vector3(1.32, 1.45, z1 - 0.002), 180.0, Vector2(0.2, 0.16), &"radio_card", 40, 2.0)
+	var cu := use_body(it_root, "CardUse", Vector3(1.32, 1.45, z1 - 0.05), Vector3(0.26, 0.22, 0.1))
+	interact(cu, "Read", {"prompt_key": &"radio_prompt_card", "emit_event": &"paper:radio_card", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	# the lost property book on a little table in the corner
 	var st := standing(b, PH + "side_table_01/side_table_01.gltf", "SideTable", Vector3(-1.62, 0.04, 4.6), 0.5, 0.0, 1)
 	var stb := aabb_of(st)
