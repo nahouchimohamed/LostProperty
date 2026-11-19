@@ -4,17 +4,17 @@ extends LPDreamLevel
 ## Act 1 (the way up): his lantern burns down and is filled at the waymark lanterns (lighting one is also a
 ## checkpoint). From the first waymark on, something walks behind him: its steps come a moment after his. It is
 ## only there when he looks back, and every moment he looks it comes closer; when the lantern is low it closes
-## in by itself; close enough and it has him. The binoculars (right mouse) show what the dark hides: the red
-## charms of the old path, and things far off that are gone when he lowers them.
-## Act 2 (the camp, the grove): the loop that brings him back, the grove where only the glass finds the charms.
-## Act 3 (the keeper's storehouse and the womb path): the front steps have fallen; a board at the top (read
-## through the glass) sends him round by the keeper's storehouse. Its dial lock is the day the girl went; inside,
+## in by itself; close enough and it has him. Things far off (the girl, a white figure, the Custodian) are
+## there until he has looked straight at them, and gone when he looks away.
+## Act 2 (the camp, the grove): the loop that brings him back, the grove where only the red charms show the way.
+## Act 3 (the keeper's storehouse and the womb path): the front steps have fallen; a board nailed to a cedar at
+## their foot sends him round by the keeper's storehouse. Its dial lock is the day the girl went; inside,
 ## a phone rings (Kuroda, from a shop that is open all night), and the keeping ledger. Behind it the womb path:
-## the wind puts his lantern out, only the glass sees, and the girl in the glass shows the way while the thing
-## behind closes in. A side chamber of hanging tags holds his own (the kept tag). At the mouth, it is in front.
-## The shrine: he puts the binoculars back and prays; then the thing runs, and so does he. At the bottom: the
-## bus stop, and the binoculars on the chair. Normal ending: he looks back. True ending (the kept tag and at
-## least 10 of the 14 lore entries found): he sees what is really waiting, puts the glass down, does not look
+## the wind all but puts his lantern out, and candles somebody lit (the girl stands by each) show the way while
+## the thing behind closes in. A side chamber of hanging tags holds his own (the kept tag). At the mouth, it is
+## in front. The shrine: he puts the omamori back and prays; then the thing runs, and so does he. At the bottom:
+## the bus stop, and the omamori on the chair. Normal ending: he looks back. True ending (the kept tag and at
+## least 10 of the 14 lore entries found): he sees what is really waiting, puts the omamori down, does not look
 ## back, and the Custodian takes it and ties the tag.
 
 @export var waymark_paths: Array[NodePath] = []
@@ -124,7 +124,6 @@ var follower: Node3D
 var girl: Node3D
 var ahead: Node3D
 var lantern: OmniLight3D
-var bino: JHBinoculars
 var lore: JHLoreReader
 ## the follower: how far behind (along the way he walked), and the way he walked
 var dist: float = 15.0
@@ -180,14 +179,12 @@ var lantern_out: bool = false
 var cave_done: bool = false
 var cave_t: float = 0.0
 var _hold_t: float = 0.0
-var _sign_t: float = 0.0
 var _cust_t: float = 0.0
 var _keep_t: float = 0.0
-var _tape_t: float = 0.0
 var cust_glass_state: int = 0  # 0 not yet out, 1 standing, 2 seen, 3 gone
 var cust_keep_state: int = 0
 var _ring: AudioStreamPlayer3D
-var _glass_sight: OmniLight3D
+var _cave_flames: Dictionary = {}  # girl spot name -> the candle flame lit there
 var _moon: DirectionalLight3D
 var _env: Environment
 var _base_ambient: float = 0.07
@@ -238,7 +235,6 @@ func _ready() -> void:
 	girl = get_node(girl_path) as Node3D
 	ahead = get_node_or_null(ahead_path) as Node3D
 	lantern = get_node(lantern_light_path) as OmniLight3D
-	bino = player.get_node_or_null("Binoculars") as JHBinoculars
 	lore = get_node_or_null("LoreReader") as JHLoreReader
 	if lore != null:
 		lore.closed.connect(_on_lore_closed)
@@ -285,14 +281,9 @@ func _ready() -> void:
 	_vig_mat.shader = sh
 	_vignette.material = _vig_mat
 	cl.add_child(_vignette)
-	# what the old glass sees in the black of the womb path: a cold, faint light only while it is raised
-	_glass_sight = OmniLight3D.new()
-	_glass_sight.light_color = Color(0.62, 0.68, 0.82)
-	_glass_sight.light_energy = 0.0
-	_glass_sight.omni_range = 9.0
-	_glass_sight.omni_attenuation = 1.2
-	_glass_sight.light_cull_mask = 0xFFFFF & ~(1 << 9)
-	player.camera.add_child(_glass_sight)
+	# the candles in the womb path (lit when the girl stands by them)
+	for f: Node in find_children("FlameCave*", "OmniLight3D", true, false):
+		_cave_flames[String(f.name).trim_prefix("Flame")] = f
 	_moon = get_node_or_null("Lights/Moon") as DirectionalLight3D
 	var we := get_node_or_null("Env") as WorldEnvironment
 	if we != null:
@@ -324,9 +315,6 @@ func dream_ready() -> void:
 	checkpoint_reached.connect(func(_m: Node3D) -> void: _reshow_obj(3.5))
 	await get_tree().create_timer(1.5).timeout
 	hud.show_thought(&"binoculars_thought_start", 5.0)
-	await get_tree().create_timer(6.5).timeout
-	if phase == Phase.TRAILHEAD:
-		hud.show_thought(&"binoculars_hint_binoculars", 6.0)
 
 
 ## Show a goal and remember it.
@@ -395,7 +383,7 @@ func _process(delta: float) -> void:
 	_tick_girl(delta)
 	_tick_ahead(delta)
 	_tick_l2()
-	_tick_glass(delta)
+	_tick_sights(delta)
 
 
 func _tick_lantern(delta: float) -> void:
@@ -404,7 +392,11 @@ func _tick_lantern(delta: float) -> void:
 		return
 	if lantern_out and not cave_done:
 		oil = 0.0
-		lantern.light_energy = 0.0
+		_lantern_flicker -= delta
+		if _lantern_flicker <= 0.0:
+			_lantern_flicker = randf_range(0.05, 0.3)
+			lantern.light_energy = randf_range(0.0, 0.32)
+		lantern.omni_range = 2.6
 		return
 	if (phase == Phase.FOLLOWED or phase == Phase.TRAILHEAD) and not _safe():
 		oil = maxf(0.0, oil - delta / oil_seconds)
@@ -628,6 +620,20 @@ func _place_girl(spot: String, guide: bool = false) -> void:
 	girl_guide = guide
 	girl.global_position = m.global_position
 	girl.visible = true
+	var f := _cave_flames.get(spot) as OmniLight3D
+	if f != null and f.light_energy < 0.1:
+		_play_at(ignite_sound, f.global_position, -14.0, 1.2)
+		create_tween().tween_property(f, "light_energy", 0.9, 0.8)
+
+
+## He is looking at `p` (within `cone_deg`), it is nearer than `max_d` and nothing solid is in between.
+func _sees(p: Vector3, cone_deg: float, max_d: float) -> bool:
+	var cam := player.camera
+	if cam.global_position.distance_to(p) > max_d or not _looking_at(p, cone_deg):
+		return false
+	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p)
+	q.exclude = [player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func _tick_girl(delta: float) -> void:
@@ -641,11 +647,11 @@ func _tick_girl(delta: float) -> void:
 		if Vector2(to.x, to.z).length() < 1.7:
 			girl.visible = false
 			_play_at(giggle_sound, head, -16.0, 1.1)
-		elif bino != null and bino.is_seeing(head, 10.0) and _once("cave_girl"):
+		elif _sees(head, 25.0, 14.0) and _once("cave_girl"):
 			hud.show_thought(&"binoculars_thought_cave_girl", 4.0)
 			_obj(&"binoculars_obj_cave_girl")
 		return
-	if bino != null and bino.is_seeing(head, 8.0):
+	if not girl_seen and _sees(head, 12.0, 34.0):
 		girl_seen_t += delta
 		if girl_seen_t > 0.45 and not girl_seen:
 			girl_seen = true
@@ -657,8 +663,8 @@ func _tick_girl(delta: float) -> void:
 			_play_at(sting_soft, player.global_position + Vector3(0, 1.6, 0), -14.0)
 			if _once("girl_first"):
 				hud.show_thought(&"binoculars_thought_girl", 4.0)
-	if girl_seen and (bino == null or not bino.is_raised()):
-		# lowered: she is gone; in the grove she comes back closer
+	if girl_seen and not _looking_at(head, 32.0):
+		# looked away: she is gone; in the grove she comes back closer
 		girl.visible = false
 		if girl_spot == "Grove":
 			_place_girl.call_deferred("GroveNear")
@@ -667,12 +673,12 @@ func _tick_girl(delta: float) -> void:
 func _tick_ahead(delta: float) -> void:
 	if ahead == null or not ahead.visible:
 		return
-	if bino != null and bino.is_seeing(ahead.global_position + Vector3(0, 1.3, 0), 8.0):
+	if not _fired.has("ahead_seen") and _sees(ahead.global_position + Vector3(0, HEAD_Y - 0.4, 0), 14.0, 34.0):
 		ahead_t += delta
 		if ahead_t > 0.5 and _once("ahead_seen"):
 			_play_at(follower_steps.pick_random() if not follower_steps.is_empty() else null, player.global_position - move_dir * 1.5, -2.0, 0.8)
 			hud.show_thought(&"binoculars_thought_ahead", 4.0)
-	elif _fired.has("ahead_seen") and (bino == null or not bino.is_raised()):
+	elif _fired.has("ahead_seen") and not _looking_at(ahead.global_position + Vector3(0, HEAD_Y - 0.4, 0), 32.0):
 		ahead.visible = false
 
 
@@ -689,26 +695,13 @@ func _tick_l2() -> void:
 		hud.show_thought(&"binoculars_thought_l2_out", 3.5)
 
 
-## Things only the glass shows: the board at the top of the fallen steps, the Custodian (twice), the tape.
-func _tick_glass(delta: float) -> void:
-	if bino == null:
-		return
+## The Custodian, seen with the eye: at the top of the fallen steps, among the tags, up the road at the end.
+## It stands there until he has looked straight at it; once seen it is gone when he looks away.
+func _tick_sights(delta: float) -> void:
 	var pos := player.global_position
-	# the board at the top of the steps
-	var sign := _node(far_sign_path)
-	if sign != null and not _fired.has("far_sign") and _fired.has("steps") and pos.distance_to(sign.global_position) < 24.0:
-		if bino.is_seeing(sign.global_position, 4.5):
-			_sign_t += delta
-			if _sign_t > 0.6:
-				_fired["far_sign"] = true
-				hud.show_thought(&"binoculars_thought_far_sign", 7.0)
-				_obj(&"binoculars_obj_kura")
-		else:
-			_sign_t = 0.0
-	# the Custodian at the top of the steps
 	var ca := _node(cust_glass_path)
 	if ca != null and cust_glass_state == 1:
-		if bino.is_seeing(ca.global_position + Vector3(0, 1.6, 0), 6.0):
+		if _sees(ca.global_position + Vector3(0, 1.8, 0), 12.0, 40.0):
 			_cust_t += delta
 			if _cust_t > 0.5:
 				cust_glass_state = 2
@@ -717,14 +710,13 @@ func _tick_glass(delta: float) -> void:
 					hud.show_thought(&"binoculars_thought_upper_cust", 4.5)
 		else:
 			_cust_t = 0.0
-	elif ca != null and cust_glass_state == 2 and not bino.is_raised() and phase != Phase.BUS:
+	elif ca != null and cust_glass_state == 2 and phase != Phase.BUS and not _looking_at(ca.global_position + Vector3(0, 1.8, 0), 32.0):
 		cust_glass_state = 3
 		ca.visible = false
 		_after_cust_glass()
-	# the Custodian among the tags in the keeping place
 	var cb := _node(cust_keep_path)
 	if cb != null and cust_keep_state == 1:
-		if bino.is_seeing(cb.global_position + Vector3(0, 1.5, 0), 7.0):
+		if _sees(cb.global_position + Vector3(0, 1.6, 0), 15.0, 12.0):
 			_keep_t += delta
 			if _keep_t > 0.45:
 				cust_keep_state = 2
@@ -732,21 +724,9 @@ func _tick_glass(delta: float) -> void:
 				hud.show_thought(&"binoculars_thought_keep_cust", 5.0)
 		else:
 			_keep_t = 0.0
-	elif cb != null and cust_keep_state == 2 and not bino.is_raised():
+	elif cb != null and cust_keep_state == 2 and not _looking_at(cb.global_position + Vector3(0, 1.6, 0), 32.0):
 		cust_keep_state = 3
 		cb.visible = false
-	# the tape on the ledge: once the glass has found it, it is there for the eye too
-	var tape := _node(secret_tape_path)
-	if tape != null and not Story.has(&"bn_tape_seen") and pos.distance_to(tape.global_position) < 6.0:
-		if bino.is_seeing(tape.global_position, 7.0):
-			_tape_t += delta
-			if _tape_t > 0.4:
-				Story.set_flag(&"bn_tape_seen", true)
-				for m: Node in tape.find_children("*", "MeshInstance3D", true, false):
-					(m as MeshInstance3D).layers = 1
-				hud.show_thought(&"binoculars_thought_secret_seen", 4.0)
-		else:
-			_tape_t = 0.0
 
 
 func _after_cust_glass() -> void:
@@ -769,8 +749,6 @@ func _tick_cave(delta: float) -> void:
 			girl_guide = false
 		elif not _in_cave() and player.global_position.y > plat_y - 0.3 and _once("cave_mouth"):
 			_cave_exit()  # out onto the platform without passing the mouth zone
-	var up := inside and lantern_out and bino != null and bino.is_raised()
-	_glass_sight.light_energy = move_toward(_glass_sight.light_energy, 0.95 if up else 0.0, delta * 4.0)
 	if _moon != null:
 		_moon.light_energy = 0.0 if inside else 0.06
 	if _env != null:
@@ -957,6 +935,8 @@ func _on_event(id: StringName, _d: Dictionary) -> void:
 			_answer_phone()
 		"bn_secret":
 			_play_secret()
+		"bn_sign":
+			_read_sign()
 		"bn_put":
 			_true_put()
 
@@ -1100,6 +1080,13 @@ func _steps_blocked() -> void:
 		_obj(&"binoculars_obj_kura")
 
 
+## The board on the cedar at the foot of the steps: the way round, by the storehouse.
+func _read_sign() -> void:
+	hud.show_thought(&"binoculars_thought_far_sign", 7.0)
+	if _once("far_sign"):
+		_obj(&"binoculars_obj_kura")
+
+
 func _turn_dial(i: int) -> void:
 	if kura_open or i < 0 or i >= 4:
 		return
@@ -1236,8 +1223,6 @@ func _return_binoculars() -> void:
 	girl_guide = false
 	lantern_out = false
 	cave_done = true
-	if bino != null:
-		bino.usable = false
 	var b := _node(altar_binoculars_path)
 	if b != null:
 		b.visible = true
@@ -1403,8 +1388,6 @@ func _bench() -> void:
 		var btg := _node(bench_tag_path)
 		if btg != null:
 			btg.visible = false
-		if bino != null:
-			bino.usable = true
 		var ca := _node(cust_glass_path)
 		var road := get_node_or_null("Markers/CustRoad") as Node3D
 		if ca != null and road != null:
@@ -1447,7 +1430,7 @@ func _tick_bus(delta: float) -> void:
 			_final(not turned)
 
 
-## The true ending: he sees what is waiting up the road, puts the glass down, and does not look back.
+## The true ending: he sees what is waiting up the road, puts the omamori down, and does not look back.
 func _tick_true(delta: float) -> void:
 	# its steps behind him all the while, never closer
 	if bus_stage <= 12:
@@ -1471,9 +1454,6 @@ func _true_put() -> void:
 	if bus_stage >= 12:
 		return
 	bus_stage = 12
-	if bino != null:
-		bino.set_raised(false)
-		bino.usable = false
 	var ca := _node(cust_glass_path)
 	if ca != null:
 		ca.visible = false

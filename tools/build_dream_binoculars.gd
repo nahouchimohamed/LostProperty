@@ -29,7 +29,6 @@ const STREAM_Z0 := -124.0  # the stream: a pit across the whole map from z -124 
 const STREAM_Z1 := -117.0
 const STREAM_BED := -0.6
 const WATER_Y := -0.36
-const L_GLASS := 19  # render layer seen only through the binoculars
 const TRUNK := PH + "dead_tree_trunk/dead_tree_trunk.gltf"
 const TRUNK2 := PH + "dead_tree_trunk_02/dead_tree_trunk_02.gltf"
 ## The PSX Japanese Mountain Village pack (gravyassets, AI-assisted, free for commercial use).
@@ -64,12 +63,19 @@ const BN_KH := 2.7
 const BN_KDOOR := Vector2(-13.5, -12.5)
 const BN_KBACK := Vector2(-13.6, -12.4)
 ## The womb path: open corridors (x, z, width, depth) inside one block of rock.
+## Where the girl shows the way in the womb path, and the candle lit on the floor in front of her.
+const BN_CAVE_GUIDES := [["CaveJ1", Vector3(-18.5, 0, -253.0), Vector3(-17.9, 0.02, -252.45)],
+	["CaveJ2", Vector3(-23.0, 0, -259.6), Vector3(-22.45, 0.02, -259.0)],
+	["CaveJ3", Vector3(-20.2, 0, -265.0), Vector3(-19.6, 0.02, -264.45)]]
+const BN_SIGN_AT := Vector2(-3.7, -245.3)  # the cedar with the board, beside the foot of the fallen steps
+const BN_SEAT_K := 0.47  # the bus stop chair's seat, as a share of its height
 const BN_CAVE: Array[Rect2] = [Rect2(-14, -252, 2, 8), Rect2(-28, -254, 16, 2), Rect2(-14, -262, 2, 8),
 	Rect2(-24, -266, 2, 14), Rect2(-24, -266, 15, 2), Rect2(-24, -274, 2, 8), Rect2(-31, -277, 7, 6)]
 const BN_ROCK := Rect2(-32, -278, 23, 34)  # the rock the cave runs through
 const BN_CEIL := 2.6
 const BN_RAMP_X := -19.0  # the exit corridor climbs from here to the platform's edge (x -9)
 const BN_CODE := [1, 1, 0, 3]
+const BN_OMAMORI := "res://game/levels/props/omamori_flat.tscn"  # the lost thing Kaito carried down (the dream data's model)
 
 ## The paths: [points (x, z), half width, ground strip?]
 var paths: Array = []
@@ -509,16 +515,15 @@ func _trailhead() -> void:
 	bn_bag(p, c1)
 	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair2", Vector3(5.3, 0, 9.5), 0.8, -96.0, 1)
 	var bench := standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "BusChair3", Vector3(5.3, 0, 10.6), 0.9, -80.0, 1)
-	# where the binoculars will be lying at the very end (hidden until then)
+	# where the omamori will be lying at the very end (hidden until then): on the seat
 	var bt := aabb_of(bench)
-	var bin := fit(p, PH + "binoculars/binoculars.gltf", "BenchBinoculars", Vector3(bt.get_center().x, 0.0, bt.get_center().z), 0.2, 40.0, -1)
-	# on the seat: the seat is at about 0.47 of the chair's height
-	bin.global_position.y = bt.position.y + bt.size.y * 0.5 - 0.03
+	var seat_y := bt.position.y + bt.size.y * BN_SEAT_K
+	var bin := fit(p, BN_OMAMORI, "BenchBinoculars", Vector3(bt.get_center().x, seat_y, bt.get_center().z), 0.12, 40.0, -1)
 	events["bench_binoculars"] = bin
-	# the tag on the strap (shown at the end: the binoculars came down the mountain already kept)
+	# the tag on the cord (shown at the end: the omamori came down the mountain already kept)
 	var btg := bn_tag(p, "BenchTag", bin.global_position + Vector3(0.06, 0.03, 0.05), -90.0, 0.03, &"", 1, null, Vector2(0.05, 0.09))
-	btg.rotation_degrees = Vector3(-80, -90.0, 0)
-	btg.position = bin.global_position + Vector3(0.12, 0.002, 0.04)
+	btg.rotation_degrees = Vector3(-90, -90.0, 0)
+	btg.position = Vector3(bin.global_position.x + 0.1, seat_y + 0.002, bin.global_position.z + 0.04)
 	(p.get_node("BenchTag_String") as Node3D).visible = false
 	events["bench_tag"] = btg
 	# the true ending: he puts them down on the chair again
@@ -756,8 +761,8 @@ func _shrine() -> void:
 	# the third recording, left on the altar
 	fit(p, CASSETTE, "Tape3", Vector3(0.25, tt, -264.45), 0.17, 160.0)
 	_lore_use("rec3", Vector3(0.3, tt + 0.07, -264.45), Vector3(0.3, 0.2, 0.3), true)
-	# the binoculars, once put back (hidden until then)
-	var bin := fit(p, PH + "binoculars/binoculars.gltf", "AltarBinoculars", Vector3(-0.2, tt, -264.85), 0.22, 20.0)
+	# the omamori, once put back (hidden until then)
+	var bin := fit(p, BN_OMAMORI, "AltarBinoculars", Vector3(-0.2, tt, -264.85), 0.12, 20.0)
 	bin.visible = false
 	events["altar_binoculars"] = bin
 	var ru := use_body(it_root, "ReturnUse", Vector3(-0.2, tt + 0.1, -264.7), Vector3(0.7, 0.3, 0.5))
@@ -1184,24 +1189,20 @@ func _follower() -> Node3D:
 	return f
 
 
-## The girl (1972), seen only through the binoculars: small, pale, standing between the trunks.
+## The girl (1972): small, pale, standing between the trunks; gone once he has looked straight at her and looks away.
 func _girl() -> Node3D:
 	var g := node3d(lvl.get_node("People"), "Girl", Vector3(0, 0, 40.0), 0.0)
-	vx_figure(g, "secretary_psx/scene.gltf", 1.28, Color(0.82, 0.84, 0.88), PALE_POSE, 1 << (L_GLASS - 1), true)
+	vx_figure(g, "secretary_psx/scene.gltf", 1.28, Color(0.82, 0.84, 0.88), PALE_POSE, 1, true)
+	var gl := omni2(g, "Pallor", Vector3(0, 1.1, 0.8), Color(0.66, 0.72, 0.86), 1.0, 4.0)
+	gl.light_cull_mask = 0xFFFFF & ~(1 << 9)
 	# where she stands: far off the path, seen from where the zones fire
 	var spots := node3d(lvl, "GirlSpots")
 	for e: Array in [["J1", Vector3(14.0, 0, -86.0)], ["Bank", Vector3(-14.0, 0, -112.4)], ["Grove", Vector3(4.0, 0, -205.0)],
 			["GroveNear", Vector3(9.0, 0, -190.0)], ["Hut", Vector3(-19.5, 0, -224.5)], ["Shrine", Vector3(6.5, PLAT_Y, -272.5)]]:
 		_marker(spots, e[0], e[1], 0.0)
-	# the thing standing ahead in the grove, seen only through the glass
+	# the thing standing ahead in the grove, white between the trunks (gone once he has seen it and looks away)
 	var ahead := node3d(lvl.get_node("People"), "AheadFigure", Vector3(15.6, 0, -203.4), 200.0)
-	var am := instance(ahead, BN_HACHI_SCENE, "Figure", Vector3.ZERO)
-	lvl.set_editable_instance(am, true)
-	for c: Node in am.find_children("*", "Node3D", true, false):
-		if c.scene_file_path != "":
-			lvl.set_editable_instance(c, true)  # the model and the hat inside the figure
-	for c: Node in am.find_children("*", "MeshInstance3D", true, false):
-		(c as MeshInstance3D).layers = 1 << (L_GLASS - 1)
+	instance(ahead, BN_HACHI_SCENE, "Figure", Vector3.ZERO)
 	return g
 
 
@@ -1261,10 +1262,6 @@ func _systems_k(follower: Node3D, girl: Node3D) -> void:
 	light.shadow_enabled = true
 	add(hand, light, "Light")
 	light.position = Vector3(0.12, 0.16, -0.05)
-	# the binoculars (core JHBinoculars: right mouse held)
-	add(player, scripted(Node.new(), "res://addons/jhorror_core/player/binoculars.gd", {"glass_layer": L_GLASS,
-		"owned_flag": &"", "raise_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg"), "lower_sound": sfx(KN + "rpg_audio/Audio/cloth4.ogg"),
-		"zoom_sound": sfx(KN + "interface_sounds/Audio/tick_001.ogg")}), "Binoculars")
 	var st := res_new("res://addons/jhorror_core/audio/footstep_set.gd")
 	var forest: Array[AudioStream] = []
 	for i in 8:  # mud and wet leaves on the earth paths (single steps cut from two recordings)
@@ -1460,15 +1457,19 @@ func bn_steps_block() -> void:
 	fit(p, BRANCHES, "StepsBranches", Vector3(0.6, 0.45, -246.9), 1.5, 70.0)
 	fit(p, ROOTS, "StepsRoots", Vector3(-1.8, 0.0, -246.7), 1.8, 10.0)
 	box_body(p, "StepsWall", Vector3(0, 1.6, -246.1), Vector3(4.6, 3.2, 0.8), L_WALL)
-	# the board at the top, nailed to the cedar by the steps (too far to read without the glass)
-	var t := Vector2(-3.0, -254.5)
+	# the board, nailed to a cedar beside the foot of the fallen steps, facing the way he comes (read with E)
+	var t := BN_SIGN_AT
 	var r := 0.44
 	_trunk(lvl.get_node("Forest"), "SignTrunk", t, r, 11.0, true)
-	var sign := note(p, "Note_farsign", Vector3(t.x, PLAT_Y + 1.3, t.y + r + 0.006), 0.0, Vector2(0.42, 0.56), &"binoculars_far_sign_ja", 80, -3.0)
+	var face := (Vector2(0.0, -240.5) - t).normalized()
+	var yaw := rad_to_deg(atan2(face.x, face.y))
+	var sign := note(p, "Note_farsign", Vector3(t.x + face.x * (r + 0.004), 1.45, t.y + face.y * (r + 0.004)), yaw, Vector2(0.42, 0.56), &"binoculars_far_sign_ja", 80, -3.0)
 	events["far_sign"] = sign
-	omni2(p, "SignMoon", Vector3(-1.6, PLAT_Y + 3.2, -252.6), Color(0.55, 0.62, 0.85), 0.55, 6.0)
+	var su := use_body(it_root, "SignUse", sign.position + Vector3(face.x, 0, face.y) * 0.1, Vector3(0.5, 0.62, 0.5), yaw)
+	interact(su, "Read", {"prompt_key": &"binoculars_prompt_sign", "emit_event": &"bn_sign", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	omni2(p, "SignMoon", Vector3(t.x + face.x * 1.4, 2.6, t.y + face.y * 1.4), Color(0.55, 0.62, 0.85), 0.45, 4.0)
 	_marker(markers, "Shot_StepsBlock", Vector3(0.4, 0, -241.0), 0.0)
-	_marker(markers, "Shot_FarSign", Vector3(0.0, 0, -244.0), 16.0)
+	_marker(markers, "Shot_FarSign", Vector3(-1.4, 0, -241.6), 30.0)
 
 
 # ------------------------------------------------------------------------------------------------ the storehouse
@@ -1689,13 +1690,10 @@ func bn_cave() -> void:
 	var ledge := fit(p, BOULDER, "Ledge", Vector3(-27.35, 0.0, -252.55), 0.85, 40.0)
 	var lt := aabb_of(ledge).end.y
 	var tape := fit(p, CASSETTE, "SecretTape", Vector3(-27.35, lt - 0.03, -252.55), 0.16, 30.0)
-	lvl.set_editable_instance(tape, true)
-	for c: Node in tape.find_children("*", "MeshInstance3D", true, false):
-		(c as MeshInstance3D).layers = 1 << (L_GLASS - 1)
 	events["secret_tape"] = tape
 	var su := use_body(it_root, "SecretUse", Vector3(-27.35, lt + 0.05, -252.55), Vector3(0.4, 0.25, 0.4))
 	interact(su, "Play", {"prompt_key": &"binoculars_prompt_listen", "emit_event": &"bn_secret",
-		"require_flags": PackedStringArray(["bn_tape_seen"]), "forbid_flags": PackedStringArray(["bn_secret_done"]),
+		"forbid_flags": PackedStringArray(["bn_secret_done"]),
 		"set_flags": PackedStringArray(["bn_secret_done"]), "use_sound": sfx(KN + "interface_sounds/Audio/switch_003.ogg")})
 	# the second dead end (north of the first fork): a cloud of blank tags
 	bn_tag_cloud(p, "DeadTag", Rect2(-13.8, -261.8, 1.6, 4.6), BN_CEIL, 34, 0.4, 1.2)
@@ -1750,19 +1748,20 @@ func bn_custodian(parent: Node3D, nm: String, at: Vector3, yaw: float, layer: in
 	return a
 
 
+## A cold, faint light on the Custodian where it stands, so it shows in the dark.
 func bn_glass_light(parent: Node3D, at: Vector3) -> void:
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.7, 0.74, 0.85)
-	l.light_energy = 1.3
-	l.omni_range = 4.5
-	l.light_cull_mask = 1 << (L_GLASS - 1)
+	l.light_energy = 0.9
+	l.omni_range = 4.0
+	l.light_cull_mask = 0xFFFFF & ~(1 << 9)
 	l.position = at
 	add(parent, l, "GlassLight")
 
 
 func bn_custodians() -> void:
 	var ppl := lvl.get_node("People") as Node3D
-	var g := 1 << (L_GLASS - 1)
+	var g := 1
 	var ca := bn_custodian(ppl, "CustodianGlass", Vector3(0.9, PLAT_Y, -255.4), 0.0, g)
 	bn_glass_light(ca, Vector3(0, 2.6, 1.4))
 	events["cust_glass"] = ca
@@ -1771,10 +1770,10 @@ func bn_custodians() -> void:
 	events["cust_keep"] = cb
 	var cr := bn_custodian(ppl, "CustodianReal", Vector3(6.5, 0.0, 10.6), -90.0, 1)
 	events["cust_real"] = cr
-	# what it holds at the very end: the binoculars, a tag tied to the strap
-	var held := fit(cr, PH + "binoculars/binoculars.gltf", "HeldBinoculars", cr.global_position + cr.global_basis * Vector3(0, 0.98, 0.3), 0.2, -90.0 + 10.0)
+	# what it holds at the very end: the omamori hanging from its folded hands, a tag tied to the cord
+	var held := fit(cr, BN_OMAMORI, "HeldBinoculars", cr.global_position + cr.global_basis * Vector3(0, 1.55, 0.36), 0.12, 0.0, -1, null, "", Vector3(90, 0, 0))
 	held.visible = false
-	var htag := bn_tag(cr, "HeldTag", Vector3(0.05, 0.98, 0.33), 0.0, 0.1, &"binoculars_kept_ja", 1, null, Vector2(0.06, 0.11))
+	var htag := bn_tag(cr, "HeldTag", Vector3(0.05, 1.47, 0.39), 0.0, 0.1, &"binoculars_kept_ja", 1, null, Vector2(0.06, 0.11))
 	htag.visible = false
 	(cr.get_node("HeldTag_String") as Node3D).visible = false
 	events["held_binoculars"] = held
@@ -1782,8 +1781,15 @@ func bn_custodians() -> void:
 	# where it waits up the road at the end, and where the girl stands in the cave
 	_marker(markers, "CustRoad", Vector3(0.4, 0.0, -13.5), 0.0)
 	var spots := lvl.get_node("GirlSpots")
-	for e: Array in [["CaveJ1", Vector3(-18.5, 0, -253.0)], ["CaveJ2", Vector3(-23.0, 0, -259.6)], ["CaveJ3", Vector3(-17.6, 0, -265.0)]]:
+	var cp := props.get_node("CaveProps") as Node3D
+	for e: Array in BN_CAVE_GUIDES:
 		_marker(spots, e[0], e[1], 0.0)
+		# the candle somebody lit for him on the floor in front of her (its flame is lit when she is there)
+		var cc: Vector3 = e[2]
+		var cn := fit(cp, PH + "wooden_candlestick/wooden_candlestick.gltf", "Candle" + String(e[0]), cc, 0.22, 0.0, 1)
+		var top := aabb_of(cn).end.y
+		var cf := omni2(cp, "Flame" + String(e[0]), Vector3(cc.x, top + 0.06, cc.z), Color(1.0, 0.6, 0.3), 0.0, 4.5)
+		cf.light_cull_mask = 0xFFFFF & ~(1 << 9)
 	_marker(markers, "Shot_Cust", Vector3(0.6, PLAT_Y, -250.6), 0.0)
 
 
