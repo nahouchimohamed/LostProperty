@@ -105,18 +105,27 @@ func _find_target() -> Node:
 	var p := owner as CollisionObject3D
 	if p == null:
 		p = get_tree().get_first_node_in_group(&"player") as CollisionObject3D
+	var ex: Array[RID] = []
 	if p != null:
-		q.exclude = [p.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty():
-		return null
-	var col := hit["collider"] as Object
-	if col == null or not col.has_meta(&"jh_targets"):
-		return null
+		ex.append(p.get_rid())
 	var tag := carried_tag()
-	for t: Node in col.get_meta(&"jh_targets"):
-		if is_instance_valid(t) and t.is_inside_tree() and bool(t.call(&"is_targetable", tag)):
-			return t
+	# A use box that has nothing to offer right now (locked by the story) and is not itself a wall lets the
+	# look pass on to whatever is behind it, so two uses in the same spot (a note by a door, a bench that is
+	# also where something is put back later) never hide each other.
+	for _i in 4:
+		q.exclude = ex
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			return null
+		var col := hit["collider"] as CollisionObject3D
+		if col == null or not col.has_meta(&"jh_targets"):
+			return null
+		for t: Node in col.get_meta(&"jh_targets"):
+			if is_instance_valid(t) and t.is_inside_tree() and bool(t.call(&"is_targetable", tag)):
+				return t
+		if col.collision_layer & 1:
+			return null
+		ex.append(col.get_rid())
 	return null
 
 
