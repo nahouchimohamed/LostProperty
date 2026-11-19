@@ -26,7 +26,7 @@ func _ready() -> void:
 	DevTools.add_command(KEY_B, "dream: the guard booth (the radio's owner)", func() -> void: _dream_now(&"radio"), true)
 	DevTools.add_command(KEY_H, "dream: the old house (the pocket watch's owner)", func() -> void: _dream_now(&"watch"), true)
 	DevTools.add_command(KEY_K, "dream: the school (the cassette player's owner)", func() -> void: _dream_now(&"cassette"), true)
-	DevTools.add_command(KEY_J, "dream: the forest (the binoculars' owner)", func() -> void: _dream_now(&"binoculars"), true)
+	DevTools.add_command(KEY_J, "dream: the shrine path (the omamori's owner)", func() -> void: _dream_now(&"binoculars"), true)
 	for a: String in OS.get_cmdline_user_args():
 		if DevTools.enabled() and a.begins_with("--dev-alley="):
 			_alley_now.call_deferred(int(a.trim_prefix("--dev-alley=")))
