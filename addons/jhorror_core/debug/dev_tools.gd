@@ -122,9 +122,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func show_toast(text: String) -> void:
+func show_toast(text: String, seconds: float = 2.5) -> void:
 	_toast.text = "[DEV] " + text
-	_toast_left = 2.5
+	_toast_left = seconds
 
 
 # --- the actions --------------------------------------------------------------------
