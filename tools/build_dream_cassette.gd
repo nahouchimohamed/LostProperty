@@ -644,8 +644,11 @@ func _classrooms() -> void:
 		fit(c, CS_DESK, "StackTop%d" % i, Vector3(x, aabb_of(d).end.y, z), 0.73, CS_J_YAW - 3.0 * i, 1, null, "", Vector3(180, 0, 0))
 	for i in 3:
 		standing(c, CS_CHAIR, "StackChair%d" % i, Vector3(-6.7, 0, -10.4 + i * 0.55), 0.78, CS_J_YAW + 180.0 + 9.0 * i, 1)
+	# two stacks of two boxes: each upper box sits on the real top of the one under it
+	var box_tops: Array[float] = [0.0, 0.0]
 	for i in 4:
-		fit(c, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(-10.6 + (i % 2) * 0.55, (i / 2) * 0.42, -10.5), 0.45, 15.0 * i)
+		var bx := fit(c, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(-10.6 + (i % 2) * 0.55, box_tops[i % 2], -10.5), 0.45, 15.0 * i)
+		box_tops[i % 2] = cs_vbox(bx).end.y
 	# the lone chair: a pivot the script turns (its -z towards her), the chair inside it turned round to face that way
 	var cm := standing(c, CS_CHAIR, "LoneChairModel", Vector3(-7.5, 0, -7.0), 0.78, CS_J_YAW, 1)
 	var chair := node3d(c, "LoneChair", Vector3(-7.5, 0, -7.0), CS_J_YAW + 180.0)
@@ -656,7 +659,7 @@ func _classrooms() -> void:
 	cm.name = "Model"
 	own(cm)
 	level_cfg["lone_chair"] = lvl.get_path_to(chair)
-	_battery_c(c, "Bat2C", Vector3(-10.6, 0.84, -10.5))
+	_battery_c(c, "Bat2C", Vector3(-10.6, box_tops[0], -10.5))
 	# written on the side wall of the store room, long ago, and never dry
 	blood_words(c, "Scrawl2C", &"cassette_blood_ready_q", Vector3(-3.0 - T * 0.5, 1.75, -7.4), -90.0, 60 * 0.004)
 	_switch("2C", Vector3(-5.4 + 0.85, 1.25, -3.0 - T * 0.5), 180.0)
@@ -757,8 +760,10 @@ func _broadcast_room() -> void:
 	for i in 2:
 		standing(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "FloorBox%d" % i, Vector3(15.0 + i * 0.6, 0, -4.0), 0.42, 30.0 * i, 1)
 	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(22.0 - T * 0.5, 0, -6.5), Vector3(-1, 0, 0), 1.8, 1)
+	var btop := 0.0
 	for i in 2:
-		fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(14.7, i * 0.42, -10.3), 0.42, 20.0 * i)
+		var bx := fit(p, PH + "cardboard_box_01/cardboard_box_01.gltf", "Box%d" % i, Vector3(14.7, btop, -10.3), 0.42, 20.0 * i)
+		btop = cs_vbox(bx).end.y
 	var clock := fit(p, PH + "wall_clock/wall_clock.gltf", "Clock", Vector3(15.0, 2.2, -10.8), 0.3, 0.0, -1)
 	clock.global_position.z = -11.0 + T * 0.5 + 0.01
 	note(p, "Note_bcastlog", Vector3(14.0 + T * 0.5, 1.5, -8.6), 90.0, Vector2(0.3, 0.42), &"cassette_paper_bcastlog", 40, 2.0)
@@ -793,8 +798,11 @@ func _nurse_office() -> void:
 	# the last tape on the far bed, with the broadcast room key
 	var bed := p.get_node("Bed1") as Node3D
 	var bb := aabb_of(bed)
-	_tape(p, 4, Vector3(bb.get_center().x, bb.position.y + bb.size.y * 0.38, bb.get_center().z - 0.4), &"cassette_prompt_bed")
-	fit(p, PZ + "key/key.glb", "BcastKey", Vector3(bb.get_center().x + 0.15, bb.position.y + bb.size.y * 0.38, bb.get_center().z - 0.25), 0.08, 30.0)
+	# on the bed's springs: the highest part of the bed under each (measured from its vertices, below the head rail)
+	var t4 := Vector3(bb.get_center().x, 0, bb.get_center().z - 0.4)
+	_tape(p, 4, Vector3(t4.x, cs_top_at(bed, t4.x, t4.z, 0.08, 0.8), t4.z), &"cassette_prompt_bed")
+	var k4 := Vector3(bb.get_center().x + 0.15, 0, bb.get_center().z - 0.25)
+	fit(p, PZ + "key/key.glb", "BcastKey", Vector3(k4.x, cs_top_at(bed, k4.x, k4.z, 0.06, 0.8), k4.z), 0.08, 30.0)
 	_battery_c(p, "BatNurse", Vector3(3.7, top, 6.2))
 	_switch("Nurse", Vector3(5.7 + 0.8, 1.25, T * 0.5), 0.0)
 	_room("Nurse", 3.0, 0.0, 10.0, 9.0, [Vector2(6.5, 4.5)])
@@ -1779,6 +1787,21 @@ func cs_flush(p: Node3D, path: String, nm: String, at: Vector3, nrm: Vector3, he
 	b = cs_vbox(n)
 	box_body(p, nm + "_Body", b.get_center(), b.size, L_WALL)
 	return n
+
+
+## The highest vertex of n's meshes within `r` of (x, z) and below `below` (where a small thing lying on it rests).
+func cs_top_at(n: Node3D, x: float, z: float, r: float, below: float) -> float:
+	var top := -INF
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		for si in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+				var w := mi.global_transform * v
+				if absf(w.x - x) < r and absf(w.z - z) < r and w.y < below and w.y > top:
+					top = w.y
+	return top if top > -INF else cs_vbox(n).end.y
 
 
 ## World bounds of the visible meshes under n, from their vertices.
