@@ -35,6 +35,8 @@ extends LPDreamLevel
 @export var knock_sound: AudioStream
 @export var creak_sound: AudioStream
 @export var scrape_sound: AudioStream
+## The dull scrape when she starts to move in Mio's corridor.
+@export var teke_start: AudioStream
 @export var book_sound: AudioStream
 @export var note_sound: AudioStream
 @export var chime_sound: AudioStream
@@ -110,6 +112,9 @@ var lore: JHLoreReader
 var it: Node3D
 var it_anim: AnimationPlayer
 var it_animator: Node
+var _it_last := Vector3.INF
+var _it_moving := false
+var _scrape_cool := 0.0
 var _it_model: Node3D
 var it_breath: AudioStreamPlayer3D
 var yui: Node3D
@@ -366,6 +371,7 @@ func _process(delta: float) -> void:
 	if _busy:
 		return
 	_tick_it(delta)
+	_tick_start_scrape(delta)
 	_tick_yui(delta)
 	_tick_scares(delta)
 	_tick_round2(delta)
@@ -1082,6 +1088,42 @@ func on_retry() -> void:
 
 
 ## One "te-ke": her two hands knock on the floor, a beat apart; every few, the drag of her body.
+## A short dull scrape the moment she starts to move again, when she is in the same corridor as Mio, so the
+## player hears that she is coming before the taps begin (at most once every few seconds).
+func _tick_start_scrape(delta: float) -> void:
+	_scrape_cool = maxf(0.0, _scrape_cool - delta)
+	if it == null or not it.visible or it_hidden:
+		_it_last = Vector3.INF
+		_it_moving = false
+		return
+	var at := it.global_position
+	var moving := _it_last != Vector3.INF and at.distance_to(_it_last) > 0.0005
+	_it_last = at
+	if moving and not _it_moving and _scrape_cool <= 0.0 and _same_corridor(player.global_position, at):
+		_scrape_cool = 6.0
+		var p := AudioStreamPlayer3D.new()
+		p.stream = teke_start
+		p.bus = &"SFX"
+		p.volume_db = -8.0
+		p.pitch_scale = randf_range(0.5, 0.58)
+		p.unit_size = 7.0
+		add_child(p)
+		p.global_position = at + Vector3(0, 0.2, 0)
+		p.play()
+		var tw := create_tween()
+		tw.tween_interval(0.45)
+		tw.tween_property(p, "volume_db", -40.0, 0.35)
+		tw.tween_callback(p.queue_free)
+	_it_moving = moving
+
+
+## Both points in the main corridor, or both in the west wing corridor.
+func _same_corridor(a: Vector3, b: Vector3) -> bool:
+	var main := func(v: Vector3) -> bool: return v.z > -3.0 and v.z < 0.0 and v.x > -33.0 and v.x < 22.0
+	var west := func(v: Vector3) -> bool: return v.x > -33.0 and v.x < -30.0 and v.z >= 0.0 and v.z < 17.0
+	return (main.call(a) and main.call(b)) or (west.call(a) and west.call(b))
+
+
 func _teke(at: Vector3, db: float) -> void:
 	if teke_taps.is_empty():
 		_play(it_step, at, db - 1.0, randf_range(0.7, 0.85))

@@ -36,6 +36,14 @@ const CS_PIANO_PARTS := "Main_Body_Main_Body_Piano_0|Main_Body_Legs_Main_Body_Pi
 const CS_SQUAT := "res://game/assets/sketchfab/japanese_squat_toilet/scene.gltf"
 const CS_SQUAT_PART := "Cube_076_Cube_001_Material_001_0"
 const CS_FS := "res://game/assets/freesound/"
+## The stair hall (28 Dec, the user: "like the stairs in the school"): one flight up to a landing where the
+## fire shutter is down. Steps are room shell (the downloaded stairwell is one 3-floor mesh that cannot be cut).
+const CS_HS := 4.6        # stair hall ceiling
+const CS_LAND := 2.1      # landing height
+const CS_RISE_N := 12     # steps of 17.5 cm
+const CS_FZ0 := -6.0      # foot of the flight
+const CS_FZ1 := -9.12     # its top edge (26 cm treads)
+const CS_FW := 1.6        # half width of the flight
 
 var rooms_root: Node3D
 var it_points: Node3D
@@ -210,7 +218,15 @@ func _c_shell() -> void:
 	slab(s, "FloorLib", Vector3(-30.0, -0.1, 9.0), Vector3(-15.8, 0.0, 17.2), hm["wood"])
 	slab(s, "FloorYard", Vector3(-30.0, -0.1, 0.0), Vector3(-3.0, 0.0, 9.0), hm["ground"])
 	# ceilings (none over the courtyard)
-	slab(s, "CeilMain", Vector3(-33.2, H, -11.2), Vector3(22.2, H + 0.15, 0.0), hm["ceiling"], false)
+	# the stair hall (x -3..3, z -11..-3) rises to CS_HS over the flight; the rest of the block stays at H
+	slab(s, "CeilMain", Vector3(-33.2, H, -11.2), Vector3(-3.0, H + 0.15, 0.0), hm["ceiling"], false)
+	slab(s, "CeilMainE", Vector3(3.0, H, -11.2), Vector3(22.2, H + 0.15, 0.0), hm["ceiling"], false)
+	slab(s, "CeilMainMid", Vector3(-3.0, H, -3.0 + T * 0.5), Vector3(3.0, H + 0.15, 0.0), hm["ceiling"], false)
+	slab(s, "CeilStair", Vector3(-3.0, CS_HS, -11.2), Vector3(3.0, CS_HS + 0.15, -3.0 + T * 0.5), hm["ceiling"], false)
+	slab(s, "StairHighN", Vector3(-3.0, H, -11.0 - T * 0.5), Vector3(3.0, CS_HS, -11.0 + T * 0.5), hm["wall"], false)
+	slab(s, "StairHighS", Vector3(-3.0, H, -3.0 - T * 0.5), Vector3(3.0, CS_HS, -3.0 + T * 0.5), hm["wall"], false)
+	slab(s, "StairHighW", Vector3(-3.0 - T * 0.5, H, -11.0), Vector3(-3.0 + T * 0.5, CS_HS, -3.0), hm["wall"], false)
+	slab(s, "StairHighE", Vector3(3.0 - T * 0.5, H, -11.0), Vector3(3.0 + T * 0.5, CS_HS, -3.0), hm["wall"], false)
 	slab(s, "CeilWest", Vector3(-33.2, H, 0.0), Vector3(-30.0, H + 0.15, 17.2), hm["ceiling"], false)
 	slab(s, "CeilLib", Vector3(-30.0, H, 9.0), Vector3(-15.8, H + 0.15, 17.2), hm["ceiling"], false)
 	slab(s, "CeilSouth", Vector3(-3.0, H, 0.0), Vector3(22.2, H + 0.15, 9.2), hm["ceiling"], false)
@@ -672,8 +688,45 @@ func _classrooms() -> void:
 
 func _stairs() -> void:
 	var p := node3d(props, "Stairs")
-	# the fire shutter is down over the stairs; desks piled in front of it
-	var sh := against(p, PH + "rollershutter_door/rollershutter_door.gltf", "Shutter", Vector3(0, 0, -11.0 + T * 0.5), Vector3(0, 0, 1), 2.4, 1, "rollershutter_door", true, 180.0)
+	var sh_s := lvl.get_node("Shell") as Node3D
+	# one flight of 12 steps up the middle of the hall to a landing at CS_LAND; the fire shutter is down
+	# across the landing, so the way up ends there (room shell: steps, landing, parapets; tiled textures)
+	var tread := pbr2("m_c_stair_tread", PH + "granite_tile_02/", "granite_tile_02", 0.9, Color(0.74, 0.74, 0.72))
+	var rise := CS_LAND / CS_RISE_N
+	var run := (CS_FZ0 - CS_FZ1) / CS_RISE_N
+	for i in CS_RISE_N:
+		var z0 := CS_FZ0 - i * run
+		var top := (i + 1) * rise
+		slab(sh_s, "Step%d" % i, Vector3(-CS_FW, 0.0, z0 - run), Vector3(CS_FW, top - 0.02, z0), hm["outer"], false)
+		slab(sh_s, "Tread%d" % i, Vector3(-CS_FW, top - 0.02, z0 - run), Vector3(CS_FW, top, z0 + 0.015), tread, false)
+		slab(sh_s, "Nosing%d" % i, Vector3(-CS_FW + 0.02, top - 0.004, z0 - 0.04), Vector3(CS_FW - 0.02, top + 0.003, z0 + 0.012), hm["trim"], false)
+	# the slope's box runs 10 cm past both ends: aim it so its top end meets the landing's edge exactly (no lip)
+	var rp := atan2(CS_LAND - 0.02, CS_FZ0 + 0.05 - CS_FZ1)
+	cs_slope(sh_s, "StairRamp", Vector3(0, 0.0, CS_FZ0 + 0.05), Vector3(0, CS_LAND - 0.02 - 0.1 * sin(rp), CS_FZ1 + 0.1 * cos(rp)), CS_FW * 2.0)
+	# the landing: solid to the floor, its front a plain wall either side of the flight
+	slab(sh_s, "Landing", Vector3(-3.0 + T * 0.5, 0.0, -11.0 + T * 0.5), Vector3(3.0 - T * 0.5, CS_LAND - 0.02, CS_FZ1), hm["wall"])
+	slab(sh_s, "LandingTop", Vector3(-3.0 + T * 0.5, CS_LAND - 0.02, -11.0 + T * 0.5), Vector3(3.0 - T * 0.5, CS_LAND, CS_FZ1 + 0.015), tread, false)
+	slab(sh_s, "LandingSkirtW", Vector3(-3.0 + T * 0.5, 0.0, CS_FZ1 - 0.01), Vector3(-CS_FW - 0.13, 0.12, CS_FZ1 + 0.012), hm["trim"], false)
+	slab(sh_s, "LandingSkirtE", Vector3(CS_FW + 0.13, 0.0, CS_FZ1 - 0.01), Vector3(3.0 - T * 0.5, 0.12, CS_FZ1 + 0.012), hm["trim"], false)
+	# parapets: a solid painted wall up each side of the flight with a wooden rail on top, and along the
+	# landing's edge either side of the flight
+	var pitch := atan2(CS_LAND, CS_FZ0 - CS_FZ1)
+	var slope_len := Vector2(CS_FZ0 - CS_FZ1, CS_LAND).length()
+	var mid := Vector3(0, CS_LAND * 0.5, (CS_FZ0 + CS_FZ1) * 0.5)
+	for sd: float in [-1.0, 1.0]:
+		var x := sd * (CS_FW + 0.065)
+		var nm := "ParapetW" if sd < 0.0 else "ParapetE"
+		# the wall rises 0.85 above the nosing line and hangs 0.4 below it (the step sides show under it)
+		var vh := 1.25 / cos(pitch)
+		cs_rbox(sh_s, nm, Vector3(x, mid.y + rise * 0.5 + 0.85 - vh * 0.5, mid.z), Vector3(0.13, 1.25, slope_len + 0.2), pitch, hm["wall"])
+		cs_rbox(sh_s, nm + "Rail", Vector3(x, mid.y + rise * 0.5 + 0.85 + 0.025 / cos(pitch), mid.z), Vector3(0.17, 0.05, slope_len + 0.2), pitch, hm["trim"])
+		box_body(sh_s, nm + "_Col", Vector3(x, 1.6, mid.z), Vector3(0.13, 3.2, CS_FZ0 - CS_FZ1 + 0.2), L_WALL)
+		var lx0 := -3.0 + T * 0.5 if sd < 0.0 else CS_FW
+		var lx1 := -CS_FW if sd < 0.0 else 3.0 - T * 0.5
+		slab(sh_s, nm + "Land", Vector3(lx0, CS_LAND, CS_FZ1 - 0.13), Vector3(lx1, CS_LAND + 0.85, CS_FZ1), hm["wall"])
+		slab(sh_s, nm + "LandRail", Vector3(lx0, CS_LAND + 0.85, CS_FZ1 - 0.15), Vector3(lx1, CS_LAND + 0.9, CS_FZ1 + 0.02), hm["trim"], false)
+	# the fire shutter is down across the landing
+	var sh := against(p, PH + "rollershutter_door/rollershutter_door.gltf", "Shutter", Vector3(0, CS_LAND, -11.0 + T * 0.5), Vector3(0, 0, 1), 2.4, 1, "rollershutter_door", true, 180.0)
 	var shb := aabb_of(sh)
 	# its own material is full metal and shows black without reflections: the same textures, painted steel
 	lvl.set_editable_instance(sh, true)
@@ -688,19 +741,61 @@ func _stairs() -> void:
 	var shmat := mat2("m_c_shutter", shm)
 	for c: Node in sh.find_children("*", "MeshInstance3D", true, false):
 		(c as MeshInstance3D).material_override = shmat
+	# spare desks stored under the landing either side of the flight, a chair upside down on one
 	for i in 4:
-		standing(p, CS_DESK, "Pile%d" % i, Vector3(-1.6 + i * 0.95, 0, -9.9 + (i % 2) * 0.3), 0.73, 15.0 * i, 1)
-	fit(p, CS_CHAIR, "PileChair", Vector3(-0.6, 0.73, -9.8), 0.78, 40.0, 1, null, "", Vector3(0, 0, 100))
+		var sx := (-2.3 if i < 2 else 2.3)
+		standing(p, CS_DESK, "Pile%d" % i, Vector3(sx, 0, -8.4 + (i % 2) * 1.0), 0.73, CS_J_YAW + 8.0 * i, 1)
+	fit(p, CS_CHAIR, "PileChair", Vector3(2.3, 0.73, -8.4), 0.78, 40.0, 1, null, "", Vector3(0, 0, 100))
 	# the vice principal's notice, taped to the side wall
 	note(p, "Note_notice", Vector3(-3.0 + T * 0.5, 1.5, -6.5), 90.0, Vector2(0.42, 0.56), &"cassette_paper_notice", 40, 0.0)
 	var nu := use_body(it_root, "NoticeUse", Vector3(-2.75, 1.5, -6.5), Vector3(0.3, 0.6, 0.5))
 	interact(nu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:notice", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
+	# one tube still alive over the landing (cold, unsteady): the shutter is the brightest thing in the hall
+	var tube := fit(p, PH + "mounted_fluorescent_lights/mounted_fluorescent_lights.gltf", "LandingTube", Vector3(0, CS_HS - 0.12, -10.2), 1.2, 0.0, -1)
+	tube.position.y = CS_HS - aabb_of(tube).size.y - 0.01
+	var ll := omni2(p, "LandingLight", Vector3(0, CS_HS - 0.4, -10.0), Color(0.8, 0.92, 0.88), 0.9, 5.5, true)
+	scripted(ll, "res://addons/jhorror_core/visuals/flicker_light.gd", {"base_energy": 0.9, "gap_min": 3.0, "gap_max": 9.0})
 	# what is written on the shutter at the end (shown by the script)
 	# kept inside the shutter's width, 4 mm off its ribs
 	# still wet: it runs down the shutter from the moment it appears (the script calls run())
-	var found := blood_words(p, "ShutterWriting", &"cassette_chalk_found", Vector3(shb.get_center().x, 1.55, shb.end.z + 0.002), 0.0, 130 * 0.002, 1, true)
+	var found := blood_words(p, "ShutterWriting", &"cassette_chalk_found", Vector3(shb.get_center().x, CS_LAND + 1.45, shb.end.z + 0.002), 0.0, 130 * 0.002, 1, true)
 	level_cfg["shutter_writing"] = lvl.get_path_to(found)
 	_marker(markers, "Shot_Stairs", Vector3(0, 0, -3.6), 0.0)
+	_marker(markers, "Shot_Landing", Vector3(0, CS_LAND, -9.5), 0.0)
+
+
+## A box turned `pitch` about x (rising towards -z), room shell, no collision.
+func cs_rbox(parent: Node3D, nm: String, centre: Vector3, size: Vector3, pitch: float, m: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = m
+	mi.transform = Transform3D(Basis(Vector3.RIGHT, pitch), centre)
+	add(parent, mi, nm)
+
+
+## An invisible slope to walk up steps: from `lo` (bottom, top surface point) to `hi`, `w` wide.
+func cs_slope(parent: Node3D, nm: String, lo: Vector3, hi: Vector3, w: float) -> void:
+	var d := hi - lo
+	var run := Vector2(d.x, d.z).length()
+	var pitch := atan2(d.y, run)
+	var yaw := atan2(d.x, d.z)
+	var th := 0.3
+	var basis := Basis.from_euler(Vector3(-pitch, yaw, 0))
+	var centre := (lo + hi) * 0.5 - basis.y * th * 0.5
+	var b := StaticBody3D.new()
+	b.collision_layer = L_WALL
+	b.collision_mask = 0
+	b.transform = Transform3D(basis, centre)
+	b.set_meta(&"surface", "concrete")
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(w, th, Vector2(run, d.y).length() + 0.2)
+	cs.shape = bs
+	cs.name = "Shape"
+	b.add_child(cs)
+	add(parent, b, nm)
 
 
 # ------------------------------------------------------------------------------------------------ music, broadcast
@@ -785,7 +880,15 @@ func _nurse_office() -> void:
 	interact(du, "Door", {"prompt_key": &"cassette_prompt_door", "emit_event": &"cassette_door:nurse", "forbid_flags": PackedStringArray(["cassette_nurse_open"]),
 		"use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
 	for i in 2:
-		standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Bed%d" % i, Vector3(8.9, 0, 3.4 + i * 3.0), 2.0, 0.0, -1)
+		var bd := standing(p, PH + "old_bed_frame/old_bed_frame.gltf", "Bed%d" % i, Vector3(8.9, 0, 3.4 + i * 3.0), 2.0, 0.0, -1)
+		# its solid box stops at the springs (the frame's head and foot rails are thin): what lies on the bed
+		# stays above it, so the use ray reaches the tape and the key
+		var bdb := aabb_of(bd)
+		var spring := cs_top_at(bd, bdb.get_center().x, bdb.get_center().z, 0.2, 0.8)
+		var body := p.get_node("Bed%d_Body" % i) as StaticBody3D
+		var shp := (body.get_node("Shape") as CollisionShape3D).shape as BoxShape3D
+		shp.size.y = spring - bdb.position.y
+		body.position.y = bdb.position.y + shp.size.y * 0.5
 	var desk := against(p, PH + "metal_office_desk/metal_office_desk.gltf", "Desk", Vector3(3.0 + T * 0.5, 0, 5.0), Vector3(1, 0, 0), 0.76, 1)
 	var top := aabb_of(desk).end.y
 	fit(p, PH + "clipboard/clipboard.gltf", "Log", Vector3(3.75, top, 5.3), 0.3, 80.0)
@@ -1121,6 +1224,10 @@ func _it() -> Node3D:
 	nm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	nm.roughness = 1.0
 	nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	# a faint rim in her own colours: the pale arms and face catch the torch at a distance, the navy stays dark
+	nm.rim_enabled = true
+	nm.rim = 0.55
+	nm.rim_tint = 0.85
 	var mat := mat2("m_teketeke", nm)
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
 		(c as MeshInstance3D).material_override = mat
@@ -1256,6 +1363,7 @@ func _c_systems(it: Node3D, yui: Node3D) -> void:
 	level_cfg["knock_sound"] = load(CREEPY + "knock door.wav")
 	level_cfg["creak_sound"] = sfx(KN + "rpg_audio/Audio/creak1.ogg")
 	level_cfg["scrape_sound"] = sfx(KN + "rpg_audio/Audio/creak3.ogg")
+	level_cfg["teke_start"] = sfx(CS_FS + "346776_sliding_door_wood/slide_slow.ogg")
 	level_cfg["book_sound"] = sfx(KN + "rpg_audio/Audio/bookPlace3.ogg")
 	level_cfg["note_sound"] = sfx(KN + "impact_sounds/Audio/impactBell_heavy_002.ogg")
 	level_cfg["chime_sound"] = load(CS_FS + "370178_westminster_chime/westminster_chime.wav")  # the real 4-tone school chime (round 4)
