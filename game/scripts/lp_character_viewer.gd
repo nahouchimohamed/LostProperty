@@ -39,7 +39,7 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_it", "kind": "clips", "file": VX + "secretary_psx/rigged/secretary_rigged.glb", "h": 0.8, "scale": Vector3.ONE,
 		"skin_tex": VX + "secretary_psx/textures/secretary_teketeke_baseColor.png", "tint": Color.WHITE,
 		"hide_bones": ["mixamorig_LeftUpLeg", "mixamorig_RightUpLeg"], "only_clips": ["Zombie Crawl", "Running Crawl"],
-		"lift": {"Zombie Crawl": 0.26, "Running Crawl": 0.0}, "kill_lift": 0.26, "monster": true, "kill": KILLS + "cassette_it.tres"},
+		"lift": {"Zombie Crawl": 0.26, "Running Crawl": 0.0}, "kill_lift": 0.26, "rest_fix": true, "monster": true, "kill": KILLS + "cassette_it.tres"},
 	# Hachishaku-sama: the figure scene the shrine dream uses (tools/build_dream_binoculars.gd, bn_hachi_scene)
 	{"key": "cv_follower", "kind": "clips", "file": "res://game/levels/dreams/binoculars/hachishaku.tscn", "h": 2.6, "scale": Vector3.ONE, "monster": true, "kill": KILLS + "binoculars_follower.tres"},
 	{"key": "cv_pale", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.63, "tint": Color(0.74, 0.76, 0.8), "pose": PALE_POSE, "ghost": true, "walk": true, "monster": true},
@@ -47,7 +47,7 @@ const ROSTER: Array[Dictionary] = [
 	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres", "hand_prop": "res://game/assets/itch/codyanka_syringe/syringe.glb", "prop_size": 0.26, "prop_rot": Vector3(90, 0, 0), "prop_off": 0.28, "hand_prop_l": "res://game/assets/sketchfab/british_bone_saw/scene.gltf", "prop_l_scale": 0.497, "prop_l_rot": Vector3(0, 90, -90), "prop_l_grip": "bonesaw_handle_*"},
 	{"key": "cv_folded", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.35, "tint": Color(0.3, 0.3, 0.32), "pose": HANDS_FOLDED, "monster": true},
 	# tryouts the user downloaded (27 Dec): two Mixamo monsters with 15 Mixamo clips each, and Lowbit Lab's PS1 people
-	{"key": "cv_pale_rig", "kind": "clips", "file": "res://game/assets/sketchfab/secretary_psx/rigged/secretary_rigged.glb", "h": 1.63, "scale": Vector3.ONE, "skin_tex": "res://game/assets/sketchfab/secretary_psx/textures/secretary_mat_baseColor.png", "tint": Color(0.74, 0.76, 0.8), "monster": true, "kill": KILLS + "radio_woman.tres"},
+	{"key": "cv_pale_rig", "kind": "clips", "file": "res://game/assets/sketchfab/secretary_psx/rigged/secretary_rigged.glb", "h": 1.63, "scale": Vector3.ONE, "skin_tex": "res://game/assets/sketchfab/secretary_psx/textures/secretary_mat_baseColor.png", "tint": Color(0.74, 0.76, 0.8), "rest_fix": true, "monster": true, "kill": KILLS + "radio_woman.tres"},
 	{"key": "cv_mx_parasite", "kind": "clips", "file": "res://game/assets/mixamo/parasite/parasite.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "tape_doctor.tres"},
 	{"key": "cv_mx_zombiegirl", "kind": "clips", "file": "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "radio_woman.tres"},
 	{"key": "cv_lb_nurse", "kind": "clips", "file": LB + "nurse.glb", "scale": Vector3.ONE, "monster": true},
@@ -282,6 +282,11 @@ func _make_clips(e: Dictionary) -> void:
 		m.roughness = 1.0
 		for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
 			(c as MeshInstance3D).material_override = m
+	if e.get("rest_fix", false):
+		# the user's Mixamo re-rig: its clips turn the arms too far for its A-pose skeleton (LPRestFix)
+		var fx := LPRestFix.new()
+		fx.name = "RestFix"
+		_actor.add_child(fx)
 	if e.has("hide_bones"):
 		var sks := _model.find_children("*", "Skeleton3D", true, false)
 		if not sks.is_empty():

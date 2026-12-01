@@ -1234,6 +1234,8 @@ func _it() -> Node3D:
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	add(sk, scripted(SkeletonModifier3D.new(), "res://game/scripts/lp_hide_bones.gd", {
 		"bones": PackedStringArray(["mixamorig_LeftUpLeg", "mixamorig_RightUpLeg"])}), "NoLegs")
+	# her clips turn the arms too far for her A-pose skeleton: LPRestFix straightens the crawls she plays
+	add(it, scripted(Node.new(), "res://game/scripts/lp_rest_fix.gd", {"clips": PackedStringArray(["Zombie Crawl", "Running Crawl"])}), "RestFix")
 	add(it, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
 		"idle_clip": &"Zombie Crawl", "walk_clip": &"Zombie Crawl", "run_clip": &"Running Crawl",
 		"walk_speed": 0.2, "run_speed": 1.9, "move_playback": 1.6}), "Animator")
