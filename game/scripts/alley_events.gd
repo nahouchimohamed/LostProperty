@@ -253,9 +253,19 @@ func _woman_peeks() -> void:
 			# too close: she snaps back behind the wall and runs
 			tw.kill()
 			var back := create_tween()
-			back.tween_property(w, "global_transform", base.translated(base.basis.x * 0.5 * signf(peek_lean)), 0.13)
+			var hid := base.translated(base.basis.x * 0.5 * signf(peek_lean))
+			back.tween_property(w, "global_transform", hid, 0.13)
 			_play_at(sting, face, -10.0)
 			await back.finished
+			# behind the wall she turns and runs (her run clip), out of sight up the road
+			var to_n := get_node_or_null(run_to) as Node3D
+			if to_n != null:
+				var dest := Vector3(to_n.global_position.x, hid.origin.y, to_n.global_position.z)
+				w.look_at(dest, Vector3.UP, true)
+				_animate(w, &"Zombie Run", 1.1)
+				var run := create_tween()
+				run.tween_property(w, "global_position", hid.origin.move_toward(dest, 2.5), 0.55)
+				await run.finished
 			w.visible = false
 			_run_away(base.origin)
 			await _wait(1.6)

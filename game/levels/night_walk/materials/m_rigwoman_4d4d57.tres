@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/secretary_psx/textures/secretary_mat_baseColor.png" id="1_vaams"]
+
+[resource]
+resource_name = "m_rigwoman_4d4d57"
+cull_mode = 2
+albedo_color = Color(0.3, 0.3, 0.34, 1)
+albedo_texture = ExtResource("1_vaams")
+roughness = 0.95
+texture_filter = 2

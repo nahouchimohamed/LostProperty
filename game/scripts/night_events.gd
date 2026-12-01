@@ -15,7 +15,7 @@ const LPDreamLinks := preload("res://game/scripts/lp_dream_links.gd")
 @export var tag_writer_path: NodePath
 @export var cams_path: NodePath
 @export_group("Night 2: the pale customer")
-## The pale woman (a model, posed; she never walks: she is there, then she is not).
+## The pale woman (the animated secretary, standing in her clip; she never walks: she is there, then she is not).
 @export var pale_path: NodePath
 @export var pale_spot: NodePath
 @export var umbrella_path: NodePath
@@ -239,19 +239,18 @@ func _pale_breathing(pale: Node3D) -> void:
 	b.play()
 
 
-## Turns her head on her neck (degrees, on top of her standing pose).
+## Turns her head on her neck (degrees, on top of her clip; her "Pose" JHBonePose). Her ruined face is drawn
+## around her head bone (LPPaleFace), so it goes round with it.
 func _pale_head(pale: Node3D, yaw: float) -> void:
 	var bp := pale.find_child("Pose", true, false)
 	if bp == null:
 		return
 	var turns: Dictionary = (bp.get(&"turns") as Dictionary).duplicate()
-	turns["head"] = Vector3(12, yaw, 9)
+	if is_zero_approx(yaw):
+		turns.erase("mixamorig_Head")
+	else:
+		turns["mixamorig_Head"] = Vector3(0, yaw, 0)
 	bp.set(&"turns", turns)
-	# her face (eyes, blood) is drawn by her material, which has to know the head went round
-	for m: Node in pale.find_children("*", "MeshInstance3D", true, false):
-		var sm := (m as MeshInstance3D).material_override as ShaderMaterial
-		if sm != null:
-			sm.set_shader_parameter(&"head_back", 1.0 if absf(yaw) > 90.0 else 0.0)
 
 
 func _pale_leave() -> void:

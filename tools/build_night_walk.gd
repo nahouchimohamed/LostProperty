@@ -1114,10 +1114,10 @@ func _alley_people(a: Node3D) -> void:
 	var ppl := node3d(a, "Things")
 	# the woman (nights 1 and 3): the same pale woman as the shop's, seen with the eyes
 	var wk := node3d(ppl, "AlleyWoman", Vector3(-1.7, 0, 6.0), 0.0)
-	vx_figure(wk, "secretary_psx/scene.gltf", 1.62, Color(0.5, 0.52, 0.56), ARMS_DOWN, 1, true, "", {}, true)
+	rig_woman(wk, 1.62, Color(0.5, 0.52, 0.56), &"Standing Idle", 1, true)
 	# the same woman again, only on the camcorder's tape (render layer 16, night 4)
 	var tf := node3d(ppl, "TapeWoman", Vector3(1.4, 0, -6.0), 0.0)
-	vx_figure(tf, "secretary_psx/scene.gltf", 1.62, Color(0.75, 0.78, 0.8), ARMS_DOWN, 1 << 15, true)
+	rig_woman(tf, 1.62, Color(0.75, 0.78, 0.8), &"Sad Idle", 1 << 15, true)
 	# the Custodian (night 5): the same long wrapped thing that hunts the maze
 	var cust := node3d(ppl, "AlleyCustodian", Vector3(1.4, 0, -8.0), 0.0)
 	_custodian_body(cust)
@@ -3047,6 +3047,52 @@ func vx_figure(actor: Node3D, file: String, height: float, tint: Color, pose: Di
 	return m
 
 
+## The pale woman, animated: the user's Mixamo re-rig of vinrax's secretary (27 clips: Standing Idle, Sad Idle,
+## Walking, Zombie Run, ...). Real size as rigged (her Armature is already scaled to metres; never size her by
+## her mesh box), scaled a touch to `height`. Faces +Z of `actor`. Core JHCreatureAnimator loops `idle`
+## (Walking while she moves; her sudden appearances elsewhere do not count as walking); scripts can play_once() other clips.
+## A "Pose" JHBonePose sits on top of the clips (empty until a script turns her head).
+## ghost: the pale skin with the ruined face (pale_ghost_rig.gdshader, kept on her head by LPPaleFace; `tint` is
+## then unused). Otherwise her own texture darkened by `tint`.
+const RIG_WOMAN := "res://game/assets/sketchfab/secretary_psx/rigged/secretary_rigged.glb"
+const RIG_WOMAN_TEX := "res://game/assets/sketchfab/secretary_psx/textures/secretary_mat_baseColor.png"
+const RIG_WOMAN_H := 1.652  # top of her head as rigged (mixamorig_HeadTop_End)
+
+
+func rig_woman(actor: Node3D, height: float, tint: Color, idle: StringName, layer: int = 1, ghost: bool = false) -> Node3D:
+	var m := instance(actor, RIG_WOMAN, "Model", Vector3.ZERO, 0.0, height / RIG_WOMAN_H)
+	lvl.set_editable_instance(m, true)
+	var tex := load(RIG_WOMAN_TEX) as Texture2D
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if ghost:
+			var gm := ShaderMaterial.new()
+			gm.shader = load("res://game/shaders/pale_ghost_rig.gdshader")
+			gm.set_shader_parameter(&"albedo_tex", tex)
+			gm.set_shader_parameter(&"height", height)
+			mi.material_override = gm
+		else:
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = tex
+			mat.albedo_color = tint
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+			mat.roughness = 0.95
+			mi.material_override = mat2("m_rigwoman_%s" % tint.to_html(false), mat)
+		mi.layers = layer
+	# her clips turn the arms too far for her A-posed skeleton (the elbows met behind her back, the hands crossed):
+	# LPRestFix straightens the clips she plays
+	add(actor, scripted(Node.new(), "res://game/scripts/lp_rest_fix.gd", {"clips": PackedStringArray([String(idle), "Walking", "Zombie Run"])}), "RestFix")
+	if ghost:
+		add(actor, scripted(Node.new(), "res://game/scripts/lp_pale_face.gd", {}), "Face")
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": {}})
+	add(sk, bp, "Pose")
+	setp(bp, "facing_node", bp.get_path_to(actor))
+	add(actor, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": idle, "walk_clip": &"Walking", "run_clip": &"Zombie Run", "jump_distance": 0.5, "walk_after_jump": 0.0}), "Animator")
+	return m
+
+
 func gate(parent: Node, nm: String, show_if: Array, hide_if: Array = []) -> Node3D:
 	var g := scripted(Node3D.new(), "res://addons/jhorror_core/story/flag_gate.gd",
 		{"show_if_all": PackedStringArray(show_if), "hide_if_any": PackedStringArray(hide_if)}) as Node3D
@@ -3085,7 +3131,7 @@ func _night_store(people: Dictionary) -> void:
 	# --- the pale customer (night 2): just there at the till, then not
 	var pale := node3d(lvl.get_node("People"), "PaleWoman", Vector3(4.92, 0, -23.92), -90.0)
 	# on render layer 19 only: Haru sees her, the security cameras do not
-	vx_figure(pale, "secretary_psx/scene.gltf", 1.63, Color(0.74, 0.76, 0.8), PALE_POSE, 1 << 18, true)
+	rig_woman(pale, 1.63, Color(0.74, 0.76, 0.8), &"Standing Idle", 1 << 18, true)
 	_marker(markers, "PaleSpot", Vector3(4.92, 0, -23.92), -90.0)
 	# the late items, on the counter once tagged
 	var g1 := gate(n, "Umbrella", ["late1_tagged"])
@@ -3103,7 +3149,7 @@ func _night_store(people: Dictionary) -> void:
 	var f1 := cam_feed(r, "CamFeed1", Vector3(6.1, 2.55, -24.9), Vector3(6.1, 0.8, -30.6))
 	var f2 := cam_feed(r, "CamFeed2", Vector3(4.2, 2.42, -32.35), Vector3(9.78, 1.1, -33.9), 2.55)  # the back corridor's lower ceiling
 	var fig := node3d(lvl.get_node("People"), "CamFigure", Vector3(6.1, 0, -28.6), 0.0)
-	vx_figure(fig, "secretary_psx/scene.gltf", 1.62, Color(0.3, 0.3, 0.34), ARMS_DOWN, 1 << 19)
+	rig_woman(fig, 1.62, Color(0.3, 0.3, 0.34), &"Standing Idle", 1 << 19)
 	_marker(markers, "FigAisle", Vector3(6.1, 0, -28.6), 0.0)
 	_marker(markers, "FigDoor", Vector3(9.78, 0, -33.7), -90.0)
 	var c2 := Vector3(4.2, 2.42, -32.35)
@@ -3793,8 +3839,7 @@ func lk_room_radio(rn: Node3D, at: Callable, face: float, s: float, fwd: Vector3
 	walk_collision(rn, "BoothDeskBody", desk, 0.05, 0.8)
 	var db := aabb_of(desk)
 	fit(rn, PH + "television_02/television_02.gltf", "Monitor", Vector3(db.get_center().x, db.end.y, db.get_center().z) + right * s * 0.32 + fwd * 0.05, 0.4, face, 1)
-	var ch := fit(rn, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "Chair", at.call(s * 1.1, 0.95), 0.8, face + 180.0 + 15.0, 1)
-	walk_collision(rn, "ChairBody", ch, 0.05, 0.6)
+	# (no chair: the user did not like the white plastic one, and there is no plain office chair among our models)
 	fit(rn, PH + "security_light/security_light.gltf", "Lamp", at.call(0.0, MZ_CELL - MZ_T * 0.5 - 0.2, MZ_H - 0.62), 0.45, face)
 	_room_light(rn, "SodiumLight", at.call(0.0, 1.2, MZ_H - 0.5), Color(1.0, 0.56, 0.2), 1.6, 6.5, true)
 	return Vector3(db.get_center().x, db.end.y, db.get_center().z) - right * s * 0.18
@@ -3818,6 +3863,10 @@ func lk_room_watch(rn: Node3D, at: Callable, face: float, s: float, fwd: Vector3
 	return Vector3(tbb.get_center().x, tbb.end.y, tbb.get_center().z)
 
 
+const MZ_SCHOOL_DESK := "res://game/assets/sketchfab/school_desk/school_desk_lite.glb"
+const MZ_SCHOOL_CHAIR := "res://game/assets/sketchfab/school_chair/scene.gltf"
+
+
 ## The classroom (The Cassette): wooden floor, a chalkboard at the front, four desks and chairs, moonlight
 ## coming in sideways as if through a window.
 func lk_room_cassette(rn: Node3D, at: Callable, face: float, s: float, _fwd: Vector3, _right: Vector3) -> Vector3:
@@ -3828,9 +3877,10 @@ func lk_room_cassette(rn: Node3D, at: Callable, face: float, s: float, _fwd: Vec
 		for col in 2:
 			var u := (col - 0.5) * 1.5
 			var v := 0.75 - row * 1.15
-			var dk := fit(rn, PH + "SchoolDesk_01/SchoolDesk_01.gltf", "Desk%d%d" % [row, col], at.call(u, v), 0.76, face + 180.0, 1)
+			# the Japanese school desk and steel-and-wood chair of the school dream (tools/build_dream_cassette.gd)
+			var dk := fit(rn, MZ_SCHOOL_DESK, "Desk%d%d" % [row, col], at.call(u, v), 0.73, face + 180.0, 1)
 			walk_collision(rn, "DeskBody%d%d" % [row, col], dk, 0.05, 0.8)
-			var chr := fit(rn, PH + "SchoolChair_01/SchoolChair_01.gltf", "Chair%d%d" % [row, col], at.call(u, v - 0.5), 0.86, face + 180.0 + (row * 2 - col) * 6.0, 1)
+			var chr := fit(rn, MZ_SCHOOL_CHAIR, "Chair%d%d" % [row, col], at.call(u, v - 0.5), 0.78, face + 180.0 + (row * 2 - col) * 6.0, 1)
 			walk_collision(rn, "ChairBody%d%d" % [row, col], chr, 0.05, 0.5)
 			if row == 0 and (col - 0.5) * s > 0.0:
 				front = dk
