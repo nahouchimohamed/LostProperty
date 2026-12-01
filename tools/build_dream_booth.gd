@@ -159,7 +159,8 @@ func _park_shell() -> void:
 	for x: float in [-12.0, -4.0, 4.0, 12.0]:
 		for z: float in [-22.0, -14.0, -6.0]:
 			var nm := "Pillar_%d_%d" % [int(x), int(-z)]
-			slab(s, nm, Vector3(x - 0.3, 0, z - 0.3), Vector3(x + 0.3, HB, z + 0.3), hm["pillar"])
+			# a column from the parking garage piece (stained foot, chamfered head), 0.6 m square, floor to ceiling
+			rd_post(s, nm, Vector3(x, 0, z), Vector3(0.6, HB, 0.6))
 			slab(s, nm + "Band", Vector3(x - 0.31, 0.9, z - 0.31), Vector3(x + 0.31, 1.25, z + 0.31), hm["trim"], false)
 			var tag := "%s%d" % [["A", "B", "C", "D"][[-12.0, -4.0, 4.0, 12.0].find(x)], [-22.0, -14.0, -6.0].find(z) + 1]
 			_paint(s, nm + "Name", tag, Vector3(x, 1.7, z + 0.305), 0.0, 90)
@@ -258,6 +259,7 @@ func _ramp() -> void:
 		var lb := aabb_of(leaf)
 		leaf.global_position += Vector3(0, -lb.position.y, SHUTTER_Z - lb.get_center().z)
 		top = aabb_of(leaf).end.y
+	rd_rust_shutter(sh)
 	var sb := aabb_of(sh)
 	print("shutter box ", sb)
 	slab(s, "RampHead", Vector3(-18.0, top, SHUTTER_Z - 0.2), Vector3(-14.0, HB, SHUTTER_Z + 0.2), hm["wall"])
@@ -685,8 +687,8 @@ func _other_figure() -> Node3D:
 func _sounds_b() -> void:
 	var s := node3d(lvl, "Sounds")
 	var amb := AudioStreamPlayer.new()
-	amb.stream = load("res://game/assets/itch/threshold/AMB/AMB_01.wav")
-	amb.volume_db = -15.0
+	amb.stream = load(FS + "144043_car_park_tone/car_park_tone_loop.ogg")  # a big underground car park's room tone
+	amb.volume_db = -2.0
 	amb.autoplay = true
 	amb.bus = &"SFX"
 	add(s, amb, "Ambience")
@@ -697,6 +699,16 @@ func _sounds_b() -> void:
 	hum.autoplay = true
 	hum.position = Vector3(-16.0, 1.5, -30.0)
 	add(s, hum, "RampDraft")
+	# somewhere up the ramp, on the level above: a car being parked (heard once, far off, as the dream begins)
+	var upper := AudioStreamPlayer3D.new()
+	upper.stream = load(FS + "444767_car_parking_underground/car_parking_underground.ogg")
+	upper.volume_db = -4.0
+	upper.unit_size = 7.0
+	upper.max_distance = 60.0
+	upper.autoplay = true
+	upper.bus = &"SFX"
+	upper.position = Vector3(-16.0, 2.4, SHUTTER_Z - 2.0)
+	add(s, upper, "UpperLevelCar")
 	# the building's ventilation (it stops when the power goes: the script stops "PowerHum")
 	var tubes := AudioStreamPlayer.new()
 	tubes.stream = load(FS + "510475_garage_ventilation/garage_ventilation.wav")
@@ -772,11 +784,12 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	player_cfg = {"phone_light_flag": &"booth_torch"}
 	var st := res_new("res://addons/jhorror_core/audio/footstep_set.gd")
 	var arr: Array[AudioStream] = []
-	for i in 5:
-		arr.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
+	# steps cut from a recording made walking through an underground car park (its own echo in them)
+	for i in 10:
+		arr.append(load(FS + "442136_car_park_footsteps/steps/step_%02d.ogg" % i) as AudioStream)
 	st.set("surfaces", {&"concrete": arr})
 	st.set("default_surface", &"concrete")
-	st.set("volume_db", -12.0)
+	st.set("volume_db", -8.0)
 	player_steps = save_res(st, DATA_B + "footsteps.tres")
 	var ui_font: Font = load(FONT_JP)
 	var hud := add(lvl, scripted(CanvasLayer.new(), "res://addons/jhorror_core/ui/hud.gd", {"ui_font": ui_font, "jp_font": ui_font,
@@ -870,6 +883,7 @@ func _systems_b(woman: Node3D, behind: Node3D, other: Node3D) -> void:
 	level_cfg["door_sound"] = load("res://game/assets/freesound/125310_door_creak_slow/creak_open.ogg")
 	level_cfg["slam_sound"] = load(CREEPY + "slamming door.wav")
 	level_cfg["shutter_sound"] = load("res://game/assets/itch/threshold/ATM/ATM_05.wav")
+	level_cfg["metal_door_sound"] = load(FS + "758862_car_park_metal_door/metal_door_cut.ogg")
 	level_cfg["her_voice"] = load("res://game/assets/itch/threshold/VOC/VOC_01.wav")
 	level_cfg["tape_voice"] = load(MM + "customer_m/customer_m_mumble_01.wav")
 	level_cfg["glass_sound"] = sfx(KN + "impact_sounds/Audio/impactGlass_light_002.ogg")
@@ -1027,7 +1041,7 @@ func rd_b3() -> void:
 		slab(s, e[0], e[1], e[2], hm["trim"], false)
 	for z: float in [-6.0, 2.0]:
 		var nm := "Pillar_%d" % int(z)
-		slab(s, nm, Vector3(11.7, B3Y, z - 0.3), Vector3(12.3, B3C, z + 0.3), hm["pillar"])
+		rd_post(s, nm, Vector3(12.0, B3Y, z), Vector3(0.6, B3C - B3Y, 0.6))
 		slab(s, nm + "Band", Vector3(11.69, B3Y + 0.9, z - 0.31), Vector3(12.31, B3Y + 1.25, z + 0.31), hm["trim"], false)
 		_paint(s, nm + "Name", "B3", Vector3(12.0, B3Y + 1.7, z + 0.305), 0.0, 90)
 	# the electrical room (north-east): a doorway in its west wall
@@ -1419,7 +1433,8 @@ func rd_assets() -> void:
 	# of it, a striped post behind; the lane (x -18 .. -14.6) stays open for the walk out at five
 	standing(p, SF + "japanese_parking_machine/scene.gltf", "TicketMachine", Vector3(-14.34, -0.03, -31.3), 1.5, -90.0, 1)
 	standing(p, SF + "parking_barrier/scene.gltf", "Bollard", Vector3(-14.4, -0.03, -30.6), 0.5, 0.0, 1)
-	rd_pack(p, "Object_10", "RampPost", Vector3(-14.4, 0, -32.0), 0.8, 0.0, false, 1)
+	# the barrier arm across the way out, just past the machine (it lifts when the shutter goes up at five)
+	rd_exit_barrier(p, Vector3(-14.42, 0, -32.05))
 	rd_pack(p, "Object_10", "RampPostW", Vector3(-17.65, 0, -30.5), 0.8, 0.0, false, 1)
 	fit(p, SF + "worn_traffic_cone/scene.gltf", "RampCone", Vector3(-17.55, 0, -29.4), 0.6, 20.0, 1)
 	# bay 4: closed off (a striped barrier across its mouth, cones, a drum by the wall)
@@ -1440,3 +1455,172 @@ func rd_assets() -> void:
 	_marker(markers, "Shot_Exit", Vector3(-16.5, 0.05, -26.0), -20.0)
 	_marker(markers, "Shot_Store", Vector3(8.0, 0.05, 5.0), 180.0)
 	_marker(markers, "Shot_Bay4", Vector3(-2.0, 0.05, -21.0), 10.0)
+
+
+const RD_GARAGE := "res://game/assets/sketchfab/parking_garage_piece/scene.gltf"
+var rd_post_mesh: ArrayMesh
+
+
+## One column of the parking garage piece (Idmenthal, CC BY): the piece is a single mesh (a floor with ten
+## columns standing on it), so the triangles of one column are copied out of it into their own mesh (saved
+## beside the level, origin at its foot centre, 1 unit = 1 m). Nothing is modelled: every triangle is the model's.
+func rd_garage_post() -> ArrayMesh:
+	if rd_post_mesh != null:
+		return rd_post_mesh
+	var sc := (load(RD_GARAGE) as PackedScene).instantiate() as Node3D
+	var mi := sc.find_child("Object_2", true, false) as MeshInstance3D
+	var xf := Transform3D.IDENTITY
+	var n: Node = mi
+	while n != null and n is Node3D:
+		xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	var src := mi.mesh
+	var arr := src.surface_get_arrays(0)
+	var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var tan: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT] if arr[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	# the column whose foot is at about x -3.9, z +6.1 (all ten are the same)
+	var box := AABB(Vector3(-4.3, -0.1, 5.8), Vector3(0.9, 4.2, 0.6))
+	var sel: Array[int] = []
+	for attempt in 2:
+		if attempt == 1:
+			if not sel.is_empty():
+				break
+			box.position.z = -6.4
+		for t in range(0, idx.size(), 3):
+			var inside := true
+			for k in 3:
+				inside = inside and box.has_point(xf * pos[idx[t + k]])
+			if inside:
+				sel.append(t)
+	var bb := AABB()
+	var first := true
+	for t: int in sel:
+		for k in 3:
+			var v := xf * pos[idx[t + k]]
+			bb = AABB(v, Vector3.ZERO) if first else bb.expand(v)
+			first = false
+	var foot := Vector3(bb.get_center().x, bb.position.y, bb.get_center().z)
+	var basis_n := xf.basis.inverse().transposed()
+	var np := PackedVector3Array()
+	var nn := PackedVector3Array()
+	var nu := PackedVector2Array()
+	var nt := PackedFloat32Array()
+	var ni := PackedInt32Array()
+	var remap := {}
+	for t: int in sel:
+		for k in 3:
+			var o := idx[t + k]
+			if not remap.has(o):
+				remap[o] = np.size()
+				np.append(xf * pos[o] - foot)
+				nn.append((basis_n * nrm[o]).normalized())
+				nu.append(uv[o])
+				if tan.size() > 0:
+					var tv := (xf.basis * Vector3(tan[o * 4], tan[o * 4 + 1], tan[o * 4 + 2])).normalized()
+					nt.append_array(PackedFloat32Array([tv.x, tv.y, tv.z, tan[o * 4 + 3]]))
+			ni.append(remap[o])
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = np
+	out[Mesh.ARRAY_NORMAL] = nn
+	out[Mesh.ARRAY_TEX_UV] = nu
+	if nt.size() > 0:
+		out[Mesh.ARRAY_TANGENT] = nt
+	out[Mesh.ARRAY_INDEX] = ni
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	var gm := StandardMaterial3D.new()
+	var GT := "res://game/assets/sketchfab/parking_garage_piece/textures/Mat.1_"
+	gm.albedo_texture = load(GT + "baseColor.png")
+	gm.albedo_color = Color(0.86, 0.86, 0.84)
+	gm.normal_enabled = true
+	gm.normal_texture = load(GT + "normal.png")
+	gm.roughness = 0.92
+	m.surface_set_material(0, mat2("m_b_garage_post", gm))
+	print("garage post: ", sel.size(), " triangles, size ", bb.size)
+	sc.free()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR_B + "pieces"))
+	rd_post_mesh = save_res(m, DIR_B + "pieces/garage_post.res") as ArrayMesh
+	return rd_post_mesh
+
+
+## A garage column standing on `foot`, scaled to `size` (metres), solid.
+func rd_post(parent: Node3D, nm: String, foot: Vector3, size: Vector3) -> void:
+	var m := rd_garage_post()
+	var ab := m.get_aabb()
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.position = foot
+	mi.scale = Vector3(size.x / ab.size.x, size.y / ab.size.y, size.z / ab.size.z)
+	add(parent, mi, nm)
+	box_body(parent, nm + "_Col", foot + Vector3(0, size.y * 0.5, 0), size, L_WALL)
+
+
+const RD_BARRIER := "res://game/assets/sketchfab/low_poly_vehicle_barrier/scene.gltf"
+const RD_ARM_LEN := 3.1
+const RD_ARM_OPEN := 36.0  # degrees: the low ceiling over the ramp stops it going higher
+
+
+## The exit barrier (Leandro Dotta, CC BY): its post and hub as they come; its arm's meshes are bound to the
+## skeleton in a way that throws them far off (a broken export), so they are hung on a pivot of ours at the hub
+## instead (the model's own triangles, sized to a 3.1 m arm) and the script turns the pivot. Arm points west.
+func rd_exit_barrier(parent: Node3D, foot: Vector3) -> void:
+	var h := node3d(parent, "ExitBarrier", foot, 180.0)
+	var m := instance(h, RD_BARRIER, "Model", Vector3.ZERO, 0.0, 1.0)
+	lvl.set_editable_instance(m, true)
+	var base := m.find_child("Base_orange_0", true, false) as MeshInstance3D
+	var bb := aabb_of(base)
+	m.global_position += Vector3(foot.x - bb.get_center().x, foot.y - bb.position.y, foot.z - bb.get_center().z)
+	var hub_mi := m.find_child("Object_10", true, false) as MeshInstance3D
+	hub_mi.extra_cull_margin = 16.0  # its box is reckoned from the unskinned mesh, 10 m off
+	# the hub sits on the post's face, 0.9 m up (skinned: placed from the bone at rest)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var hub := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Bone_00")).origin
+	var pv := node3d(h, "ArmPivot", h.to_local(hub), 0.0)
+	var raw_len := 531.96
+	var bs := Basis(Vector3(RD_ARM_LEN / raw_len, 0, 0), Vector3(0, 0.11 / 58.04, 0), Vector3(0, 0, 0.05 / 12.0))
+	var xf := Transform3D(bs, -(bs * Vector3(0.0, -1044.74, 18.2)))
+	for part: String in ["Object_12", "Object_13"]:
+		var src := m.find_child(part, true, false) as MeshInstance3D
+		src.visible = false
+		var mi := MeshInstance3D.new()
+		mi.mesh = src.mesh
+		mi.transform = xf
+		add(pv, mi, "Arm_" + part)
+	var col := box_body(h, "ArmCol", h.to_local(hub) + Vector3(RD_ARM_LEN * 0.5, 0, 0), Vector3(RD_ARM_LEN, 0.4, 0.3), L_WALL)
+	level_cfg["exit_arm"] = lvl.get_path_to(pv)
+	level_cfg["exit_arm_col"] = lvl.get_path_to(col)
+	level_cfg["exit_arm_open"] = RD_ARM_OPEN
+
+
+## The roller shutter (Poly Haven) gone rusty: its own slats and paint, with rust laid over them (a second pass
+## that multiplies the Poly Haven rusty-metal photo texture onto it, mapped in world space so the leaves join up).
+func rd_rust_shutter(sh: Node3D) -> void:
+	var rust := StandardMaterial3D.new()
+	rust.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rust.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	rust.albedo_texture = tex(PH + "rusty_metal_02/rusty_metal_02_diffuse_1k.jpg")
+	rust.albedo_color = Color(1.45, 1.3, 1.15)
+	rust.uv1_triplanar = true
+	rust.uv1_world_triplanar = true
+	rust.uv1_scale = Vector3.ONE * (1.0 / 1.6)
+	rust.render_priority = 1
+	var rm := mat2("m_b_shutter_rust", rust)
+	var made := {}
+	for c: Node in sh.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if not mi.visible:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i)
+			if src == null:
+				continue
+			var key := src.resource_name
+			if not made.has(key):
+				var m := src.duplicate() as Material
+				m.next_pass = rm
+				made[key] = mat2("m_b_shutter_%s" % key.to_snake_case().replace(" ", "_"), m)
+			mi.set_surface_override_material(i, made[key])

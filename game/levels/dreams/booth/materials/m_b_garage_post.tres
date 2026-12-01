@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/parking_garage_piece/textures/Mat.1_baseColor.png" id="1_bbbmh"]
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/parking_garage_piece/textures/Mat.1_normal.png" id="2_g1bxy"]
+
+[resource]
+resource_name = "m_b_garage_post"
+cull_mode = 2
+albedo_color = Color(0.86, 0.86, 0.84, 1)
+albedo_texture = ExtResource("1_bbbmh")
+roughness = 0.92
+normal_enabled = true
+normal_texture = ExtResource("2_g1bxy")

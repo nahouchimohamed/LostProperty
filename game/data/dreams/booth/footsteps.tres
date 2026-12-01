@@ -1,16 +1,21 @@
 [gd_resource type="Resource" script_class="JHFootstepSet" format=3]
 
-[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_sq0pc"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_000.ogg" id="2_53jv8"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_001.ogg" id="3_lht3g"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_002.ogg" id="4_wpxtv"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_003.ogg" id="5_4l2nt"]
-[ext_resource type="AudioStream" path="res://game/assets/kenney/impact_sounds/Audio/footstep_concrete_004.ogg" id="6_8xi1k"]
+[ext_resource type="Script" path="res://addons/jhorror_core/audio/footstep_set.gd" id="1_8xi1k"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_00.ogg" id="2_eld5h"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_01.ogg" id="3_fkuqq"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_02.ogg" id="4_86dek"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_03.ogg" id="5_ja131"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_04.ogg" id="6_liqtv"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_05.ogg" id="7_kt4fu"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_06.ogg" id="8_3xggf"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_07.ogg" id="9_122hv"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_08.ogg" id="10_77oqm"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/442136_car_park_footsteps/steps/step_09.ogg" id="11_gq0ma"]
 
 [resource]
-script = ExtResource("1_sq0pc")
+script = ExtResource("1_8xi1k")
 surfaces = {
-&"concrete": Array[AudioStream]([ExtResource("2_53jv8"), ExtResource("3_lht3g"), ExtResource("4_wpxtv"), ExtResource("5_4l2nt"), ExtResource("6_8xi1k")])
+&"concrete": Array[AudioStream]([ExtResource("2_eld5h"), ExtResource("3_fkuqq"), ExtResource("4_86dek"), ExtResource("5_ja131"), ExtResource("6_liqtv"), ExtResource("7_kt4fu"), ExtResource("8_3xggf"), ExtResource("9_122hv"), ExtResource("10_77oqm"), ExtResource("11_gq0ma")])
 }
 default_surface = &"concrete"
-volume_db = -12.0
+volume_db = -8.0

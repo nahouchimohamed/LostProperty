@@ -146,6 +146,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Washing Machine Top Load" by djangospel (https://sketchfab.com/djangospel), CC BY 4.0
 - "THRESHOLD — Free Dark Game Audio Pack (43 sounds)" by DOHSK (Custom: free for commercial use, no attribution), https://dohsk.itch.io/threshold
 - "Pablo Alegria – Music Producer" (required)
+- "PSX Japanese Mountain Village (357 models, FBX + textures)" by gravyassets (itch.io) (Custom: personal and commercial use, no attribution required; no resale/redistribution of the raw files), https://gravyassets.itch.io/ (PSX Japanese Mountain Village)
 - "Wooden Bowl 01 (model)" by Oliver Harries (CC0), https://polyhaven.com/a/wooden_bowl_01
 - "Wooden Bowl 02 (model)" by Kuutti Siitonen (CC0), https://polyhaven.com/a/wooden_bowl_02
 - "Long Life Food (model)" by Mia Pecina Zorko (CC0), https://polyhaven.com/a/long_life_food
@@ -282,6 +283,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - This work is based on "Zombie (Game Ready / LowPoly / PSX / PS2)" (https://sketchfab.com/3d-models/zombie-game-ready-lowpoly-psx-ps2-9a1ea69da99843c2b9e3c1821e6728c0) by xqspx (https://sketchfab.com/xqspx) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Japanese parking machine" (https://sketchfab.com/3d-models/japanese-parking-machine-a93161d5bafb4d83a73c766aadb97416) by AndreiVNK (https://sketchfab.com/AndreiVNK) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Parking Barrier free" (https://sketchfab.com/3d-models/parking-barrier-free-b63f8eed56bc46a3bf7ba06ce8c7adab) by Forest Run Forever (https://sketchfab.com/2w) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Low Poly Vehicle Barrier" (https://sketchfab.com/3d-models/low-poly-vehicle-barrier-c8f8615cd51e4488b281cbae169f6c22) by Leandro Dotta (https://sketchfab.com/leandrodotta) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Barrier & Traffic Cone Pack" (https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a) by Sabri Ayeş (https://sketchfab.com/sabriayes) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Worn Traffic Cone" (https://sketchfab.com/3d-models/worn-traffic-cone-1cbffb4169684e5a84ba186882bd55d7) by Kuutti Siitonen (https://sketchfab.com/kuuttisiitonen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Old red rusty garage door" (https://sketchfab.com/3d-models/old-red-rusty-garage-door-4d9d1fb3b69f46139ce05d4f6b9fd13e) by matousekfoto (https://sketchfab.com/matousekfoto) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
@@ -330,6 +332,8 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - This work is based on "Japanese paper lantern" (https://sketchfab.com/3d-models/japanese-paper-lantern-4450069fee444ae0920aa5babd5d9239) by Abel Gamero (https://sketchfab.com/abelGB) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Hannya" (https://sketchfab.com/3d-models/hannya-22d22111d6ad42988363a6c5c7d14f94) by tadeomosconi (https://sketchfab.com/tadeomosconi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Saisen Box - Kyoto Japan - MTSU Animation" (https://sketchfab.com/3d-models/saisen-box-kyoto-japan-mtsu-animation-f1d25ee242f345429cc011f54f872ef5) by MTSU Animation Virtual Production (https://sketchfab.com/fusion) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Kuntilanak_Indonesian ghost" (https://sketchfab.com/3d-models/kuntilanak-indonesian-ghost-747c8d863b344ee09505f0d0ccd679f8) by udi_kreasindo3D (https://sketchfab.com/udi_kreasindo3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Low-poly Wide Brimmed Hat" (https://sketchfab.com/3d-models/low-poly-wide-brimmed-hat-1ebda2e819884ae0bd25696ef757ebf7) by Fallen (https://sketchfab.com/Fallen_Fox) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - "Pills Bottle PSX (pill bottle with cap and one pill, 184 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/pills-bottle-psx
 - "Syringe PSX - Horror Prop (plunger and fluid are separate meshes, 228 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/psx-syringe
 - "Josh + 27 Mixamo clips (rigged character: zombie set, walks, sitting, praying, sleeping, sad/dizzy idles, looking around, punching)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
@@ -465,6 +469,7 @@ could not confirm that they were not:
 - Scientist PSX style (rigged man; the Custodian's old body, no longer used) by vinrax: Possibly AI (unlikely): published 2022-11-15, 748 faces, one of a long run of hand-made PSX characters by the same author; no statement either way
 - Female Secretary Character PSX (rigged woman; the pale customer / the figure on the cameras) by vinrax: Possibly AI (unknown): published 2024-01-24, same author's long PSX series; no statement either way
 - Video of a home aquarium (plays on the konbini corner TV) by Chandroshni: Possibly AI (unknown): uploaded 2026, phone footage of a real aquarium, no statement either way
+- PSX Japanese Mountain Village (357 models, FBX + textures) by gravyassets (itch.io): AI: yes (the itch page says it was made with AI assistance)
 - Japan street by abhayexe: AI: yes (possibly; not confirmed)
 - Japanese Convenience Store - 600+ Props - FREE VERSION by BluePudding: AI: yes
 - YORU MART Free Sampler (PSX konbini props) by Moira: AI: yes (treated as possibly AI-assisted): the files carry no statement that they are human-made, and a "no AI training" clause is not proof
@@ -486,6 +491,8 @@ could not confirm that they were not:
 - School entrance with getabako shoe lockers by Comicaroid (https://sketchfab.com/yuuuusukeeee): Possibly AI (unknown): published 2023-02-25, no statement either way; same artist as our apartment models, long consistent portfolio
 - Jizo shrine (stylised, hand-painted look) by cornylope (https://sketchfab.com/cornylope): Possibly AI (unknown): published 2023-01-18, no statement either way; hand-painted stylised model
 - Saisen offering box, Kyoto (photo scan) by MTSU Animation Virtual Production (https://sketchfab.com/fusion): Possibly AI (unknown): published 2023-09-03, no statement either way; photo scan by a university virtual-production group, so AI unlikely
+- Kuntilanak_Indonesian ghost (rigged, 1 Mixamo clip) by udi_kreasindo3D (https://sketchfab.com/udi_kreasindo3D): Possibly AI (unknown, likely human): published 2022-04-09, no statement either way; one of a long series of hand-made Indonesian folklore characters by the same
+- Low-poly Wide Brimmed Hat by Fallen (https://sketchfab.com/Fallen_Fox): Possibly AI (unknown, unlikely): published 2025-05-20; the maker writes "i modeled it in blender 
 - squeaky-metal-cabinet-door (sound) by Exarchik: Possibly AI (unknown): uploaded 2023-12-04, sounds like a real recording but no statement either way
 - Creaky Metal Door in Underground Car Park (sound) by Alex_hears_things: Possibly AI (unknown): uploaded 2024-10-06, sounds like a real recording but no statement either way
 - Wind in the countryside, Leaves and creaking wood. (sound) by fran_marenco: Possibly AI (unknown): uploaded 2025-04-01, sounds like a real recording but no statement either way

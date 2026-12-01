@@ -37,6 +37,10 @@ enum Phase { WATCH1, CUT, WATCH2, EXIT, TRUE_END }
 @export var lift_light: NodePath
 @export var shutter_path: NodePath
 @export var shutter_col: NodePath
+@export var exit_arm: NodePath  ## the barrier arm's pivot at the foot of the ramp (turned up about z)
+@export var exit_arm_col: NodePath
+@export var exit_arm_open: float = 36.0
+@export var metal_door_sound: AudioStream  ## the fire-stair door
 @export var morning_light: NodePath
 @export var door_pivot: NodePath
 @export var phone_path: NodePath
@@ -934,7 +938,13 @@ func _shutter_up(instant: bool) -> void:
 	if not sh.has_meta(&"home_y"):
 		sh.set_meta(&"home_y", sh.position.y)
 	var top: float = float(sh.get_meta(&"home_y")) + 2.75
+	var arm := get_node_or_null(exit_arm) as Node3D
+	var arm_col := get_node_or_null(exit_arm_col) as CollisionObject3D
+	if arm_col != null:
+		arm_col.collision_layer = 0
 	if instant:
+		if arm != null:
+			arm.rotation_degrees.z = exit_arm_open
 		sh.position.y = top
 		if col != null:
 			col.collision_layer = 0
@@ -942,6 +952,8 @@ func _shutter_up(instant: bool) -> void:
 			ml.light_energy = 3.0
 		return
 	_play_at(shutter_sound, sh.global_position + Vector3(0, 1.5, 0), 0.0, 9.0)
+	if arm != null:
+		create_tween().tween_property(arm, "rotation_degrees:z", exit_arm_open, 3.0).set_trans(Tween.TRANS_SINE).set_delay(1.5)
 	var tw := create_tween()
 	tw.tween_property(sh, "position:y", top, 9.0).set_trans(Tween.TRANS_SINE)
 	if ml != null:
@@ -1650,7 +1662,7 @@ func _stair_door(open: bool) -> void:
 	if is_equal_approx(pv.rotation_degrees.y, target):
 		return
 	if open:
-		_play_at(door_sound, pv.global_position + Vector3(0.5, 1.2, 0), -4.0)
+		_play_at(metal_door_sound if metal_door_sound != null else door_sound, pv.global_position + Vector3(0.5, 1.2, 0), -4.0)
 		create_tween().tween_property(pv, "rotation_degrees:y", target, 1.4).set_trans(Tween.TRANS_SINE)
 		if _emit_once(&"stairs_open"):
 			hud.show_objective(&"radio_obj_stairs")
