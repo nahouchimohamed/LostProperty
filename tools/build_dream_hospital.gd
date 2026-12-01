@@ -713,6 +713,8 @@ func tp_morgue(b: Node3D) -> void:
 	var p := node3d(b, "Morgue")
 	for i in 4:
 		against(p, SF + "metal_locker/scene.gltf", "ColdLocker%d" % i, Vector3(-8.6 + i * 0.52, TP_BY, -38 + T * 0.5), Vector3(0, 0, 1), 1.9, 1)
+		# they stop him but not his hand: E reaches the open and climb boxes on their doors
+		(p.get_node("ColdLocker%d_Body" % i) as StaticBody3D).collision_layer = 2
 	var u := use_body(it_root, "ColdLockerUse", Vector3(-7.04, TP_BY + 1.0, -37.5), Vector3(0.5, 1.9, 0.3))
 	interact(u, "Open", {"prompt_key": &"tape_prompt_open", "require_flags": PackedStringArray(["tape_knocking"]), "clear_flags": PackedStringArray(["tape_knocking"]),
 		"emit_event": &"tape_locker_open", "use_sound": load(CREEPY + "open door.wav")})
