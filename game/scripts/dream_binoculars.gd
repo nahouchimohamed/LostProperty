@@ -631,7 +631,8 @@ func _sees(p: Vector3, cone_deg: float, max_d: float) -> bool:
 	var cam := player.camera
 	if cam.global_position.distance_to(p) > max_d or not _looking_at(p, cone_deg):
 		return false
-	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p)
+	# layer 1 only: the forest's invisible edge (layer 2) does not hide what stands beyond it
+	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p, 1)
 	q.exclude = [player.get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
@@ -651,7 +652,7 @@ func _tick_girl(delta: float) -> void:
 			hud.show_thought(&"binoculars_thought_cave_girl", 4.0)
 			_obj(&"binoculars_obj_cave_girl")
 		return
-	if not girl_seen and _sees(head, 12.0, 34.0):
+	if not girl_seen and _sees(head, 12.0, 40.0):
 		girl_seen_t += delta
 		if girl_seen_t > 0.45 and not girl_seen:
 			girl_seen = true

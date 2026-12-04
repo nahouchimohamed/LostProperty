@@ -67,7 +67,12 @@ const BN_KBACK := Vector2(-13.6, -12.4)
 const BN_CAVE_GUIDES := [["CaveJ1", Vector3(-18.5, 0, -253.0), Vector3(-17.9, 0.02, -252.45)],
 	["CaveJ2", Vector3(-23.0, 0, -259.6), Vector3(-22.45, 0.02, -259.0)],
 	["CaveJ3", Vector3(-20.2, 0, -265.0), Vector3(-19.6, 0.02, -264.45)]]
-const BN_SIGN_AT := Vector2(-3.7, -245.3)  # the cedar with the board, beside the foot of the fallen steps
+const BN_SIGN_AT := Vector2(-4.9, -242.9)
+const BN_HIKER_AT := Vector2(-18.4, -95.2)  # the stump with the 1998 hiker's note, at the west dead end
+## Open ground kept round the things he must reach by the path: [centre, radius].
+const BN_KEEP_OPEN := [[Vector2(-6.4, -50.5), 1.7], [Vector2(10.4, -82.0), 1.7], [Vector2(13.8, -130.6), 1.7],
+	[Vector2(12.6, -220.6), 1.7], [Vector2(-3.7, -243.6), 2.2], [Vector2(-6.4, -44.0), 1.7], [Vector2(20.6, -128.2), 1.6],
+	[Vector2(-12.0, -227.0), 1.8], [Vector2(-18.6, -94.8), 1.7]]  # the cedar with the board, beside the foot of the fallen steps
 const BN_SEAT_K := 0.47  # the bus stop chair's seat, as a share of its height
 const BN_CAVE: Array[Rect2] = [Rect2(-14, -252, 2, 8), Rect2(-28, -254, 16, 2), Rect2(-14, -262, 2, 8),
 	Rect2(-24, -266, 2, 14), Rect2(-24, -266, 15, 2), Rect2(-24, -274, 2, 8), Rect2(-31, -277, 7, 6)]
@@ -290,6 +295,9 @@ func _layout() -> void:
 	rects.append(Rect2(BN_KX0, BN_KZ0, BN_KX1 - BN_KX0, BN_KZ1 - BN_KZ0))
 	for r: Rect2 in BN_CAVE:
 		rects.append(r)
+	# room to stand at each lantern, note and board by the path (no tree or forest edge right up against them)
+	for e: Array in BN_KEEP_OPEN:
+		circles.append(e)
 	closed.append(Rect2(-40, STREAM_Z0, 90, STREAM_Z1 - STREAM_Z0))  # the stream (the bridge is opened below)
 	closed.append(Rect2(-1, -108.5, 6, 3))  # the fallen tree
 
@@ -482,7 +490,9 @@ func _walls() -> void:
 				i += 1
 			var x0 := GX0 + i0
 			var x1 := GX0 + i
-			box_body(w, "W%d" % n, Vector3((x0 + x1) * 0.5, 2.5, GZ0 + j + 0.5), Vector3(x1 - x0, 7.0, 1.0), L_WALL)
+			# the forest's edge: it stops him, but not his hand (layer 2 only: the use ray goes through to a
+			# lantern or a note standing right by the edge of the path)
+			box_body(w, "W%d" % n, Vector3((x0 + x1) * 0.5, 2.5, GZ0 + j + 0.5), Vector3(x1 - x0, 7.0, 1.0), 2)
 			n += 1
 	# the bridge: a narrow walk on the log, walls either side of it
 	box_body(w, "BridgeWallW", Vector3(17.55, 1.5, -120.5), Vector3(0.1, 5.0, 8.4), L_WALL)
@@ -513,7 +523,10 @@ func _trailhead() -> void:
 	# the bus stop: a few old chairs left by the road, as country bus stops have
 	var c1 := standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair1", Vector3(5.2, 0, 8.6), 0.8, -90.0, 1)
 	bn_bag(p, c1)
+	# the chairs stop him but not his hand: the bag on the seat is used through the chair's box
+	(p.get_node("BusChair1_Body") as StaticBody3D).collision_layer = 2
 	standing(p, PH + "plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf", "BusChair2", Vector3(5.3, 0, 9.5), 0.8, -96.0, 1)
+	(p.get_node("BusChair2_Body") as StaticBody3D).collision_layer = 2
 	var bench := standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "BusChair3", Vector3(5.3, 0, 10.6), 0.9, -80.0, 1)
 	# where the omamori will be lying at the very end (hidden until then): on the seat
 	var bt := aabb_of(bench)
@@ -527,12 +540,13 @@ func _trailhead() -> void:
 	(p.get_node("BenchTag_String") as Node3D).visible = false
 	events["bench_tag"] = btg
 	# the true ending: he puts them down on the chair again
-	var tu := use_body(it_root, "PutUse", Vector3(bt.get_center().x, bt.position.y + 0.5, bt.get_center().z), Vector3(0.62, 0.52, 0.62))
+	# (one use box on the seat for both: taking it, and at the true end putting it down again)
+	var tu := use_body(it_root, "BenchUse", Vector3(bt.get_center().x, bt.position.y + 0.5, bt.get_center().z), Vector3(0.62, 0.52, 0.62))
+	(p.get_node("BusChair3_Body") as StaticBody3D).collision_layer = 2  # it stops him, not his hand
 	interact(tu, "Put", {"prompt_key": &"binoculars_prompt_put", "mode": 1, "hold_time": 2.0, "emit_event": &"bn_put",
 		"require_flags": PackedStringArray(["bn_true_put_ok"]), "forbid_flags": PackedStringArray(["bn_true_put"]),
 		"set_flags": PackedStringArray(["bn_true_put"]), "use_sound": sfx(KN + "rpg_audio/Audio/cloth3.ogg")})
-	var bu := use_body(it_root, "BenchUse", Vector3(bt.get_center().x, bt.position.y + 0.5, bt.get_center().z), Vector3(0.6, 0.5, 0.6))
-	interact(bu, "Take", {"prompt_key": &"binoculars_prompt_bench", "emit_event": &"bino_bench", "require_flags": PackedStringArray(["bino_at_bus"]),
+	interact(tu, "Take", {"prompt_key": &"binoculars_prompt_bench", "emit_event": &"bino_bench", "require_flags": PackedStringArray(["bino_at_bus"]),
 		"use_sound": sfx(KN + "rpg_audio/Audio/cloth2.ogg")})
 	# a few things at the road side
 	standing(p, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(5.6, 0, 12.4), 0.65, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
@@ -578,9 +592,12 @@ func _lower_path() -> void:
 	_lore_use("notebook1", Vector3(-6.4, top + 0.05, -44.0), Vector3(0.4, 0.2, 0.4))
 	# the dead end west: a log, a bucket, and the note of someone who came before
 	var log := standing(p, TRUNK2, "DeadEndLog", Vector3(-20.6, 0, -93.6), 3.6, 30.0, -1)
-	var lt := aabb_of(log)
-	flat_note(p, "Note_hiker", Vector3(lt.get_center().x, lt.end.y - 0.03, lt.get_center().z), 20.0, Vector2(0.17, 0.22), &"binoculars_lore_hiker_body", 30, hm["paper_old"])
-	_lore_use("hiker", Vector3(lt.get_center().x, lt.end.y + 0.05, lt.get_center().z), Vector3(0.45, 0.25, 0.45))
+	print("dead end log ", aabb_of(log))
+	# his note on a stump by the log (the log's top is round and knotted: a page would not lie flat on it)
+	var hs := standing(p, STUMP, "HikerStump", Vector3(BN_HIKER_AT.x, 0, BN_HIKER_AT.y), 0.9, 200.0, -1)
+	var ht := aabb_of(hs).end.y
+	flat_note(p, "Note_hiker", Vector3(BN_HIKER_AT.x, ht - 0.02, BN_HIKER_AT.y), 20.0, Vector2(0.17, 0.22), &"binoculars_lore_hiker_body", 30, hm["paper_old"])
+	_lore_use("hiker", Vector3(BN_HIKER_AT.x, ht + 0.05, BN_HIKER_AT.y), Vector3(0.45, 0.25, 0.45))
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "DeadEndBucket", Vector3(-18.6, 0, -92.4), 0.42, 40.0, 1)
 	fit(p, BRANCHES, "DeadEndBranches", Vector3(-19.4, 0.0, -90.6), 1.2, 10.0)
 	# the girl's ribbon, tied low on a trunk at the dead end (placed with the charms)
@@ -681,11 +698,12 @@ func _upper_and_hut() -> void:
 	var hb := aabb_of(hut)
 	box_body(p, "Hut_Body", hb.get_center(), hb.size, L_WALL)
 	events["hut"] = hut
-	# the diary page pinned by the door side, facing the path (east wall)
+	# the diary page left on the crate by the door side (east), a stone keeping it down
 	var wall_x := hb.end.x + 0.004
-	note(p, "Note_diary", Vector3(wall_x, 1.45, -228.0), 90.0, Vector2(0.24, 0.32), &"binoculars_lore_diary_body", 34, 1.5)
-	_lore_use("diary", Vector3(wall_x + 0.05, 1.45, -228.0), Vector3(0.12, 0.36, 0.3))
-	standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "HutCrate", Vector3(wall_x + 0.5, 0, -226.2), 0.8, 0.0, -1)
+	var crate := standing(p, PH + "wooden_crate_01/wooden_crate_01.gltf", "HutCrate", Vector3(wall_x + 0.5, 0, -226.2), 0.8, 0.0, -1)
+	var ct := aabb_of(crate)
+	flat_note(p, "Note_diary", Vector3(ct.get_center().x, ct.end.y, ct.get_center().z), 100.0, Vector2(0.24, 0.32), &"binoculars_lore_diary_body", 34, hm["paper_old"])
+	_lore_use("diary", Vector3(ct.get_center().x, ct.end.y + 0.08, ct.get_center().z), Vector3(0.4, 0.2, 0.45))
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "HutBucket", Vector3(wall_x + 0.4, 0, -230.6), 0.42, 0.0, 1)
 	_marker(markers, "Shot_Hut", Vector3(-6.0, 0, -228.0), 95.0)
 	_marker(markers, "Shot_Upper", Vector3(10.0, 0, -214.0), 0.0)
