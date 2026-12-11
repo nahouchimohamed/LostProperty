@@ -616,3 +616,238 @@ character), and the chainsaw "Ps1 low-poly chainsaw" by Madeleinone (the blade h
 - `_inbox\school\`: 12 Leather Pencil Case; B. PSX_dead_girl if you want Teke Teke too.
 - `_inbox\shrine\`: 13 Omamori; B. Miko.
 - `_inbox\for_mixamo\` (FBX, I prepare them before you upload): 11 Ancient Elf Lady PSX, A. The Student Girl.
+
+# Part 4: Hachishaku-sama, scarier options (27 Dec)
+
+You said the Ancient Elf Lady was not scary enough. No free model is called Hachishaku-sama (I searched
+Sketchfab, itch.io and the yurei/onryo/white-lady words), so these are scary women in white with long black
+hair that we turn into her: stretched to about 2.4 m, arms made a little longer, hair pulled over the face,
+and a white wide hat added (the hat is a separate free download at the end). Best first.
+
+**How to download (Sketchfab):** open the link, click **Download 3D Model**, choose **glTF**, and put the zip
+into `E:\projects\HorrorGame\_inbox\shrine\`. (You need a free Sketchfab login; that is fine.)
+
+1. **Kuntilanak (Indonesian ghost)** (my pick)
+   <https://sketchfab.com/3d-models/747c8d863b344ee09505f0d0ccd679f8>
+   CC Attribution. By udi_kreasindo3D, 9 Apr 2022. 11,603 triangles (PS2 look, fits our other monsters).
+   **Rigged, 1 animation** (a creeping walk / reach). AI: probably not: one of a long series of hand-made
+   Indonesian folklore characters by the same studio in Mar-Apr 2022, before AI 3D tools could make models
+   like this; not proven, so I record it as "unknown, likely human".
+   Why scary: a pale grey face with dark eyes and an open mouth, very long straight black hair, a long white
+   gown down to bare feet, hands held out like claws. That is already Hachishaku-sama's look. We stretch her
+   to 2.4 m, pull the hair over the face, wash the blood off the gown to dirty stains, add the hat.
+   **Weak:** blood on the dress (we can paint it down), only one animation (more from Mixamo after I strip
+   the old rig).
+
+2. **Ghost Woman A-Pose** (scariest face, but probably AI)
+   <https://sketchfab.com/3d-models/f4f4f2f59f124f54a787438bb3ed9ab0>
+   CC Attribution. By fluxium3d, 12 Nov 2025. 49,970 triangles. Not rigged, A-pose (good for Mixamo).
+   AI: **treat as yes**: every model on that account is exactly ~50,000 triangles and eight were posted in two
+   days, the usual sign of an AI model generator. Allowed, but flagged `AI: yes`.
+   Why scary: realistic, sunken black eyes, grey skin, long black hair, long ragged dress, bare feet. We
+   recolour the dark grey dress to dirty white, stretch to 2.4 m, add the hat.
+   **Weak:** probably AI; dress is grey, not white; realistic, so it will look sharper than our PS1 people
+   unless we lower its textures.
+
+3. **White Lady (Philippines)** (surely human-made, plainer)
+   <https://sketchfab.com/3d-models/361b63e37d1c487a9011db92b54ea31c>
+   CC Attribution. By 97burzummayhem, 27 Sep 2018. 108,882 triangles (over our limit; I reduce it in
+   Blender). Not rigged, T-pose (good for Mixamo). AI: no: made in 2018 as a college project, the maker
+   writes it took 40 hours with help from a teacher.
+   Why scary: the Philippine "White Lady" ghost: long white dress, long black hair over one eye, bloodstains.
+   Stretched to 2.4 m with the hair over the whole face and the hat she fits well. **Weak:** the face is
+   doll-like and the dress is a simple cone; she is scary only in the dark and from afar.
+
+4. **FREE PSX Mohini Ghost** (itch.io, real PS1 look, AI-assisted)
+   <https://lowpolylanka.itch.io/psx-mohini-ghost-free>
+   Custom licence: "free for personal and commercial projects, no resale or redistribution of the assets"
+   (fine for us; we keep a copy of the page as proof). By LowPoly Lanka, 2026. 711 triangles. **Rigged,
+   5 animations** (idle, walk, run, attack, death), GLB included. AI: **yes**: the page says "Built in
+   Blender with AI assistance".
+   Why scary: Sri Lankan ghost in a white gown with long hair over her face, long blade-like hands. Very PS1.
+   **Weak:** tiny and blocky up close; flagged AI. Download: click "Download" (name your own price, 0 is
+   allowed), put the zip into `_inbox\shrine\`.
+
+**The hat (for any of them): Low-poly Wide Brimmed Hat**
+   <https://sketchfab.com/3d-models/1ebda2e819884ae0bd25696ef757ebf7>
+   CC Attribution. By Fallen_Fox, 20 May 2025. 2,014 triangles, white, wide brim (a pink rose on it that we
+   delete). AI: unlikely: the maker writes "i modeled it in blender ... i couldnot find this hat so i modeled
+   it myself". glTF, into `_inbox\shrine\`.
+
+**Looked at and rejected:** "Ghost Girl Animated" by shabaninteractive (tagged "samara", looks like the Ring
+girl), "White Lady Rigged" by l.savaikaitis (the maker writes "stolen concept art"), "Yurei" by alienkatgames
+(NonCommercial), "Ghost Girl" by Chaeyoung992 (black dress, anime body, not scary), "Kuntilanak Merah" (red,
+2026, likely AI), "Terrifying Hooded Horror Woman" (black hooded hag, not her look, likely AI), Sadako / Samara
+/ The Ring models, Silent Hill / Fatal Frame / Slendrina / Evil Nun fan models (game and film characters),
+paid itch.io packs (the "PSX Japanese Urban Legends" onryo and others cost money).
+
+Short list: Kuntilanak + the hat into `_inbox\shrine\`. If you want a second choice to compare on the
+stairs, add the Ghost Woman A-Pose (AI).
+
+# Part 5: Missing models from the dream weak spots (27 Dec)
+
+Every pick below is free, allows use in a commercial game, and I looked at its picture. Sketchfab: press
+"Download" (glTF), put the zip into the `_inbox\` folder named after each pick. itch.io: press "Download Now"
+(you can enter 0), same folder. "Free Standard" is Sketchfab's own licence: commercial use allowed, no credit
+needed (fine for us). Triangle counts are Sketchfab's own numbers.
+
+**Weak spots first:**
+- **Hospital patient in a gown (item 7): nothing good and free exists.** Every free "patient" is either a copy of
+  a game character (Little Nightmares, Postal, Slendrina), AI-made, or not a gown. Best we can do is below; I
+  would rather keep dressing the PSX zombie (what we do now) than use these.
+- **Butsudan, kamado and irori (items 8-9): no human-made free model found.** The only good ones are inside
+  the AI-assisted PSX Japanese Mountain Village pack (flag `AI: yes`).
+- **Our car-park "parking barrier" is the wrong model.** `sketchfab/parking_barrier` ("Parking Barrier free" by
+  Forest Run Forever) is a concrete ball bollard, not a gate arm. Item 1 replaces it.
+- Shrine bell and shimenawa: the only stand-alone ones are heavy (60k-170k triangles, must be reduced) or
+  AI-assisted.
+
+**The one big pack that fills most gaps (AI-assisted, flag it): PSX Japanese Mountain Village** (gravyassets)
+   <https://gravyassets.itch.io/psx-japanese-mountain-village>
+   Free. Licence on the page: "Use in personal and commercial games, films and interactive projects, no credit
+   needed. Don't resell or redistribute the models or textures as they are." By gravyassets, published 26 Dec
+   2026. 357 models, 171,664 triangles in total (a few hundred each), PS1 textures, GLB for Godot 4 (checked in
+   4.8 by the maker). AI: **yes** (itch "AI Disclosure: AI Assisted, Graphics").
+   Has: shrine hall front with offering box, **bell rope** and steps; **straw rope with paper streamers**
+   (shimenawa); **stone stairs with landings** and a stair of red gates; a **wayside figure with its hut** (jizo);
+   **household altar with doors** (butsudan), **heated table** (kotatsu), **scroll**, **paper floor lamp** (andon),
+   **sunken hearth with hook** (irori), **clay stove with pots** (kamado), **stone sink**, water jar, rice barrel,
+   **television on legs**. All names and signs invented (no brands).
+   Folder: `_inbox\house\` (one zip; I take the shrine pieces from it too). Why: the only free source of a
+   kamado, irori and butsudan, and it matches our PS1 look exactly.
+
+## 1. Car park exit barrier arm (folder `_inbox\carpark\`)
+
+1. **Low Poly Vehicle Barrier** (best)
+   <https://sketchfab.com/3d-models/low-poly-vehicle-barrier-c8f8615cd51e4488b281cbae169f6c22>
+   CC Attribution. By Leandro Dotta, 19 Jun 2018. 136 triangles, **3 animations** (arm opens/closes). AI: no
+   (2018, before AI model makers). Orange post, red/white arm, no logo. Why: PS1-simple and it already opens.
+2. **Parking barrier arm** (second choice, AI-assisted)
+   <https://sketchfab.com/3d-models/parking-barrier-arm-free-3d-model-c14b7fd3a42846019f9336ae40988613>
+   CC Attribution on Sketchfab (CC0 on the maker's own site). By Horrd, 25 Dec 2026. 7,726 triangles. AI:
+   **yes** (tagged "ai-assisted"). Orange pedestal, red/white arm, no logo. Why: more detail if the first looks
+   too plain.
+
+## 2. Roll-up metal shutter (folder `_inbox\carpark\`)
+
+1. **Rolling Shutter** (best)
+   <https://sketchfab.com/3d-models/rolling-shutter-bd01deecf45d4b429e97c0cb23116f06>
+   CC Attribution. By Origicube, 5 Sep 2021. 8,358 triangles. AI: no (2021). Used, dirty grey shutter with its
+   box on top, no logo. Why: a proper worn garage shutter; we rust it with our `rusty_metal_02` texture.
+2. We already own Poly Haven **Rollershutter Door** (CC0, 1,104 triangles, `polyhaven/rollershutter_door`), so
+   this item is not really missing: it only needs a rusty texture. Optional extra: **Low-Poly PSX Style Garage
+   Doors Pack** <https://sketchfab.com/3d-models/low-poly-psx-style-garage-doors-pack-6cd3bb88d27e44ac96f080e533d7015a>
+   CC Attribution, by Icevanilla, 29 Jan 2026, 4,654 triangles for 9 doors. AI: unknown (2026, no statement).
+
+## 3. Shinto shrine hall (folder `_inbox\shrine\`)
+
+(We already have two: Wolvemancer's and GreenG's. These are smaller and more "village shrine".)
+1. **SIRAMORI JINJA** (best)
+   <https://sketchfab.com/3d-models/siramori-jinja-abcca5433f9e4a1193c8f50a55c7492e>
+   CC Attribution. By Kazz (parcereno), 23 Dec 2021. 7,200 triangles. AI: no (2021, "the shrine used in my
+   game"). Old wooden haiden with lattice front and curved roof. Why: a lonely old village shrine, light enough.
+2. **Shrine Building (Haiden)**
+   <https://sketchfab.com/3d-models/shrine-building-haiden-59dbabfba3794029a4d9085c74bcd5bb>
+   CC Attribution. By Liam Lessells, 17 May 2024. 15,386 triangles. AI: unlikely (Substance-textured portfolio
+   piece, no statement). Dark, weathered open hall on posts with steps. Why: darker and scarier at night.
+
+## 4. Suzu bell with rope / shimenawa (folder `_inbox\shrine\`)
+
+1. **鈴 (Bell)** (suzu)
+   <https://sketchfab.com/3d-models/bell-750f2832442d4e728cea5cc602b83290>
+   Free Standard. By ik-models, 21 Feb 2026. 61,852 triangles (I reduce it). AI: unknown (2026, no statement).
+   Bell only, no rope (we may not model a rope ourselves): the rope comes from the Mountain Village pack or
+   Night Shrine Path below.
+2. **注連縄 (Shimenawa)**
+   <https://sketchfab.com/3d-models/shimenawa-278cf151e5964da69a57f89f749264a4>
+   Free Standard. By ik-models, 15 Feb 2026. 172,560 triangles (must be reduced a lot). AI: unknown. Twisted
+   straw rope with zigzag paper shide. Why: the right shape; very heavy.
+   Easier: the Mountain Village pack above has bell rope and straw rope already low-poly (AI: yes).
+   Lighter AI-assisted option: **Night Shrine Path** (geneshokai) <https://geneshokai.itch.io/night-shrine-path>,
+   free, commercial use allowed, "bell and rope" and "shimenawa with shide" parts, 6,131 triangles for all 24
+   parts, 32x32 textures. AI: **yes** (page: "made with AI-assisted Python scripts in Blender").
+
+## 5. Jizo statues with red bib (folder `_inbox\shrine\`)
+
+(We already have `jizo_mitama` and the stylised `jizo_shrine`; these add the red bib.)
+1. **Kasa Jizō, O-jizo-sama** (best)
+   <https://sketchfab.com/3d-models/kasa-jizo-o-jizo-sama-ksitigarbha-33d62e3ed1bb4d7e854e2bf2cf5b5982>
+   CC Attribution. By pierreparfait01, 1 Dec 2023. 83,926 triangles for three statues (I reduce to under 20k).
+   AI: unknown (no statement; also released as 3D-print files). Three tall stone jizo: one with a **red cap and
+   red bib**, one with a straw kasa hat. Why: real jizo look with the red bib.
+2. **Jizo (stone statue) scans with iPhone12 Pro_01**
+   <https://sketchfab.com/3d-models/jizo-stone-statue-scans-with-iphone12-pro-01-f6b2fca4e2994c609aa9a63aa35737ec>
+   CC Attribution. By seirogan, 30 May 2021. 63,315 triangles. AI: no (photo scan of a real roadside jizo, same
+   maker as our komainu and small shrine scans). Mossy jizo with stone marker and roots, no bib. Why: real and
+   creepy, matches our other seirogan scans.
+
+## 6. Old CRT television, no logo (folder `_inbox\hospital\`)
+
+1. **CRT TV** (best)
+   <https://sketchfab.com/3d-models/crt-tv-5951aa2f3b584186b43e503be52627fd>
+   CC Attribution. By DooeyDude, 14 Sep 2020. 2,896 triangles. AI: no (2020). Wooden cabinet, rabbit-ear
+   antenna, two knobs, no brand visible. Why: looks like a 1970s-80s day-room set.
+2. **Old CRT Television**
+   <https://sketchfab.com/3d-models/old-crt-television-c3ee6e5dc2bf4de09b247b0d63010e93>
+   CC Attribution. By I3D, 10 Mar 2018. 3,106 triangles. AI: no (2018). Dark box with speaker grille and knobs,
+   no logo (the screen image in the preview is replaced by our own).
+   Rejected: Poly Haven "Television 01" (has a real "VTECH" logo), the Sony and Magnavox models (real brands).
+   Note: we already own `sketchfab/retro_tv` and `polyhaven/television_02` (both CRT); use one of those if they
+   have no logo.
+
+## 7. Hospital patient in a gown (folder `_inbox\hospital\`): WEAK, nothing really suitable
+
+1. **Patient** (pyjamas, not a gown)
+   <https://sketchfab.com/3d-models/patient-5f8a34efe087460d927b380c4b72cfb2>
+   CC Attribution. By Void, 6 Jan 2025. 17,163 triangles, T-pose, 1 animation (rig, so Mixamo should work). AI:
+   unknown (no description at all). Man in grey striped pyjamas. Why: the only clean, riggable human patient.
+2. **Patient hurt holding his stomach** (gown, AI-made)
+   <https://sketchfab.com/3d-models/patient-hurt-holding-his-stomach-48b315c1b599480f8742bbd13b553fb7>
+   CC Attribution. By Dr Helmi Norman, 1 Jun 2025. 10,000 triangles, not rigged, fixed pose. AI: **yes** (page:
+   "rendered using Meshy"). Old man in a light-blue hospital robe holding his stomach. Why: real gown look, but
+   AI and frozen in one pose.
+   Rejected: "The Patients pack" (Little Nightmares 2 rip), "Asylum Victim" (Postal rip), "Mental Patient"
+   (Slendrina game), "Lobotomy patient" (unknown source, likely a rip), "Lowpoly psycho" (straitjacket, cartoon).
+
+## 8. Japanese kitchen for the old house (folder `_inbox\house\`)
+
+1. **PSX Japanese Mountain Village** (see the top of this part): clay stove (kamado) with pots, stone sink,
+   water jar, rice barrel, pickle tub, kettle. AI: yes. **The only kamado I found.**
+2. Human-made extras:
+   **Cast Iron Tetsubin** <https://sketchfab.com/3d-models/cast-iron-tetsubin-1a49b0714571487d9164b9ba13d03e3f>
+   CC Attribution. By toomuchtea, 12 Apr 2020. 2,608 triangles. AI: no (2020, the maker describes making it in
+   Maya and Substance). Iron kettle for the hearth hook.
+   **Cauldron (가마솥)** <https://sketchfab.com/3d-models/cauldron-7857ca48f2f54493a74b21e6e53f8a3e>
+   CC Attribution. By Korea Heritage Service, 13 Dec 2023. 1,280 triangles. AI: no (made by a government
+   heritage office from real objects). Iron rice pot with a flange, the same shape as a Japanese hagama on a
+   kamado. Why: sits on a stove; Korean, but looks right.
+
+## 9. Japanese house props (folder `_inbox\house\`)
+
+- **Kotatsu** <https://sketchfab.com/3d-models/kotatsu-1e976c78d1eb4d2faa590316b0d38e24>
+  CC Attribution. By Arya (Ana.Maria.Farbotko), 1 Dec 2018. 19,050 triangles. AI: no (2018). Low table with a
+  red quilt, two cushions and a rug.
+- **Old Japanese Lamp : Andon** <https://sketchfab.com/3d-models/old-japanese-lamp-andon-0f5cff9fb78b4657b26ddefff4e10fcf>
+  CC Attribution (the maker adds "use freely without credit"). By K (tanaka.ko91), 2 Nov 2019. 502 triangles.
+  AI: no (2019). Paper floor lamp in a dark wood frame. Why: tiny and glows well.
+- **Traditional Japanese Hanging Scroll** <https://sketchfab.com/3d-models/traditional-japanese-hanging-scroll-4632551b58f04ebf96b852e5e2aba387>
+  CC Attribution. By lemorett, 19 Nov 2026. 1,912 triangles. AI: unknown (2026, no statement). Bird-and-flower
+  painting on a scroll (we delete its little display base). Rejected the "Kakejiku" by JamieKing: its painting is
+  copied from an auction photo.
+- **SIU Japanese fireplace hearth** (irori) <https://sketchfab.com/3d-models/siu-japanese-fireplace-hearth-e0534a16754449018b886b88782265ea>
+  CC Attribution. By s_sugie, 27 Nov 2023. 48,329 triangles. AI: unknown (no statement, looks like a scan).
+  A sunken hearth set in wooden floorboards. Weak: heavy and comes with a patch of floor; the Mountain Village
+  hearth is easier.
+- **Butsudan: no free stand-alone model exists.** Only the "household altar with doors" in the Mountain Village
+  pack (AI: yes). Closest human-made: "Stylized Japanese altar" by Baturinets (2022, 3,336 triangles), but it is a
+  cartoon Shinto kamidana-style shrine, not a Buddhist altar; I would not use it.
+
+## 10. Long stone stairway for the shrine (folder `_inbox\shrine\`)
+
+1. **Stone_Stair_Case** <https://sketchfab.com/3d-models/stone-stair-case-53e52c0fa88a4aa58ad86db4c569c96b>
+   CC Attribution. By GetDeadEntertainment, 27 Jun 2021. 14,539 triangles. AI: no (2021). Mossy rough stone
+   block stair, wide. Why: we can repeat it up the hill.
+2. The Mountain Village pack's "stone stairs with cheeks and landings" (AI: yes) snaps on a grid, so a long stair
+   of any length is easy. Plain stone steps can also be built as room shell from our Poly Haven stone textures
+   (allowed by rule 2), so this item is optional.
+   Rejected: "Stone Steps" by s7ntech (modern steel railings), "Medieval Stone Stairs" (castle bricks).
