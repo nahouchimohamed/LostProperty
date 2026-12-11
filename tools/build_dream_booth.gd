@@ -650,7 +650,7 @@ func _woman() -> Node3D:
 const RD_TRY_ZOMBIEGIRL := true
 func rd_zombiegirl(actor: Node3D, height: float = 1.66) -> void:
 	if not RD_TRY_ZOMBIEGIRL:
-		vx_figure(actor, "secretary_psx/scene.gltf", 1.68, Color(0.9, 0.92, 0.95), PALE_POSE, 1, false)
+		rig_woman(actor, 1.68, Color(0.9, 0.92, 0.95), &"Sad Idle")
 		return
 	var m := instance(actor, "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "Model", Vector3.ZERO, 0.0)
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D

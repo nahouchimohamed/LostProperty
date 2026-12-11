@@ -87,6 +87,7 @@ func _build() -> void:
 	wt_alcove()
 	wt_lore_extra()
 	wt_dress()
+	wt_dress_rooms()
 	wt_her_view()
 	wt_true_wall()
 	_lights_w()
@@ -1552,3 +1553,84 @@ func _hannya_mat() -> Material:
 		hm.emission_energy_multiplier = 0.22
 		wm["hannya"] = mat2("m_w_hannya", hm)
 	return wm["hannya"]
+
+
+# ------------------------------------------------------------------------------------------------ round 6
+# (user, 28 Dec: her room, the study and his bedroom still felt empty. More of their things, all sourced:
+# the village pack's furniture, Poly Haven props. Fumiko's routes, every closet's way out, the screen, the
+# walled-up doorway and the end marks are kept clear.)
+
+## Where the boards of the worn bookshelf (Poly Haven) are, as a share of its height (measured from its mesh).
+const WT_SHELF_BOARDS: Array[float] = [0.054, 0.19, 0.326, 0.466, 0.621, 0.806]
+
+
+func wt_dress_rooms() -> void:
+	var PHV := WT_VIL
+	var HF := PHV + "09_House_Furniture/"
+	# --- her room: her kyodai (low dressing mirror) and a cushion before it, her chest of drawers with the hina
+	# dolls on it and her kimono stand along the north wall; her sewing machine by the door; a hanging scroll
+	# over her bed; a paper lamp at its head
+	var fr := lvl.get_node("Props/FumikoRoom") as Node3D
+	var nz := -4.0 - WT * 0.5
+	against(fr, HF + "dressing_mirror_low.fbx", "Kyodai", Vector3(1.45, 0.0, nz), Vector3(0, 0, -1), 1.0, 1)
+	fit(fr, WT_ZABUTON, "KyodaiZabuton", Vector3(1.45, 0.0, -4.95), 0.48, 4.0)
+	var tch := against(fr, HF + "tansu_chest.fbx", "HerTansu", Vector3(2.6, 0.0, nz), Vector3(0, 0, -1), 0.95, 0)
+	var tcb := aabb_of(tch)
+	fit(fr, PHV + "13_Festival_And_Dolls/doll_emperor.fbx", "HinaEmperor", Vector3(tcb.get_center().x - 0.17, tcb.end.y, tcb.get_center().z), 0.26, 190.0, 1)
+	fit(fr, PHV + "13_Festival_And_Dolls/doll_empress.fbx", "HinaEmpress", Vector3(tcb.get_center().x + 0.17, tcb.end.y, tcb.get_center().z), 0.23, 170.0, 1)
+	against(fr, HF + "futon_hung.fbx", "KimonoStand", Vector3(3.85, 0.0, nz), Vector3(0, 0, -1), 1.3, 0)
+	against(fr, HF + "sewing_machine.fbx", "SewingMachine", Vector3(0.9 + WT * 0.5, 0.0, -8.75), Vector3(1, 0, 0), 0.92, 1)
+	wt_wall(fr, HF + "hanging_scroll.fbx", "Scroll", Vector3(6.0 - WT * 0.5, 0.75, -8.4), Vector3(-1, 0, 0), 1.2, 1)
+	standing(fr, PHV + "16_Lamps_And_Signs/lamp_paper_stand.fbx", "Andon", Vector3(5.6, 0.0, -8.85), 0.7, 15.0, 1)
+
+	# --- the study: a cabinet and the electric fan, a chest of drawers under the print, a hanging scroll over
+	# his desk, his abacus on it; the bookshelf filled with his ledgers, papers, bottles and boxes
+	var sd := lvl.get_node("Props/Study") as Node3D
+	against(sd, HF + "tansu_chest.fbx", "Chest", Vector3(2.6, 0.0, -4.0 + WT * 0.5), Vector3(0, 0, 1), 0.95, 0)
+	var chb := aabb_of(sd.get_node("Chest") as Node3D)
+	fit(sd, PHV + "11_School_And_Bath/register_crossed_out.fbx", "OpenLedger", Vector3(chb.get_center().x - 0.12, chb.end.y, chb.get_center().z + 0.02), 0.34, 8.0, 0)
+	fit(sd, PHV + "10_Kitchen_And_Hearth/sake_bottle.fbx", "Sake", Vector3(chb.get_center().x + 0.3, chb.end.y, chb.get_center().z - 0.02), 0.3, -20.0, 1)
+	against(sd, HF + "tansu_wide_open.fbx", "Cabinet", Vector3(1.95, 0.0, 2.0 - WT * 0.5), Vector3(0, 0, -1), 1.5, 1)
+	standing(sd, HF + "electric_fan.fbx", "Fan", Vector3(5.62, 0.0, -3.55), 0.55, -40.0, 1)
+	wt_wall(sd, HF + "hanging_scroll.fbx", "Scroll", Vector3(6.0 - WT * 0.5, 0.78, -1.0), Vector3(-1, 0, 0), 1.2, 1)
+	var dsk := aabb_of(sd.get_node("Desk") as Node3D)
+	fit(sd, PHV + "11_School_And_Bath/abacus.fbx", "Abacus", Vector3(5.05, dsk.end.y, -1.5), 0.3, 90.0, -1)
+	var bs := aabb_of(sd.get_node("Books") as Node3D)
+	var bx := bs.get_center().x
+	var bz := bs.get_center().z
+	var by := func(i: int) -> float: return bs.position.y + WT_SHELF_BOARDS[i] * bs.size.y + 0.002
+	fit(sd, PH + "wicker_basket_02/wicker_basket_02.gltf", "ShelfBasket", Vector3(bx - 0.32, by.call(0), bz), 0.42, 0.0, 0)
+	fit(sd, PH + "ceramic_pot/ceramic_pot.gltf", "ShelfPot", Vector3(bx + 0.36, by.call(0), bz), 0.22, 0.0, 1)
+	fit(sd, PHV + "11_School_And_Bath/register_crossed_out.fbx", "ShelfLedger", Vector3(bx - 0.3, by.call(1), bz), 0.36, 180.0, 0)
+	wt_stack(sd, "ShelfBinders", Vector3(bx + 0.3, by.call(1), bz), 3, 0.28)
+	fit(sd, PHV + "10_Kitchen_And_Hearth/sake_bottle.fbx", "ShelfSake", Vector3(bx - 0.38, by.call(2), bz), 0.22, 160.0, 1)
+	fit(sd, PH + "wooden_bowl_01/wooden_bowl_01.gltf", "ShelfBowl", Vector3(bx + 0.02, by.call(2), bz), 0.2, 0.0, 0)
+	fit(sd, PHV + "10_Kitchen_And_Hearth/teapot.fbx", "ShelfTeapot", Vector3(bx + 0.38, by.call(2), bz), 0.18, 200.0, 0)
+	fit(sd, PH + "ceramic_vase_03/ceramic_vase_03.gltf", "ShelfVase", Vector3(bx - 0.35, by.call(3), bz), 0.22, 0.0, 1)
+	fit(sd, PH + "standing_picture_frame_01/standing_picture_frame_01.gltf", "ShelfPhoto", Vector3(bx + 0.25, by.call(3), bz), 0.18, 90.0, 1)
+	wt_stack(sd, "ShelfBinders2", Vector3(bx - 0.25, by.call(4), bz), 4, 0.26)
+	fit(sd, PH + "alarm_clock_01/alarm_clock_01.gltf", "ShelfClock", Vector3(bx + 0.33, by.call(4), bz), 0.14, 180.0, 1)
+	fit(sd, WT_JUBAKO, "ShelfJubako", Vector3(bx - 0.2, by.call(5), bz), 0.2, 10.0)
+	fit(sd, PH + "wooden_lantern_01/wooden_lantern_01.gltf", "ShelfLantern", Vector3(bx + 0.3, by.call(5), bz), 0.24, 0.0, 1)
+
+	# --- his bedroom: the futons folded away in the corner, a tall cabinet, the tea tray by his pillow, a basket
+	# of clothes, a paper lamp by the door and a hanging scroll on the west wall
+	var bd := lvl.get_node("Props/Bedroom") as Node3D
+	var f0 := fit(bd, HF + "futon_folded.fbx", "FoldedFuton0", Vector3(5.38, 0.0, 8.55), 0.95, 0.0, 0)
+	var f1 := fit(bd, HF + "futon_folded.fbx", "FoldedFuton1", Vector3(5.36, 0.0, 8.55), 0.92, 6.0, 0)
+	f1.global_position.y += aabb_of(f0).end.y - 0.01 - aabb_of(f1).position.y
+	var fb := aabb_of(f0).merge(aabb_of(f1))
+	box_body(bd, "FoldedFutons_Body", fb.get_center(), fb.size, L_WALL)
+	against(bd, HF + "tansu_wide_open.fbx", "Cabinet", Vector3(6.0 - WT * 0.5, 0.0, 3.8), Vector3(-1, 0, 0), 1.5, 1)
+	fit(bd, PHV + "10_Kitchen_And_Hearth/tray_tea_set.fbx", "TeaTray", Vector3(4.95, 0.0, 7.62), 0.36, 20.0, 0)
+	fit(bd, PHV + "11_School_And_Bath/basket_clothes.fbx", "ClothesBasket", Vector3(3.45, 0.0, 2.4), 0.48, 5.0, 0)
+	standing(bd, PHV + "16_Lamps_And_Signs/lamp_paper_stand.fbx", "Andon", Vector3(1.3, 0.0, 2.42), 0.7, -10.0, 1)
+	wt_wall(bd, HF + "hanging_scroll.fbx", "Scroll", Vector3(0.9 + WT * 0.5, 0.75, 6.7), Vector3(1, 0, 0), 1.2, 1)
+
+
+## A stack of `n` closed binders lying flat (his ledgers), each a little turned; bottom-centre at `at`.
+func wt_stack(parent: Node3D, nm: String, at: Vector3, n: int, size_m: float) -> void:
+	var y := at.y
+	for i in n:
+		var b := fit(parent, PH + "binder_notebook/binder_notebook.gltf", "%s%d" % [nm, i], Vector3(at.x, y, at.z), size_m, 90.0 + float(i * 13 % 11) - 5.0, -1, null, "binder_notebook_closed")
+		y = aabb_of(b).end.y - 0.002

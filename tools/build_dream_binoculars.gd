@@ -1210,7 +1210,7 @@ func _follower() -> Node3D:
 ## The girl (1972): small, pale, standing between the trunks; gone once he has looked straight at her and looks away.
 func _girl() -> Node3D:
 	var g := node3d(lvl.get_node("People"), "Girl", Vector3(0, 0, 40.0), 0.0)
-	vx_figure(g, "secretary_psx/scene.gltf", 1.28, Color(0.82, 0.84, 0.88), PALE_POSE, 1, true)
+	rig_woman(g, 1.28, Color(0.82, 0.84, 0.88), &"Standing Idle", 1, true)
 	var gl := omni2(g, "Pallor", Vector3(0, 1.1, 0.8), Color(0.66, 0.72, 0.86), 1.0, 4.0)
 	gl.light_cull_mask = 0xFFFFF & ~(1 << 9)
 	# where she stands: far off the path, seen from where the zones fire

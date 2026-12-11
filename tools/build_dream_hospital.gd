@@ -22,13 +22,8 @@ const TP_LEAF := "Object_12|Object_7|Object_14|Object_16"  # the door model's le
 const TP_VOC := "res://game/assets/itch/threshold/VOC/"
 const TP_OBJ_S := "res://game/assets/itch/psx_horror_pack/sfx/Objects & Interaction/"
 const TP_INK := Color(0.42, 0.05, 0.04)
-## The woman in Room 4's bed: where her feet are, and how she lies (JHBonePose turns, character space).
+## The woman in Room 4's bed: where her feet are (she lies on her back, head towards -X).
 const TP_SAYO_AT := Vector3(12.65, 0.66, -7.4)
-const TP_SAYO_LIE := {"spine": Vector3(-3, 0, 2), "chest": Vector3(-2, 0, 0),
-	"upper_arm.L": Vector3(14, 0, -84), "forearm.L": Vector3(6, 0, -4),
-	"upper_arm.R": Vector3(30, 0, 62), "forearm.R": Vector3(0, -80, 0),
-	"thigh.L": Vector3(9, 0, -2), "shin.L": Vector3(-15, 0, 0), "thigh.R": Vector3(5, 0, 3), "shin.R": Vector3(-8, 0, 0),
-	"neck": Vector3(0, -12, 0), "head": Vector3(-6, -28, 6)}
 
 var hm: Dictionary = {}  # materials
 var props: Node3D
@@ -822,20 +817,22 @@ func tp_scrawl(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, 
 func tp_tape_scare_props() -> void:
 	# the woman from Room 4 (Sayo), peeking from Room 1's door
 	var pk := node3d(tp_scares, "Peeker", Vector3(-12.32, 0, -3.45), 25.0)
-	vx_figure(pk, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), PALE_POSE, 1, true)
+	rig_woman(pk, 1.6, Color(0.7, 0.72, 0.76), &"Sad Idle", 1, true)
 	# the same woman at the far end of corridor D
 	var ef := node3d(tp_scares, "EndFigure", Vector3(-14.3, 0, -19.0), 90.0)
-	vx_figure(ef, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, 1, true)
+	rig_woman(ef, 1.6, Color(0.7, 0.72, 0.76), &"Standing Idle", 1, true)
 	# and lying in Room 4's bed, only on tape
 	# (flat along the bed, head at the headboard end, face turned towards the door; she breathes, and her face
 	# turns towards the dreamer while unwatched: game/scripts/dream_tape_sleeper.gd)
+	# (the rig's "Standing Idle" laid flat: on her back, arms by her sides, feet at TP_SAYO_AT, head towards -X)
 	var ts := node3d(tp_scares, "TapeSayo", TP_SAYO_AT, 0.0)
 	ts.basis = Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0))
-	vx_figure(ts, "secretary_psx/scene.gltf", 1.6, Color(0.75, 0.78, 0.8), TP_SAYO_LIE, 1 << 15, true)
-	scripted(ts, "res://game/scripts/dream_tape_sleeper.gd", {})
+	rig_woman(ts, 1.6, Color(0.75, 0.78, 0.8), &"Standing Idle", 1 << 15, true)
+	scripted(ts, "res://game/scripts/dream_tape_sleeper.gd", {"head_key": "mixamorig_Head", "chest_key": "mixamorig_Spine2",
+		"spine_key": "mixamorig_Spine", "breath_deg": 1.2})
 	# at the end of the basement corridor when the lights come back
 	var lf := node3d(tp_scares, "LiftFigure", Vector3(7.6, TP_BY, -30.2), -90.0)
-	vx_figure(lf, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, 1, true)
+	rig_woman(lf, 1.6, Color(0.7, 0.72, 0.76), &"Standing Idle", 1, true)
 	# Kenji, in the theatre's corner, facing the wall: only on tape
 	var kj := node3d(tp_scares, "TapeKenji", Vector3(8.35, TP_BY, -37.45), 135.0 + 180.0)
 	var km := kc_person(kj, "john_doe/john_doe.glb", "john_doe/paintSkin.png", 1.74, [], Color(0.55, 0.6, 0.58))
@@ -968,7 +965,7 @@ func _sounds_h() -> void:
 	hm.unit_size = 1.4
 	hm.max_distance = 10.0
 	hm.autoplay = true
-	hm.position = TP_SAYO_AT + Vector3(0.8, 0.6, 0.6)
+	hm.position = Vector3(13.45, 1.26, -6.8)  # by Room 4's bed
 	hm.bus = &"SFX"
 	add(s, hm, "HeartMonitor")
 	# patients crying in the empty rooms (they stop when someone comes in)
@@ -1459,7 +1456,7 @@ func tp_tape_playback() -> void:
 	var pl := 1 << 16
 	# the reception: the woman from Room 4 standing behind the desk, looking into the lens
 	var r := node3d(f, "Reception", Vector3(-3.5, 0, 1.75), 48.0)
-	vx_figure(r, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), ARMS_DOWN, pl, true)
+	rig_woman(r, 1.6, Color(0.7, 0.72, 0.76), &"Standing Idle", pl, true)
 	# Room 4: the doctor bent over the bed beside the chair
 	var d := node3d(f, "Room4", Vector3(12.75, 0, -6.4), -123.0)
 	var dm := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, pl, false, "", CUSTODIAN_STRETCH)
@@ -1475,9 +1472,9 @@ func tp_tape_playback() -> void:
 	tp_layer(km, pl)
 	# now: the woman in the office doorway, and then right behind where Sora stands
 	var ld := node3d(f, "LiveDoor", Vector3(6.45, 0, 4.45), 107.0)
-	vx_figure(ld, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), PALE_POSE, pl, true)
+	rig_woman(ld, 1.6, Color(0.7, 0.72, 0.76), &"Sad Idle", pl, true)
 	var lb := node3d(f, "LiveBehind", Vector3(9.25, 0, 3.05), 92.0)
-	vx_figure(lb, "secretary_psx/scene.gltf", 1.6, Color(0.7, 0.72, 0.76), PALE_POSE, pl, true)
+	rig_woman(lb, 1.6, Color(0.7, 0.72, 0.76), &"Sad Idle", pl, true)
 	for n: Node in f.get_children():
 		(n as Node3D).visible = false
 	scripted(pb, "res://game/scripts/dream_tape_playback.gd", {"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"),
@@ -2195,7 +2192,7 @@ func tp_chair_patient(p: Node3D, at: Vector3, yaw: float) -> void:
 
 
 ## How far above the mattress top Sayo's root lies (she lies on her back; the root is mid-body depth).
-const TP_SAYO_LIFT := 0.06
+const TP_SAYO_LIFT := 0.1
 
 
 ## The patients: rocking on a ward bed, laughing at the day room's dead television, a man in Room 1's corner with
