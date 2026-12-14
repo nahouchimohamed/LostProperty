@@ -178,6 +178,7 @@ func _build() -> void:
 	for k: String in player_cfg:
 		pl.set(k, player_cfg[k])
 	pl.get_node("Footsteps").set("footstep_set", player_steps)
+	strip_editables(lvl)
 	var ps := PackedScene.new()
 	var err := ps.pack(lvl)
 	if err != OK:
@@ -2476,6 +2477,7 @@ func bn_hachi_scene() -> void:
 	ap.root_motion_track = NodePath(String(m.get_path_to(sk)) + ":" + sk.get_bone_name(sk.find_bone("mixamorig_Hips_00")))
 	ap.speed_scale = BN_HACHI_PLAYBACK
 	ap.autoplay = &"mixamo_com"
+	strip_editables(r)
 	var ps := PackedScene.new()
 	var err := ps.pack(r)
 	if err == OK:

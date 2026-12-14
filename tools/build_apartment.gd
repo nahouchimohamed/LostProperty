@@ -359,6 +359,119 @@ func typed_assign(o: Object, key: String, value: Variant) -> void:
 		push_warning("property %s not set on %s" % [key, o])
 
 
+## Call just before packing `root`. Every instanced model whose insides were changed (set_editable_instance) is
+## made a plain instance again, and the changes to its insides go into a JHModelDressing node (first child of
+## `root`) that puts them back when the level enters the tree. An "editable children" model makes Godot copy
+## the model's whole meshes, textures and clips into the saved scene (the shrine dream was 117 MB); this way
+## the scene only references the model files. Instances of our own .tscn scenes (the player) are left as they
+## are. A changed value that still holds a piece embedded in a model file is reported (it would be copied in).
+func strip_editables(root: Node) -> void:
+	var paths: Array[NodePath] = []
+	var props := PackedStringArray()
+	var values: Array = []
+	var stripped := 0
+	var models: Array[Node] = []
+	for n: Node in root.find_children("*", "", true, false):
+		if not root.is_editable_instance(n):
+			continue
+		var file := n.scene_file_path
+		if file == "" or file.ends_with(".tscn") or file.ends_with(".scn"):
+			continue
+		models.append(n)
+	# our own nodes put inside those models (a pose modifier on a skeleton, a hat on a bone): a plain instance
+	# does not save them there, so they are parked under the Dressing node and moved back in when the level loads
+	var moves: Array[Node] = []
+	for c: Node in root.find_children("*", "", true, false):
+		var par := c.get_parent()
+		if c.owner == root and par != root and par.owner != root and par.owner in models:
+			moves.append(c)
+	var move_to: Array[NodePath] = []
+	var move_index := PackedInt32Array()
+	var move_name := PackedStringArray()
+	for c: Node in moves:
+		move_to.append(root.get_path_to(c.get_parent()))
+		move_index.append(c.get_index())
+		move_name.append(String(c.name))
+	for n: Node in models:
+		var file := n.scene_file_path
+		var fresh := (load(file) as PackedScene).instantiate()
+		for f: Node in fresh.find_children("*", "", true, false):
+			var live := n.get_node_or_null(fresh.get_path_to(f))
+			if live == null:
+				print("strip_editables: %s lost its part %s" % [root.get_path_to(n), fresh.get_path_to(f)])
+				continue
+			var at := root.get_path_to(live)
+			if live.get_script() != f.get_script():
+				paths.append(at)
+				props.append("script")
+				values.append(live.get_script())
+			for p: Dictionary in live.get_property_list():
+				var k: String = p["name"]
+				if (int(p["usage"]) & PROPERTY_USAGE_STORAGE) == 0 or k == "script":
+					continue
+				var a: Variant = live.get(k)
+				var b: Variant = f.get(k)
+				if typeof(a) == typeof(b) and a == b:
+					continue
+				paths.append(at)
+				props.append(k)
+				values.append(a)
+				var leak := _embedded_piece(a, 0)
+				if leak != "":
+					print("strip_editables: %s %s holds %s (copied into the scene)" % [at, k, leak])
+		fresh.free()
+		root.set_editable_instance(n, false)
+		stripped += 1
+	if paths.is_empty() and moves.is_empty():
+		return
+	var d := Node.new()
+	d.set_script(load("res://addons/jhorror_core/world/model_dressing.gd"))
+	d.name = "Dressing"
+	root.add_child(d, true)
+	root.move_child(d, 0)
+	d.owner = root
+	d.set(&"paths", paths)
+	d.set(&"props", props)
+	d.set(&"values", values)
+	d.set(&"move_to", move_to)
+	d.set(&"move_index", move_index)
+	d.set(&"move_name", move_name)
+	for c: Node in moves:
+		var ours: Array[Node] = [c]
+		for k: Node in c.find_children("*", "", true, false):
+			if k.owner == root:
+				ours.append(k)
+		for k: Node in ours:
+			k.owner = null
+		c.get_parent().remove_child(c)
+		d.add_child(c, true)
+		for k: Node in ours:
+			k.owner = root
+	print("strip_editables: %d models, %d changes, %d nodes parked in %s/Dressing" % [stripped, paths.size(), moves.size(), root.name])
+
+
+## The path of a resource built into another file (a model's own mesh, texture or clip) held by `v`, or "".
+func _embedded_piece(v: Variant, depth: int) -> String:
+	if depth > 4 or not (v is Resource):
+		if v is Array and depth <= 4:
+			for e: Variant in v:
+				var s := _embedded_piece(e, depth + 1)
+				if s != "":
+					return s
+		return ""
+	var r := v as Resource
+	if r.resource_path.contains("::"):
+		return r.resource_path
+	if r.resource_path != "":
+		return ""
+	for p: Dictionary in r.get_property_list():
+		if (int(p["usage"]) & PROPERTY_USAGE_STORAGE) != 0 and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY):
+			var s := _embedded_piece(r.get(p["name"]), depth + 1)
+			if s != "":
+				return s
+	return ""
+
+
 func save_res(res: Resource, path: String) -> Resource:
 	var err := ResourceSaver.save(res, path)
 	if err != OK:
