@@ -102,6 +102,7 @@ func _build() -> void:
 	for k: String in player_cfg:
 		pl.set(k, player_cfg[k])
 	pl.get_node("Footsteps").set("footstep_set", player_steps)
+	strip_editables(lvl)
 	var ps := PackedScene.new()
 	var err := ps.pack(lvl)
 	if err != OK:
