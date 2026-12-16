@@ -2820,34 +2820,31 @@ cv_count,%d / %d  ·  %s,%d / %d ・ %s,needs_native_review
 cv_person,person,人物,needs_native_review
 cv_monster,monster,怪異,needs_native_review
 cv_clip_pose,pose (still),ポーズ（静止）,needs_native_review
-cv_clip_walk,walk (made in code),歩き（コードで動かす）,needs_native_review
 menu_characters,Characters,キャラクター,needs_native_review
 cv_sasaki_name,Sasaki,佐々木,needs_native_review
 cv_sasaki_role,The evening clerk Haru takes over from each night.,毎晩ハルが引き継ぐ夕方のバイト。,needs_native_review
 cv_sonoda_name,Mrs. Sonoda,園田さん,needs_native_review
-cv_sonoda_role,The old neighbour who writes everything in her diary so she will not forget.,忘れないように、何でも日記に書くお隣のおばあさん。,needs_native_review
-cv_customer_m_name,Night customer,夜のお客さん,needs_native_review
-cv_customer_m_role,One of the people who come in during the shift.,夜勤中にやって来るお客さんの一人。,needs_native_review
-cv_customer_f_name,Night customer,夜のお客さん,needs_native_review
-cv_customer_f_role,One of the people who come in during the shift.,夜勤中にやって来るお客さんの一人。,needs_native_review
+cv_sonoda_role,"The old neighbour. She looks frightening, but she is the only one trying to help.",お隣のおばあさん。怖く見えるが、助けようとしているのは彼女だけ。,needs_native_review
+cv_customer_m_name,Ren,蓮,needs_native_review
+cv_customer_m_role,A regular customer. He buys the same salmon rice ball every night.,常連客。毎晩同じ鮭おにぎりを買う。,needs_native_review
+cv_customer_f_name,The woman customer,女性客,needs_native_review
+cv_customer_f_role,A customer who stops to talk to Haru.,ハルに話しかけてくるお客さん。,needs_native_review
 cv_cat_name,The cat,猫,needs_native_review
-cv_cat_role,"Mochi, Haru's cat, who needs feeding before work. The same black cat turns up in the dreams.",出勤前にごはんをあげるハルの猫、もち。同じ黒猫が夢にも現れる。,needs_native_review
+cv_cat_role,Haru's cat. Feed it and fill its water before work.,ハルの猫。出勤前にごはんと水をあげる。,needs_native_review
 cv_kenji_name,Abe Kenji,阿部 健二,needs_native_review
-cv_kenji_role,"The Tape: Sora's friend, who went into Shirasagi Hospital first and did not come out.",テープ：空の友人。先に白鷺病院へ入り、戻らなかった。,needs_native_review
+cv_kenji_role,"Sora's friend, who had the bolt cutters for the chained back door.",空の友人。鎖のかかった裏口を切るボルトカッターを持っていた。,needs_native_review
 cv_fumiko_name,Fumiko,文子,needs_native_review
-cv_fumiko_role,"The Pocket Watch: Isao's wife, who died behind her screen thirteen years ago. She walks the house.",懐中時計：十三年前、襖の向こうで亡くなった勲の妻。家の中を歩く。,needs_native_review
+cv_fumiko_role,"Isao's wife, who hunts him through the looping house.",勲の妻。繰り返す家の中で彼を追う。,needs_native_review
 cv_yui_name,Fujimura Yui,藤村 結,needs_native_review
-cv_yui_role,"The Cassette: Mio's friend, who went missing on 28 October. Her tapes lead Mio through the school.",カセット：十月二十八日に消えた澪の友達。そのテープが澪を校舎へ導く。,needs_native_review
+cv_yui_role,"Mio's friend, who vanished during a game of hide-and-seek.",かくれんぼの最中に消えた、澪の友達。,needs_native_review
 cv_wrapped_name,The Custodian,預かり手,needs_native_review
-cv_wrapped_role,The thing in the Lost Property room. It moves only when you are not looking. The same body plays It in the school and the walker on the mountain.,遺失物室にいるもの。見ていない時だけ動く。学校の「鬼」や山の追う者も同じ姿。,needs_native_review
+cv_wrapped_role,The thing in the Lost Property room. The monster behind the whole game.,遺失物室にいるもの。この物語すべての背後にいる怪異。,needs_native_review
 cv_pale_name,The pale customer,青白い客,needs_native_review
-cv_pale_role,"Night 2: she stands at the till too still, and does not blink.",二日目の夜：レジの前に、動かずに立っている。まばたきもしない。,needs_native_review
-cv_woman_name,The woman,女,needs_native_review
-cv_woman_role,"The figure at the end of the alley, on the security cameras, and at the guard booth glass.",路地の奥、防犯カメラ、警備室のガラスの向こうに立つ女。,needs_native_review
+cv_pale_role,"The customer who hands in a lost thing after 2:00, the hour Kuroda warned about.",黒田さんが警告した二時過ぎに、忘れ物を届けに来る客。,needs_native_review
+cv_woman_name,The woman in bay 14,14番の女,needs_native_review
+cv_woman_role,The one Okabe must keep out of the booth from 02:00 to 05:00.,岡部が2時から5時まで警備室に入れてはならないもの。,needs_native_review
 cv_doctor_name,The doctor,医師,needs_native_review
-cv_doctor_role,The Tape: too tall for the corridors of Shirasagi Hospital. It hunts by sound.,テープ：白鷺病院の廊下には背が高すぎる。音で獲物を探す。,needs_native_review
-cv_folded_name,The figure with folded hands,手を組む者,needs_native_review
-cv_folded_role,"In every dream, somewhere: standing like a clerk behind a counter, waiting to keep what is forgotten.",どの夢にもどこかにいる。店員のようにカウンターの向こうに立ち、忘れられたものを預かるのを待っている。,needs_native_review
+cv_doctor_role,"The doctor: 2.4 m tall, in bloodied scrubs and a surgical mask, a bone saw in his fist. He hunts Sora through the corridors.",医師：身長2.4メートル、血まみれの手術着とマスク、手には骨のこぎり。廊下で空を狩る。,needs_native_review
 cv_help_places,Tab: places,Tab：場所,needs_native_review
 cv_place_count,Place %d / %d,場所 %d / %d,needs_native_review
 cv_place_home,Haru's flat,ハルの部屋,needs_native_review
@@ -2990,27 +2987,9 @@ binoculars_back_diary,11・03,11・03,needs_native_review
 booth_back_letter,49.0,49.0,needs_native_review
 cv_help_kill,K: see its kill,K：殺し方を見る,needs_native_review
 cv_it_name,Teke Teke (It),テケテケ（鬼）,needs_native_review
-cv_it_role,"The Cassette: the girl who hid in 1987, come back with nothing below the waist. She drags herself along the dark corridors on her hands, fast: teke, teke. She moves only while no light is on her.",カセット：一九八七年に隠れた少女。腰から下のない姿で戻ってきた。暗い廊下を両手で素早く這ってくる。テケ、テケ。光が当たっている間は動けない。,needs_native_review
+cv_it_role,"The one who is It, in a game of hide-and-seek that never ended.",終わらなかったかくれんぼの「鬼」。,needs_native_review
 cv_follower_name,Hachishaku-sama (the one who walks behind),八尺様（後ろを歩くもの）,needs_native_review
-cv_follower_role,"The Omamori: a woman in white, eight feet tall, under a wide white hat. She follows up the mountain path, closer each time you look back. Po... po... po...",お守り：白い服の、八尺もある女。つばの広い白い帽子。山道をついて来て、振り返るたびに近くなる。ぽ……ぽ……ぽ……,needs_native_review
-cv_mx_parasite_name,The Parasite (Mixamo tryout),パラサイト（Mixamo試作）,needs_native_review
-cv_mx_parasite_role,Tryout for the hospital's thing in the doctor's coat.,病院の白衣の怪物の試作。,needs_native_review
-cv_mx_zombiegirl_name,The car-park girl (Mixamo tryout),駐車場の女（Mixamo試作）,needs_native_review
-cv_mx_zombiegirl_role,Tryout for the woman on the cameras.,監視カメラの女の試作。,needs_native_review
-cv_lb_nurse_name,Nurse (PS1 pack),看護師（PS1パック）,needs_native_review
-cv_lb_nurse_role,Could walk the hospital's dark wards.,病院の暗い病棟を歩けるかもしれない。,needs_native_review
-cv_lb_hooded_name,Hooded figure (PS1 pack),フードの人影（PS1パック）,needs_native_review
-cv_lb_hooded_role,Could stand at the shrine or in the maze.,神社か迷路に立てるかもしれない。,needs_native_review
-cv_lb_doll_name,Doll (PS1 pack),人形（PS1パック）,needs_native_review
-cv_lb_doll_role,Could sit in the old house or the school.,古い家か学校に座っていられる。,needs_native_review
-cv_lb_zombie_name,Patient (PS1 pack),患者（PS1パック）,needs_native_review
-cv_lb_zombie_role,Could be a patient in the mental ward.,精神科病棟の患者になれる。,needs_native_review
-cv_lb_cop_name,Police officer (PS1 pack),警察官（PS1パック）,needs_native_review
-cv_lb_cop_role,Could be a missing-person poster or a ghost in the car park.,行方不明のポスターか駐車場の幽霊に。,needs_native_review
-cv_lb_dog_name,Dog (PS1 pack),犬（PS1パック）,needs_native_review
-cv_lb_dog_role,Could prowl the forest path.,森の道をうろつけるかもしれない。,needs_native_review
-cv_pale_rig_name,The pale woman (re-rigged),青白い女（リグ付き）,needs_native_review
-cv_pale_rig_role,Your Mixamo re-rig of her: now with real animations.,Mixamoでリグを付け直した彼女。本物のアニメーション付き。,needs_native_review
+cv_follower_role,The one who walks behind: her steps come a moment after Kaito's.,後ろを歩くもの。海斗の足音の少しあとに、彼女の足音が続く。,needs_native_review
 task_n5_return,Take their things back to their rooms,みんなの忘れ物を、それぞれの部屋へ返す,needs_native_review
 maze_obj_start,Each of them is waiting for something. Take their things back.,みんな、何かを待っている。忘れ物を返してあげよう。,needs_native_review
 maze_obj_returned,%d of %d returned,返した：%d／%d,needs_native_review
@@ -3035,3 +3014,58 @@ binoculars_thought_po,"Po... po... po... Behind me. A low voice, like a man's. S
 binoculars_thought_far_tall,"Far back down the path. Something white, standing. Too tall. A wide hat.",ずっと下の道に、白いものが立っている。背が高すぎる。つばの広い帽子。,needs_native_review
 tape_thought_chair_patient,He is slumped in the chair again. As if he never moved.,また車椅子にうなだれている。一度も動かなかったみたいに。,needs_native_review
 binoculars_prompt_sign,Read the board,板を読む,needs_native_review
+cv_h_where,Where you meet them,出会う場所,needs_native_review
+cv_h_role,Role,役割,needs_native_review
+cv_h_lore,Lore,いわれ,needs_native_review
+cv_h_counter,How to survive,生き延びるには,needs_native_review
+cv_h_item,The lost thing that leads here,ここへ導く忘れ物,needs_native_review
+cv_item_tape,"A bottle of pills from Shirasagi Hospital's pharmacy, left at the No. 9 bus stop. Take it home from the lost-property desk (nights 1-4) to dream The Tape.",白鷺病院薬局の薬の瓶。9番バス停に置き忘れられていた。遺失物の机から持ち帰る（1〜4日目）と「テープ」の夢を見る。,needs_native_review
+cv_item_radio,"A guard's staff ID card, thrown in the bin outside the shop. Take it home (nights 1-4) to dream The Radio.",店の外のゴミ箱に捨てられていた警備員の身分証。持ち帰る（1〜4日目）と「無線機」の夢を見る。,needs_native_review
+cv_item_watch,"An old Noh mask (ko-omote), left on a seat of the last train. Take it home (nights 1-4) to dream The Pocket Watch.",終電の座席に置き忘れられた古い能面（小面）。持ち帰る（1〜4日目）と「懐中時計」の夢を見る。,needs_native_review
+cv_item_cassette,"A brown leather pencil case, left at the bus stop by Minami High. Take it home (nights 2-4) to dream The Cassette.",南高前のバス停に置き忘れられた茶色い革のペンケース。持ち帰る（2〜4日目）と「カセット」の夢を見る。,needs_native_review
+cv_item_binoculars,"An omamori from the shrine on Mt. Kagehara, left at the mountain bus stop. Take it home (nights 2-4) to dream the shrine path.",影原山の神社のお守り。山のバス停に置き忘れられていた。持ち帰る（2〜4日目）と参道の夢を見る。,needs_native_review
+cv_sasaki_where,"Night 1, Yoake Mart: he is behind the counter when Haru arrives.",1日目、夜明けマート：ハルが着いたとき、カウンターの中にいる。,needs_native_review
+cv_sasaki_lore,He shows Haru the time clock (her card is already there: Kuroda-san made it) and tells her to answer Kuroda's call around one. About the Lost Property door he only says: nobody uses it. Leave it alone.,タイムカードの場所を教えてくれる（カードはもうある。黒田さんが作った）。一時ごろの黒田さんの電話には出ろ、と言う。遺失物室のドアについては一言だけ。誰も使わない。放っておけ。,needs_native_review
+cv_sonoda_where,Haru's flat: the door next to hers. She is suddenly behind Haru in the corridor.,ハルのアパート：隣の部屋。廊下で、気づくと背後に立っている。,needs_native_review
+cv_sonoda_lore,"She writes everything in her diary so she will not forget, which is why she still remembers Aoi, the clerk who lived in Haru's flat before her. She stares to check that Haru is still Haru. ""Be careful. The nights here are long.""",忘れないように何でも日記に書く。だから、ハルの前にこの部屋にいた店員・葵のことを今も覚えている。じっと見るのは、ハルがまだハルかどうか確かめるため。「気をつけてね。ここの夜は長いから」,needs_native_review
+cv_customer_m_where,"Yoake Mart, every night at 3:33.",夜明けマート、毎晩3時33分。,needs_native_review
+cv_customer_m_lore,"He is Aoi's brother, but he no longer knows why he keeps coming. He only remembers that the girl on nights used to close the till at this hour and say ""see you tomorrow"".",葵の兄だが、なぜ通い続けているのか、もう分からない。覚えているのは、夜勤の女の子がこの時間にレジを締めて「また明日」と言ってくれたことだけ。,needs_native_review
+cv_customer_f_where,"Yoake Mart, on the later nights.",夜明けマート、後半の夜。,needs_native_review
+cv_customer_f_lore,"She asks if Haru works alone. The one before Haru said the same thing, she says, and then just stopped being here. Kuroda once kept her umbrella with a little paper tag. She never got it back. ""Don't go in the back after two.""",一人で働いているのかと聞いてくる。前の子も同じことを言って、それからいなくなった、と。黒田さんは昔、彼女の傘に小さな札を付けて預かった。傘は戻ってこなかった。「二時を過ぎたら、奥に行かないで」,needs_native_review
+cv_cat_where,Haru's flat every night; the back alley on night 2; the old house and the school in the dreams.,毎晩ハルの部屋。2日目の路地裏。夢の中の古い家と学校。,needs_native_review
+cv_cat_lore,"Haru calls it Mochi. Its real name is Komugi: it was Aoi's cat, and it still waits at the front door for her. The same black cat turns up in the dreams.",ハルは「もち」と呼ぶ。本当の名前は「こむぎ」。葵の猫で、今も玄関で彼女を待っている。同じ黒猫が夢にも現れる。,needs_native_review
+cv_kenji_where,"Dream: The Tape (Shirasagi Hospital). On Sora's tape, in the basement, and at the true ending.",夢「テープ」（白鷺病院）。空のテープの中、地下、そして真のエンディングに。,needs_native_review
+cv_kenji_lore,"Abe Kenji went down to B1 first and did not come back up. His tape lies by the door; his bag is in the basement. If Sora remembers him, he goes back down for him, and is kept.",阿部健二は先に地下一階へ下り、戻らなかった。扉のそばに彼のテープ、地下に彼のかばん。空が彼を思い出せば、空は助けに戻り、そして預かられる。,needs_native_review
+cv_yui_where,Dream: The Cassette (Minami High at night). Her four hidden tapes lead Mio through the school.,夢「カセット」（夜の南高校）。隠された四本のテープが澪を校内へ導く。,needs_native_review
+cv_yui_lore,Fujimura Yui went missing on 28 October. The dream is the 49th day after: the last day anyone will remember her. She hid four cassettes in the school for Mio to find.,藤村結は十月二十八日に消えた。夢はその四十九日目。誰かが彼女を覚えていられる最後の日。彼女は澪のために四本のカセットを校内に隠した。,needs_native_review
+cv_wrapped_where,"Night 5: the maze under Yoake Mart, and the back alley in the blackout. A glimpse in every dream, and at every dream's true ending.",5日目：夜明けマートの地下迷路と、停電した路地裏。どの夢にも一瞬現れ、どの夢の真のエンディングにもいる。,needs_native_review
+cv_wrapped_lore,"The Custodian (azukarite, ""the one who keeps"") keeps what is forgotten, people too; then everyone slowly forgets them and only their belongings stay. It stands like a clerk behind a counter, hands folded, paper tags hanging from it. It always needs someone on the night shift, and it phones in the voice of someone it kept.",預かり手は忘れられたものを預かる。人も。預かられた人は少しずつ皆に忘れられ、持ち物だけが残る。店員のように手を組んでカウンターの向こうに立ち、紙の札をぶら下げている。夜勤には必ず誰かが要る。電話では、かつて預かった誰かの声で話す。,needs_native_review
+cv_wrapped_counter,"It only moves while nobody is looking at it. Keep turning round to check on it while you carry each belonging back to its room. It may catch you twice (you wake at the foot of the stairs); the third time it keeps you. In the night 5 alley: same rule, walk backwards towards the exit if you must.",誰にも見られていない間しか動かない。持ち物をそれぞれの部屋に返す間、何度も振り返って確かめること。二度までは捕まっても階段の下で目覚める。三度目で預かられる。5日目の路地裏も同じ。必要なら出口へ後ろ向きに歩く。,needs_native_review
+cv_pale_where,"Night 2, Yoake Mart: she is at the till at 2:10. The door never chimed.",2日目、夜明けマート：2時10分、レジの前にいる。ドアのチャイムは鳴らなかった。,needs_native_review
+cv_pale_lore,"She stands too still and does not blink. ""I found this. Outside. It was left at the bus stop. You keep things like this, don't you? Until they come back for them."" Kuroda's rule: never write your own name on a tag after two.",動かずに立ち、まばたきもしない。「これ、外で拾ったの。バス停に置いてあった。こういうもの、預かってくれるんでしょう？ 取りに来るまで」黒田さんの決まり：二時を過ぎたら、札に自分の名前を書くな。,needs_native_review
+cv_pale_counter,"She does not attack. Serve her at the till and choose: take the thing and write a tag, or hand it back. Never put your own name on the tag.",襲ってはこない。レジで応対し、選ぶ：預かって札を書くか、返すか。札に自分の名前だけは書かないこと。,needs_native_review
+cv_woman_where,"Dream: The Radio (the car park under Kagehara General). On the booth's cameras, at the glass, and in the dark during the power cut.",夢「無線機」（影原総合病院の地下駐車場）。警備室のカメラの中、ガラスの向こう、停電の闇の中に。,needs_native_review
+cv_woman_lore,"On 9 December 2009 old Mrs. Nishimura, discharged at midnight, was left in a wheelchair in bay 14 ""to wait for her son"". She knocked on the booth glass until four. The guard kept the door shut, as the rules said. In the morning she was still in her chair. She comes back every year, and she has learned to sound like other people.",2009年12月9日、真夜中に退院した西村さんは「息子を待つ」ため、車椅子のまま14番に置いていかれた。彼女は四時まで警備室のガラスを叩いた。警備員は規則どおり扉を開けなかった。朝、彼女はまだ車椅子にいた。毎年戻ってくる。他人の声を真似ることも覚えた。,needs_native_review
+cv_woman_counter,"On the cameras: shine the floodlight (F) on the camera she is on; she goes back two cameras, and each light needs time to cool. At the glass: lamp off, keep still, eyes down. In the power cut she moves only while the torch is not on her: look back often, but don't stare (the torch fails). Never open the door.",カメラ：彼女が映るカメラの投光器（F）を点ける。二台分さがるが、灯りは冷めるまで使えない。ガラスに来たら：ランプを消し、動かず、目を伏せる。停電中は懐中電灯を当てていない間だけ動く。こまめに振り返る。ただし見つめ続けない（電灯が切れる）。扉は決して開けない。,needs_native_review
+cv_doctor_where,Dream: The Tape (Shirasagi Hospital). He walks the upper floor once Room 4 has been filmed.,夢「テープ」（白鷺病院）。四号室を撮影すると、上の階を歩き始める。,needs_native_review
+cv_doctor_lore,"Shirasagi Hospital closed in 1999. Its stock went to the B3 store of Kagehara General, under the car park of The Radio. The doctor is not there until the camcorder films Room 4.",白鷺病院は1999年に閉鎖された。備品は影原総合病院の地下三階倉庫へ。「無線機」の駐車場の下だ。医師は、カメラが四号室を撮るまで現れない。,needs_native_review
+cv_doctor_counter,"He hunts by sound: walking is heard close by, running from far off, standing still not at all. Walk, don't run, when he is near. If he sees you, break his line of sight and hide in a locker (E) until his steps fade.",音で獲物を探す。歩けば近くで、走れば遠くからでも聞こえ、止まっていれば聞こえない。近くでは走らず歩くこと。見つかったら視線を切り、足音が遠ざかるまでロッカー（E）に隠れる。,needs_native_review
+cv_nurse_name,The nurse,看護師,needs_native_review
+cv_nurse_where,"Dream: The Tape (Shirasagi Hospital), the basement B1. She comes and goes by the lift.",夢「テープ」（白鷺病院）の地下一階。エレベーターで行き来する。,needs_native_review
+cv_nurse_role,"The second hunter, in the dead basement, with a syringe.",死んだ地下にいる、注射器を持った二人目の狩人。,needs_native_review
+cv_nurse_lore,"When Sora brings the power back at the fuse board, the lift wakes, and the lift brings her down to him.",空がヒューズ盤で電気を戻すとエレベーターが動き出し、彼女を空のもとへ運んでくる。,needs_native_review
+cv_nurse_counter,"Like the doctor she hunts by sound: walk, keep still when she is near, and hide in the basement's lockers. She cannot take the stairs.",医師と同じく音で探す。歩き、近くでは動かず、地下のロッカーに隠れる。階段は使えない。,needs_native_review
+cv_patient_name,The patients,患者たち,needs_native_review
+cv_patient_where,Dream: The Tape (Shirasagi Hospital): the ward and the day room.,夢「テープ」（白鷺病院）：病棟と談話室。,needs_native_review
+cv_patient_role,Patients still in their grey gowns in a hospital closed since 1999.,1999年に閉鎖された病院で、今も灰色の病衣を着ている患者たち。,needs_native_review
+cv_patient_lore,They sit on their beds and in their chairs as if nothing has changed. They notice Sora as he passes.,何も変わっていないかのように、ベッドや椅子に座っている。通り過ぎる空に気づく。,needs_native_review
+cv_patient_counter,They do not hunt you. Keep your distance: the man in the wheelchair lurches up once when you come close.,追ってはこない。距離を取ること。車椅子の男は、近づくと一度だけ飛びかかってくる。,needs_native_review
+cv_fumiko_where,"Dream: The Pocket Watch (Isao's old house in the hills). Glimpsed at first, then she walks the house.",夢「懐中時計」（山の中の勲の古い家）。最初はちらりと見えるだけ。やがて家の中を歩き回る。,needs_native_review
+cv_fumiko_lore,"Thirteen years ago she packed her letter and called Isao twice from behind her screen. Nobody came. The screen opened a hand's width by itself, and something tall was waiting in the corridor. 3:12. The big clock has struck three every night since.",十三年前、彼女は手紙をまとめ、襖の向こうから勲を二度呼んだ。誰も来なかった。襖がひとりでに手のひらの幅だけ開き、廊下に背の高い何かが待っていた。3時12分。それから毎晩、大時計は三時を打つ。,needs_native_review
+cv_fumiko_counter,"Keep looking at her: she follows only while Isao is not looking. In the flood, hide in the closets (E) while she hunts. At the end, keep looking back down the corridor while you slide her screen open (hold E): the cold one comes whenever you look away.",彼女を見続けること。見ていない間しか近づけない。浸水した家では、彼女が探し回る間、押し入れ（E）に隠れる。最後は襖を開けながら（Eを長押し）廊下を振り返り続ける。目を離すたびに、冷たいものが近づく。,needs_native_review
+cv_it_where,"Dream: The Cassette (Minami High at night): the dark corridors, then the gym.",夢「カセット」（夜の南高校）：暗い廊下、そして体育館。,needs_native_review
+cv_it_lore,"Inoue Sachiko hid in 1987 and was never found. She came back with nothing below the waist and drags herself along on her hands, fast: teke, teke. She moves only while no light is on her.",井上幸子は1987年に隠れたまま、見つからなかった。腰から下のない姿で戻り、両手で体を引きずって素早く進む。テケ、テケ。光が当たっていない間しか動かない。,needs_native_review
+cv_it_counter,"Keep light on her: the torch beam or a room's lights. Hold the beam on her and she goes back into the dark for a while. Pick up batteries; the torch runs down. In the gym, play by her rules: move while she counts to ten, and when she asks ""mou ii kai?"" hide, torch off, keep still.",光を当て続けること。懐中電灯か部屋の照明。光を当て続ければ、しばらく闇へ戻る。電池を拾うこと。懐中電灯は切れる。体育館では彼女のルールで：十を数える間に動き、「もういいかい？」と聞かれたら隠れて灯りを消し、じっとする。,needs_native_review
+cv_follower_where,"Dream: the shrine path on Mt. Kagehara (The Binoculars): behind Kaito all the way up, and far back down the path under the torii.",夢：影原山の参道（双眼鏡）。登る間ずっと海斗の後ろに。ときどき鳥居の下、ずっと遠くにも。,needs_native_review
+cv_follower_lore,"Hachishaku-sama: a woman in white, eight feet tall, under a wide white hat, her head bowed. She is only there when you look back, and every look brings her closer. Po... po... po...",八尺様：白い服の女。身長八尺、つばの広い白い帽子、うつむいた頭。振り返ったときにしかいない。振り返るたびに近づく。ぽ……ぽ……ぽ……,needs_native_review
+cv_follower_counter,"Never look back. Keep the lantern lit by filling it at the stone waymark lanterns (each is also a checkpoint): when it runs low she closes in by herself. In the cave (the womb path) keep moving along the candles. At the bottom, do not look back.",決して振り返らない。石灯籠でランタンを満たし、灯りを絶やさないこと（灯籠はチェックポイントにもなる）。灯りが弱ると彼女は自分から近づく。洞窟（胎内道）では蝋燭に沿って進み続ける。下に着いても、振り返らない。,needs_native_review

@@ -1,9 +1,20 @@
 extends Node3D
-## The character viewer (title screen > Characters): every person and monster in the game, one at a time on
-## a lit stage, with each of their own animations. Models without clips (the vinrax PSX figures) are shown in
-## the pose the game gives them, and can walk with core JHWalkCycle (a walk made in code).
+## The character viewer (title screen > Characters): every person and monster the game uses, one at a time on
+## a lit stage, with each of their own animations, and an info panel (where you meet them, their role, lore,
+## how to survive them, the lost thing that leads to their dream).
 ## Keys: A / D or left / right: character. W / S or up / down: animation. Hold the mouse button and drag
-## (or Q / E): turn. Esc: back to the title. The list is data (ROSTER); the stage is in characters.tscn.
+## (or Q / E): turn. K: their kill. Tab: places. Esc: back to the title. The stage is in characters.tscn.
+##
+## HOW TO UPDATE THE LIST (ROSTER below): one line per character, people first, then monsters.
+##   key    "cv_<name>": its text in strings.csv is cv_<name>_name, _where, _role, _lore, and for monsters _counter
+##          (a section whose key is missing is left out).
+##   kind   "kc" Katcho person (own clips + skin texture), "clips" a model with its own clips (sized by "scale" or
+##          by its mesh "h"), "mx" a Mixamo re-rig sized by its skeleton to "h" metres.
+##   file   the model. MUST be the same file the game's builder places: "src" names that builder, and
+##          tests/test_characters.gd fails if the builder no longer contains this file (its last two path parts,
+##          or "src_find"). So when a model is swapped in the game, that test says which line here to re-point.
+##   dream  the dream the character belongs to (its lost thing is shown: cv_item_<dream>).
+##   kill   their JHKillStyle (K plays it). A line whose file (or kill) does not exist yet is skipped.
 
 const KC := "res://game/assets/itch/katcho_free_characters/"
 const VX := "res://game/assets/sketchfab/"
@@ -11,58 +22,60 @@ const WRAPPED := "res://game/assets/itch/the_wrapped/the_wrapped.glb"
 ## How each monster kills in the game (core JHKillStyle); K plays it here from the victim's eyes.
 const KILLS := "res://game/data/kills/"
 const VICTIM := "res://addons/jhorror_core/player/fp_player.tscn"
+## The builders that place the characters (see "src" above).
+const B_WALK := "res://tools/build_night_walk.gd"
+const B_TAPE := "res://tools/build_dream_hospital.gd"
+const B_RADIO := "res://tools/build_dream_booth.gd"
+const B_WATCH := "res://tools/build_dream_watch.gd"
+const B_CASSETTE := "res://tools/build_dream_cassette.gd"
+const B_SHRINE := "res://tools/build_dream_binoculars.gd"
+## The hospital's patient looks (made by its builder): skin on the body, the stained gown on the clothes.
+const PATIENT_SKIN := "res://game/levels/dreams/hospital/materials/m_h_patient_skin.tres"
+const PATIENT_GOWN := "res://game/levels/dreams/hospital/materials/m_h_patient_gown.tres"
 
-## Poses copied from the game's builders (tools/build_night_walk.gd), so the figures stand as they do in play.
-const ARMS_DOWN := {"upper_arm.L": Vector3(0, 0, -84), "upper_arm.R": Vector3(0, 0, 84),
-	"forearm.L": Vector3(0, 0, -4), "forearm.R": Vector3(0, 0, 4), "head": Vector3(12, 0, 0)}
-const PALE_POSE := {"upper_arm.L": Vector3(0, 0, -44), "upper_arm.R": Vector3(0, 0, 44),
-	"forearm.L": Vector3(0, 0, -3), "forearm.R": Vector3(0, 0, 3), "neck": Vector3(8, 0, 4), "head": Vector3(12, 0, 9)}
-const CUSTODIAN_POSE := {"spine": Vector3(10, 0, 0), "chest": Vector3(16, 0, 4), "neck": Vector3(26, 0, -14), "head": Vector3(14, 10, -34),
-	"upper_arm_l": Vector3(-12, 0, -26), "upper_arm_r": Vector3(-8, 0, 30), "forearm_l": Vector3(-6, 0, -6), "forearm_r": Vector3(-10, 0, 8)}
-const CUSTODIAN_STRETCH := {"forearm_l": 1.45, "forearm_r": 1.45, "hand_l": 1.6, "hand_r": 1.6, "upper_arm_l": 1.15, "upper_arm_r": 1.15}
-const HANDS_FOLDED := {"upper_arm_l": Vector3(-14, 0, -70), "upper_arm_r": Vector3(-14, 0, 70),
-	"forearm_l": Vector3(-78, -34, 0), "forearm_r": Vector3(-78, 34, 0), "neck": Vector3(10, 0, 0), "head": Vector3(8, 0, 0)}
-
-## kind: "kc" (Katcho person, own clips, skin texture), "clips" (a model with its own clips), "vx" (posed).
-const LB := "res://game/assets/itch/lowbit_psx_npcs/"
 const ROSTER: Array[Dictionary] = [
-	{"key": "cv_sasaki", "kind": "kc", "file": "john_doe/john_doe.glb", "skin": "john_doe/paintSkin.png", "h": 1.72},
-	{"key": "cv_sonoda", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.42, "tint": Color(0.62, 0.6, 0.62)},
-	{"key": "cv_customer_m", "kind": "kc", "file": "male/male_z.glb", "skin": "male/male_z01.png", "h": 1.74},
-	{"key": "cv_customer_f", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_001.png", "h": 1.6, "hide": ["zf_head_02"]},
-	{"key": "cv_cat", "kind": "clips", "file": VX + "black_cat_psx/scene.gltf", "h": 0.45, "scale": Vector3.ONE},
-	{"key": "cv_kenji", "kind": "kc", "file": "john_doe/john_doe.glb", "skin": "john_doe/paintSkin.png", "h": 1.74, "tint": Color(0.55, 0.6, 0.58)},
-	{"key": "cv_fumiko", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.5, "hide": ["Cane"], "tint": Color(0.86, 0.88, 0.92), "glow": 0.13, "kill": KILLS + "watch_fumiko.tres"},
-	{"key": "cv_yui", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_003.png", "h": 1.58, "hide": ["zf_head_02"], "tint": Color(0.62, 0.66, 0.74)},
-	{"key": "cv_wrapped", "kind": "clips", "file": WRAPPED, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "custodian.tres"},
+	# --- people
+	{"key": "cv_sasaki", "kind": "kc", "file": "john_doe/john_doe.glb", "skin": "john_doe/paintSkin.png", "h": 1.72, "src": B_WALK},
+	{"key": "cv_sonoda", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.42, "hide": ["Cane"], "tint": Color(0.62, 0.6, 0.62), "src": B_WALK},
+	{"key": "cv_customer_m", "kind": "kc", "file": "male/male_z.glb", "skin": "male/male_z01.png", "h": 1.74, "src": B_WALK},
+	{"key": "cv_customer_f", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_001.png", "h": 1.6, "hide": ["zf_head_02"], "src": B_WALK},
+	{"key": "cv_cat", "kind": "clips", "file": VX + "black_cat_psx/scene.gltf", "h": 0.45, "scale": Vector3.ONE, "src": B_WALK},
+	{"key": "cv_kenji", "kind": "kc", "file": "john_doe/john_doe.glb", "skin": "john_doe/paintSkin.png", "h": 1.74, "tint": Color(0.55, 0.6, 0.58), "src": B_TAPE, "dream": "tape"},
+	{"key": "cv_yui", "kind": "kc", "file": "female/female_z.glb", "skin": "female/female_base_003.png", "h": 1.58, "hide": ["zf_head_02"], "tint": Color(0.62, 0.66, 0.74), "src": B_CASSETTE, "dream": "cassette"},
+	# --- monsters
+	# the Custodian: The Wrapped everywhere (the maze, the night 5 alley, the glimpses and true endings of the dreams)
+	{"key": "cv_wrapped", "kind": "clips", "file": WRAPPED, "h": 2.4, "scale": Vector3(1.2, 1.38, 1.2), "monster": true, "kill": KILLS + "custodian.tres", "src": B_WALK},
+	# the pale customer: the user's Mixamo re-rig of the secretary with the ruined ghost face (build_night_walk.gd rig_woman)
+	{"key": "cv_pale", "kind": "clips", "file": VX + "secretary_psx/rigged/secretary_rigged.glb", "h": 1.63, "scale": Vector3(0.987, 0.987, 0.987),
+		"ghost_rig": true, "rest_fix": true, "monster": true, "src": B_WALK},
+	# the woman in bay 14 (car park): the Mixamo Zombiegirl (build_dream_booth.gd rd_zombiegirl)
+	{"key": "cv_woman", "kind": "mx", "file": "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "h": 1.66, "monster": true, "kill": KILLS + "radio_woman.tres", "src": B_RADIO, "dream": "radio"},
+	# the hospital's hunters (build_dream_hospital.gd TP_DOCTOR_RIG / TP_NURSE_RIG, tp_mx_hold), and its patients (TP_JOSH)
+	{"key": "cv_doctor", "kind": "mx", "file": "res://game/assets/mixamo/doctor/doctor.glb", "h": 2.4, "tint": Color(0.8, 0.8, 0.78), "monster": true,
+		"kill": KILLS + "tape_doctor.tres", "src": B_TAPE, "dream": "tape",
+		"held": [{"path": VX + "british_bone_saw/scene.gltf", "bone": "mixamorig_RightHand", "size": 0.62, "rot": Vector3(0, 0, 90), "off": Vector3(0.0, 0.09, 0.03), "grip": "bonesaw_handle_*"}]},
+	{"key": "cv_nurse", "kind": "mx", "file": "res://game/assets/mixamo/nurse/nurse.glb", "h": 1.69, "tint": Color(0.82, 0.84, 0.82), "monster": true,
+		"kill": KILLS + "tape_nurse.tres", "src": B_TAPE, "dream": "tape",
+		"held": [{"path": "res://game/assets/itch/codyanka_syringe/syringe.glb", "bone": "mixamorig_RightHand", "size": 1.4, "rot": Vector3(90, 0, 0), "off": Vector3(0.0, 0.08, 0.03), "grip": ""}]},
+	{"key": "cv_patient", "kind": "clips", "file": "res://game/assets/mixamo/josh/josh.glb", "h": 1.8, "scale": Vector3.ONE, "patient": true, "monster": true, "src": B_TAPE, "dream": "tape"},
+	# Fumiko in the old house (build_dream_watch.gd, her figure)
+	{"key": "cv_fumiko", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.5, "hide": ["Cane"], "tint": Color(0.86, 0.88, 0.92), "glow": 0.13,
+		"monster": true, "kill": KILLS + "watch_fumiko.tres", "src": B_WATCH, "dream": "watch"},
 	# Teke Teke (the school's It): the secretary re-rig in a navy uniform, legs gone at the hips, her two crawls
 	{"key": "cv_it", "kind": "clips", "file": VX + "secretary_psx/rigged/secretary_rigged.glb", "h": 0.8, "scale": Vector3.ONE,
 		"skin_tex": VX + "secretary_psx/textures/secretary_teketeke_baseColor.png", "tint": Color.WHITE,
 		"hide_bones": ["mixamorig_LeftUpLeg", "mixamorig_RightUpLeg"], "only_clips": ["Zombie Crawl", "Running Crawl"],
-		"lift": {"Zombie Crawl": 0.26, "Running Crawl": 0.0}, "kill_lift": 0.26, "rest_fix": true, "monster": true, "kill": KILLS + "cassette_it.tres"},
-	# Hachishaku-sama: the figure scene the shrine dream uses (tools/build_dream_binoculars.gd, bn_hachi_scene)
-	{"key": "cv_follower", "kind": "clips", "file": "res://game/levels/dreams/binoculars/hachishaku.tscn", "h": 2.6, "scale": Vector3.ONE, "monster": true, "kill": KILLS + "binoculars_follower.tres"},
-	{"key": "cv_pale", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.63, "tint": Color(0.74, 0.76, 0.8), "pose": PALE_POSE, "ghost": true, "walk": true, "monster": true},
-	{"key": "cv_woman", "kind": "vx", "file": "secretary_psx/scene.gltf", "h": 1.62, "tint": Color(0.5, 0.52, 0.56), "pose": ARMS_DOWN, "ghost": true, "walk": true, "monster": true, "kill": KILLS + "radio_woman.tres"},
-	{"key": "cv_doctor", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.15, "tint": Color(0.62, 0.62, 0.58), "pose": CUSTODIAN_POSE, "stretch": CUSTODIAN_STRETCH, "monster": true, "kill": KILLS + "tape_doctor.tres", "hand_prop": "res://game/assets/itch/codyanka_syringe/syringe.glb", "prop_size": 0.26, "prop_rot": Vector3(90, 0, 0), "prop_off": 0.28, "hand_prop_l": "res://game/assets/sketchfab/british_bone_saw/scene.gltf", "prop_l_scale": 0.497, "prop_l_rot": Vector3(0, 90, -90), "prop_l_grip": "bonesaw_handle_*"},
-	{"key": "cv_folded", "kind": "vx", "file": "scientist_psx/scene.gltf", "h": 2.35, "tint": Color(0.3, 0.3, 0.32), "pose": HANDS_FOLDED, "monster": true},
-	# tryouts the user downloaded (27 Dec): two Mixamo monsters with 15 Mixamo clips each, and Lowbit Lab's PS1 people
-	{"key": "cv_pale_rig", "kind": "clips", "file": "res://game/assets/sketchfab/secretary_psx/rigged/secretary_rigged.glb", "h": 1.63, "scale": Vector3.ONE, "skin_tex": "res://game/assets/sketchfab/secretary_psx/textures/secretary_mat_baseColor.png", "tint": Color(0.74, 0.76, 0.8), "rest_fix": true, "monster": true, "kill": KILLS + "radio_woman.tres"},
-	{"key": "cv_mx_parasite", "kind": "clips", "file": "res://game/assets/mixamo/parasite/parasite.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "tape_doctor.tres"},
-	{"key": "cv_mx_zombiegirl", "kind": "clips", "file": "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "scale": Vector3.ONE, "monster": true, "kill": KILLS + "radio_woman.tres"},
-	{"key": "cv_lb_nurse", "kind": "clips", "file": LB + "nurse.glb", "scale": Vector3.ONE, "monster": true},
-	{"key": "cv_lb_hooded", "kind": "clips", "file": LB + "hooded_figure.glb", "scale": Vector3.ONE, "monster": true},
-	{"key": "cv_lb_doll", "kind": "clips", "file": LB + "doll.glb", "scale": Vector3.ONE, "monster": true},
-	{"key": "cv_lb_zombie", "kind": "clips", "file": LB + "zombie.glb", "scale": Vector3.ONE, "monster": true},
-	{"key": "cv_lb_cop", "kind": "clips", "file": LB + "cop.glb", "scale": Vector3.ONE},
-	{"key": "cv_lb_dog", "kind": "clips", "file": LB + "dog.glb", "scale": Vector3.ONE, "monster": true},
+		"lift": {"Zombie Crawl": 0.26, "Running Crawl": 0.0}, "kill_lift": 0.26, "rest_fix": true, "monster": true, "kill": KILLS + "cassette_it.tres",
+		"src": B_CASSETTE, "dream": "cassette"},
+	# Hachishaku-sama: the figure scene the shrine dream builds and uses (build_dream_binoculars.gd, BN_HACHI_SCENE)
+	{"key": "cv_follower", "kind": "clips", "file": "res://game/levels/dreams/binoculars/hachishaku.tscn", "h": 2.6, "scale": Vector3.ONE, "monster": true,
+		"kill": KILLS + "binoculars_follower.tres", "src": B_SHRINE, "src_find": "hachishaku.tscn", "dream": "binoculars"},
 ]
 
 @export_file("*.tscn") var back_scene: String = "res://game/levels/title/title.tscn"
 ## Where the figure stands (its feet) and how fast the turntable goes on its own.
 @export var stage_path: NodePath
 @export var spin_speed: float = 0.25
-@export var walk_radius: float = 1.1
 @export var camera_path: NodePath
 ## Places: screenshots of every place in the game, "<nn>_<key>.jpg" in this folder (caption key
 ## "cv_place_<key>"), made by tools/shoot_places.gd. Tab switches between characters and places.
@@ -70,20 +83,22 @@ const ROSTER: Array[Dictionary] = [
 @export var start_in_places: bool = false
 @export_dir var places_dir: String = "res://game/levels/characters/places"
 
+## The roster lines whose model (and kill, if any) exist: the ones shown.
+var roster: Array[Dictionary] = []
 var _i: int = 0
 var _clip: int = 0
 var _clips: PackedStringArray = []
 var _actor: Node3D
 var _model: Node3D
 var _player: AnimationPlayer
-var _walker: Node
 var _yaw: float = 0.0
 var _dragging: bool = false
-var _walk_t: float = 0.0
 var _ui_name: Label
-var _ui_role: Label
 var _ui_clip: Label
 var _ui_count: Label
+var _info: PanelContainer
+var _info_box: VBoxContainer
+var _info_scroll: ScrollContainer
 var _places: PackedStringArray = []
 var _pi: int = 0
 var _in_places: bool = false
@@ -95,10 +110,18 @@ var _killing: bool = false
 
 
 func _ready() -> void:
+	for e: Dictionary in ROSTER:
+		if ResourceLoader.exists(file_of(e)):
+			roster.append(e)
 	_build_ui()
 	_show(0)
 	if start_in_places:
 		_toggle_places()
+
+
+## The model file of a roster line (Katcho people are named inside their pack).
+static func file_of(e: Dictionary) -> String:
+	return KC + String(e["file"]) if String(e["kind"]) == "kc" else String(e["file"])
 
 
 func _build_ui() -> void:
@@ -111,9 +134,8 @@ func _build_ui() -> void:
 	layer.add_child(box)
 	_ui_count = _label(box, 18, Color(0.6, 0.6, 0.6))
 	_ui_name = _label(box, 40, Color(0.92, 0.9, 0.86))
-	_ui_role = _label(box, 20, Color(0.75, 0.74, 0.7))
-	_ui_role.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ui_role.custom_minimum_size = Vector2(560, 0)
+	_ui_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ui_name.custom_minimum_size = Vector2(620, 0)
 	_ui_clip = _label(box, 24, Color(0.85, 0.75, 0.55))
 	_photo_back = ColorRect.new()
 	_photo_back.color = Color(0, 0, 0)
@@ -127,17 +149,74 @@ func _build_ui() -> void:
 	_photo.visible = false
 	layer.add_child(_photo)
 	layer.move_child(box, -1)
+	_build_info(layer)
 	for f: String in ResourceLoader.list_directory(places_dir):
 		if f.ends_with(".jpg") or f.ends_with(".png"):
 			_places.append(f)
 	_places.sort()
 	var help := _label(layer, 18, Color(0.6, 0.6, 0.6))
 	_help = help
-	help.text = tr(&"cv_help") + ("    " + tr(&"cv_help_places") if not _places.is_empty() else "")
 	help.anchor_top = 1.0
 	help.anchor_bottom = 1.0
 	help.offset_left = 56
 	help.offset_top = -60
+
+
+## The info panel on the right: a dark card that scrolls (mouse wheel) if a character's text is long.
+func _build_info(layer: CanvasLayer) -> void:
+	_info = PanelContainer.new()
+	_info.anchor_left = 1.0
+	_info.anchor_right = 1.0
+	_info.anchor_bottom = 1.0
+	_info.offset_left = -676
+	_info.offset_right = -48
+	_info.offset_top = 48
+	_info.offset_bottom = -96
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.02, 0.025, 0.82)
+	sb.border_color = Color(0.32, 0.3, 0.26, 0.7)
+	sb.set_border_width_all(1)
+	sb.set_content_margin_all(22)
+	sb.set_corner_radius_all(3)
+	_info.add_theme_stylebox_override(&"panel", sb)
+	layer.add_child(_info)
+	_info_scroll = ScrollContainer.new()
+	_info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_info.add_child(_info_scroll)
+	_info_box = VBoxContainer.new()
+	_info_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info_box.add_theme_constant_override(&"separation", 4)
+	_info_scroll.add_child(_info_box)
+
+
+func _fill_info(e: Dictionary) -> void:
+	for c: Node in _info_box.get_children():
+		c.queue_free()
+	var key := String(e["key"])
+	var sections: Array = [["cv_h_where", key + "_where"], ["cv_h_role", key + "_role"], ["cv_h_lore", key + "_lore"]]
+	if e.get("monster", false):
+		sections.append(["cv_h_counter", key + "_counter"])
+	if e.has("dream"):
+		sections.append(["cv_h_item", "cv_item_" + String(e["dream"])])
+	var first := true
+	for s: Array in sections:
+		var body := tr(StringName(s[1]))
+		if body == String(s[1]):
+			continue  # no text for this section
+		if not first:
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(0, 10)
+			_info_box.add_child(gap)
+		first = false
+		var h := _label(_info_box, 16, Color(0.85, 0.72, 0.48))
+		h.text = tr(StringName(s[0])).to_upper()
+		var b := _label(_info_box, 19, Color(0.86, 0.85, 0.82))
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(560, 0)
+		b.add_theme_constant_override(&"line_spacing", 2)
+		b.text = body
+	_info_scroll.scroll_vertical = 0
 
 
 func _label(parent: Node, size: int, colour: Color) -> Label:
@@ -154,6 +233,7 @@ func _toggle_places() -> void:
 	_in_places = not _in_places
 	_photo.visible = _in_places
 	_photo_back.visible = _in_places
+	_info.visible = not _in_places
 	if _actor != null:
 		_actor.visible = not _in_places
 	if _in_places:
@@ -172,18 +252,20 @@ func _show_place(i: int) -> void:
 	var spot := base.get_slice("__", 1).trim_prefix("Shot_").trim_prefix("Shot").capitalize()
 	_ui_count.text = tr(&"cv_place_count") % [_pi + 1, _places.size()]
 	_ui_name.text = tr(StringName("cv_place_" + place))
-	_ui_role.text = spot
-	_ui_clip.text = ""
+	_ui_clip.text = spot
+	_help.text = tr(&"cv_help") + "    " + tr(&"cv_help_places")
+
+
+func _has_kill(e: Dictionary) -> bool:
+	return e.has("kill") and ResourceLoader.exists(String(e["kill"]))
 
 
 func _show(i: int) -> void:
-	_i = wrapi(i, 0, ROSTER.size())
+	_i = wrapi(i, 0, roster.size())
 	if _actor != null:
 		_actor.queue_free()
 	_player = null
-	_walker = null
-	_walk_t = 0.0
-	var e: Dictionary = ROSTER[_i]
+	var e: Dictionary = roster[_i]
 	_actor = Node3D.new()
 	_actor.name = "Actor"
 	var stage := get_node_or_null(stage_path) as Node3D
@@ -193,10 +275,10 @@ func _show(i: int) -> void:
 			_make_kc(e)
 		"clips":
 			_make_clips(e)
-		"vx":
-			_make_vx(e)
-	if (e.has("hand_prop") or e.has("hand_prop_l")) and _model != null:
-		_attach_hand_prop(e)
+		"mx":
+			_make_mx(e)
+	for hp: Dictionary in e.get("held", []):
+		_hold(hp)
 	_clips = PackedStringArray()
 	if _player != null:
 		for a: StringName in _player.get_animation_list():
@@ -213,30 +295,27 @@ func _show(i: int) -> void:
 		_clips = calm + rest
 		if e.has("only_clips"):
 			_clips = PackedStringArray(e["only_clips"])
-	elif _walker != null:
-		_clips = PackedStringArray([tr(&"cv_clip_pose"), tr(&"cv_clip_walk")])
-	else:
+	if _clips.is_empty():
 		_clips = PackedStringArray([tr(&"cv_clip_pose")])
 	_clip = 0
 	_play()
 	_frame.call_deferred()
 	var key := String(e["key"])
-	_ui_count.text = tr(&"cv_count") % [_i + 1, ROSTER.size(), tr(&"cv_monster") if e.get("monster", false) else tr(&"cv_person")]
+	_ui_count.text = tr(&"cv_count") % [_i + 1, roster.size(), tr(&"cv_monster") if e.get("monster", false) else tr(&"cv_person")]
 	_ui_name.text = tr(StringName(key + "_name"))
-	_ui_role.text = tr(StringName(key + "_role"))
+	_fill_info(e)
 	_help.text = tr(&"cv_help") + ("    " + tr(&"cv_help_places") if not _places.is_empty() else "") + \
-			("    " + tr(&"cv_help_kill") if e.has("kill") else "")
+			("    " + tr(&"cv_help_kill") if _has_kill(e) else "")
 
 
 func _play() -> void:
 	_clip = wrapi(_clip, 0, _clips.size())
 	_ui_clip.text = "%s   (%d / %d)" % [_clips[_clip], _clip + 1, _clips.size()]
-	if _player != null:
+	if _player != null and _player.has_animation(_clips[_clip]):
 		var a := _player.get_animation(_clips[_clip])
-		if a != null:
-			a.loop_mode = Animation.LOOP_LINEAR
+		a.loop_mode = Animation.LOOP_LINEAR
 		_player.play(_clips[_clip], 0.2)
-	var lift: Dictionary = (ROSTER[_i] as Dictionary).get("lift", {})
+	var lift: Dictionary = roster[_i].get("lift", {})
 	if _model != null and lift.has(_clips[_clip]):
 		_model.position.y = float(lift[_clips[_clip]])
 	if _actor != null:
@@ -244,7 +323,7 @@ func _play() -> void:
 
 
 func _make_kc(e: Dictionary) -> void:
-	_model = (load(KC + String(e["file"])) as PackedScene).instantiate() as Node3D
+	_model = (load(file_of(e)) as PackedScene).instantiate() as Node3D
 	_actor.add_child(_model)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = load(KC + String(e["skin"]))
@@ -274,7 +353,19 @@ func _make_clips(e: Dictionary) -> void:
 		_model.scale = e["scale"]
 	else:
 		_fit_height(float(e["h"]))
-	if String(e["file"]) == WRAPPED or e.has("skin_tex"):
+	if e.get("ghost_rig", false):
+		# the pale woman as in the shop: pale skin, the ruined face kept on her head by LPPaleFace
+		var tex := load(VX + "secretary_psx/textures/secretary_mat_baseColor.png") as Texture2D
+		for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
+			var gm := ShaderMaterial.new()
+			gm.shader = load("res://game/shaders/pale_ghost_rig.gdshader")
+			gm.set_shader_parameter(&"albedo_tex", tex)
+			gm.set_shader_parameter(&"height", float(e["h"]))
+			(c as MeshInstance3D).material_override = gm
+		var face := LPPaleFace.new()
+		face.name = "Face"
+		_actor.add_child(face)
+	elif String(e["file"]) == WRAPPED or e.has("skin_tex"):
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = load(String(e.get("skin_tex", "res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png")))
 		m.albedo_color = e.get("tint", Color(0.86, 0.84, 0.8))
@@ -282,6 +373,16 @@ func _make_clips(e: Dictionary) -> void:
 		m.roughness = 1.0
 		for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
 			(c as MeshInstance3D).material_override = m
+	if e.get("patient", false) and ResourceLoader.exists(PATIENT_SKIN) and ResourceLoader.exists(PATIENT_GOWN):
+		# dressed as in the hospital (LPDreamHospital._dress_patients): the clothes (texture "1002") get the gown
+		var skin := load(PATIENT_SKIN) as Material
+		var gown := load(PATIENT_GOWN) as Material
+		for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
+			var mi := c as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var sm := mi.mesh.surface_get_material(si) as BaseMaterial3D
+				var clothes := sm != null and sm.albedo_texture != null and sm.albedo_texture.resource_path.contains("1002")
+				mi.set_surface_override_material(si, gown if clothes else skin)
 	if e.get("rest_fix", false):
 		# the user's Mixamo re-rig: its clips turn the arms too far for its A-pose skeleton (LPRestFix)
 		var fx := LPRestFix.new()
@@ -296,28 +397,12 @@ func _make_clips(e: Dictionary) -> void:
 	_player = _first_player()
 
 
-func _make_vx(e: Dictionary) -> void:
-	_model = (load(VX + String(e["file"])) as PackedScene).instantiate() as Node3D
+## A Mixamo re-rig as the dreams place it (build_dream_hospital.gd tp_mx_body, build_dream_booth.gd rd_zombiegirl):
+## `h` to the top of the head from the skeleton (their mesh boxes ignore it); with "tint", its own textures
+## darkened and hard texels (the PS1 look).
+func _make_mx(e: Dictionary) -> void:
+	_model = (load(String(e["file"])) as PackedScene).instantiate() as Node3D
 	_actor.add_child(_model)
-	var tint: Color = e.get("tint", Color.WHITE)
-	var h := float(e["h"])
-	for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		var base := mi.mesh.surface_get_material(0) as BaseMaterial3D
-		var mat := StandardMaterial3D.new()
-		if base != null:
-			mat.albedo_texture = base.albedo_texture
-		mat.albedo_color = tint
-		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-		mat.roughness = 0.95
-		mi.material_override = mat
-		if e.get("ghost", false):
-			var gm := ShaderMaterial.new()
-			gm.shader = load("res://game/shaders/pale_ghost.gdshader")
-			gm.set_shader_parameter(&"albedo_tex", mat.albedo_texture)
-			gm.set_shader_parameter(&"height", h)
-			mi.material_override = gm
-	# height from the skeleton (these meshes' boxes ignore it), as in the game
 	var sk := _model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var chain := Transform3D.IDENTITY
 	var nd: Node = sk
@@ -327,33 +412,36 @@ func _make_vx(e: Dictionary) -> void:
 	var top := 0.0
 	for b in sk.get_bone_count():
 		top = maxf(top, (chain * sk.get_bone_global_rest(b)).origin.y)
-	_model.scale = Vector3.ONE * (h / maxf(top, 0.01))
-	var bp := SkeletonModifier3D.new()
-	bp.set_script(load("res://addons/jhorror_core/npc/bone_pose.gd"))
-	bp.set(&"turns", e.get("pose", {}))
-	bp.set(&"stretch", e.get("stretch", {}))
-	sk.add_child(bp)
-	bp.set(&"facing_node", bp.get_path_to(_actor))
-	if e.get("walk", false):
-		var wc := SkeletonModifier3D.new()
-		wc.set_script(load("res://addons/jhorror_core/npc/walk_cycle.gd"))
-		sk.add_child(wc)
-		wc.set(&"facing_node", wc.get_path_to(_actor))
-		_walker = wc
+	_model.scale = Vector3.ONE * (float(e["h"]) / maxf(top, 0.01))
+	if e.has("tint"):
+		for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
+			var mi := c as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var base := mi.mesh.surface_get_material(si) as BaseMaterial3D
+				if base == null:
+					continue
+				var mat := StandardMaterial3D.new()
+				mat.albedo_texture = base.albedo_texture
+				mat.albedo_color = e["tint"]
+				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+				mat.roughness = 0.95
+				if base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				mi.set_surface_override_material(si, mat)
+	_player = _first_player()
 
 
-## Moves the camera so the whole figure fills the frame, whatever its size (the cat, the tall ones).
+## Moves the camera so the whole figure fills the frame (the cat, the tall ones), a little to the left of the
+## middle so the info panel on the right does not cover it.
 func _frame() -> void:
 	var cam := get_node_or_null(camera_path) as Camera3D
 	if cam == null or _model == null:
 		return
-	var e: Dictionary = ROSTER[_i]
-	var h: float = float(e.get("h", 2.4))
-	if _walker != null:
-		h += 0.6  # room for the walking circle
-	var d := h * 1.55 + 0.9
-	var look := Vector3(0, h * 0.52, 0)
-	var to := Transform3D(Basis.IDENTITY, Vector3(0, h * 0.62 + 0.15, d)).looking_at(look, Vector3.UP)
+	var h: float = float(roster[_i].get("h", 2.4))
+	var d := h * 1.7 + 1.0
+	var side := h * 0.42 + 0.2
+	var look := Vector3(side, h * 0.52, 0)
+	var to := Transform3D(Basis.IDENTITY, Vector3(side, h * 0.62 + 0.15, d)).looking_at(look, Vector3.UP)
 	create_tween().tween_property(cam, "transform", to, 0.5).set_trans(Tween.TRANS_SINE)
 
 
@@ -374,13 +462,6 @@ func _first_player() -> AnimationPlayer:
 
 func _process(delta: float) -> void:
 	if _actor == null or _in_places or _killing:
-		return
-	var walking := _walker != null and _clip == 1
-	if walking:
-		# a slow circle on the stage, so the walk made in code has somewhere to go
-		_walk_t += delta * 1.1 / walk_radius
-		_actor.position = Vector3(sin(_walk_t), 0, cos(_walk_t)) * walk_radius - Vector3(0, 0, walk_radius)
-		_actor.rotation.y = _walk_t + PI * 0.5
 		return
 	if not _dragging:
 		_yaw += spin_speed * delta
@@ -428,16 +509,13 @@ func _unhandled_input(event: InputEvent) -> void:
 ## K: the monster on the stage kills the one watching, as it does in the game (the same JHKillStyle and core
 ## JHKillSequence): the view becomes the victim's, standing in front of it; then back to the stage.
 func play_kill() -> void:
-	var e: Dictionary = ROSTER[_i]
-	if _killing or _actor == null or not e.has("kill"):
+	var e: Dictionary = roster[_i]
+	if _killing or _actor == null or not _has_kill(e):
 		return
 	var style := load(String(e["kill"])) as JHKillStyle
 	if style == null:
 		return
 	_killing = true
-	if _walker != null and _clip != 0:
-		_clip = 0
-		_play()
 	_actor.position = Vector3.ZERO
 	_actor.rotation.y = 0.0
 	if e.has("kill_lift") and _model != null:
@@ -486,55 +564,39 @@ func _bounds(n: Node3D) -> AABB:
 	return out
 
 
-## Things held in the hands (the doctor's syringe in the right, his bone saw in the left): each follows its hand
-## bone (position and turn, not the bone's stretch), so poses and kills move it and it keeps its real size.
-## Right: "hand_prop", "prop_size" (longest side, the syringe model is 0.17 long), "prop_rot", "prop_off".
-## Left: "hand_prop_l", "prop_l_scale", "prop_l_rot", and "prop_l_grip" (name of the mesh brought into the fist).
-func _attach_hand_prop(e: Dictionary) -> void:
-	if e.has("hand_prop"):
-		var p := _hold(e["hand_prop"], "@hand_r", "HeldProp")
-		if p != null:
-			p.scale = Vector3.ONE * float(e.get("prop_size", 0.17)) / 0.17
-			p.rotation_degrees = e.get("prop_rot", Vector3.ZERO)
-			p.position = Vector3(0.0, float(e.get("prop_off", 0.0)), 0.0)
-	if e.has("hand_prop_l"):
-		var q := _hold(e["hand_prop_l"], "@hand_l", "HeldPropL")
-		if q != null:
-			q.scale = Vector3.ONE * float(e.get("prop_l_scale", 1.0))
-			q.rotation_degrees = e.get("prop_l_rot", Vector3.ZERO)
-			var grip := q.find_children(String(e.get("prop_l_grip", "")), "MeshInstance3D", true, false)
-			if not grip.is_empty():
-				# the lower part of the grip mesh (the model's own Y up) lands on the hand
-				var mi := grip[0] as MeshInstance3D
-				var gb := (q.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
-				q.position -= q.transform * Vector3(gb.get_center().x, gb.position.y + gb.size.y * 0.3, gb.get_center().z)
-
-
-func _hold(path: String, alias: String, holder_name: String) -> Node3D:
+## Something held in a hand, placed the way the dream places it (build_dream_hospital.gd tp_mx_hold): it follows
+## the hand bone (place and turn, not the bone's stretch), keeps its real size ("size" = its longest side in
+## metres), turned "rot" and moved "off" in the hand's space; "grip" = the mesh (name glob) whose middle goes to the
+## hand (empty: the model's own origin).
+func _hold(hp: Dictionary) -> void:
+	if _model == null or not ResourceLoader.exists(String(hp["path"])):
+		return
 	var list := _model.find_children("*", "Skeleton3D", true, false)
 	if list.is_empty():
-		return null
+		return
 	var sk := list[0] as Skeleton3D
-	var bone := -1
-	for nm: String in JHKillSequence.ALIASES[alias]:
-		for i in sk.get_bone_count():
-			if sk.get_bone_name(i) == nm or sk.get_bone_name(i).begins_with(nm + "_"):
-				bone = i
-				break
-		if bone >= 0:
-			break
-	if bone < 0:
-		return null
+	if sk.find_bone(String(hp["bone"])) < 0:
+		return
 	var att := BoneAttachment3D.new()
-	att.bone_idx = bone
+	att.bone_name = String(hp["bone"])
 	sk.add_child(att)
 	var holder := Node3D.new()
-	holder.name = holder_name
+	holder.name = "Held"
 	_actor.add_child(holder)
-	var prop := (load(path) as PackedScene).instantiate() as Node3D
+	var prop := (load(String(hp["path"])) as PackedScene).instantiate() as Node3D
 	holder.add_child(prop)
+	var pb := _bounds(prop)
+	prop.scale = Vector3.ONE * (float(hp["size"]) / maxf(pb.size[pb.get_longest_axis_index()], 0.001))
+	prop.rotation_degrees = hp["rot"]
+	var grip := String(hp.get("grip", ""))
+	if grip != "":
+		var g := prop.find_children(grip, "MeshInstance3D", true, false)
+		if not g.is_empty():
+			var mi := g[0] as MeshInstance3D
+			var gb := (prop.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
+			prop.position -= prop.transform * gb.get_center()
+	prop.position += hp["off"]
 	var rt := RemoteTransform3D.new()
 	rt.update_scale = false
 	att.add_child(rt)
 	rt.remote_path = rt.get_path_to(holder)
-	return prop
