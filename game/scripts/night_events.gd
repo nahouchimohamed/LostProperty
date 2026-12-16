@@ -246,10 +246,11 @@ func _pale_head(pale: Node3D, yaw: float) -> void:
 	if bp == null:
 		return
 	var turns: Dictionary = (bp.get(&"turns") as Dictionary).duplicate()
-	if is_zero_approx(yaw):
-		turns.erase("mixamorig_Head")
-	else:
-		turns["mixamorig_Head"] = Vector3(0, yaw, 0)
+	# (her head keeps its tilt, down and to one side, as it turns)
+	if not bp.has_meta(&"tilt"):
+		bp.set_meta(&"tilt", turns.get("mixamorig_Head", Vector3.ZERO))
+	var tilt: Vector3 = bp.get_meta(&"tilt")
+	turns["mixamorig_Head"] = Vector3(tilt.x, yaw, tilt.z)
 	bp.set(&"turns", turns)
 
 

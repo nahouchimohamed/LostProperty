@@ -84,6 +84,9 @@ void fragment() {
 	cloth = mix(cloth, under * 0.8, hole);
 	vec3 base = mix(skin, cloth, body);
 
+	// sunken, bruised hollows round the sockets (on the posed figure the tilted head shadowed them)
+	float hollow = (1.0 - smoothstep(1.3, 2.7, e)) * front;
+	base *= mix(1.0, 0.5, hollow);
 	vec3 red = vec3(0.24, 0.01, 0.015);
 	ALBEDO = mix(mix(base, red, blood), vec3(0.015, 0.004, 0.004), socket);
 	ROUGHNESS = mix(mix(0.65, 0.9, max(grime, mud)), 0.3, blood);

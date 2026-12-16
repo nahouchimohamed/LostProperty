@@ -2990,6 +2990,8 @@ const ARMS_DOWN := {"upper_arm.L": Vector3(0, 0, -84), "upper_arm.R": Vector3(0,
 const PALE_POSE := {"upper_arm.L": Vector3(0, 0, -44), "upper_arm.R": Vector3(0, 0, 44),
 	"forearm.L": Vector3(0, 0, -3), "forearm.R": Vector3(0, 0, 3),
 	"neck": Vector3(8, 0, 4), "head": Vector3(12, 0, 9)}
+## The pale woman's tilt on the rig (Mixamo bones, same angles as PALE_POSE's neck and head).
+const PALE_TILT := {"mixamorig_Neck": Vector3(8, 0, 4), "mixamorig_Head": Vector3(12, 0, 9)}
 ## The Custodian: standing like a clerk behind a counter, hands folded in front.
 ## The Custodian in the maze: too tall, bent under the ceiling, its neck broken over to one side, arms
 ## hanging long and loose (the forearms and hands stretched), fingers down by its knees.
@@ -3131,14 +3133,19 @@ func _night_store(people: Dictionary) -> void:
 	# --- the pale customer (night 2): just there at the till, then not
 	var pale := node3d(lvl.get_node("People"), "PaleWoman", Vector3(4.92, 0, -23.92), -90.0)
 	# on render layer 19 only: Haru sees her, the security cameras do not
-	rig_woman(pale, 1.63, Color(0.74, 0.76, 0.8), &"Standing Idle", 1 << 18, true)
+	var pm := rig_woman(pale, 1.63, Color(0.74, 0.76, 0.8), &"Standing Idle", 1 << 18, true)
+	# her head a little down and tilted, the empty eyes looking up from under her fringe (as the old posed
+	# figure stood: PALE_POSE); night_events turns the head round on top of this tilt
+	var pbp := pm.find_children("Pose", "SkeletonModifier3D", true, false)[0]
+	setp(pbp, "turns", PALE_TILT.duplicate())
 	_marker(markers, "PaleSpot", Vector3(4.92, 0, -23.92), -90.0)
 	# the late items, on the counter once tagged
 	var g1 := gate(n, "Umbrella", ["late1_tagged"])
 	# laid down flat along the counter (fit() turns it first, then sits its lowest point on the counter top)
 	fit(g1, PP + "closed_umbrella/closed_umbrella.glb", "Item", Vector3(4.12, COUNTER_TOP, -24.25), 0.85, 10.0, -1, null, "", Vector3(0, 0, 90))
 	var g2 := gate(n, "Shoe", ["late2_tagged"])
-	fit(g2, PP + "shoes/shoes.glb", "Item", Vector3(4.1, COUNTER_TOP, -24.1), 0.16, 70.0, 0)
+	# one small worn trainer (Kids old vans, alban, CC BY: a scan of real branded shoes, replace before sale)
+	fit(g2, "res://game/assets/sketchfab/kids_old_vans/scene.gltf", "Item", Vector3(4.1, COUNTER_TOP, -24.1), 0.17, 70.0, 0)
 	# serve her: talk at the till (one more thing the till can do, only while she waits)
 	interact(it_root.get_node("TillUse"), "ServePale", {"prompt_key": &"prompt_serve_pale", "require_flags": PackedStringArray(["pale_waiting"]),
 		"forbid_flags": PackedStringArray(["pale_talk"]), "set_flags": PackedStringArray(["pale_talk"])})

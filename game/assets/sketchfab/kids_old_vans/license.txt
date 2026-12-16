@@ -1,0 +1,11 @@
+Model Information:
+* title:	Kids old vans
+* source:	https://sketchfab.com/3d-models/kids-old-vans-b92f186316d645618a69775c0ef1424d
+* author:	alban (https://sketchfab.com/alban)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Kids old vans" (https://sketchfab.com/3d-models/kids-old-vans-b92f186316d645618a69775c0ef1424d) by alban (https://sketchfab.com/alban) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
