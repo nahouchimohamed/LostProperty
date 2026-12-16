@@ -175,6 +175,11 @@ var st_t: float = 0.0
 var st_seen: float = 0.0
 var st_dark: float = 0.0
 var st_wait_exit: bool = false
+## Seconds since the light (or his eyes) was last on her. Once lit she stays where she is for ST_AFTER_LIT after
+## he looks away (user, 28 Dec: "the moment I hit her with light she disappears and comes back"): her next step
+## comes a real moment later, never the instant the light leaves her.
+var st_unseen: float = 99.0
+const ST_AFTER_LIT := 2.6
 var _grid: Array[Vector3] = []
 var _exclude: Array[RID] = []
 var _torch_was_on: bool = false
@@ -738,6 +743,7 @@ func _stalk_start(at: Vector3, every: float, hop: float, stare: float, delay: fl
 	st_t = -delay
 	st_seen = 0.0
 	st_dark = 0.0
+	st_unseen = 99.0
 	at_window = false
 	stage = -1
 	woman.global_position = at
@@ -833,14 +839,16 @@ func _tick_stalker(delta: float) -> void:
 		_near.stop()
 	if st_dark <= 0.0 and _sees(head):
 		st_seen += delta
+		st_unseen = 0.0
 		if st_t > 0.0:
 			st_t = maxf(0.0, st_t - delta * 0.5)
 		if st_seen > st_stare:
 			_dark_start()
 		return
 	st_seen = maxf(0.0, st_seen - delta * 2.0)
+	st_unseen += delta
 	st_t += delta
-	if st_t >= st_every:
+	if st_t >= st_every and st_unseen >= ST_AFTER_LIT:
 		st_t = 0.0
 		_hop()
 
@@ -849,7 +857,8 @@ func _tick_stalker(delta: float) -> void:
 func _dark_start() -> void:
 	st_seen = 0.0
 	st_dark = 1.3
-	st_t = st_every  # she moves the moment the light goes
+	st_t = st_every  # her step is due: it comes once the light is back and he has looked away (ST_AFTER_LIT)
+	st_unseen = 0.0
 	if not power_on:
 		_torch_was_on = player.phone_light.visible
 		player.phone_light.visible = false

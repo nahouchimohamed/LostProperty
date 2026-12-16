@@ -7,7 +7,7 @@ extends "res://tools/build_dream_hospital.gd"
 ## while she moves through the dark whenever he isn't looking. After that the cameras die one by one. At five
 ## the shutter at the top of the ramp opens and he has to walk out, looking back. The radio talks to him all
 ## night; the papers in the booth and on the level tell who it really is. Room shell from sourced textures;
-## props are sourced models (Poly Haven CC0, Sketchfab car pack and locker, vinrax secretary as the woman).
+## props are sourced models (Poly Haven CC0, Sketchfab car pack and locker, the Mixamo Zombiegirl as the woman).
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_booth.gd
 
 const OUT_B := "res://game/levels/dreams/booth.tscn"
@@ -129,13 +129,6 @@ func _bmats() -> void:
 	g.roughness = 0.35  # rough enough that lamps do not show as floating dots on it
 	g.metallic = 0.1
 	hm["glass"] = mat2("m_b_glass", g)
-	# what is past the shutter: a wall of morning light (seen only when the shutter goes up)
-	var day := StandardMaterial3D.new()
-	day.albedo_color = Color(0.95, 0.96, 1.0)
-	day.emission_enabled = true
-	day.emission = Color(0.9, 0.93, 1.0)
-	day.emission_energy_multiplier = 2.5
-	hm["day"] = mat2("m_b_day", day)
 	mats["paper"] = flat2("m_b_paper", Color(0.82, 0.8, 0.72), 0.95)
 
 
@@ -145,7 +138,7 @@ func _bmats() -> void:
 func _park_shell() -> void:
 	var s := node3d(lvl, "Shell")
 	slab(s, "Floor", Vector3(-20.2, -0.1, RAMP_END - 0.2), Vector3(20.2, 0.0, 10.2), hm["floor"])
-	slab(s, "Ceiling", Vector3(-20.2, HB, RAMP_END - 0.2), Vector3(20.2, HB + 0.2, 10.2), hm["ceiling"], false)
+	slab(s, "Ceiling", Vector3(-20.2, HB, SHUTTER_Z - 0.2), Vector3(20.2, HB + 0.2, 10.2), hm["ceiling"], false)
 	slab(s, "WallS", Vector3(-20.2, 0, 10.0), Vector3(STAIR_X - 0.5, HB, 10.2), hm["wall"])
 	slab(s, "WallS2", Vector3(STAIR_X + 0.5, 0, 10.0), Vector3(20.2, HB, 10.2), hm["wall"])
 	slab(s, "WallSHead", Vector3(STAIR_X - 0.5, 2.1, 10.0), Vector3(STAIR_X + 0.5, HB, 10.2), hm["wall"])
@@ -242,31 +235,34 @@ func _lift() -> void:
 	level_cfg["lift_light"] = "Props/Lift/LiftLight"
 
 
-## The ramp up to the street: a short walled run, the roller shutter across it, and morning light behind.
+## The ramp up to the street: a short walled run, the roller shutter across it (the user's "Rolling Shutter"
+## download, rusted over), and behind it the street at grey dawn: road, guard rail, a lamp post still on,
+## utility poles, a road mirror, a drinks machine, the hills in the mist (all from the PSX Japanese village kit).
+## (user, 28 Dec: "why is the way out of the car park a white wall")
 func _ramp() -> void:
 	var s := lvl.get_node("Shell") as Node3D
 	slab(s, "RampW", Vector3(-18.2, 0, RAMP_END), Vector3(-18.0, HB, -30.0), hm["wall"])
 	slab(s, "RampE", Vector3(-14.0, 0, RAMP_END), Vector3(-13.8, HB, -30.0), hm["wall"])
-	slab(s, "RampEnd", Vector3(-18.2, 0, RAMP_END - 0.2), Vector3(-13.8, HB, RAMP_END), hm["day"])
+	# the ramp's own roof runs on past the shutter as a short covered mouth, then the open sky
+	slab(s, "RampRoof", Vector3(-18.2, HB, SHUTTER_Z - 2.2), Vector3(-13.8, HB + 0.2, SHUTTER_Z - 0.2), hm["ceiling"], false)
 	slab(s, "RampBandW", Vector3(-18.0, 0.55, SHUTTER_Z + 0.1), Vector3(-17.98, 0.75, -30.0), hm["trim"], false)
 	slab(s, "RampBandE", Vector3(-14.02, 0.55, SHUTTER_Z + 0.1), Vector3(-14.0, 0.75, -30.0), hm["trim"], false)
 	var p := node3d(props, "Ramp")
-	# four plain shutter leaves side by side across the ramp (the model's own pair has a gap between them);
-	# a strip of wall above them up to the ceiling. The script lifts the "Shutter" node.
+	# the shutter: one model, curtain and its housing; it fills the 4 m mouth and the script lifts the whole
+	# "Shutter" node up into the wall above
 	var sh := node3d(p, "Shutter")
-	var top := 0.0
-	for k in 4:
-		var leaf := _fit_parts(sh, PH + "rollershutter_door/rollershutter_door.gltf", "Leaf%d" % k, Vector3(-17.5 + k * 1.0, 0, SHUTTER_Z), 1.0, 0.0, 0, "rollershutter_door")
-		var lb := aabb_of(leaf)
-		leaf.global_position += Vector3(0, -lb.position.y, SHUTTER_Z - lb.get_center().z)
-		top = aabb_of(leaf).end.y
+	var leaf := fit(sh, RD_SHUTTER, "RollingShutter", Vector3(-16.0, 0, SHUTTER_Z), 4.3, 0.0, 0)
+	var lb := aabb_of(leaf)
+	leaf.global_position += Vector3(-16.0 - lb.get_center().x, -lb.position.y, SHUTTER_Z - lb.get_center().z)
+	var top := aabb_of(leaf).end.y
 	rd_rust_shutter(sh)
 	var sb := aabb_of(sh)
 	print("shutter box ", sb)
-	slab(s, "RampHead", Vector3(-18.0, top, SHUTTER_Z - 0.2), Vector3(-14.0, HB, SHUTTER_Z + 0.2), hm["wall"])
-	box_body(p, "ShutterCol", sb.get_center(), Vector3(4.0, sb.size.y, maxf(sb.size.z, 0.15)), L_WALL)
-	var ml := omni2(p, "MorningLight", Vector3(-16.0, 2.0, SHUTTER_Z - 3.0), Color(1.0, 0.95, 0.85), 0.0, 14.0)
-	ml.omni_attenuation = 0.8
+	slab(s, "RampHead", Vector3(-18.0, minf(top, HB) - 0.62, SHUTTER_Z - 0.32), Vector3(-14.0, HB, SHUTTER_Z + 0.32), hm["wall"])
+	box_body(p, "ShutterCol", Vector3(-16.0, 1.3, SHUTTER_Z), Vector3(4.0, 2.6, maxf(sb.size.z, 0.15)), L_WALL)
+	rd_street(p, s)
+	var ml := omni2(p, "MorningLight", Vector3(-16.0, 4.5, RAMP_END - 2.5), Color(0.74, 0.8, 0.9), 0.0, 22.0)
+	ml.omni_attenuation = 0.7
 	level_cfg["shutter_path"] = "Props/Ramp/Shutter"
 	level_cfg["shutter_col"] = "Props/Ramp/ShutterCol"
 	level_cfg["morning_light"] = "Props/Ramp/MorningLight"
@@ -650,13 +646,8 @@ func _woman() -> Node3D:
 	return w
 
 
-## Tryout (user, 27 Dec): the Mixamo Zombiegirl with her own Mixamo clips, in place of the posed PSX woman.
-## Set RD_TRY_ZOMBIEGIRL to false to go back to the old woman.
-const RD_TRY_ZOMBIEGIRL := true
+## The Mixamo Zombiegirl with her own Mixamo clips (user, 27 Dec; the pale konbini woman is never used here).
 func rd_zombiegirl(actor: Node3D, height: float = 1.66) -> void:
-	if not RD_TRY_ZOMBIEGIRL:
-		rig_woman(actor, 1.68, Color(0.9, 0.92, 0.95), &"Sad Idle")
-		return
 	var m := instance(actor, "res://game/assets/mixamo/zombiegirl/zombiegirl.glb", "Model", Vector3.ZERO, 0.0)
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var chain := Transform3D.IDENTITY
@@ -1601,6 +1592,57 @@ func rd_exit_barrier(parent: Node3D, foot: Vector3) -> void:
 
 ## The roller shutter (Poly Haven) gone rusty: its own slats and paint, with rust laid over them (a second pass
 ## that multiplies the Poly Haven rusty-metal photo texture onto it, mapped in world space so the leaves join up).
+const RD_SHUTTER := "res://game/assets/sketchfab/rolling_shutter/scene.gltf"
+const RD_VIL := "res://game/assets/itch/psx_japanese_village/FBX/"
+
+
+## The street past the shutter at grey dawn (village kit pieces only; the ground and sky are the shell).
+func rd_street(p: Node3D, s: Node3D) -> void:
+	var st := node3d(p, "Street")
+	var z0 := RAMP_END  # the kerb line
+	# the road across the mouth of the ramp, 2 m tiles, two lanes; the pavement on our side is the ramp floor
+	for k in 18:
+		var x := -33.0 + k * 2.0
+		fit(st, RD_VIL + "07_Kit_Lane_And_Ground/road_cracked_2m.fbx" if k % 5 == 2 else RD_VIL + "07_Kit_Lane_And_Ground/road_2m.fbx",
+			"Road%da" % k, Vector3(x, 0.0, z0 - 1.0), 2.0, 0.0, 0)
+		fit(st, RD_VIL + "07_Kit_Lane_And_Ground/road_2m.fbx", "Road%db" % k, Vector3(x, 0.0, z0 - 3.0), 2.0, 0.0, 0)
+		fit(st, RD_VIL + "07_Kit_Lane_And_Ground/road_edge_grass_2m.fbx", "Verge%d" % k, Vector3(x, 0.0, z0 - 5.0), 2.0, 180.0, 0)
+		fit(st, RD_VIL + "07_Kit_Lane_And_Ground/ground_grass_2m.fbx", "Field%d" % k, Vector3(x, 0.0, z0 - 7.0), 2.0, 0.0, 0)
+		fit(st, RD_VIL + "07_Kit_Lane_And_Ground/guard_rail_2m.fbx", "Rail%d" % k, Vector3(x, 0.0, z0 - 5.4), 2.0, 0.0, 0)
+	# the pavement on either side of the ramp mouth (the car park's own concrete)
+	slab(s, "PavementW", Vector3(-33.0, -0.1, z0), Vector3(-18.2, 0.0, z0 + 2.0), hm["floor"])
+	slab(s, "PavementE", Vector3(-13.8, -0.1, z0), Vector3(3.0, 0.0, z0 + 2.0), hm["floor"])
+	slab(s, "StreetFrontW", Vector3(-33.0, 0, z0 + 2.0), Vector3(-18.2, 3.6, z0 + 2.2), hm["wall"])
+	slab(s, "StreetFrontE", Vector3(-13.8, 0, z0 + 2.0), Vector3(3.0, 3.6, z0 + 2.2), hm["wall"])
+	slab(s, "StreetFrontTop", Vector3(-18.2, HB + 0.2, z0 + 2.0), Vector3(-13.8, 3.6, z0 + 2.2), hm["wall"])
+	# poles, a lamp still lit in the grey, the curve mirror, a drinks machine by the ramp
+	standing(st, RD_VIL + "12_Shop_And_Street/utility_pole.fbx", "PoleW", Vector3(-19.2, 0, z0 - 5.9), 8.0, 0.0, 1)
+	standing(st, RD_VIL + "12_Shop_And_Street/utility_pole_transformer.fbx", "PoleE", Vector3(-4.0, 0, z0 - 5.9), 8.0, 0.0, 1)
+	standing(st, RD_VIL + "12_Shop_And_Street/street_lamp_pole.fbx", "Lamp", Vector3(-14.6, 0, z0 - 6.0), 4.5, 0.0, 1)
+	var lamp := omni2(st, "LampLight", Vector3(-14.6, 4.0, z0 - 5.0), Color(0.9, 0.85, 0.7), 0.9, 7.0)
+	lamp.omni_attenuation = 1.2
+	standing(st, RD_VIL + "12_Shop_And_Street/road_mirror.fbx", "Mirror", Vector3(-19.6, 0, z0 + 0.5), 2.6, 160.0, 1)
+	standing(st, RD_VIL + "12_Shop_And_Street/drinks_machine.fbx", "Machine", Vector3(-21.6, 0, z0 + 1.4), 1.8, 180.0, 1)
+	# fields running back from the rail into the mist
+	for r in 5:
+		for k in 18:
+			fit(st, RD_VIL + "07_Kit_Lane_And_Ground/" + ("rice_stubble_2m.fbx" if (k + r) % 3 == 0 else "ground_grass_2m.fbx"),
+				"Field%d_%d" % [r, k], Vector3(-33.0 + k * 2.0, 0.0, z0 - 9.0 - r * 2.0), 2.0, 0.0, 0)
+	# the sky: the kit's far-view dome (hills in the mist under a grey-violet dawn), round the ramp mouth,
+	# unlit and out of the fog
+	var dome := fit(st, RD_VIL + "17_Far_View/sky_evening_ridges.fbx", "SkyDome", Vector3(-16.0, -80.0, SHUTTER_Z), 220.0, 0.0, 0)
+	var sky := StandardMaterial3D.new()
+	sky.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sky.albedo_texture = tex(RD_VIL + "17_Far_View/sky_evening_ridges_0.png")
+	sky.albedo_color = Color(1.0, 1.0, 1.05)
+	sky.disable_fog = true
+	sky.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var skym := mat2("m_b_dawn_sky", sky)
+	for c: Node in dome.find_children("*", "MeshInstance3D", true, false):
+		(c as MeshInstance3D).material_override = skym
+		(c as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func rd_rust_shutter(sh: Node3D) -> void:
 	var rust := StandardMaterial3D.new()
 	rust.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

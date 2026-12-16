@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/itch/psx_japanese_village/FBX/17_Far_View/sky_evening_ridges_0.png" id="1_3kgh2"]
+
+[resource]
+resource_name = "m_b_dawn_sky"
+cull_mode = 2
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(1, 1, 1.05, 1)
+albedo_texture = ExtResource("1_3kgh2")
