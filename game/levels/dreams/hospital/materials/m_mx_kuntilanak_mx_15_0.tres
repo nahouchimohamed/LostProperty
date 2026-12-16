@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/kuntilanak_ghost/rigged/kuntilanak_mx_auto_29mat_diffuse.png" id="1_af3bl"]
+
+[resource]
+resource_name = "m_mx_kuntilanak_mx_15_0"
+cull_mode = 2
+albedo_color = Color(0.86, 0.88, 0.9, 1)
+albedo_texture = ExtResource("1_af3bl")
+roughness = 0.95
+texture_filter = 2

@@ -12,7 +12,7 @@ extends "res://tools/build_dream_hospital.gd"
 ## run down -> the bus stop (the normal ending, or the true one if the tag and most of the lore were found).
 ## The "room shell" here is the ground (forest-floor textures), invisible walls that keep him on the paths,
 ## the stream bed, the shrine platform, steps, a plain shrine shell, the storehouse shell and the cave's rock.
-## Every prop is a sourced model (Poly Haven CC0, Sketchfab PSX house, itch "The Wrapped", vinrax secretary as
+## Every prop is a sourced model (Poly Haven CC0, Sketchfab PSX house, itch "The Wrapped", the rigged Kuntilanak as
 ## the girl and scientist as the Custodian, Poly Pizza shoes/rucksack/umbrella, Yoru Mart onigiri and tea).
 ## New helpers in this file start with bn_ (the builders extend each other; names must not clash).
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_binoculars.gd
@@ -1211,7 +1211,8 @@ func _follower() -> Node3D:
 ## The girl (1972): small, pale, standing between the trunks; gone once he has looked straight at her and looks away.
 func _girl() -> Node3D:
 	var g := node3d(lvl.get_node("People"), "Girl", Vector3(0, 0, 40.0), 0.0)
-	rig_woman(g, 1.28, Color(0.82, 0.84, 0.88), &"Standing Idle", 1, true)
+	# (the white-gowned, long-haired rigged ghost, small; the pale woman of the konbini stays in the konbini)
+	tp_sayo(g, &"Standing Idle", 1, 1.28)
 	var gl := omni2(g, "Pallor", Vector3(0, 1.1, 0.8), Color(0.66, 0.72, 0.86), 1.0, 4.0)
 	gl.light_cull_mask = 0xFFFFF & ~(1 << 9)
 	# where she stands: far off the path, seen from where the zones fire

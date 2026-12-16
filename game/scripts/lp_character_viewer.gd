@@ -53,10 +53,10 @@ const ROSTER: Array[Dictionary] = [
 	# the hospital's hunters (build_dream_hospital.gd TP_DOCTOR_RIG / TP_NURSE_RIG, tp_mx_hold), and its patients (TP_JOSH)
 	{"key": "cv_doctor", "kind": "mx", "file": "res://game/assets/mixamo/doctor/doctor.glb", "h": 2.4, "tint": Color(0.8, 0.8, 0.78), "monster": true,
 		"kill": KILLS + "tape_doctor.tres", "src": B_TAPE, "dream": "tape",
-		"held": [{"path": VX + "british_bone_saw/scene.gltf", "bone": "mixamorig_RightHand", "size": 0.62, "rot": Vector3(0, 0, 90), "off": Vector3(0.0, 0.09, 0.03), "grip": "bonesaw_handle_*"}]},
+		"held": [{"path": VX + "british_bone_saw/scene.gltf", "bone": "mixamorig_RightHand", "size": 0.62, "rot": Vector3(0, -90, -90), "off": Vector3(0.0, 0.07, 0.02), "grip": "bonesaw_handle_*"}]},
 	{"key": "cv_nurse", "kind": "mx", "file": "res://game/assets/mixamo/nurse/nurse.glb", "h": 1.69, "tint": Color(0.82, 0.84, 0.82), "monster": true,
 		"kill": KILLS + "tape_nurse.tres", "src": B_TAPE, "dream": "tape",
-		"held": [{"path": "res://game/assets/itch/codyanka_syringe/syringe.glb", "bone": "mixamorig_RightHand", "size": 1.4, "rot": Vector3(90, 0, 0), "off": Vector3(0.0, 0.08, 0.03), "grip": ""}]},
+		"held": [{"path": "res://game/assets/itch/codyanka_syringe/syringe.glb", "bone": "mixamorig_RightHand", "size": 0.2, "rot": Vector3(90, 0, 0), "off": Vector3(0.0, 0.08, 0.03), "grip": ""}]},
 	{"key": "cv_patient", "kind": "clips", "file": "res://game/assets/mixamo/josh/josh.glb", "h": 1.8, "scale": Vector3.ONE, "patient": true, "monster": true, "src": B_TAPE, "dream": "tape"},
 	# Fumiko in the old house (build_dream_watch.gd, her figure)
 	{"key": "cv_fumiko", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.5, "hide": ["Cane"], "tint": Color(0.86, 0.88, 0.92), "glow": 0.13,

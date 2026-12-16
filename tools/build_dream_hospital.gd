@@ -78,7 +78,7 @@ func _build() -> void:
 	_waypoints()
 	tp_tape_waypoints_below()
 	var doctor := _doctor()
-	var below := tp_make_doctor("DoctorBelow", Vector3(7.9, TP_BY, -30.2), -90.0, tp_below_points)
+	var below := tp_make_nurse("DoctorBelow", Vector3(7.9, TP_BY, -30.2), -90.0, tp_below_points)
 	_zones_h()
 	tp_tape_zones()
 	_systems_h(doctor)
@@ -814,26 +814,42 @@ func tp_scrawl(p: Node3D, nm: String, key: StringName, at: Vector3, yaw: float, 
 	tp_blood_writing(p, nm, key, at - nrm * 0.012, yaw, px, 1 << 15, false)
 
 
+## Sayo, the woman from Room 4 (user, 28 Dec: no pale woman in the dreams): the Kuntilanak ghost (Sketchfab,
+## CC BY) - long black hair, a stained white gown like a patient's - given the 27 shared Mixamo clips
+## (build/tmp/mx_combine_any.py). A "Pose" JHBonePose sits on top of her clip (Room 4's bed turns her head).
+const TP_SAYO_RIG := "res://game/assets/sketchfab/kuntilanak_ghost/rigged/kuntilanak_mx.glb"
+func tp_sayo(actor: Node3D, idle: StringName, layer: int = 1, height := 1.6) -> Node3D:
+	var m := tp_mx_body(actor, TP_SAYO_RIG, height, Color(0.86, 0.88, 0.9))
+	tp_layer(m, layer)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": {}})
+	add(sk, bp, "Pose")
+	setp(bp, "facing_node", bp.get_path_to(actor))
+	add(actor, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": idle, "walk_clip": &"Walking", "run_clip": &"Zombie Run", "jump_distance": 0.5, "walk_after_jump": 0.0}), "Animator")
+	return m
+
+
 ## The figures the tp_scares show and hide.
 func tp_tape_scare_props() -> void:
 	# the woman from Room 4 (Sayo), peeking from Room 1's door
 	var pk := node3d(tp_scares, "Peeker", Vector3(-12.32, 0, -3.45), 25.0)
-	rig_woman(pk, 1.6, Color(0.7, 0.72, 0.76), &"Sad Idle", 1, true)
+	tp_sayo(pk, &"Sad Idle", 1)
 	# the same woman at the far end of corridor D
 	var ef := node3d(tp_scares, "EndFigure", Vector3(-14.3, 0, -19.0), 90.0)
-	rig_woman(ef, 1.6, Color(0.7, 0.72, 0.76), &"Standing Idle", 1, true)
+	tp_sayo(ef, &"Standing Idle", 1)
 	# and lying in Room 4's bed, only on tape
 	# (flat along the bed, head at the headboard end, face turned towards the door; she breathes, and her face
 	# turns towards the dreamer while unwatched: game/scripts/dream_tape_sleeper.gd)
 	# (the rig's "Standing Idle" laid flat: on her back, arms by her sides, feet at TP_SAYO_AT, head towards -X)
 	var ts := node3d(tp_scares, "TapeSayo", TP_SAYO_AT, 0.0)
 	ts.basis = Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0))
-	rig_woman(ts, 1.6, Color(0.75, 0.78, 0.8), &"Standing Idle", 1 << 15, true)
+	tp_sayo(ts, &"Standing Idle", 1 << 15)
 	scripted(ts, "res://game/scripts/dream_tape_sleeper.gd", {"head_key": "mixamorig_Head", "chest_key": "mixamorig_Spine2",
 		"spine_key": "mixamorig_Spine", "breath_deg": 1.2})
 	# at the end of the basement corridor when the lights come back
 	var lf := node3d(tp_scares, "LiftFigure", Vector3(7.6, TP_BY, -30.2), -90.0)
-	rig_woman(lf, 1.6, Color(0.7, 0.72, 0.76), &"Standing Idle", 1, true)
+	tp_sayo(lf, &"Standing Idle", 1)
 	# Kenji, in the theatre's corner, facing the wall: only on tape
 	var kj := node3d(tp_scares, "TapeKenji", Vector3(8.35, TP_BY, -37.45), 135.0 + 180.0)
 	var km := kc_person(kj, "john_doe/john_doe.glb", "john_doe/paintSkin.png", 1.74, [], Color(0.55, 0.6, 0.58))
@@ -1038,8 +1054,24 @@ func _doctor() -> Node3D:
 ## The doctor's syringe (Codyanka, CC0): held in the right hand of his long stretched fingers.
 const TP_SYRINGE := "res://game/assets/itch/codyanka_syringe/syringe.glb"
 ## His bone saw (British Bone Saw, JCarpenter_48, CC BY): in the left hand. The model is ~1 m long: shown at 0.5 m.
+## (The old posed doctor in the tape's playback still holds it this way; the hunting doctor holds it with tp_mx_hold.)
 const TP_BONESAW := "res://game/assets/sketchfab/british_bone_saw/scene.gltf"
 const TP_SAW_SIZE := 0.5
+## The two hunters (user, 28 Dec): the DOCTOR upstairs = Sophynity's "Doctor (Horror Hospital)", re-rigged by the
+## user on Mixamo (with the 27 shared clips, build/tmp/mx_combine.py), 2.4 m tall with the bone saw in his right
+## hand; the NURSE in B1 = Sebastian Kansik's "Nurse of Horror", Mixamo re-rig, normal size, the syringe.
+const TP_DOCTOR_RIG := "res://game/assets/mixamo/doctor/doctor.glb"
+const TP_DOCTOR_H := 2.4
+const TP_NURSE_RIG := "res://game/assets/mixamo/nurse/nurse.glb"
+const TP_NURSE_H := 1.69
+## The saw in the doctor's fist: size (longest side), turn and offset in the hand bone's space.
+const TP_DOC_SAW_SIZE := 0.62
+const TP_DOC_SAW_ROT := Vector3(0, -90, -90)
+const TP_DOC_SAW_OFF := Vector3(0.0, 0.07, 0.02)
+## The syringe in the nurse's fist.
+const TP_NURSE_SYR_SIZE := 0.2
+const TP_NURSE_SYR_ROT := Vector3(90, 0, 0)
+const TP_NURSE_SYR_OFF := Vector3(0.0, 0.08, 0.03)
 ## Turned so the blade runs on down the forearm (the hand bone's +Y), and moved so the grip sits in the fist.
 const TP_SAW_ROT := Vector3(0, 90, -90)
 
@@ -1093,23 +1125,103 @@ func tp_make_doctor(nm: String, at: Vector3, yaw: float, points: Node3D) -> Node
 	if ppl == null:
 		ppl = node3d(lvl, "People")
 	var d := node3d(ppl, nm, at, yaw)
-	var model := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, 1, false, "", CUSTODIAN_STRETCH)
+	var model := tp_mx_body(d, TP_DOCTOR_RIG, TP_DOCTOR_H, Color(0.8, 0.8, 0.78))
 	var sk := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	tp_hand_prop(d, sk, TP_SYRINGE)
-	tp_hand_saw(d, sk)
-	var wc := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/walk_cycle.gd", {"thigh_l": "thigh_l", "thigh_r": "thigh_r",
-		"shin_l": "calf_l", "shin_r": "calf_r", "arm_l": "upper_arm_l", "arm_r": "upper_arm_r", "hips": "hips", "leg_swing": 22.0,
-		"knee_bend": 30.0, "arm_swing": 10.0, "stride_length": 1.6})
-	add(sk, wc, "Walk")
-	setp(wc, "facing_node", wc.get_path_to(d))
+	tp_mx_hold(d, sk, "mixamorig_RightHand", TP_BONESAW, TP_DOC_SAW_SIZE, TP_DOC_SAW_ROT, TP_DOC_SAW_OFF, "BoneSaw", "bonesaw_handle_*")
+	add(d, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": &"Zombie Idle", "walk_clip": &"Zombie Walk", "run_clip": &"Zombie Run", "walk_speed": 0.2, "run_speed": 1.7,
+		"move_playback": 0.85}), "Animator")
 	var steps: Array[AudioStream] = []
 	for i in 5:
 		steps.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
 	scripted(d, "res://addons/jhorror_core/npc/noise_hunter.gd", {"waypoints_root": d.get_path_to(points), "step_sounds": steps,
-		"step_interval": 0.7, "chase_sound": load("res://game/assets/itch/threshold/STING/STING_08.wav"),
+		"step_interval": 0.8, "chase_sound": load("res://game/assets/itch/threshold/STING/STING_08.wav"),
 		"breath_loop": load(CREEPY + "demon breathing.wav"), "alert_sound": load(CREEPY + "strong breathe person.wav"),
-		"eye_height": 2.0, "patrol_speed": 0.8, "investigate_speed": 1.3, "chase_speed": 2.35})
+		"eye_height": 2.25, "patrol_speed": 0.8, "investigate_speed": 1.3, "chase_speed": 2.35})
 	return d
+
+
+## The nurse who walks B1 (she has no way onto the stairs: she comes and goes by the lift); the syringe in her
+## right hand, her own kill (game/data/kills/tape_nurse.tres, the syringe in the neck).
+func tp_make_nurse(nm: String, at: Vector3, yaw: float, points: Node3D) -> Node3D:
+	var ppl := lvl.get_node_or_null("People") as Node3D
+	if ppl == null:
+		ppl = node3d(lvl, "People")
+	var d := node3d(ppl, nm, at, yaw)
+	var model := tp_mx_body(d, TP_NURSE_RIG, TP_NURSE_H, Color(0.82, 0.84, 0.82))
+	var sk := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	tp_mx_hold(d, sk, "mixamorig_RightHand", TP_SYRINGE, TP_NURSE_SYR_SIZE, TP_NURSE_SYR_ROT, TP_NURSE_SYR_OFF, "Syringe", "")
+	add(d, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
+		"idle_clip": &"Sad Idle", "walk_clip": &"Zombie Walk", "run_clip": &"Zombie Run", "walk_speed": 0.2, "run_speed": 1.7}), "Animator")
+	var steps: Array[AudioStream] = []
+	for i in 5:
+		steps.append(sfx(KN + "impact_sounds/Audio/footstep_concrete_00%d.ogg" % i))
+	scripted(d, "res://addons/jhorror_core/npc/noise_hunter.gd", {"waypoints_root": d.get_path_to(points), "step_sounds": steps,
+		"step_interval": 0.55, "chase_sound": load("res://game/assets/itch/threshold/STING/STING_08.wav"),
+		"breath_loop": load("res://game/assets/freesound/369294_creepy_breathing/creepy_breathing.wav"), "alert_sound": load(CREEPY + "strong breathe person.wav"),
+		"eye_height": 1.55, "patrol_speed": 0.8, "investigate_speed": 1.3, "chase_speed": 2.35})
+	d.set_meta(&"kill_style", load("res://game/data/kills/tape_nurse.tres"))
+	return d
+
+
+## A Mixamo-rigged body (the user's re-rigs, combined with the 27 shared clips) under `actor`, `height` to the top
+## of the head (from the skeleton: these meshes' boxes ignore it), its own textures darkened by `tint`, PS1 look.
+func tp_mx_body(actor: Node3D, file: String, height: float, tint: Color) -> Node3D:
+	var m := instance(actor, file, "Model", Vector3.ZERO, 0.0)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var chain := Transform3D.IDENTITY
+	var nd: Node = sk
+	while nd != m:
+		chain = (nd as Node3D).transform * chain
+		nd = nd.get_parent()
+	var top := 0.0
+	for bi in sk.get_bone_count():
+		top = maxf(top, (chain * sk.get_bone_global_rest(bi)).origin.y)
+	m.scale = Vector3.ONE * (height / maxf(top, 0.01))
+	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		for si in mi.mesh.get_surface_count():
+			var base := mi.mesh.surface_get_material(si) as BaseMaterial3D
+			if base == null:
+				continue
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = base.albedo_texture
+			mat.albedo_color = tint
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+			mat.roughness = 0.95
+			if base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			mi.set_surface_override_material(si, mat2("m_mx_%s_%d_%d" % [file.get_file().get_basename(), mi.get_index(), si], mat))
+	return m
+
+
+## Something held in a Mixamo hand: it follows the bone (place and turn), keeps its real size (`size` = its longest
+## side in metres), turned `rot` and moved `off` in the hand's space; `grip` = the mesh (name glob) whose middle goes
+## to the hand (empty: the model's own origin).
+func tp_mx_hold(actor: Node3D, sk: Skeleton3D, bone: String, path: String, size: float, rot: Vector3, off: Vector3, nm: String, grip: String) -> void:
+	# the attachment lives on the actor (not inside the model: its insides are stripped before saving), and
+	# follows the model's skeleton from outside
+	var att := BoneAttachment3D.new()
+	add(actor, att, "Hold" + nm)
+	att.use_external_skeleton = true
+	att.external_skeleton = att.get_path_to(sk)
+	att.bone_name = bone
+	var holder := node3d(actor, "Held" + nm)
+	var prop := instance(holder, path, nm, Vector3.ZERO, 0.0)
+	var pb := aabb_of(prop)
+	prop.scale = Vector3.ONE * (size / maxf(pb.size[pb.get_longest_axis_index()], 0.001))
+	prop.rotation_degrees = rot
+	if grip != "":
+		var g := prop.find_children(grip, "MeshInstance3D", true, false)
+		if not g.is_empty():
+			var mi := g[0] as MeshInstance3D
+			var gb := (prop.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
+			prop.position -= prop.transform * gb.get_center()
+	prop.position += off
+	var rt := RemoteTransform3D.new()
+	rt.update_scale = false
+	add(att, rt, "Hold")
+	rt.remote_path = rt.get_path_to(holder)
 
 
 func _zones_h() -> void:
@@ -1461,12 +1573,14 @@ func tp_tape_playback() -> void:
 	var pl := 1 << 16
 	# the reception: the woman from Room 4 standing behind the desk, looking into the lens
 	var r := node3d(f, "Reception", Vector3(-3.5, 0, 1.75), 48.0)
-	rig_woman(r, 1.6, Color(0.7, 0.72, 0.76), &"Standing Idle", pl, true)
+	tp_sayo(r, &"Standing Idle", pl)
 	# Room 4: the doctor bent over the bed beside the chair
 	var d := node3d(f, "Room4", Vector3(12.75, 0, -6.4), -123.0)
-	var dm := vx_figure(d, "scientist_psx/scene.gltf", 2.15, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, pl, false, "", CUSTODIAN_STRETCH)
-	tp_hand_prop(d, dm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D, TP_SYRINGE, pl)
-	tp_hand_saw(d, dm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D, pl)
+	var dm := tp_mx_body(d, TP_DOCTOR_RIG, TP_DOCTOR_H, Color(0.8, 0.8, 0.78))
+	var dsk := dm.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	tp_mx_hold(d, dsk, "mixamorig_RightHand", TP_BONESAW, TP_DOC_SAW_SIZE, TP_DOC_SAW_ROT, TP_DOC_SAW_OFF, "BoneSaw", "bonesaw_handle_*")
+	tp_layer(d, pl)
+	add(d, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {"idle_clip": &"Zombie Biting", "walk_clip": &"Zombie Biting"}), "Animator")
 	# the ward: the tall thing standing between the far beds, hands folded
 	var w := node3d(f, "Ward", Vector3(7.6, 0, -15.3), 70.0)
 	_custodian_body(w)
@@ -1477,9 +1591,9 @@ func tp_tape_playback() -> void:
 	tp_layer(km, pl)
 	# now: the woman in the office doorway, and then right behind where Sora stands
 	var ld := node3d(f, "LiveDoor", Vector3(6.45, 0, 4.45), 107.0)
-	rig_woman(ld, 1.6, Color(0.7, 0.72, 0.76), &"Sad Idle", pl, true)
+	tp_sayo(ld, &"Sad Idle", pl)
 	var lb := node3d(f, "LiveBehind", Vector3(9.25, 0, 3.05), 92.0)
-	rig_woman(lb, 1.6, Color(0.7, 0.72, 0.76), &"Sad Idle", pl, true)
+	tp_sayo(lb, &"Sad Idle", pl)
 	for n: Node in f.get_children():
 		(n as Node3D).visible = false
 	scripted(pb, "res://game/scripts/dream_tape_playback.gd", {"static_sound": load(PSX_AMB + "AMBIENCE WHITE NOISE.wav"),
@@ -2085,9 +2199,10 @@ func tp_now_and_then(p: Node3D, nm: String, at: Vector3, streams: Array[AudioStr
 
 
 ## A looping sound at `at`.
-func tp_loop_sound(p: Node3D, nm: String, at: Vector3, stream: AudioStream, db: float, unit: float, reach: float) -> void:
+func tp_loop_sound(p: Node3D, nm: String, at: Vector3, stream: AudioStream, db: float, unit: float, reach: float, pitch := 1.0) -> void:
 	var s := AudioStreamPlayer3D.new()
 	s.stream = stream
+	s.pitch_scale = pitch
 	s.position = at
 	s.volume_db = db
 	s.unit_size = unit
@@ -2222,7 +2337,7 @@ func tp_patients(snd: Node3D) -> void:
 	tp_react(tvp, "tv", load(TP_FS + "652992_creepy_girl_laugh/creepy_girl_laugh_cut.ogg"), -2.0, 0.72)
 	# Room 1: standing in the corner by the door, face to the wall (behind the open door as you come in)
 	var cm := tp_patient(p, "CornerMan", Vector3(-14.56, 0, -3.44), -45.0, &"Sad Idle", Vector3(0.45, 1.75, 0.45), Vector3(0, 0.88, 0))
-	tp_loop_sound(snd, "CornerBreath", cm.position + Vector3(0, 1.55, 0), load(TP_FS + "369294_creepy_breathing/creepy_breathing.wav"), -18.0, 0.8, 6.0)
+
 	tp_react(cm, "corner", load(TP_VOC + "VOC_05.wav"), -10.0, 0.8, load(CREEPY + "strong breathe person.wav"), 0.0, 180.0)
 	# the prayer room: kneeling before the altar
 	var pr := tp_patient(p, "Praying", Vector3(-3.0, TP_KNEEL_ROOT, -24.2), 180.0, &"Praying", Vector3(0.5, 1.3, 0.7), Vector3(0, 0.65 - TP_KNEEL_ROOT, 0.1))
@@ -2237,6 +2352,20 @@ func tp_patients(snd: Node3D) -> void:
 	# Room 3: the grey one, standing over the bed
 	var gr := tp_psx_patient(p, "Grey", Vector3(8.45, 0, -6.1), -110.0, 1.7)
 	tp_react(gr, "follow", load(TP_FS + "369294_creepy_breathing/creepy_breathing.wav"), -6.0, 0.75)
+	# every patient breathes, heavy and wet, loud enough to hear down the corridor before you see them; two sob
+	# (the user: "breathing heavier so I can hear them from far away, some crying"). Each a little different
+	# in pitch so they are told apart by ear.
+	var breath := load(TP_FS + "369294_creepy_breathing/creepy_breathing.wav") as AudioStream
+	var cry := load(TP_FS + "172738_crying_woman/crying_woman.wav") as AudioStream
+	for b: Array in [[rocker, "RockerBreath", 1.0, breath, 0.82], [tvp, "TVBreath", 1.05, breath, 0.95], [cm, "CornerBreath", 1.55, breath, 0.74],
+			[pr, "PrayerBreath", 1.0, breath, 0.88], [gr, "GreyBreath", 1.55, breath, 0.68], [ol, "OneLegSob", 1.05, cry, 0.8],
+			[rocker, "RockerSob", 1.0, cry, 0.9]]:
+		var who := b[0] as Node3D
+		var at := who.position + Vector3(0, float(b[2]), 0)
+		if b[3] == cry:  # the sobbing clip does not loop: it comes back every few seconds
+			tp_now_and_then(snd, String(b[1]), at, [cry] as Array[AudioStream], -3.0, Vector2(3.0, 9.0), 24.0)
+		else:
+			tp_loop_sound(snd, String(b[1]), at, breath, -6.0, 3.0, 24.0, float(b[4]))
 
 
 ## Makes a patient notice Sora (LPPatientReact: head follows in jerks, a close loop that swells, a twitch when

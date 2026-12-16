@@ -96,8 +96,10 @@ func _on_event_base(id: StringName, _d: Dictionary) -> void:
 
 func _caught(h: JHNoiseHunter) -> void:
 	h.active = false
-	if kill_style != null:
-		catch_by(h, kill_style)
+	# a hunter may carry its own kill (meta "kill_style": the hospital's nurse), else the level's
+	var style := h.get_meta(&"kill_style", kill_style) as JHKillStyle if h.has_meta(&"kill_style") else kill_style
+	if style != null:
+		catch_by(h, style)
 	else:
 		catch_at(h.global_position + Vector3(0, h.eye_height, 0))
 

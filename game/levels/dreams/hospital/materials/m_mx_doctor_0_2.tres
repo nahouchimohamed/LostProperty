@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/mixamo/doctor/doctor_Shoes_baseColor.png" id="1_ydkab"]
+
+[resource]
+resource_name = "m_mx_doctor_0_2"
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.78, 1)
+albedo_texture = ExtResource("1_ydkab")
+roughness = 0.95
+texture_filter = 2

@@ -17,6 +17,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_save("custodian", _custodian())
 	_save("tape_doctor", _doctor())
+	_save("tape_nurse", _nurse())
 	_save("radio_woman", _woman())
 	_save("watch_fumiko", _fumiko())
 	_save("cassette_it", _it())
@@ -100,51 +101,87 @@ func _doctor() -> JHKillStyle:
 		{"do": "sound", "stream": _a(TH + "STING/STING_08.wav"), "db": 0.0, "cut": 1.2},
 		{"do": "sound", "stream": _a(CREEPY + "demon breathing.wav"), "db": 2.0, "at": "monster", "cut": 5.5},
 		{"do": "approach", "to": 0.75, "t": 0.9, "ease": "inout"},
-		{"do": "rest"},
-		# the right hand (the syringe's) takes your shoulder; the head tips, looking at you like a patient
-		{"do": "pose", "turns": {"@spine": Vector3(14, 0, 0), "@neck": Vector3(10, 0, 8), "@head": Vector3(6, 0, 30),
-			"@arm_r": Vector3(-10, 70, -10), "@forearm_r": Vector3(0, 20, 0)}, "t": 0.7},
-		{"do": "shake", "amount": 0.015, "t": 0.4},
-		{"do": "wait", "t": 0.7},
-		# the left hand lifts the bone saw high
-		{"do": "pose", "turns": {"@arm_l": Vector3(-105, -45, 10), "@forearm_l": Vector3(0, -75, 0), "@head": Vector3(-4, 0, 12)}, "t": 0.6, "ease": "out"},
-		{"do": "wait", "t": 0.5},
+		# he screams down at you (2.4 m: he bends to your face), the bone saw in his right hand
+		{"do": "clip", "names": ["Zombie Scream"], "speed": 1.1, "wait": 1.3, "else": [
+			{"do": "rest"},
+			{"do": "pose", "turns": {"@spine": Vector3(14, 0, 0), "@head": Vector3(6, 0, 30)}, "t": 0.7},
+			{"do": "wait", "t": 0.7}]},
+		{"do": "shake", "amount": 0.02, "t": 0.5},
 		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
-		{"do": "wait", "t": 0.3},
-		# down onto your neck
-		{"do": "pose", "turns": {"@arm_l": Vector3(-45, -60, 10), "@forearm_l": Vector3(0, -60, 0)}, "t": 0.12, "ease": "in"},
+		# the saw arm swings down onto your neck
+		{"do": "clip", "names": ["Zombie Attack"], "speed": 1.25, "seek": 0.5, "wait": 0.45, "else": [
+			{"do": "pose", "turns": {"@arm_r": Vector3(-105, 45, -10), "@forearm_r": Vector3(0, 75, 0)}, "t": 0.5, "ease": "out"},
+			{"do": "pose", "turns": {"@arm_r": Vector3(-45, 60, -10), "@forearm_r": Vector3(0, 60, 0)}, "t": 0.12, "ease": "in"}]},
 		{"do": "approach", "to": 0.45, "t": 0.12, "ease": "in"},
 		{"do": "jumpscare", "sounds": [splash1], "db": 3.0, "strength": 0.8},
 		{"do": "flash", "color": Color(0.6, 0.0, 0.0, 0.8), "t": 0.4},
 		{"do": "tilt", "deg": -12.0, "t": 0.1},
 		# and he saws: back and forth, wet, the world going red
 		{"do": "tint", "color": Color(0.55, 0.0, 0.0, 0.45), "t": 2.4},
-		{"do": "pose", "turns": {"@arm_l": Vector3(-40, -40, 10), "@forearm_l": Vector3(0, -45, 0)}, "t": 0.22},
+		{"do": "clip", "names": ["Zombie Punching"], "speed": 1.3, "seek": 0.2},
 		{"do": "shake", "amount": 0.05, "t": 0.3},
 		{"do": "sound", "stream": splash2, "db": 0.0, "at": "monster", "cut": 0.8},
-		{"do": "wait", "t": 0.25},
-		{"do": "pose", "turns": {"@arm_l": Vector3(-45, -65, 10), "@forearm_l": Vector3(0, -62, 0)}, "t": 0.22},
-		{"do": "shake", "amount": 0.05, "t": 0.3},
-		{"do": "sound", "stream": splash1, "db": 0.0, "at": "monster", "cut": 0.8},
-		{"do": "wait", "t": 0.25},
-		{"do": "pose", "turns": {"@arm_l": Vector3(-40, -40, 10), "@forearm_l": Vector3(0, -45, 0)}, "t": 0.22},
+		{"do": "wait", "t": 0.45},
 		{"do": "shake", "amount": 0.06, "t": 0.3},
-		{"do": "sound", "stream": splash2, "db": 1.0, "at": "monster", "cut": 0.8},
-		{"do": "wait", "t": 0.25},
-		{"do": "pose", "turns": {"@arm_l": Vector3(-45, -65, 10), "@forearm_l": Vector3(0, -62, 0)}, "t": 0.22},
+		{"do": "sound", "stream": splash1, "db": 1.0, "at": "monster", "cut": 0.8},
+		{"do": "wait", "t": 0.45},
 		{"do": "shake", "amount": 0.07, "t": 0.35},
-		{"do": "sound", "stream": splash1, "db": 2.0, "at": "monster", "cut": 1.0},
-		{"do": "wait", "t": 0.3},
+		{"do": "sound", "stream": splash2, "db": 2.0, "at": "monster", "cut": 1.0},
+		{"do": "wait", "t": 0.4},
 		# you go down; his face leans in over you
 		{"do": "fov", "by": 12.0, "t": 1.6, "back": 0.0},
 		{"do": "fall", "t": 1.4, "height": 0.35, "roll": 28.0},
 		{"do": "wait", "t": 1.2},
 		{"do": "eye_level", "t": 1.0, "extra": 0.1},
 		{"do": "approach", "to": 0.5, "t": 1.0, "ease": "inout"},
-		{"do": "pose", "turns": {"@head": Vector3(14, 0, 40)}, "t": 1.2},
-		{"do": "wait", "t": 1.0},
+		{"do": "clip", "names": ["Zombie Idle"], "speed": 0.6},
+		{"do": "wait", "t": 1.6},
 		{"do": "black", "t": 1.2},
 		{"do": "wait", "t": 1.0},
+	]
+	return s
+
+
+## The nurse (the hospital's B1): she is on you before you can turn, her attack clip throws the syringe hand up,
+## and it comes down into your neck. Cold: the picture goes pale, the heart monitor flatlines, you sink slowly,
+## her face tilts over you. Works on the Lowbit PSX nurse (her "attack" clip) and falls back to bone poses.
+func _nurse() -> JHKillStyle:
+	var s := JHKillStyle.new()
+	s.place = "keep"
+	s.start_distance = 1.2
+	s.min_gap = 0.3
+	s.face_light = 0.3
+	s.face_light_color = Color(0.78, 0.82, 0.86)
+	s.look_offset = Vector3(0, 0.02, 0)
+	s.steps = [
+		{"do": "turn", "t": 0.22},
+		{"do": "sound", "stream": _a(TH + "STING/STING_08.wav"), "db": 0.0, "cut": 1.2},
+		{"do": "approach", "to": 0.7, "t": 0.45, "ease": "in"},
+		{"do": "rest"},
+		# the syringe hand goes up (her own attack clip, else the arm is raised)
+		{"do": "clip", "names": ["Zombie Attack", "attack"], "speed": 1.0, "seek": 0.4, "wait": 0.5, "else": [
+			{"do": "pose", "turns": {"@arm_r": Vector3(-150, 0, 20), "@forearm_r": Vector3(-30, 0, 0), "@head": Vector3(8, 0, 18)}, "t": 0.35, "ease": "out"}]},
+		{"do": "wait", "t": 0.35},
+		{"do": "sound", "stream": _a(DEATH), "db": 0.0, "keep": true},
+		{"do": "wait", "t": 0.3},
+		# into the neck
+		{"do": "approach", "to": 0.38, "t": 0.1, "ease": "in"},
+		{"do": "jumpscare", "sounds": [], "db": 3.0, "strength": 0.7},
+		{"do": "flash", "color": Color(0.85, 0.9, 1.0, 0.7), "t": 0.35},
+		{"do": "tilt", "deg": 10.0, "t": 0.1},
+		{"do": "shake", "amount": 0.03, "t": 0.5},
+		# whatever was in it: everything goes pale and slow, the monitor flatlines
+		{"do": "sound", "stream": _a("res://game/assets/freesound/65401_ekg_flatline/ekg_flatline.ogg"), "db": -2.0, "cut": 4.5},
+		{"do": "tint", "color": Color(0.75, 0.82, 0.85, 0.5), "t": 3.0},
+		{"do": "fov", "by": 16.0, "t": 3.0, "back": 0.0},
+		{"do": "wait", "t": 0.8},
+		{"do": "fall", "t": 2.0, "height": 0.3, "roll": 20.0},
+		{"do": "wait", "t": 0.6},
+		{"do": "eye_level", "t": 1.0, "extra": 0.05},
+		{"do": "pose", "turns": {"@head": Vector3(12, 0, 32), "@neck": Vector3(10, 0, 0)}, "t": 1.2},
+		{"do": "wait", "t": 0.9},
+		{"do": "black", "t": 1.4},
+		{"do": "wait", "t": 0.8},
 	]
 	return s
 

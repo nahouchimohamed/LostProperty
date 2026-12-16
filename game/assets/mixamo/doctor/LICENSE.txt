@@ -1,0 +1,24 @@
+Model: "Doctor (Horror Hospital)" by Sophynity, Sketchfab, CC BY 4.0 (the Sketchfab licence text follows).
+The user downloaded it (_inbox/hospital/doctor_horror_hospital.zip) and re-rigged it on Adobe Mixamo with their own account
+on 2026-12-28 (With Skin). Combined with the 27 Mixamo clips into one GLB with Blender 4.2 (build/tmp/mx_combine.py),
+textures shrunk to 1024 px. Used as the big hospital doctor (2.4 m) with the bone saw.
+
+Model Information:
+* title:	Doctor (Horror Hospital)
+* source:	https://sketchfab.com/3d-models/doctor-horror-hospital-88233dd5f5cf4f1cbd97ff052ab91c70
+* author:	Sophynity (https://sketchfab.com/Sophynity)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Doctor (Horror Hospital)" (https://sketchfab.com/3d-models/doctor-horror-hospital-88233dd5f5cf4f1cbd97ff052ab91c70) by Sophynity (https://sketchfab.com/Sophynity) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Licence (Adobe Mixamo FAQ, https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html, read 2026-12-27):
+"Can I use Mixamo characters and animations in commercial projects? Yes, both characters and animations are
+royalty-free for personal, commercial, and non-profit projects including: incorporating characters into
+illustrations or graphic designs, 3D printing characters, use in films and video games."
+Not allowed: redistributing the raw character or animation files on their own (the original FBX files are kept
+outside the game folder, in build/mixamo_src, which is not committed).
+Credit: required for the model (CC BY), see above; none for the Mixamo rig and clips.

@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="JHKillStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/jhorror_core/scares/kill_style.gd" id="1_22jwf"]
+[ext_resource type="AudioStream" path="res://game/assets/itch/threshold/STING/STING_08.wav" id="2_r67uo"]
+[ext_resource type="AudioStream" path="res://game/assets/made_here/death/death_hit.wav" id="3_q6lhv"]
+[ext_resource type="AudioStream" path="res://game/assets/freesound/65401_ekg_flatline/ekg_flatline.ogg" id="4_2fd08"]
+
+[resource]
+script = ExtResource("1_22jwf")
+look_offset = Vector3(0, 0.02, 0)
+min_gap = 0.3
+face_light = 0.3
+face_light_color = Color(0.78, 0.82, 0.86, 1)
+steps = Array[Dictionary]([{
+"do": "turn",
+"t": 0.22
+}, {
+"cut": 1.2,
+"db": 0.0,
+"do": "sound",
+"stream": ExtResource("2_r67uo")
+}, {
+"do": "approach",
+"ease": "in",
+"t": 0.45,
+"to": 0.7
+}, {
+"do": "rest"
+}, {
+"do": "clip",
+"else": [{
+"do": "pose",
+"ease": "out",
+"t": 0.35,
+"turns": {
+"@arm_r": Vector3(-150, 0, 20),
+"@forearm_r": Vector3(-30, 0, 0),
+"@head": Vector3(8, 0, 18)
+}
+}],
+"names": ["Zombie Attack", "attack"],
+"seek": 0.4,
+"speed": 1.0,
+"wait": 0.5
+}, {
+"do": "wait",
+"t": 0.35
+}, {
+"db": 0.0,
+"do": "sound",
+"keep": true,
+"stream": ExtResource("3_q6lhv")
+}, {
+"do": "wait",
+"t": 0.3
+}, {
+"do": "approach",
+"ease": "in",
+"t": 0.1,
+"to": 0.38
+}, {
+"db": 3.0,
+"do": "jumpscare",
+"sounds": [],
+"strength": 0.7
+}, {
+"color": Color(0.85, 0.9, 1, 0.7),
+"do": "flash",
+"t": 0.35
+}, {
+"deg": 10.0,
+"do": "tilt",
+"t": 0.1
+}, {
+"amount": 0.03,
+"do": "shake",
+"t": 0.5
+}, {
+"cut": 4.5,
+"db": -2.0,
+"do": "sound",
+"stream": ExtResource("4_2fd08")
+}, {
+"color": Color(0.75, 0.82, 0.85, 0.5),
+"do": "tint",
+"t": 3.0
+}, {
+"back": 0.0,
+"by": 16.0,
+"do": "fov",
+"t": 3.0
+}, {
+"do": "wait",
+"t": 0.8
+}, {
+"do": "fall",
+"height": 0.3,
+"roll": 20.0,
+"t": 2.0
+}, {
+"do": "wait",
+"t": 0.6
+}, {
+"do": "eye_level",
+"extra": 0.05,
+"t": 1.0
+}, {
+"do": "pose",
+"t": 1.2,
+"turns": {
+"@head": Vector3(12, 0, 32),
+"@neck": Vector3(10, 0, 0)
+}
+}, {
+"do": "wait",
+"t": 0.9
+}, {
+"do": "black",
+"t": 1.4
+}, {
+"do": "wait",
+"t": 0.8
+}])

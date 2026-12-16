@@ -34,35 +34,26 @@ steps = Array[Dictionary]([{
 "t": 0.9,
 "to": 0.75
 }, {
+"do": "clip",
+"else": [{
 "do": "rest"
 }, {
 "do": "pose",
 "t": 0.7,
 "turns": {
-"@arm_r": Vector3(-10, 70, -10),
-"@forearm_r": Vector3(0, 20, 0),
 "@head": Vector3(6, 0, 30),
-"@neck": Vector3(10, 0, 8),
 "@spine": Vector3(14, 0, 0)
 }
 }, {
-"amount": 0.015,
-"do": "shake",
-"t": 0.4
-}, {
 "do": "wait",
 "t": 0.7
+}],
+"names": ["Zombie Scream"],
+"speed": 1.1,
+"wait": 1.3
 }, {
-"do": "pose",
-"ease": "out",
-"t": 0.6,
-"turns": {
-"@arm_l": Vector3(-105, -45, 10),
-"@forearm_l": Vector3(0, -75, 0),
-"@head": Vector3(-4, 0, 12)
-}
-}, {
-"do": "wait",
+"amount": 0.02,
+"do": "shake",
 "t": 0.5
 }, {
 "db": 2.0,
@@ -70,16 +61,28 @@ steps = Array[Dictionary]([{
 "keep": true,
 "stream": ExtResource("4_e4w11")
 }, {
-"do": "wait",
-"t": 0.3
+"do": "clip",
+"else": [{
+"do": "pose",
+"ease": "out",
+"t": 0.5,
+"turns": {
+"@arm_r": Vector3(-105, 45, -10),
+"@forearm_r": Vector3(0, 75, 0)
+}
 }, {
 "do": "pose",
 "ease": "in",
 "t": 0.12,
 "turns": {
-"@arm_l": Vector3(-45, -60, 10),
-"@forearm_l": Vector3(0, -60, 0)
+"@arm_r": Vector3(-45, 60, -10),
+"@forearm_r": Vector3(0, 60, 0)
 }
+}],
+"names": ["Zombie Attack"],
+"seek": 0.5,
+"speed": 1.25,
+"wait": 0.45
 }, {
 "do": "approach",
 "ease": "in",
@@ -103,12 +106,10 @@ steps = Array[Dictionary]([{
 "do": "tint",
 "t": 2.4
 }, {
-"do": "pose",
-"t": 0.22,
-"turns": {
-"@arm_l": Vector3(-40, -40, 10),
-"@forearm_l": Vector3(0, -45, 0)
-}
+"do": "clip",
+"names": ["Zombie Punching"],
+"seek": 0.2,
+"speed": 1.3
 }, {
 "amount": 0.05,
 "do": "shake",
@@ -121,34 +122,7 @@ steps = Array[Dictionary]([{
 "stream": ExtResource("6_335hl")
 }, {
 "do": "wait",
-"t": 0.25
-}, {
-"do": "pose",
-"t": 0.22,
-"turns": {
-"@arm_l": Vector3(-45, -65, 10),
-"@forearm_l": Vector3(0, -62, 0)
-}
-}, {
-"amount": 0.05,
-"do": "shake",
-"t": 0.3
-}, {
-"at": "monster",
-"cut": 0.8,
-"db": 0.0,
-"do": "sound",
-"stream": ExtResource("5_1x1if")
-}, {
-"do": "wait",
-"t": 0.25
-}, {
-"do": "pose",
-"t": 0.22,
-"turns": {
-"@arm_l": Vector3(-40, -40, 10),
-"@forearm_l": Vector3(0, -45, 0)
-}
+"t": 0.45
 }, {
 "amount": 0.06,
 "do": "shake",
@@ -158,17 +132,10 @@ steps = Array[Dictionary]([{
 "cut": 0.8,
 "db": 1.0,
 "do": "sound",
-"stream": ExtResource("6_335hl")
+"stream": ExtResource("5_1x1if")
 }, {
 "do": "wait",
-"t": 0.25
-}, {
-"do": "pose",
-"t": 0.22,
-"turns": {
-"@arm_l": Vector3(-45, -65, 10),
-"@forearm_l": Vector3(0, -62, 0)
-}
+"t": 0.45
 }, {
 "amount": 0.07,
 "do": "shake",
@@ -178,10 +145,10 @@ steps = Array[Dictionary]([{
 "cut": 1.0,
 "db": 2.0,
 "do": "sound",
-"stream": ExtResource("5_1x1if")
+"stream": ExtResource("6_335hl")
 }, {
 "do": "wait",
-"t": 0.3
+"t": 0.4
 }, {
 "back": 0.0,
 "by": 12.0,
@@ -205,14 +172,12 @@ steps = Array[Dictionary]([{
 "t": 1.0,
 "to": 0.5
 }, {
-"do": "pose",
-"t": 1.2,
-"turns": {
-"@head": Vector3(14, 0, 40)
-}
+"do": "clip",
+"names": ["Zombie Idle"],
+"speed": 0.6
 }, {
 "do": "wait",
-"t": 1.0
+"t": 1.6
 }, {
 "do": "black",
 "t": 1.2
