@@ -88,7 +88,7 @@ func _build() -> void:
 	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
 	lore_papers({"B3/Stock/Nook/KeptTag/Paper": "radio_kept", "Props/Clutter/Note_notice": "radio_notice",
 		"Props/Clutter/Note_clipping": "radio_news", "Booth/Note_booth_rules": "radio_rules",
-		"Booth/Log": "radio_log"})
+		"Booth/Log": "radio_log", "Booth/Note_letter": "radio_letter"})
 
 	get_root().remove_child(lvl)
 	for e: Array in pending:
@@ -456,8 +456,12 @@ func _booth() -> void:
 	# the old guard's locker (Sakamoto's letter inside)
 	var lk := against(b, SF + "metal_locker/scene.gltf", "Locker", Vector3(x1, 0.04, z1 - 0.45), Vector3(-1, 0, 0), 1.8, 1)
 	var lkb := aabb_of(lk)
-	var lku := use_body(it_root, "LockerUse", lkb.get_center() + Vector3(-0.04, 0, 0), lkb.size + Vector3(0.06, 0, 0.04))
-	interact(lku, "Open", {"prompt_key": &"booth_prompt_locker", "emit_event": &"lore:radio_letter", "use_sound": load(CREEPY + "open door.wav")})
+	# Sakamoto's letter taped to the locker door (a note is always a paper you can see: the box is the paper's)
+	# (the door is 8 cm behind the front of the model's box: its handle and bottom lip stick out)
+	var lt_at := Vector3(lkb.position.x + 0.08, 1.3, lkb.get_center().z)
+	note(b, "Note_letter", lt_at, -90.0, Vector2(0.17, 0.23), &"booth_lore_letter_b", 40, -2.0)
+	var lku := use_body(it_root, "LockerUse", lt_at + Vector3(-0.04, 0, 0), Vector3(0.1, 0.3, 0.24))
+	interact(lku, "Read", {"prompt_key": &"prompt_read", "emit_event": &"lore:radio_letter", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	standing(b, PH + "metal_trash_can/metal_trash_can.gltf", "Bin", Vector3(-1.6, 0.04, z1 - 0.4), 0.5, 0.0, 1, "metal_trash_can|metal_trash_can_handle_left|metal_trash_can_handle_right")
 	note(b, "Note_booth_rules", Vector3(-1.2, 1.55, z1 - 0.002), 180.0, Vector2(0.3, 0.38), &"booth_rules", 44, 1.5)
 	var nu := use_body(it_root, "RulesUse", Vector3(-1.2, 1.55, z1 - 0.06), Vector3(0.4, 0.48, 0.12))

@@ -99,7 +99,7 @@ func _build() -> void:
 	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
 	lore_papers({"Props/Toilet/KeptTag": "cassette_kept", "Props/Library/Note_paper1987": "news", "Props/Staff/Note_lostfound": "lostfound",
 		"Props/Broadcast/Note_bcastlog": "bcastlog", "Props/Stairs/Note_notice": "notice",
-		"Props/Class2B/PassedNote": "passed"})
+		"Props/Class2B/PassedNote": "passed", "Props/Genkan/Note_mio_diary": "diary"})
 
 	get_root().remove_child(lvl)
 	for a: Node in cs_autoplay:
@@ -513,10 +513,12 @@ func _genkan() -> void:
 			gface = aabb_of(g).end.x if side[0] < 0.0 else gface
 	for i in 4:
 		fit(p, cs_pieces["sunoko"], "Sunoko%d" % i, Vector3(0, 0.0, 2.4 + i * 0.65), 3.6, 0.0, -1)
-	# Mio's own locker: her diary page (her name slip on the front of her cubby)
-	var ml := use_body(it_root, "MioLockerUse", Vector3(gface + 0.08, 1.2, 3.64), Vector3(0.2, 0.6, 0.5))
-	interact(ml, "Open", {"prompt_key": &"cassette_prompt_mio_locker", "emit_event": &"lore:diary", "use_sound": sfx(KN + "rpg_audio/Audio/metalLatch.ogg")})
+	# Mio's own locker: her name slip on the front of her cubby, and her diary page lying in the cubby under it
+	# (seen: the box is the page's, inside the cubby; its shelf is 1.06 m up, the cubby 0.32 m deep, z 3.56-3.84)
 	note(p, "Note_mio_locker", Vector3(gface + 0.004, 1.3, 3.64), 90.0, Vector2(0.12, 0.05), &"cassette_paper_name_mio", 40, 0.0)
+	tp_flat_paper(p, "Note_mio_diary", Vector3(gface - 0.13, 1.062, 3.70), 98.0, Vector2(0.14, 0.19), &"cassette_lore_diary_b")
+	var ml := use_body(it_root, "MioLockerUse", Vector3(gface - 0.1, 1.11, 3.70), Vector3(0.26, 0.12, 0.24))
+	interact(ml, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:diary", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
 	# the shelf by the door with indoor slippers, and her cassette player left on it
 	var sh := against(p, PH + "painted_wooden_shelves/painted_wooden_shelves.gltf", "SlipperShelf", Vector3(-1.8, 0, 9.0 - T * 0.5), Vector3(0, 0, -1), 1.1, 1)
 	var sb := aabb_of(sh)
