@@ -10,7 +10,7 @@ extends "res://tools/build_dream_hospital.gd"
 ## (the kept tag hangs in the third stall). True ending: the Custodian keeps her.
 ## Room shell (walls, floor, ceiling, trim, glass) from sourced textures; every prop is a sourced model
 ## (Poly Haven CC0, Sketchfab door and locker, poly.pizza batteries/keys/books, the user's Mixamo secretary as It (Teke Teke),
-## Katcho female as Yui, vinrax scientist as the Custodian, Sketchfab black cat). Round 4 (27 Dec): the user's
+## Katcho female as Yui, The Wrapped as the Custodian, Sketchfab black cat). Round 4 (27 Dec): the user's
 ## downloads: Japanese desks and chairs, getabako and duckboards, the wall blackboard, lectern and cubbies, an
 ## upright piano, squat toilets, old lockers; the gym's room tone, chalk, crickets, a real basketball and chime.
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_cassette.gd
@@ -1823,16 +1823,24 @@ func cs_lost_box(p: Node3D, top: float) -> void:
 
 # ------------------------------------------------------------------------------------------------ the Custodian
 
-## The tall one that keeps things: the vinrax scientist, too tall, standing like a clerk behind a counter with
-## its hands folded; paper tags hang from its hands on strings. Moved by the script (walkway, stage, the end).
+## The tall one that keeps things: The Wrapped (the same Custodian as everywhere), standing like a clerk with
+## its hands together; paper tags hang from its hands on strings. Moved by the script (walkway, stage, the end).
 ## Also the cassette player on the floor with her tag, for the true ending.
 func cs_custodian() -> void:
 	var ppl := lvl.get_node("People") as Node3D
 	var c := node3d(ppl, "Custodian", Vector3(28.5, -0.06, -8.5), 0.0)
-	vx_figure(c, "scientist_psx/scene.gltf", 2.35, Color(0.3, 0.3, 0.32), HANDS_FOLDED)
-	for i in 5:
-		var a := -0.16 + i * 0.08
-		cs_hung_tag(c, "Tag%d" % i, Vector3(a * 0.7, 1.46, 0.24), 0.22 + (i % 2) * 0.16 + absf(a) * 0.5, 0.0, &"cassette_paper_tag_blank", Vector2(0.06, 0.1), 10)
+	var m := _custodian_body(c)
+	# it is put in place all at once (never walks here): its watchful idle, no walk after the jump
+	setp(c.get_node("Animator"), "walk_after_jump", 0.0)
+	# (its watchful idle holds its hands together in front, like a clerk: the tags hang from both hands)
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	for side: String in ["L", "R"]:
+		var ba := BoneAttachment3D.new()
+		ba.bone_name = "hand." + side
+		add(sk, ba, "TagHand" + side)
+		for i in (3 if side == "L" else 2):
+			var a := (i - 1.0) * 0.045
+			cs_hung_tag(ba, "Tag%d" % i, Vector3(a, -0.02, 0.03), 0.1 + (i % 2) * 0.12, 0.0, &"cassette_paper_tag_blank", Vector2(0.06, 0.1), 10)
 	level_cfg["custodian_path"] = lvl.get_path_to(c)
 	var e := node3d(ppl, "EndPlayer", Vector3.ZERO, 0.0)  # built at the origin (fit() works in world space), then put away
 	fit(e, PH + "portable_cassette_player/portable_cassette_player.gltf", "Player", Vector3.ZERO, 0.17, 20.0, -1, null, "", Vector3(-90, 0, 0))

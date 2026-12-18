@@ -314,6 +314,8 @@ func _nurse_station() -> void:
 	standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Counter2", Vector3(1.2, 0, -3.9), 0.76, 0.0, 1)
 	against(p, PH + "steel_frame_shelves_02/steel_frame_shelves_02.gltf", "Shelf", Vector3(-2.5, 0, -8.5 + T * 0.5), Vector3(0, 0, 1), 1.8, 1)
 	against(p, PH + "drawer_cabinet/drawer_cabinet.gltf", "Cabinet", Vector3(2.6, 0, -8.5 + T * 0.5), Vector3(0, 0, 1), 0.8, 1)
+	# the old glass medicine cabinet on the west wall, at eye height (James Penman, CC BY; red cross on it)
+	against(p, "res://game/assets/sketchfab/old_medicine_cabinet/scene.gltf", "MedicineCabinet", Vector3(-5.0 + T * 0.5, 1.2, -6.2), Vector3(1, 0, 0), 0.62, 1, "", false)
 	fit(p, PH + "chemistry_set/chemistry_set.gltf", "Bottles", Vector3(1.4, 0.76, -3.9), 0.4, 10.0)
 	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(-1.0, 0.76, -3.8), 0.35, -20.0)
 	tp_cart(p, "Cart", Vector3(3.6, 0, -6.4), 70.0)
@@ -857,8 +859,10 @@ func tp_tape_scare_props() -> void:
 		(c as MeshInstance3D).layers = 1 << 15
 	# the doctor who is standing behind you when you turn from the cold locker
 	var ld := node3d(tp_scares, "LockerDoctor", Vector3(-7.0, TP_BY, -35.8), 0.0)
-	vx_figure(ld, "scientist_psx/scene.gltf", 2.1, Color(0.62, 0.62, 0.58), CUSTODIAN_POSE, 1, false, "", CUSTODIAN_STRETCH)
-	var ldl := omni2(ld, "FaceLight", Vector3(0, 1.9, 0.55), Color(0.75, 0.8, 0.9), 0.6, 2.2)
+	# (the Custodian, The Wrapped, in its watchful idle; it is put there all at once, so no walk after the jump)
+	_custodian_body(ld)
+	setp(ld.get_node("Animator"), "walk_after_jump", 0.0)
+	var ldl := omni2(ld, "FaceLight", Vector3(0, 2.25, 0.6), Color(0.75, 0.8, 0.9), 0.6, 2.4)
 	ldl.shadow_enabled = false
 	# the room behind the morgue: on tape, the thing behind the counter; at the very end, Kenji
 	var kc := node3d(tp_scares, "KeptCustodian", Vector3(-7.5, TP_BY, -41.9), 0.0)
