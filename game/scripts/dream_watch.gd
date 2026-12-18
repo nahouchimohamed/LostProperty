@@ -18,7 +18,7 @@ extends LPDreamLevel
 ##   ACT 3, 3:12
 ##   6 set the clock to 3:12: the lights blow, the cold one, and her screen to slide open (hold E) while the
 ##     cold one comes down the corridor whenever he looks away. Then her. Two endings: the true one (the kept
-##     tag read and most of the papers found) shows the Custodian in the doorway behind her, folding its hands.
+##     tag read and most of the papers found) shows the Custodian in the doorway behind her, its hands held behind its back like a clerk's.
 ## What the house looks like per loop is flag gates in the scene (watch_L<n>, watch_ge<n>); being caught starts
 ## the loop over (the clock strikes), keeping what he already found. Lines are keys in strings.csv.
 
@@ -79,8 +79,9 @@ extends LPDreamLevel
 ## Papers and tapes to have found (with the kept tag) for the true ending.
 @export var true_lore: int = 10
 
-## How she kills (core JHKillSequence): she rises from the floor in front of him, hands to his face, cold.
-const KILL := preload("res://game/data/kills/watch_fumiko.tres")
+## How she kills (core JHKillSequence): she rises from the floor in front of him, her hands reach for him, cold
+## (made by tools/build_dream_watch.gd from the shared watch_fumiko style).
+const KILL := preload("res://game/data/kills/watch_tsukiya.tres")
 const ITEM := {1: &"watch_has_hour", 2: &"watch_has_minute", 3: &"watch_has_key", 5: &"watch_has_watch"}
 const LOOPS := 6
 const SEEN_COS := 0.80  # about 37 degrees off the centre of the view still counts as looking at her
@@ -570,6 +571,9 @@ func _place_fumiko(where: StringName) -> void:
 
 
 func _set_anim(who: Node3D, a: StringName, speed: float = 1.0) -> void:
+	# her body has no clips: its ghost glide (core JHGhostGlide) only takes the speed (0 = frozen as she is)
+	for g: Node in who.find_children("GhostGlide", "SkeletonModifier3D", true, false):
+		g.set(&"time_scale", speed)
 	var aps := who.find_children("*", "AnimationPlayer", true, false)
 	if aps.is_empty():
 		return
@@ -997,7 +1001,7 @@ func true_ready() -> bool:
 	return Story.has(&"run_kept_watch") and lore.found_count() >= true_lore
 
 
-## The wall behind her is a doorway now. The tall one stands in it and folds its hands. His watch on her
+## The wall behind her is a doorway now. The tall one stands in it, waiting like a clerk. His watch on her
 ## nightstand, a paper tag tied to it.
 func _true_end() -> void:
 	var head := fumiko.global_position + Vector3(0, 1.35, 0)
@@ -1057,7 +1061,8 @@ func _hide_custodians() -> void:
 			c.visible = false
 
 
-## Its hands come together in front of it, like a clerk's.
+## It waits like a clerk (The Wrapped's own watchful idle: hands held behind its back); the tags it keeps
+## show, hanging from its hands. (A "Fold" pose modifier, if a body has one, is still faded in.)
 func _fold(c: Node3D, sec: float) -> void:
 	if c == null:
 		return

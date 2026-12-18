@@ -3,7 +3,7 @@ extends "res://tools/build_dream_hospital.gd"
 ## his old wooden house in the hills. The big clock in the corridor strikes three and the night starts over,
 ## like a loop: five times, each time the house a little more wrong. Each loop he finds one thing the clock
 ## needs (the hour hand, the minute hand, Fumiko's key, her watch) until he can stop it at 3:12, the minute
-## his wife died behind her screen while he lay angry in the next room. Fumiko (Katcho granny, pale) is
+## his wife died behind her screen while he lay angry in the next room. Fumiko (Tsukiya from The Mimic, pale) is
 ## glimpsed, then stands in corners, then follows him while unseen, then walks the house.
 ## What changes per loop is gated on story flags (watch_L1..watch_L5, watch_ge2..watch_ge5) set by
 ## game/scripts/dream_watch.gd. Room shell from sourced textures; every prop is a sourced model.
@@ -15,7 +15,6 @@ const DATA_W := "res://game/data/dreams/watch/"
 const WH := 2.45  # ceiling
 const WT := 0.14  # wall thickness
 const W_DOOR_TOP := 2.0
-const KCG := "res://game/assets/itch/katcho_free_characters/"
 ## The doorway in the east wall of her room (z from, to): walled up, open only in the true ending.
 const WT_HER_DOOR := Vector2(-7.25, -6.25)
 ## The hidden alcove off the long corridor (loop 3): its opening in the east wall (z from, to).
@@ -55,6 +54,7 @@ var wt_frozen: Array[AnimationPlayer] = []  # tansu clips held on their first fr
 
 
 func _build() -> void:
+	wt_kill_style()  # first: the level script preloads it
 	mat_dir = DIR_W
 	data_dir = DATA_W
 	for d: String in [DIR_W + "materials", DATA_W]:
@@ -268,9 +268,35 @@ func _garden() -> void:
 	fit(gp, PH + "wooden_lantern_01/wooden_lantern_01.gltf", "Lantern", Vector3(-1.9, -0.02, -14.8), 0.75, 20.0, 1)
 	fit(gp, PH + "dry_branches_medium_01/dry_branches_medium_01.gltf", "Branches", Vector3(4.0, -0.02, -11.4), 1.0, 70.0)
 	fit(gp, PH + "dead_tree_trunk/dead_tree_trunk.gltf", "Log", Vector3(-1.0, -0.02, -18.4), 2.6, 80.0)
+	wt_garden_wall(g)
 	# the moon on the garden
 	omni2(g, "Moon", Vector3(1.5, 5.5, -15.0), Color(0.55, 0.65, 0.95), 2.6, 16.0, true)
 	omni2(g, "LanternGlow", Vector3(-1.9, 0.4, -14.8), Color(1.0, 0.6, 0.3), 0.25, 1.6)
+
+
+## The garden's walls, a small roadside shrine and a stone lantern: pieces of the user's download "DAE Diorama -
+## Japanese Suburban Grandma's House" (Trisha Lui, CC BY; cut out in Blender by build/tmp/blender/diorama_pieces.py
+## and split_lanterns.py: its watermarked plant and the bus-company-like sign are left out). The wall stands
+## just inside the plain fence slabs (they stay behind it as its back and its collision).
+const WT_DIO := "res://game/assets/sketchfab/grandma_house_diorama/"
+const WT_WALL_LEN := 4.1  # one wall section, scaled (5.5 m in the file: stone posts, wooden slats, a tiled top)
+
+
+func wt_garden_wall(g: Node3D) -> void:
+	var w := node3d(g, "GardenWall")
+	# north: four sections across x -8..8, facing the house (+z)
+	for i in 4:
+		var x := -8.0 + WT_WALL_LEN * (i + 0.5) - (4 * WT_WALL_LEN - 16.0) * 0.5
+		fit(w, WT_DIO + "garden_wall.glb", "WallN%d" % i, Vector3(x, -0.02, -19.08), WT_WALL_LEN, 0.0, 0)
+	# west and east: from the north wall to the house, facing in
+	for side: float in [-1.0, 1.0]:
+		for i in 3:
+			var z := -18.75 + WT_WALL_LEN * (i + 0.5)  # (the last one runs on behind the house, out of sight)
+			fit(w, WT_DIO + "garden_wall.glb", ("WallW%d" if side < 0.0 else "WallE%d") % i,
+				Vector3(side * 7.47, -0.02, z), WT_WALL_LEN, 90.0, 2)
+	# a small shrine in the north-west corner, a stone lantern by the rock on the east side
+	fit(w, WT_DIO + "hokora.glb", "Hokora", Vector3(-6.3, -0.02, -17.9), 1.15, 35.0, 1)
+	fit(w, WT_DIO + "stone_lantern.glb", "StoneLantern", Vector3(3.5, -0.02, -14.7), 1.25, -20.0, 1)
 
 
 ## Loop 3: the corridor goes on past the garden, sixteen more metres of it, a bulb every four metres,
@@ -750,7 +776,7 @@ func _spots_and_points() -> void:
 		_marker(waypoints, k, pts[k], 0.0)
 
 
-## Fumiko: a small old woman (Katcho granny), pale, her own walk and stand. The apparition: glimpsed,
+## Fumiko: a pale woman in white (Tsukiya, see wt_tsukiya), gliding. The apparition: glimpsed,
 ## standing in corners, following while unseen, waiting at the end.
 func _fumiko() -> Node3D:
 	var ppl := node3d(lvl, "People")
@@ -759,27 +785,62 @@ func _fumiko() -> Node3D:
 	f.position = Vector3(0.0, -20.0, 30.0)
 	add(ppl, f, "Fumiko")
 	f.add_to_group(&"watch_door_opener", true)  # sliding doors open by themselves for her
-	var fm := kc_person(f, "granny/granny.glb", "granny/granny.png", 1.5, ["Cane"], Color(0.78, 0.8, 0.86))
-	_pale(fm, 0.13)
+	var fm := wt_tsukiya(f, 0.13)
 	# from the flood on (she hunts) she wears the Hannya mask; once her screen is open at the end, she does not
 	wt_hannya_on(f, fm, ["watch_ge5"], ["watch_her_open"])
 	return f
 
 
-## Her pallor: the model's own texture, cold-tinted and faintly glowing so she reads in the dark.
-func _pale(m: Node3D, glow: float) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = tex(KCG + "granny/granny.png")
-	mat.albedo_color = Color(0.86, 0.88, 0.92)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	mat.roughness = 0.9
-	mat.emission_enabled = true
-	mat.emission_texture = mat.albedo_texture
-	mat.emission = Color(0.5, 0.53, 0.6)
-	mat.emission_energy_multiplier = glow
-	var shared := mat2("m_w_fumiko_%d" % int(glow * 100), mat)
+## Her body (round 3, user's download): Tsukiya / Ohaguro Bettari from Roblox "The Mimic" (AyoMaX, CC BY, fan
+## copy), re-saved in Blender with plain bone names and her arms lowered into the rest pose
+## (build/tmp/blender/tsukiya_rest.py). She has no clips: core JHGhostGlide moves her (she glides, leans into her
+## travel, sways, her head hangs tilted and jerks now and then). `glow`: a faint cold light added over her own
+## textures so she reads in the dark.
+const WT_TSUKIYA := "res://game/assets/sketchfab/tsukiya/tsukiya.glb"
+const WT_TSUKIYA_H := 1.6
+
+
+func wt_tsukiya(person: Node3D, glow: float) -> Node3D:
+	var m := instance(person, WT_TSUKIYA, "Model", Vector3.ZERO, 0.0)
+	lvl.set_editable_instance(m, true)
+	m.scale = Vector3.ONE * (WT_TSUKIYA_H / 1.65)  # the file is 1.65 m, feet at its origin
+	var ov := StandardMaterial3D.new()
+	ov.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ov.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	ov.albedo_color = Color(0.5, 0.53, 0.6) * glow
+	var shared := mat2("m_w_fumiko_glow_%d" % int(glow * 100), ov)
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
-		(c as MeshInstance3D).material_override = shared
+		(c as MeshInstance3D).material_overlay = shared
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var gg := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/ghost_glide.gd", {}) as SkeletonModifier3D
+	add(sk, gg, "GhostGlide")
+	setp(gg, "facing_node", gg.get_path_to(person))
+	return m
+
+
+## Her kill (core JHKillStyle), made from the shared one (tools/build_kill_styles.gd, watch_fumiko.tres): she
+## rises from the floor in front of him as before, but her wide sleeves would cover her face if her arms rose
+## to his face, so they reach lower, she stops a little further off, and her head hangs further over.
+const WT_KILL := "res://game/data/kills/watch_tsukiya.tres"
+
+
+func wt_kill_style() -> void:
+	var src := load("res://game/data/kills/watch_fumiko.tres") as Resource
+	var k := src.duplicate(true)
+	var steps: Array = (k.get("steps") as Array).duplicate(true)
+	var poses := 0
+	for st: Dictionary in steps:
+		if String(st.get("do", "")) == "pose":
+			poses += 1
+			if poses == 2:
+				st["turns"] = {"@arm_l": Vector3(-68, 0, -18), "@arm_r": Vector3(-68, 0, 18),
+					"@forearm_l": Vector3(-30, 0, -8), "@forearm_r": Vector3(-30, 0, 8), "@head": Vector3(-14, 0, 30)}
+		elif String(st.get("do", "")) == "approach":
+			st["to"] = 0.56
+	k.set("steps", steps)
+	k.resource_path = ""
+	var err := ResourceSaver.save(k, WT_KILL)
+	print("kill style watch_tsukiya -> ", error_string(err))
 
 
 ## Loop 4: she walks the house (core JHNoiseHunter on the waypoints; the level plays her walk and run).
@@ -787,8 +848,7 @@ func _hunter() -> Node3D:
 	var ppl := lvl.get_node("People") as Node3D
 	var h := node3d(ppl, "FumikoHunter", Vector3(2.4, 0.0, -6.9), 90.0)
 	h.add_to_group(&"watch_door_opener", true)
-	var hm2 := kc_person(h, "granny/granny.glb", "granny/granny.png", 1.5, ["Cane"], Color(0.7, 0.72, 0.78))
-	_pale(hm2, 0.08)
+	var hm2 := wt_tsukiya(h, 0.08)
 	wt_hannya_on(h, hm2, [], [])
 	var steps: Array[AudioStream] = []
 	for i in 5:
@@ -1103,28 +1163,27 @@ func wt_true_wall() -> void:
 
 
 ## The Custodian, twice: glimpsed through the gap of her screen thirteen years ago (standing in the corridor,
-## waiting already), and in the doorway behind her at the true ending, folding its hands.
+## waiting already), and in the doorway behind her at the true ending. The Wrapped (night walk's
+## _custodian_body), its watchful idle = a clerk waiting, hands behind its back.
 func wt_custodians() -> void:
 	var ppl := lvl.get_node("People") as Node3D
 	var made: Array[Node3D] = []
 	for e: Array in [["CustodianGlimpse", Vector3(-0.42, 0.0, -6.42), 90.0], ["CustodianKeeper", Vector3(7.0, 0.0, -6.75), -90.0]]:
 		var c := node3d(ppl, e[0], Vector3(0, -30, 0), 0.0)
+		# The Wrapped (core JHCreatureAnimator): its own watchful idle is the waiting, hands held before it
 		_custodian_body(c)
-		var sk := c.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-		var bp := scripted(SkeletonModifier3D.new(), "res://addons/jhorror_core/npc/bone_pose.gd", {"turns": WT_FOLD})
-		add(sk, bp, "Fold")
-		setp(bp, "facing_node", bp.get_path_to(c))
 		var fl := omni2(c, "FaceLight", Vector3(0, 2.2, 0.7), Color(0.7, 0.76, 0.9), 0.7, 2.2)
 		fl.shadow_enabled = false
 		omni2(c, "BackLight", Vector3(0.0, 2.3, -0.7), Color(0.55, 0.62, 0.85), 0.9, 2.6, true)
-		# paper tags hang from its folded hands (shown once the hands have come together)
+		# paper tags hang from its hands, held behind its back in its idle (shown once it has stood a moment)
 		var tg := node3d(c, "Tags")
+		tg.position = WT_TAGS_AT
 		for i in 4:
-			var tz := 0.34 + (i % 2) * 0.02
-			var tx := -0.12 + i * 0.08
-			var ty := 1.36 - (i % 3) * 0.06
+			var tz := (i % 2) * 0.02
+			var tx := -0.09 + i * 0.06
+			var ty := -(i % 3) * 0.06
 			note(tg, "Tag%d" % i, Vector3(tx, ty, tz), 0.0, Vector2(0.05, 0.085), &"watch_tag_faded", 10, float(i * 7 - 10))
-			slab(tg, "String%d" % i, Vector3(tx - 0.002, ty + 0.042, tz - 0.002), Vector3(tx + 0.002, 1.5, tz + 0.002), mats["wt_string"], false)
+			slab(tg, "String%d" % i, Vector3(tx - 0.002, ty + 0.042, tz - 0.002), Vector3(tx + 0.002, 0.42, tz + 0.002), mats["wt_string"], false)
 		tg.visible = false
 		_marker(markers, e[0] + "At", e[1], e[2])
 		made.append(c)
@@ -1134,8 +1193,9 @@ func wt_custodians() -> void:
 
 ## Which way the rotary phone's model faces (turned so its dial looks into the study).
 const WT_PHONE_YAW := 135.0
-const WT_FOLD := {"upper_arm.L": Vector3(15, 0, 10), "upper_arm.R": Vector3(15, 0, -10),
-	"forearm.L": Vector3(75, -40, 0), "forearm.R": Vector3(75, 40, 0)}
+## Under its hands, held behind its back in its watchful idle (the hands are at about 1.42 m, 0.24 m behind
+## its middle): the tags hang from there on long strings, in its own space.
+const WT_TAGS_AT := Vector3(-0.03, 1.0, -0.27)
 
 
 # ------------------------------------------------------------------------------------------------ round 3
@@ -1423,13 +1483,14 @@ const WT_HANNYA_UP := 0.13  # its middle above the head bone
 const WT_HANNYA_FWD := 0.07  # and forward of it
 
 
-## The Hannya mask (tadeomosconi, CC BY) on her face: a BoneAttachment3D on the Katcho model's head bone, so
+## The Hannya mask (tadeomosconi, CC BY) on her face: a BoneAttachment3D on her head bone, so
 ## it moves with her walk; shown by a flag gate (`need` all set, none of `never`). The mask faces -x in its model.
 func wt_hannya_on(person: Node3D, model: Node3D, need: Array, never: Array) -> void:
 	var sk := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var hb := sk.find_bone("Head")
+	var bn := "head" if sk.find_bone("head") >= 0 else "Head"
+	var hb := sk.find_bone(bn)
 	var ba := BoneAttachment3D.new()
-	ba.bone_name = "Head"
+	ba.bone_name = bn
 	add(sk, ba, "HannyaBone")
 	var bone_g := sk.global_transform * sk.get_bone_global_pose(hb)
 	ba.global_transform = bone_g

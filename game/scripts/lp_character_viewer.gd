@@ -15,6 +15,7 @@ extends Node3D
 ##          or "src_find"). So when a model is swapped in the game, that test says which line here to re-point.
 ##   dream  the dream the character belongs to (its lost thing is shown: cv_item_<dream>).
 ##   kill   their JHKillStyle (K plays it). A line whose file (or kill) does not exist yet is skipped.
+##   ghost  true for a figure with no clips: core JHGhostGlide moves it as in the game ("glow": its cold light).
 
 const KC := "res://game/assets/itch/katcho_free_characters/"
 const VX := "res://game/assets/sketchfab/"
@@ -59,8 +60,9 @@ const ROSTER: Array[Dictionary] = [
 		"held": [{"path": "res://game/assets/itch/codyanka_syringe/syringe.glb", "bone": "mixamorig_RightHand", "size": 0.2, "rot": Vector3(90, 0, 0), "off": Vector3(0.0, 0.08, 0.03), "grip": ""}]},
 	{"key": "cv_patient", "kind": "clips", "file": "res://game/assets/mixamo/josh/josh.glb", "h": 1.8, "scale": Vector3.ONE, "patient": true, "monster": true, "src": B_TAPE, "dream": "tape"},
 	# Fumiko in the old house (build_dream_watch.gd, her figure)
-	{"key": "cv_fumiko", "kind": "kc", "file": "granny/granny.glb", "skin": "granny/granny.png", "h": 1.5, "hide": ["Cane"], "tint": Color(0.86, 0.88, 0.92), "glow": 0.13,
-		"monster": true, "kill": KILLS + "watch_fumiko.tres", "src": B_WATCH, "dream": "watch"},
+	# (Tsukiya from Roblox "The Mimic", the user's download; no clips: core JHGhostGlide moves her, "ghost")
+	{"key": "cv_fumiko", "kind": "clips", "file": VX + "tsukiya/tsukiya.glb", "h": 1.6, "scale": Vector3.ONE * (1.6 / 1.65), "glow": 0.13,
+		"ghost": true, "monster": true, "kill": KILLS + "watch_tsukiya.tres", "src": B_WATCH, "dream": "watch"},
 	# Teke Teke (the school's It): the secretary re-rig in a navy uniform, legs gone at the hips, her two crawls
 	{"key": "cv_it", "kind": "clips", "file": VX + "secretary_psx/rigged/secretary_rigged.glb", "h": 0.8, "scale": Vector3.ONE,
 		"skin_tex": VX + "secretary_psx/textures/secretary_teketeke_baseColor.png", "tint": Color.WHITE,
@@ -383,6 +385,21 @@ func _make_clips(e: Dictionary) -> void:
 				var sm := mi.mesh.surface_get_material(si) as BaseMaterial3D
 				var clothes := sm != null and sm.albedo_texture != null and sm.albedo_texture.resource_path.contains("1002")
 				mi.set_surface_override_material(si, gown if clothes else skin)
+	if e.get("ghost", false):
+		# a figure with no clips, moved as in the game (core JHGhostGlide: glide, sway, the tilted head, twitches)
+		var gsk := _model.find_children("*", "Skeleton3D", true, false)
+		if not gsk.is_empty():
+			var gg := JHGhostGlide.new()
+			gg.name = "GhostGlide"
+			(gsk[0] as Skeleton3D).add_child(gg)
+			gg.facing_node = gg.get_path_to(_actor)
+		if e.has("glow"):
+			var ov := StandardMaterial3D.new()
+			ov.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			ov.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			ov.albedo_color = Color(0.5, 0.53, 0.6) * float(e["glow"])
+			for c: Node in _model.find_children("*", "MeshInstance3D", true, false):
+				(c as MeshInstance3D).material_overlay = ov
 	if e.get("rest_fix", false):
 		# the user's Mixamo re-rig: its clips turn the arms too far for its A-pose skeleton (LPRestFix)
 		var fx := LPRestFix.new()
