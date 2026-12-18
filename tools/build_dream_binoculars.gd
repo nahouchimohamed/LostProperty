@@ -1,7 +1,7 @@
 extends "res://tools/build_dream_hospital.gd"
 ## Builds the dream "The Binoculars" (game/levels/dreams/binoculars.tscn): the last night of Kaito Mori, a
 ## hiker and bird-watcher who took the old shrine path up the mountain behind the town to look for owls.
-## Night in a forest of dead cedars. His lantern dims and is filled again at the waymark lanterns along the
+## Night in a dark cedar forest. His lantern dims and is filled again at the waymark lanterns along the
 ## path; something walks behind him and comes closer each time he looks back; through the binoculars he
 ## finds the red paper charms that mark the old path. Trailhead -> lower path (a dead end) -> a fallen tree,
 ## the stream and the log bridge -> the old camp (and the loop back to it) -> the grove where only the
@@ -12,8 +12,9 @@ extends "res://tools/build_dream_hospital.gd"
 ## run down -> the bus stop (the normal ending, or the true one if the tag and most of the lore were found).
 ## The "room shell" here is the ground (forest-floor textures), invisible walls that keep him on the paths,
 ## the stream bed, the shrine platform, steps, a plain shrine shell, the storehouse shell and the cave's rock.
-## Every prop is a sourced model (Poly Haven CC0, Sketchfab PSX house, itch "The Wrapped", the rigged Kuntilanak as
-## the girl and scientist as the Custodian, Poly Pizza shoes/rucksack/umbrella, Yoru Mart onigiri and tea).
+## Every prop is a sourced model (Poly Haven CC0, Sketchfab cedars, cypresses, PS1 pines and PSX house, itch "The
+## Wrapped" as the Custodian, the rigged Kuntilanak as the girl, Samara as Hachishaku-sama, Poly Pizza
+## shoes/rucksack/umbrella, Yoru Mart onigiri and tea).
 ## New helpers in this file start with bn_ (the builders extend each other; names must not clash).
 ## Run: tools\godot.cmd --headless --path . -s res://tools/build_dream_binoculars.gd
 
@@ -33,8 +34,26 @@ const TRUNK := PH + "dead_tree_trunk/dead_tree_trunk.gltf"
 const TRUNK2 := PH + "dead_tree_trunk_02/dead_tree_trunk_02.gltf"
 ## The PSX Japanese Mountain Village pack (gravyassets, AI-assisted, free for commercial use).
 const BN_VIL := "res://game/assets/itch/psx_japanese_village/FBX/"
-const BN_CEDAR := BN_VIL + "15_Plants/tree_cedar.fbx"
-const BN_CEDAR_R := 0.27  # its trunk's radius 1.5 m up (measured), at scale 1 (the tree is 11 m tall)
+## The forest (round 3): Sugi and Hinoki (B&B Sengoku, LoneFennec, CC BY; one variant per file, split in Blender),
+## PS1 pines (Vova Truestory, CC BY), the PSX forest pack's bush (AkuVain, CC BY), Poly Haven saplings, shrubs,
+## grass, roots and a stump (CC0; the saplings, roots and stump reduced in Blender).
+const BN_SF := "res://game/assets/sketchfab/"
+const BN_SUGI := BN_SF + "sugi_cedar/sugi_summer.glb"
+const BN_SUGI_R := 0.378  # its trunk's radius 1-2 m up at scale 1 (23.45 m tall, lowest boughs 6.35 m up; measured in Blender)
+const BN_HINOKI: Array[String] = [BN_SF + "hinoki_cypress/hinoki_summer.glb", BN_SF + "hinoki_cypress/hinoki_winter.glb"]
+const BN_HINOKI_R := 0.337  # 19.14 m tall, lowest boughs 5.62 m up
+const BN_PINES: Array[String] = [BN_SF + "pine_trees_ps1/pine_ps1_a.glb", BN_SF + "pine_trees_ps1/pine_ps1_b.glb", BN_SF + "pine_trees_ps1/pine_ps1_c.glb"]
+const BN_BUSH := BN_SF + "psx_forest_pack/psx_bush_green.glb"
+const BN_SAPS := [["res://game/assets/polyhaven/fir_sapling/fir_sapling_lite.glb", "fir_sapling_"],
+	["res://game/assets/polyhaven/pine_sapling_small/pine_sapling_small_lite.glb", "pine_sapling_small_"]]
+const BN_SHRUB3 := "res://game/assets/polyhaven/shrub_03/shrub_03.gltf"
+const BN_SHRUB4 := "res://game/assets/polyhaven/shrub_04/shrub_04.gltf"
+const BN_GRASS1 := "res://game/assets/polyhaven/grass_medium_01/grass_medium_01.gltf"
+const BN_GRASS2 := "res://game/assets/polyhaven/grass_medium_02/grass_medium_02.gltf"
+const BN_ROOTS2 := "res://game/assets/polyhaven/root_cluster_02/root_cluster_02_lite.glb"
+const BN_STUMP2 := "res://game/assets/polyhaven/tree_stump_02/tree_stump_02_lite.glb"
+const BN_OCC := 3.0  # bucket size (m) for the forest's spacing check
+const BN_TREE_TINT := Color(0.5, 0.47, 0.45)
 const BN_VFERN := BN_VIL + "15_Plants/fern_clump.fbx"
 const LANTERN := PH + "wooden_lantern_01/wooden_lantern_01.gltf"
 const STUMP := PH + "tree_stump_01/tree_stump_01.gltf"
@@ -105,6 +124,12 @@ var _fern_n: int = 0
 var _sp_mats: Dictionary = {}
 var bn_keepout: Array[Rect2] = []  # no trees or undergrowth here (the storehouse, the rock of the cave)
 var bn_lore: Dictionary = {}  # extra JHLoreReader entries added by the bn_ parts
+var bn_trunk_r: Dictionary = {}  # big tree name -> its trunk radius
+var bn_sight: Array = []  # [trunk (x, z), look-from (x, z)]: the lines along which each charm is looked for
+var bn_tints: Dictionary = {}  # shared darkened materials
+var bn_occ: Dictionary = {}  # spacing buckets: Vector2i -> [Vector3 (x, z, radius)]
+var bn_occ_big: Array[Vector3] = []
+var bn_occ_on: bool = false
 
 
 func _build() -> void:
@@ -894,6 +919,7 @@ func charm_tree(p: Vector2, side: Vector2, toward: Vector2, nm: String, y: float
 	var trunk_at := p + side
 	var len := rng.randf_range(8.0, 11.0)
 	_trunk(lvl.get_node("Forest"), nm + "Trunk", trunk_at, r, len, true)
+	bn_sight.append([trunk_at, toward])
 	var face := (toward - trunk_at).normalized()
 	charm(Vector3(trunk_at.x + face.x * (r + 0.006), y, trunk_at.y + face.y * (r + 0.006)), Vector3(face.x, 0, face.y), nm)
 
@@ -942,21 +968,27 @@ func _charms_all() -> void:
 
 # ------------------------------------------------------------------------------------------------ the forest
 
-## One dead cedar: a sourced dead trunk stood upright, `r` metres thick (radius), `len` long.
+## One big tree: a Japanese cedar (sugi) or, now and then, a cypress (hinoki), scaled so its trunk is `r` thick
+## (radius 1-2 m up). Young ones (r about 0.2) are 10-15 m tall with their lowest boughs 3-4 m up; the old ones by
+## the charms are 20-30 m. Which of the two: from its name (no random numbers drawn, so the rest stays put).
+## `len` and `big` are kept for the random numbers the forest draws.
 func _trunk(parent: Node3D, nm: String, at: Vector2, r: float, len: float, solid: bool, big: bool = false) -> Node3D:
-	# a Japanese cedar (sugi) from the village pack, scaled so its trunk is r thick: tall straight trunks, the
-	# branches far overhead (the old dead logs stood here; the user found them bad). `len` and `big` are kept
-	# for the random numbers the forest draws.
 	var _unused := [len, big]
-	var n := instance(parent, BN_CEDAR, nm, Vector3(at.x, -0.05, at.y), rng.randf_range(0, 360), r / BN_CEDAR_R)
-	lvl.set_editable_instance(n, true)
-	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
-		var mi := c as MeshInstance3D
-		mi.visibility_range_end = 60.0
-		mi.visibility_range_end_margin = 6.0
+	var h := absi(nm.hash()) % 100
+	var path := BN_SUGI
+	var tr := BN_SUGI_R
+	var key := "sugi"
+	if h < 30:
+		path = BN_HINOKI[h % 2]
+		tr = BN_HINOKI_R
+		key = "hinoki_%d" % (h % 2)
+	var n := instance(parent, path, nm, Vector3(at.x, -0.05, at.y), rng.randf_range(0, 360), r / tr)
+	# night: the bark and needles darker than the daylight textures (one shared material per model)
+	bn_dress(n, 55.0, true, key, BN_TREE_TINT)
 	if solid:
 		box_body(parent, nm + "_Body", Vector3(at.x, 2.0, at.y), Vector3(r * 1.5, 4.0, r * 1.5), L_WALL)
 	taken.append(Vector3(at.x, at.y, r + 0.6))
+	bn_trunk_r[nm] = r
 	_tree_n += 1
 	return n
 
@@ -982,12 +1014,80 @@ func _free_at(p: Vector2, gap: float) -> bool:
 	for r: Rect2 in bn_keepout:
 		if r.grow(gap).has_point(p):
 			return false
+	if bn_occ_on:
+		for t: Vector3 in bn_occ_big:
+			if p.distance_to(Vector2(t.x, t.y)) < t.z + gap:
+				return false
+		var k := Vector2i(floori(p.x / BN_OCC), floori(p.y / BN_OCC))
+		for dj in range(-2, 3):
+			for di in range(-2, 3):
+				for t: Vector3 in bn_occ.get(k + Vector2i(di, dj), []):
+					if p.distance_to(Vector2(t.x, t.y)) < t.z + gap:
+						return false
+		return true
 	for t: Vector3 in taken:
 		if p.distance_to(Vector2(t.x, t.y)) < t.z + gap:
 			return false
 	return true
 
 
+## Something now stands at (x, z) with this radius (the forest's spacing).
+func bn_take(x: float, z: float, r: float) -> void:
+	var t := Vector3(x, z, r)
+	taken.append(t)
+	if not bn_occ_on:
+		return
+	if r > 2.0:
+		bn_occ_big.append(t)
+		return
+	var k := Vector2i(floori(x / BN_OCC), floori(z / BN_OCC))
+	if not bn_occ.has(k):
+		bn_occ[k] = []
+	(bn_occ[k] as Array).append(t)
+
+
+## True if p is within `d` of a line along which a charm is looked for (nothing tall may stand there).
+func bn_in_sight(p: Vector2, d: float) -> bool:
+	for s: Array in bn_sight:
+		if _seg_dist(p, s[0], s[1]) < d:
+			return true
+	return false
+
+
+## Material of a model's first surface, its colour multiplied by `tint`: one shared, saved copy per model.
+func bn_tint_mat(mi: MeshInstance3D, key: String, tint: Color) -> Material:
+	if not bn_tints.has(key):
+		var m := mi.mesh.surface_get_material(0)
+		var d := (m.duplicate() if m != null else StandardMaterial3D.new()) as BaseMaterial3D
+		d.albedo_color = d.albedo_color * tint
+		d.roughness = 1.0
+		d.metallic = 0.0
+		d.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		bn_tints[key] = mat2("m_bino_" + key, d)
+	return bn_tints[key]
+
+
+## A piece of the forest floor or a young tree: `vis` metres away it is no longer drawn; no shadow if `shade` false.
+func bn_dress(n: Node3D, vis: float, shade: bool, tint_key: String = "", tint: Color = Color.WHITE) -> void:
+	lvl.set_editable_instance(n, true)
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if not mi.visible:
+			continue
+		mi.visibility_range_end = vis
+		mi.visibility_range_end_margin = vis * 0.1
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		if not shade:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if tint_key != "":
+			mi.material_override = bn_tint_mat(mi, tint_key, tint)
+
+
+## The forest (round 3, user 28 Dec: "it looks like bare sticks"): a dense Japanese cedar forest. Young sugi and
+## hinoki with their lowest boughs 3-4 m up and old ones among them; young conifers (PS1 pines) and saplings
+## crowding the path at eye level; shrubs, ferns, grass, roots and stumps on the ground; behind, a far wall of
+## dark pines into the fog. Nothing tall on the lines along which a charm is looked for, nothing in the open
+## (walkable) cells except the grove's trunks; the edge walls (_walls) keep him on the path as before.
 func _forest() -> void:
 	var f := lvl.get_node("Forest") as Node3D
 	var under := node3d(lvl, "Undergrowth")
@@ -1000,26 +1100,29 @@ func _forest() -> void:
 				var b := aabb_of(n)
 				if b.size.length() > 0.01 and b.size.length() < 12.0:
 					taken.append(Vector3(b.get_center().x, b.get_center().z, maxf(b.size.x, b.size.z) * 0.5 + 0.3))
-	# the trunks: along every path, thick near it, thinning into the dark
+	# from here on the spacing check uses buckets (thousands of pieces)
+	bn_occ_on = true
+	var old := taken.duplicate()
+	taken.clear()
+	for t: Vector3 in old:
+		bn_take(t.x, t.y, t.z)
+	var in_stream := func(p: Vector2, m: float) -> bool: return p.y > STREAM_Z0 - m and p.y < STREAM_Z1 + m
+	var at_road := func(p: Vector2) -> bool: return p.y > -2.0 and p.x > -6 and p.x < 10
+	# 1. the big trees: along every path, thick near it, thinning into the dark
 	var tries := 0
 	var placed := 0
-	while tries < 26000 and placed < 330:
+	while tries < 30000 and placed < 420:
 		tries += 1
 		var p := Vector2(rng.randf_range(GX0 + 1, GX1 - 1), rng.randf_range(GZ0 + 1, GZ1 - 1))
 		var cd := _cell_d(p)
-		if cd < 1 or cd > 9:
+		if cd < 1 or cd > 10 or in_stream.call(p, 1.5) or at_road.call(p):
 			continue
-		if p.y > STREAM_Z0 - 1.5 and p.y < STREAM_Z1 + 1.5:
+		if not _free_at(p, 1.5 if cd <= 3 else 2.4):
 			continue
-		if p.y > -2.0 and p.x > -6 and p.x < 10:
-			continue  # the road end stays open to the sky
-		var gap := 1.6 if cd <= 3 else 3.0
-		if not _free_at(p, gap):
-			continue
-		var big := rng.randf() < 0.14
-		_trunk(f, "T%d" % placed, p, rng.randf_range(0.6, 0.95) if big else rng.randf_range(0.3, 0.48), rng.randf_range(8.0, 12.0), cd <= 1, big)
+		var big := rng.randf() < 0.1
+		_trunk(f, "T%d" % placed, p, rng.randf_range(0.42, 0.56) if big else rng.randf_range(0.17, 0.3), 0.0, cd <= 1, big)
 		placed += 1
-	# the grove: trunks among which he walks (solid), never on the charm line itself
+	# 2. the grove: trunks among which he walks (solid), never on the charm line itself
 	var gp := 0
 	tries = 0
 	while tries < 6000 and gp < 70:
@@ -1028,65 +1131,142 @@ func _forest() -> void:
 		var dl := 1e9
 		for i in grove_line.size() - 1:
 			dl = minf(dl, _seg_dist(p, grove_line[i], grove_line[i + 1]))
-		if dl < 1.6:
+		if dl < 1.6 or not _free_at(p, 1.7):
 			continue
-		if not _free_at(p, 1.7):
-			continue
-		var big := rng.randf() < 0.18
-		_trunk(f, "G%d" % gp, p, rng.randf_range(0.55, 0.85) if big else rng.randf_range(0.3, 0.46), rng.randf_range(8.0, 12.0), true, big)
+		var big := rng.randf() < 0.08
+		_trunk(f, "G%d" % gp, p, rng.randf_range(0.34, 0.4) if big else rng.randf_range(0.15, 0.23), 0.0, true, big)
 		gp += 1
-	# ferns and bushes at the edges of the paths, dead branches, stumps, rocks
-	var fern_parts := ["fern_02_a", "fern_02_b", "fern_02_c", "fern_02_d"]
-	var shrub_parts := ["shrub_02_a", "shrub_02_b", "shrub_02_c", "shrub_02_d"]
+	# 3. young conifers crowding the path (small near it, bigger behind) and the far wall of pines in the fog
+	var pine_tint := Color(0.42, 0.5, 0.4)
+	var np := 0
+	var n_near := 0
+	var n_far := 0
 	tries = 0
-	while tries < 20000 and _fern_n < 260:
+	while tries < 60000 and (n_near < 800 or n_far < 350):
+		tries += 1
+		var p := Vector2(rng.randf_range(GX0 + 1, GX1 - 1), rng.randf_range(GZ0 + 1, GZ1 - 1))
+		var cd := _cell_d(p)
+		if cd < 2 or cd > 15 or in_stream.call(p, 1.2) or at_road.call(p):
+			continue
+		var far := cd > 6
+		if (far and n_far >= 350) or (not far and n_near >= 800):
+			continue
+		var h := rng.randf_range(2.0, 3.2) if cd == 2 else (rng.randf_range(3.0, 6.0) if not far else rng.randf_range(6.0, 12.0))
+		var foot := 0.7 if cd <= 3 else (1.1 if not far else 1.6)
+		if not _free_at(p, foot) or (not far and bn_in_sight(p, 1.4 + h * 0.3)):
+			continue
+		var k := rng.randi() % 3
+		var n := fit(under, BN_PINES[k], "Pine%d" % np, Vector3(p.x, -0.05, p.y), h, rng.randf_range(0, 360), 1)
+		bn_dress(n, 75.0 if far else 45.0, not far, "pine_ps1_%d" % k, pine_tint)
+		bn_take(p.x, p.y, foot * 0.6)
+		np += 1
+		if far:
+			n_far += 1
+		else:
+			n_near += 1
+	# 4. saplings at the path's edge
+	var ns := 0
+	tries = 0
+	while tries < 20000 and ns < 300:
 		tries += 1
 		var p := Vector2(rng.randf_range(GX0 + 1, GX1 - 1), rng.randf_range(GZ0 + 1, GZ1 - 1))
 		var cd := _cell_d(p)
 		var pd := _path_dist(p)
-		if p.y > STREAM_Z0 - 0.6 and p.y < STREAM_Z1 + 0.6:
+		if in_stream.call(p, 0.8) or at_road.call(p) or not ((cd >= 1 and cd <= 2) or (pd > 0.35 and pd < 1.2)):
 			continue
-		if not (cd >= 1 and cd <= 3) and not (pd > 0.1 and pd < 0.9):
+		if not _free_at(p, 0.5) or bn_in_sight(p, 1.0):
 			continue
-		if not _free_at(p, 0.4):
+		var e: Array = BN_SAPS[rng.randi() % BN_SAPS.size()]
+		var part: String = String(e[1]) + ["a", "b", "c"][rng.randi() % 3]
+		var n := _fit_parts(under, e[0], "Sapling%d" % ns, Vector3(p.x, -0.02, p.y), rng.randf_range(1.0, 1.9), rng.randf_range(0, 360), 1, part)
+		bn_dress(n, 30.0, false)
+		bn_take(p.x, p.y, 0.45)
+		ns += 1
+	# 5. the floor at the edges of the paths and under the trees: ferns, bushes, shrubs, grass, roots, stumps,
+	#    dead branches, rocks
+	var fern_parts := ["fern_02_a", "fern_02_b", "fern_02_c", "fern_02_d"]
+	var grass2 := ["grass_medium_02_a", "grass_medium_02_b", "grass_medium_02_c", "grass_medium_02_d", "grass_medium_02_e"]
+	var grass1 := ["grass_medium_01_tall_a_LOD0", "grass_medium_01_tall_b_LOD0", "grass_medium_01_tall_c_LOD0", "grass_medium_01_large_a_LOD0",
+		"grass_medium_01_large_b_LOD0", "grass_medium_01_mid_a_LOD0"]
+	var shrub3 := ["shrub_03_a", "shrub_03_b", "shrub_03_c", "shrub_03_d"]
+	var roots2 := ["root_cluster_02_a", "root_cluster_02_b", "root_cluster_02_c", "root_cluster_02_d", "root_cluster_02_e", "root_cluster_02_f"]
+	tries = 0
+	while tries < 40000 and _fern_n < 900:
+		tries += 1
+		var p := Vector2(rng.randf_range(GX0 + 1, GX1 - 1), rng.randf_range(GZ0 + 1, GZ1 - 1))
+		var cd := _cell_d(p)
+		var pd := _path_dist(p)
+		if in_stream.call(p, 0.6) or at_road.call(p):
+			continue
+		var edge := pd > 0.3 and pd < 1.1  # just off the walkable edge: the things you brush past
+		if not edge and not (cd >= 1 and cd <= 4):
+			continue
+		if not _free_at(p, 0.3):
 			continue
 		var roll := rng.randf()
+		var yaw := rng.randf_range(0, 360)
+		var at := Vector3(p.x, 0.0, p.y)
 		var n: Node3D
-		if roll < 0.62:
-			# the village pack's fern clump (PS1 like the cedars); the old part pick is still drawn
-			n = fit(under, BN_VFERN, "Fern%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(0.8, 1.4) * 1.3, rng.randf_range(0, 360))
-			var _part: String = fern_parts[rng.randi() % 4]
-		elif roll < 0.8 and cd >= 1:
-			n = _fit_parts(under, SHRUB, "Bush%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(1.0, 1.8), rng.randf_range(0, 360), 1, shrub_parts[rng.randi() % 4])
-		elif roll < 0.9:
-			n = fit(under, BRANCHES, "Twigs%d" % _fern_n, Vector3(p.x, 0.0, p.y), rng.randf_range(0.7, 1.2), rng.randf_range(0, 360))
+		var vis := 26.0
+		var rad := 0.35
+		var dressed := false
+		if roll < 0.24:
+			n = fit(under, BN_VFERN, "Fern%d" % _fern_n, at, rng.randf_range(1.0, 1.8), yaw)
+		elif roll < 0.34:
+			n = _fit_parts(under, FERN, "FernB%d" % _fern_n, at, rng.randf_range(0.8, 1.3), yaw, 1, fern_parts[rng.randi() % 4])
+		elif roll < 0.48:
+			if bn_in_sight(p, 0.8):
+				continue
+			n = fit(under, BN_BUSH, "Bush%d" % _fern_n, at, rng.randf_range(0.9, 1.5), yaw, 1)
+			bn_dress(n, vis, false, "psx_bush", Color(0.55, 0.62, 0.5))
+			dressed = true
+			rad = 0.6
+		elif roll < 0.56:
+			if bn_in_sight(p, 0.8):
+				continue
+			n = _fit_parts(under, BN_SHRUB3, "Shrub%d" % _fern_n, at, rng.randf_range(0.7, 1.2), yaw, 1, shrub3[rng.randi() % 4])
+			rad = 0.5
+		elif roll < 0.6:
+			n = fit(under, BN_SHRUB4, "ShrubB%d" % _fern_n, at, rng.randf_range(0.4, 0.7), yaw, 1)
+		elif roll < 0.72:
+			n = _fit_parts(under, BN_GRASS2, "Grass%d" % _fern_n, at, rng.randf_range(0.35, 0.6), yaw, 1, grass2[rng.randi() % 5])
+			vis = 18.0
+			rad = 0.25
+		elif roll < 0.78:
+			n = _fit_parts(under, BN_GRASS1, "GrassB%d" % _fern_n, at, rng.randf_range(0.35, 0.6), yaw, 1, grass1[rng.randi() % grass1.size()])
+			vis = 18.0
+			rad = 0.25
+		elif roll < 0.84 and cd >= 1:
+			n = _fit_parts(under, BN_ROOTS2, "Roots%d" % _fern_n, Vector3(p.x, -0.03, p.y), rng.randf_range(1.0, 1.8), yaw, -1, roots2[rng.randi() % roots2.size()])
+			rad = 0.6
+		elif roll < 0.88 and cd >= 1:
+			n = fit(under, BN_STUMP2, "Stump%d" % _fern_n, Vector3(p.x, -0.04, p.y), rng.randf_range(0.5, 0.9), yaw, 0)
+			rad = 0.5
+		elif roll < 0.93:
+			n = fit(under, BRANCHES, "Twigs%d" % _fern_n, at, rng.randf_range(0.7, 1.2), yaw)
 		elif cd >= 1:
 			var parts := ["rock_moss_set_01_rock01", "rock_moss_set_01_rock02", "rock_moss_set_01_rock03", "rock_moss_set_02_rock09", "rock_moss_set_02_rock12"]
 			var part: String = parts[rng.randi() % parts.size()]
-			n = _fit_parts(under, ROCKS1 if part.begins_with("rock_moss_set_01") else ROCKS2, "Rock%d" % _fern_n, Vector3(p.x, -0.05, p.y), rng.randf_range(0.6, 1.3), rng.randf_range(0, 360), -1, part)
+			n = _fit_parts(under, ROCKS1 if part.begins_with("rock_moss_set_01") else ROCKS2, "Rock%d" % _fern_n, Vector3(p.x, -0.05, p.y), rng.randf_range(0.6, 1.3), yaw, -1, part)
 		else:
 			continue
-		lvl.set_editable_instance(n, true)
-		for c: Node in n.find_children("*", "MeshInstance3D", true, false):
-			(c as MeshInstance3D).visibility_range_end = 30.0
-			(c as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		taken.append(Vector3(p.x, p.y, 0.35))
+		if not dressed:
+			bn_dress(n, vis, false)
+		bn_take(p.x, p.y, rad)
 		_fern_n += 1
-	# a few fallen trunks lying in the dark beside the paths
+	# 6. a few fallen trunks lying in the dark beside the paths
 	for i in 14:
 		for k in 200:
 			var p := Vector2(rng.randf_range(GX0 + 4, GX1 - 4), rng.randf_range(GZ0 + 4, GZ1 - 8))
 			var cd := _cell_d(p)
-			if cd < 3 or cd > 6 or not _free_at(p, 2.5):
-				continue
-			if p.y > STREAM_Z0 - 4 and p.y < STREAM_Z1 + 4:
+			if cd < 3 or cd > 6 or not _free_at(p, 2.5) or in_stream.call(p, 4.0):
 				continue
 			var lg := fit(f, TRUNK2 if i % 2 == 0 else TRUNK, "Fallen%d" % i, Vector3(p.x, -0.08, p.y), rng.randf_range(4.0, 7.0), rng.randf_range(0, 360))
-			lvl.set_editable_instance(lg, true)
-			for c: Node in lg.find_children("*", "MeshInstance3D", true, false):
-				(c as MeshInstance3D).visibility_range_end = 40.0
-			taken.append(Vector3(p.x, p.y, 3.0))
+			bn_dress(lg, 40.0, true)
+			bn_take(p.x, p.y, 3.0)
 			break
+	bn_occ_on = false
+	print("forest: trees ", _tree_n, " pines ", np, " saplings ", ns, " floor ", _fern_n)
 
 
 # ------------------------------------------------------------------------------------------------ light, sound
@@ -1126,7 +1306,7 @@ func _lights_k() -> void:
 	env.tonemap_exposure = 1.0
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.012, 0.016, 0.024)
-	env.fog_density = 0.055
+	env.fog_density = 0.068  # thicker (round 3): the forest closes in
 	we.environment = env
 	add(lvl, we, "Env")
 
@@ -1191,17 +1371,15 @@ func _sounds_k() -> void:
 
 # ------------------------------------------------------------------------------------------------ the things
 
-## The one who walks behind: Hachishaku-sama (the user's choice, 27 Dec): a woman in white, 2.4 m tall, long
-## black hair, a wide white hat, her head bowed under it. The figure is its own scene (bn_hachi_scene), so the
+## The one who walks behind: Hachishaku-sama (the user's choice, 27 Dec; body = the user's Samara, 28 Dec): a woman
+## in white, 2.4 m tall, long black hair over her face, very long arms, a wide white hat. The figure is its own scene (bn_hachi_scene), so the
 ## character viewer shows the same one.
 func _follower() -> Node3D:
 	var ppl := node3d(lvl, "People")
 	var f := node3d(ppl, "Follower", Vector3(0, 0, 30.0), 0.0)
 	bn_hachi_scene()
 	instance(f, BN_HACHI_SCENE, "Figure", Vector3.ZERO)
-	# one clip (a slow creeping walk, its forward drift taken out): walking and standing both play it, slowed
-	add(f, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
-		"idle_clip": &"mixamo_com", "walk_clip": &"mixamo_com", "run_clip": &""}), "Animator")
+	# (no skeleton, no clips: she does not walk; she is there whenever he looks, a little nearer each time)
 	# the same figure far back down the path, standing still: seen now and then over the ferns and under the torii
 	var far := node3d(ppl, "FollowerFar", Vector3(0, 0, 34.0), 0.0)
 	instance(far, BN_HACHI_SCENE, "Figure", Vector3.ZERO)
@@ -1757,15 +1935,23 @@ func _bn_near_cave(i: int, j: int) -> bool:
 
 # ------------------------------------------------------------------------------------------------ the Custodian
 
-## The Custodian: a tall figure standing like a clerk behind a counter, hands folded, paper tags hanging from it.
+## The Custodian: The Wrapped (itch, CC0), the same long wrapped thing as everywhere in the game, standing
+## still in its watchful idle (its own clip, core JHCreatureAnimator), paper tags hanging from it.
 func bn_custodian(parent: Node3D, nm: String, at: Vector3, yaw: float, layer: int) -> Node3D:
 	var a := node3d(parent, nm, at, yaw)
-	vx_figure(a, "scientist_psx/scene.gltf", 2.35, Color(0.5, 0.5, 0.47), HANDS_FOLDED, layer)
-	var spots := [Vector3(-0.1, 1.06, 0.24), Vector3(0.09, 1.0, 0.25), Vector3(0.0, 0.94, 0.27), Vector3(-0.24, 1.32, 0.15),
-		Vector3(0.25, 1.36, 0.13), Vector3(-0.06, 1.55, 0.19), Vector3(0.17, 0.8, 0.2), Vector3(-0.19, 0.84, 0.19)]
+	var _layer := layer  # (every Custodian here is on the normal layer)
+	_custodian_body(a)
+	# tied on its front (its body stands about 0.33 m behind the node; the clasped hands are 1.43 m up)
+	var spots := [Vector3(-0.1, 1.08, BN_CUST_FRONT), Vector3(0.09, 1.0, BN_CUST_FRONT), Vector3(0.0, 0.92, BN_CUST_FRONT),
+		Vector3(-0.2, 1.28, BN_CUST_FRONT - 0.03), Vector3(0.2, 1.3, BN_CUST_FRONT - 0.03), Vector3(-0.1, 1.66, BN_CUST_FRONT - 0.02),
+		Vector3(0.15, 0.8, BN_CUST_FRONT), Vector3(-0.17, 0.84, BN_CUST_FRONT)]
 	for i in spots.size():
 		bn_tag(a, "Tag%d" % i, spots[i], rng.randf_range(-20.0, 20.0), rng.randf_range(0.04, 0.16), &"", layer)
 	return a
+
+
+const BN_CUST_FRONT := -0.17  # the front of The Wrapped's body (node space, z)
+const BN_CUST_HANDS := Vector3(-0.04, 1.36, -0.14)  # just under its clasped hands (its watchful idle)
 
 
 ## A cold, faint light on the Custodian where it stands, so it shows in the dark.
@@ -1791,9 +1977,9 @@ func bn_custodians() -> void:
 	var cr := bn_custodian(ppl, "CustodianReal", Vector3(6.5, 0.0, 10.6), -90.0, 1)
 	events["cust_real"] = cr
 	# what it holds at the very end: the omamori hanging from its folded hands, a tag tied to the cord
-	var held := fit(cr, BN_OMAMORI, "HeldBinoculars", cr.global_position + cr.global_basis * Vector3(0, 1.55, 0.36), 0.12, 0.0, -1, null, "", Vector3(90, 0, 0))
+	var held := fit(cr, BN_OMAMORI, "HeldBinoculars", cr.global_position + cr.global_basis * BN_CUST_HANDS, 0.12, 0.0, -1, null, "", Vector3(90, 0, 0))
 	held.visible = false
-	var htag := bn_tag(cr, "HeldTag", Vector3(0.05, 1.47, 0.39), 0.0, 0.1, &"binoculars_kept_ja", 1, null, Vector2(0.06, 0.11))
+	var htag := bn_tag(cr, "HeldTag", BN_CUST_HANDS + Vector3(0.05, -0.06, 0.03), 0.0, 0.1, &"binoculars_kept_ja", 1, null, Vector2(0.06, 0.11))
 	htag.visible = false
 	(cr.get_node("HeldTag_String") as Node3D).visible = false
 	events["held_binoculars"] = held
@@ -2134,8 +2320,8 @@ func bn_torii(parent: Node3D, nm: String, path: String, at: Vector3, dir: Vector
 		var tn := lvl.get_node_or_null("Forest/" + t)
 		if tn == null:
 			continue
-		# the trunk (a cedar: its canopy is far overhead), not the whole tree
-		var tw := (tn as Node3D).scale.x * BN_CEDAR_R * 2.0
+		# the trunk (its boughs are overhead), not the whole tree
+		var tw := float(bn_trunk_r.get(t, 0.4)) * 2.0
 		var tp := (tn as Node3D).global_position
 		var d := Vector2(tp.x - at.x, tp.z - at.z)
 		var along := Vector2(dir).normalized()
@@ -2369,97 +2555,93 @@ func bn_darken(n: Node3D, tint: Color) -> void:
 
 
 # ------------------------------------------------------------------------------------------------ Hachishaku-sama
-# Kuntilanak (udi_kreasindo3D, CC BY; blood washed out of its textures) stretched to 2.4 m: longer legs (raised
-# so the feet stay on the ground) and arms, head bowed; the wide hat (Fallen_Fox, CC BY, rose taken off) rides
-# the head bone. Saved as its own scene: the level and the character viewer both use it.
+# Samara (CoryRichards, CC BY; a fan copy of the film's ghost: replace before any sale), her forearms lengthened in
+# Blender (samara_long_arms.glb: hands hanging to her knees), stretched to 2.4 m and a little thinned, her hair over
+# her face; the wide white hat (Fallen_Fox, CC BY, rose taken off) on her head. The model has no skeleton: she does
+# not walk, she is simply there each time he looks back (the dream's script moves her, as before). Saved as its own
+# scene: the level and the character viewer both use it.
 
-const BN_HACHI_GLTF := "res://game/assets/sketchfab/kuntilanak_ghost/scene.gltf"
+const BN_HACHI_MODEL := "res://game/assets/sketchfab/samara_the_ring/samara_long_arms.glb"
 const BN_HAT := "res://game/assets/sketchfab/wide_brimmed_hat/scene.gltf"
 const BN_HACHI_SCENE := DIR_K + "hachishaku.tscn"
-const BN_HACHI_H := 2.4  # to the top of the head, without the hat
-const BN_HACHI_LEGS := 1.3  # thigh bones this much longer (the shins and feet follow)
-const BN_HACHI_STRETCH := {"mixamorig_LeftUpLeg": BN_HACHI_LEGS, "mixamorig_RightUpLeg": BN_HACHI_LEGS,
-	"mixamorig_LeftArm": 1.12, "mixamorig_RightArm": 1.12, "mixamorig_LeftForeArm": 1.22, "mixamorig_RightForeArm": 1.22}
-const BN_HACHI_POSE := {"mixamorig_Neck": Vector3(20, 0, 0), "mixamorig_Head": Vector3(18, 0, 7)}
-const BN_HACHI_PLAYBACK := 0.5  # her creeping walk, slowed: a slow glide
+const BN_HACHI_H := 2.4  # to the top of her hair, without the hat
+const BN_HACHI_THIN := 0.88  # her width against her height: long and thin
 ## The hat model's own shape (measured from its triangles): its up axis, centre, crown top along that axis, brim radius.
 const BN_HAT_UP := Vector3(-0.397131, 0.906308, 0.144544)
 const BN_HAT_CENTRE := Vector3(-0.214467, 0.607683, 0.651416)
 const BN_HAT_TOP := 0.2126
 const BN_HAT_RADIUS := 2.0023
 const BN_HAT_W := 1.0  # brim width in metres
-const BN_HAT_LIFT := 0.02  # crown top this far above the top of the head (the crown is small: the brim rests on her hair)
+const BN_HAT_SINK := 0.05  # crown top this far below the top of her hair (it sits down on the hair)
+const BN_HAT_TILT := 9.0  # degrees forward: the brim hangs over her face
 
 
 func bn_hachi_scene() -> void:
 	var r := Node3D.new()
 	r.name = "Hachishaku"
-	var m := (load(BN_HACHI_GLTF) as PackedScene).instantiate() as Node3D
+	get_root().add_child(r)  # (measured in place)
+	var m := (load(BN_HACHI_MODEL) as PackedScene).instantiate() as Node3D
 	m.name = "Model"
 	r.add_child(m)
 	m.owner = r
 	r.set_editable_instance(m, true)
-	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var chain := Transform3D.IDENTITY
-	var nd: Node = sk
-	while nd != m:
-		chain = (nd as Node3D).transform * chain
-		nd = nd.get_parent()
-	var top := 0.0
-	for b in sk.get_bone_count():
-		top = maxf(top, (chain * sk.get_bone_global_rest(b)).origin.y)
-	var hip := (chain * sk.get_bone_global_rest(sk.find_bone("mixamorig_LeftUpLeg_023"))).origin.y
-	var k := BN_HACHI_H / (top + (BN_HACHI_LEGS - 1.0) * hip)
-	m.scale = Vector3.ONE * k
-	m.position.y = (BN_HACHI_LEGS - 1.0) * hip * k
-	# PS1 look like the other people: nearest-pixel textures, no shine
+	m.rotation_degrees.y = 180.0  # her front is -Z in the file
+	var b := aabb_of(m)
+	var k := BN_HACHI_H / b.size.y
+	m.scale = Vector3(k * BN_HACHI_THIN, k, k * BN_HACHI_THIN)
+	b = aabb_of(m)
+	m.position -= Vector3(b.get_center().x, b.position.y, b.get_center().z)
+	# PS1 look like the other people: nearest-pixel textures, no shine; a faint pallor (not the hair)
 	var made: Dictionary = {}
+	var hair: MeshInstance3D = null
 	for c: Node in m.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
 		var base := mi.mesh.surface_get_material(0) as BaseMaterial3D
-		var key := base.resource_name if base != null else "none"
+		var key := base.resource_name if base != null else String(mi.name)
+		var is_hair := String(mi.name).begins_with("Hair")
+		if is_hair:
+			hair = mi
 		if not made.has(key):
 			var mat := StandardMaterial3D.new()
-			if base != null:
+			if base != null and not is_hair:
 				mat.albedo_texture = base.albedo_texture
-			mat.albedo_color = Color(0.86, 0.86, 0.88) if key.begins_with("auto_29") else Color(0.92, 0.92, 0.94)
+			# her hair: near black, with a dull sheen that catches his lantern (so her head shows against the dark)
+			mat.albedo_color = Color(0.07, 0.07, 0.075) if is_hair else Color(0.9, 0.9, 0.92)
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-			mat.roughness = 1.0
-			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-			if not key.begins_with("auto_29"):
-				# a faint pallor of her own (not the hair), so she shows far off in the dark between the trunks
+			mat.roughness = 0.55 if is_hair else 1.0
+			if not is_hair:
+				mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			if not is_hair:
 				mat.emission_enabled = true
 				mat.emission_texture = mat.albedo_texture
 				mat.emission = Color(0.75, 0.78, 0.85)
 				mat.emission_energy_multiplier = 0.14
-			made[key] = mat2("m_bino_hachi_%d" % made.size(), mat)
+			made[key] = mat2("m_bino_hachi_%s" % key.to_lower(), mat)
 		mi.material_override = made[key]
-	# taller, longer arms, head bowed
-	var bp := SkeletonModifier3D.new()
-	bp.name = "Pose"
-	bp.set_script(load("res://addons/jhorror_core/npc/bone_pose.gd"))
-	bp.set(&"turns", BN_HACHI_POSE)
-	bp.set(&"stretch", BN_HACHI_STRETCH)
-	sk.add_child(bp)
-	bp.owner = r
-	bp.set(&"facing_node", bp.get_path_to(r))
-	# the hat on the head bone (in the bone's own space: skeleton units)
-	var head := sk.find_bone("mixamorig_Head_05")
-	var head_top := sk.find_bone("mixamorig_HeadTop_End_06")
-	var ba := BoneAttachment3D.new()
-	ba.name = "HatBone"
-	sk.add_child(ba)
-	ba.owner = r
-	ba.bone_name = sk.get_bone_name(head)
-	var ws := k * chain.basis.get_scale().x  # metres per skeleton unit
-	var top_local := sk.get_bone_rest(head_top).origin
-	var up := top_local.normalized()
-	var hs := (BN_HAT_W * 0.5 / BN_HAT_RADIUS) / ws
+	# the top of her head (her hair): its highest point and the middle of the hair near it
+	var top := -1e9
+	var pts := PackedVector3Array()
+	if hair != null:
+		var to_r := r.global_transform.affine_inverse() * hair.global_transform
+		for v: Vector3 in hair.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var w := to_r * v
+			pts.append(w)
+			top = maxf(top, w.y)
+	var mid := Vector3.ZERO
+	var nmid := 0
+	for w: Vector3 in pts:
+		if w.y > top - 0.12:
+			mid += w
+			nmid += 1
+	mid = mid / maxf(nmid, 1) if nmid > 0 else Vector3(0, BN_HACHI_H, 0)
+	# the hat, tipped forward over her face
+	var up := Vector3(0, cos(deg_to_rad(BN_HAT_TILT)), sin(deg_to_rad(BN_HAT_TILT)))
+	var hs := BN_HAT_W * 0.5 / BN_HAT_RADIUS
 	var hb := Basis(Quaternion(BN_HAT_UP.normalized(), up)).scaled(Vector3.ONE * hs)
-	var want := top_local + up * (BN_HAT_LIFT / ws)
+	var want := Vector3(mid.x, top - BN_HAT_SINK, mid.z)
 	var hat := (load(BN_HAT) as PackedScene).instantiate() as Node3D
 	hat.name = "Hat"
-	ba.add_child(hat)
+	r.add_child(hat)
 	hat.owner = r
 	r.set_editable_instance(hat, true)
 	hat.transform = Transform3D(hb, want - hb * (BN_HAT_CENTRE + BN_HAT_UP * BN_HAT_TOP))
@@ -2473,17 +2655,13 @@ func bn_hachi_scene() -> void:
 	var hat_mat := mat2("m_bino_hachi_hat", hm2)
 	for c: Node in hat.find_children("*", "MeshInstance3D", true, false):
 		(c as MeshInstance3D).material_override = hat_mat
-	# its one clip: the forward drift taken out (root motion), looping, slowed, playing from the start
-	var ap := m.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-	ap.root_motion_track = NodePath(String(m.get_path_to(sk)) + ":" + sk.get_bone_name(sk.find_bone("mixamorig_Hips_00")))
-	ap.speed_scale = BN_HACHI_PLAYBACK
-	ap.autoplay = &"mixamo_com"
+	get_root().remove_child(r)
 	strip_editables(r)
 	var ps := PackedScene.new()
 	var err := ps.pack(r)
 	if err == OK:
 		err = ResourceSaver.save(ps, BN_HACHI_SCENE)
-	print("saved ", BN_HACHI_SCENE, " err=", err, " scale=", k, " hat=", hs)
+	print("saved ", BN_HACHI_SCENE, " err=", err, " scale=", k, " head top=", top, " head mid=", mid)
 	r.free()
 
 

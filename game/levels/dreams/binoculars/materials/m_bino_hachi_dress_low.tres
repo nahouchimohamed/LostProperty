@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/samara_the_ring/samara_long_arms_Dress_low_baseColor.png" id="1_2yal7"]
+
+[resource]
+resource_name = "m_bino_hachi_dress_low"
+cull_mode = 2
+specular_mode = 2
+albedo_color = Color(0.9, 0.9, 0.92, 1)
+albedo_texture = ExtResource("1_2yal7")
+emission_enabled = true
+emission = Color(0.75, 0.78, 0.85, 1)
+emission_energy_multiplier = 0.14
+emission_texture = ExtResource("1_2yal7")
+texture_filter = 2

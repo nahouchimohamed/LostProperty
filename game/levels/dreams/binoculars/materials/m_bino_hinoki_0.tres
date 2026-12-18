@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/hinoki_cypress/hinoki_summer_material_1_baseColor.png" id="1_yf4v1"]
+[ext_resource type="Texture2D" path="res://game/assets/sketchfab/hinoki_cypress/hinoki_summer_material_0_normal.png" id="2_6jfsh"]
+
+[resource]
+resource_name = "m_bino_hinoki_0"
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.5, 0.47, 0.45, 1)
+albedo_texture = ExtResource("1_yf4v1")
+normal_enabled = true
+normal_texture = ExtResource("2_6jfsh")
+texture_filter = 2
+metadata/_gltf_primary_texture_coord = 0

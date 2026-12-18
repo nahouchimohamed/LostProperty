@@ -11,6 +11,7 @@
 script = ExtResource("1_rvb04")
 place = "behind"
 start_distance = 0.8
+face_height = 2.15
 look_offset = Vector3(0, -0.04, 0)
 min_gap = 0.3
 face_light = 0.4
@@ -29,12 +30,6 @@ steps = Array[Dictionary]([{
 "deg": -7.0,
 "do": "tilt",
 "t": 0.3
-}, {
-"do": "clip",
-"else": [],
-"names": ["mixamo_com"],
-"seek": 0.3,
-"speed": 0.0
 }, {
 "do": "wait",
 "t": 0.5
@@ -62,15 +57,6 @@ steps = Array[Dictionary]([{
 "do": "sound",
 "stream": ExtResource("4_fkvy3")
 }, {
-"do": "pose",
-"t": 2.2,
-"turns": {
-"@chest": Vector3(22, 0, 0),
-"@head": Vector3(-24, 0, 16),
-"@neck": Vector3(-12, 0, 0),
-"@spine": Vector3(26, 0, 0)
-}
-}, {
 "do": "approach",
 "ease": "inout",
 "t": 2.2,
@@ -84,7 +70,7 @@ steps = Array[Dictionary]([{
 "t": 2.0
 }, {
 "do": "eye_level",
-"extra": 0.04,
+"extra": 0.26,
 "t": 1.0
 }, {
 "do": "approach",

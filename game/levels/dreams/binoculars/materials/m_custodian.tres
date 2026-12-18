@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/itch/the_wrapped/MonsterPSX_Diffuse.png" id="1_88j4u"]
+
+[resource]
+resource_name = "m_custodian"
+cull_mode = 2
+specular_mode = 2
+albedo_color = Color(0.86, 0.84, 0.8, 1)
+albedo_texture = ExtResource("1_88j4u")
+texture_filter = 2
