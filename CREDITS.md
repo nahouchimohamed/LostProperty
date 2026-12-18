@@ -220,6 +220,15 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - "Tatami Mat (texture)" by Charlotte Baglioni (CC0), https://polyhaven.com/a/tatami_mat
 - "Tea Set 01 (model)" by James Ray Cock, Rico Cilliers, Jurita Burger (CC0), https://polyhaven.com/a/tea_set_01
 - "Tree Stump 01 (model)" by Rob Tuytel (CC0), https://polyhaven.com/a/tree_stump_01
+- "Fir Sapling (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/fir_sapling
+- "Fir Sapling Medium (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/fir_sapling_medium
+- "Pine Sapling Small (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/pine_sapling_small
+- "Shrub 03 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/shrub_03
+- "Shrub 04 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/shrub_04
+- "Grass Medium 01 (model)" by Rob Tuytel, Rico Cilliers (CC0), https://polyhaven.com/a/grass_medium_01
+- "Grass Medium 02 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/grass_medium_02
+- "Root Cluster 02 (model)" by Jenelle van Heerden (CC0), https://polyhaven.com/a/root_cluster_02
+- "Tree Stump 02 (model)" by Rob Tuytel (CC0), https://polyhaven.com/a/tree_stump_02
 - "Vintage Cabinet 01 (model)" by Rico Cilliers (CC0), https://polyhaven.com/a/vintage_cabinet_01
 - "Vintage Grandfather Clock 01 (model)" by Yann Kervran, James Ray Cock (CC0), https://polyhaven.com/a/vintage_grandfather_clock_01
 - "Vintage Oil Lamp (model)" by Monsta3D (CC0), https://polyhaven.com/a/vintage_oil_lamp
@@ -273,6 +282,7 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - This work is based on "IV Stand and Bag" (https://sketchfab.com/3d-models/iv-stand-and-bag-a93a8e70ecd2459c99e7812c6e09b88c) by Somar52 (https://sketchfab.com/Somar52) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Bed Curtain and Vital Signs Monitor" (https://sketchfab.com/3d-models/bed-curtain-and-vital-signs-monitor-295ed50eeaa249e8bbeed7b305d3da71) by Ethan Cragun (https://sketchfab.com/EDIIIC) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Old Medicine Cabinet" (https://sketchfab.com/3d-models/old-medicine-cabinet-9a092f5d0f3a4373a21fe30bafbe5488) by James Penman (https://sketchfab.com/fallenlemon) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Kids old vans" (https://sketchfab.com/3d-models/kids-old-vans-b92f186316d645618a69775c0ef1424d) by alban (https://sketchfab.com/alban) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Game Prop: Mental Asylum Gurney" (https://sketchfab.com/3d-models/game-prop-mental-asylum-gurney-43736bb6a0b64fe8a824542bdbace6bc) by Ellie (https://sketchfab.com/eymori) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Hospital Stretcher" (https://sketchfab.com/3d-models/hospital-stretcher-a74239ec0dfe454a906c339071855d87) by Gunnar Correa (https://sketchfab.com/gunnarcorrea) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Rusty medical cart" (https://sketchfab.com/3d-models/rusty-medical-cart-508d17d0d77c4d10a3a9ddc043241d31) by CarlosTorresVFX (https://sketchfab.com/carlostorresvfx) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
@@ -333,12 +343,18 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - This work is based on "Hannya" (https://sketchfab.com/3d-models/hannya-22d22111d6ad42988363a6c5c7d14f94) by tadeomosconi (https://sketchfab.com/tadeomosconi) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Saisen Box - Kyoto Japan - MTSU Animation" (https://sketchfab.com/3d-models/saisen-box-kyoto-japan-mtsu-animation-f1d25ee242f345429cc011f54f872ef5) by MTSU Animation Virtual Production (https://sketchfab.com/fusion) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Kuntilanak_Indonesian ghost" (https://sketchfab.com/3d-models/kuntilanak-indonesian-ghost-747c8d863b344ee09505f0d0ccd679f8) by udi_kreasindo3D (https://sketchfab.com/udi_kreasindo3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Samara (The Ring)" (https://sketchfab.com/3d-models/samara-the-ring-57ab1a21d63744dfab12c54c7d139ddb) by CoryRichards (https://sketchfab.com/CoryRichards) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Sugi (Japanese cedar) (B&B Sengoku)" (https://sketchfab.com/3d-models/sugi-japanese-cedar-bb-sengoku-91b5bbde09f244d5a90495eb541f523f) by LoneFennec (https://sketchfab.com/LoneFennec) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Hinoki (Japanese cypress) (B&B Sengoku)" (https://sketchfab.com/3d-models/hinoki-japanese-cypress-bb-sengoku-264629a738244d4b846d6b68660b07ec) by LoneFennec (https://sketchfab.com/LoneFennec) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Pine Trees Pack / PS1 Low Poly" (https://sketchfab.com/3d-models/pine-trees-pack-ps1-low-poly-347d7f6122af4bf684f752df2dd0eb5a) by Vova Truestory (https://sketchfab.com/FlowOff) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "PSX Forest Asset Pack" (https://sketchfab.com/3d-models/psx-forest-asset-pack-5aedcd7fc83f4103b6bf8edc33c12db7) by AkuVain (https://sketchfab.com/AkuVain) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Low-poly Wide Brimmed Hat" (https://sketchfab.com/3d-models/low-poly-wide-brimmed-hat-1ebda2e819884ae0bd25696ef757ebf7) by Fallen (https://sketchfab.com/Fallen_Fox) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - "Pills Bottle PSX (pill bottle with cap and one pill, 184 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/pills-bottle-psx
 - "Syringe PSX - Horror Prop (plunger and fluid are separate meshes, 228 triangles)" by Codyanka (CC0 1.0), https://codyanka.itch.io/psx-syringe
 - "Josh + 27 Mixamo clips (rigged character: zombie set, walks, sitting, praying, sleeping, sad/dizzy idles, looking around, punching)" by Adobe Mixamo (Mixamo: royalty-free for commercial video games, no raw-file redistribution), https://www.mixamo.com
 - This work is based on "Doctor (Horror Hospital)" (https://sketchfab.com/3d-models/doctor-horror-hospital-88233dd5f5cf4f1cbd97ff052ab91c70) by Sophynity (https://sketchfab.com/Sophynity) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Nurse of Horror" (https://sketchfab.com/3d-models/nurse-of-horror-1ff4e40c27724291ae4d9cfd51c57239) by Sebastian Kansik (https://sketchfab.com/Pepego) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Rolling Shutter" (https://sketchfab.com/3d-models/rolling-shutter-bd01deecf45d4b429e97c0cb23116f06) by Origicube (https://sketchfab.com/Origicube) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Simple Keycard" (https://sketchfab.com/3d-models/simple-keycard-fd8d344f83394987aff12a30d91013fb) by hyrsh (https://sketchfab.com/hyrsh) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "ID Card Holder" (https://sketchfab.com/3d-models/id-card-holder-1d6df5d3693f41499b9408d527b39dd1) by Joe Poehlmann (https://sketchfab.com/joepoehlmann) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "British Bone Saw - Low-poly" (https://sketchfab.com/3d-models/british-bone-saw-low-poly-88f6b64a5b734360aeb48d81152e6583) by JCarpenter_48 (https://sketchfab.com/jcarpenter48) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
@@ -496,9 +512,15 @@ could not confirm that they were not:
 - Jizo shrine (stylised, hand-painted look) by cornylope (https://sketchfab.com/cornylope): Possibly AI (unknown): published 2023-01-18, no statement either way; hand-painted stylised model
 - Saisen offering box, Kyoto (photo scan) by MTSU Animation Virtual Production (https://sketchfab.com/fusion): Possibly AI (unknown): published 2023-09-03, no statement either way; photo scan by a university virtual-production group, so AI unlikely
 - Kuntilanak_Indonesian ghost (rigged, 1 Mixamo clip) by udi_kreasindo3D (https://sketchfab.com/udi_kreasindo3D): Possibly AI (unknown, likely human): published 2022-04-09, no statement either way; one of a long series of hand-made Indonesian folklore characters by the same
+- Samara (The Ring) (fan model, no rig) by CoryRichards (https://sketchfab.com/CoryRichards): Possibly AI (unknown): published 2022-03-04, no statement either way
+- Sugi (Japanese cedar) (B&B Sengoku) by LoneFennec (https://sketchfab.com/LoneFennec): Possibly AI (unknown): no statement either way; part of a long hand-made "B&B Sengoku" plant series by the same author
+- Hinoki (Japanese cypress) (B&B Sengoku) by LoneFennec (https://sketchfab.com/LoneFennec): Possibly AI (unknown): no statement either way; same "B&B Sengoku" series as the sugi
+- Pine Trees Pack / PS1 Low Poly by Vova Truestory (https://sketchfab.com/FlowOff): Possibly AI (unknown): published 2026-02-20, no statement either way
+- PSX Forest Asset Pack by AkuVain (https://sketchfab.com/AkuVain): Possibly AI (unknown): published 2023-08-01, no statement either way
 - Low-poly Wide Brimmed Hat by Fallen (https://sketchfab.com/Fallen_Fox): Possibly AI (unknown, unlikely): published 2025-05-20; the maker writes "i modeled it in blender 
 - Doctor (Horror Hospital), re-rigged on Mixamo + 27 Mixamo clips by Sophynity (https://sketchfab.com/Sophynity); rig + clips Adobe Mixamo: Possibly AI (not checked: no statement seen; user download, private game - the user allowed it)
 - Nurse of Horror, re-rigged on Mixamo + 27 Mixamo clips by Sebastian Kansik (https://sketchfab.com/Pepego); rig + clips Adobe Mixamo: Possibly AI (not checked: no statement seen; user download, private game - the user allowed it)
+- Rolling Shutter (model) by Origicube (https://sketchfab.com/Origicube): Possibly AI (not checked: no statement seen; user download, private game - the user allowed it)
 - squeaky-metal-cabinet-door (sound) by Exarchik: Possibly AI (unknown): uploaded 2023-12-04, sounds like a real recording but no statement either way
 - Creaky Metal Door in Underground Car Park (sound) by Alex_hears_things: Possibly AI (unknown): uploaded 2024-10-06, sounds like a real recording but no statement either way
 - Wind in the countryside, Leaves and creaking wood. (sound) by fran_marenco: Possibly AI (unknown): uploaded 2025-04-01, sounds like a real recording but no statement either way

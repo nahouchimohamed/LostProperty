@@ -1,0 +1,11 @@
+Model Information:
+* title:	Sugi (Japanese cedar) (B&B Sengoku)
+* source:	https://sketchfab.com/3d-models/sugi-japanese-cedar-bb-sengoku-91b5bbde09f244d5a90495eb541f523f
+* author:	LoneFennec (https://sketchfab.com/LoneFennec)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Sugi (Japanese cedar) (B&B Sengoku)" (https://sketchfab.com/3d-models/sugi-japanese-cedar-bb-sengoku-91b5bbde09f244d5a90495eb541f523f) by LoneFennec (https://sketchfab.com/LoneFennec) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
