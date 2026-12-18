@@ -2571,7 +2571,7 @@ const BN_HAT_UP := Vector3(-0.397131, 0.906308, 0.144544)
 const BN_HAT_CENTRE := Vector3(-0.214467, 0.607683, 0.651416)
 const BN_HAT_TOP := 0.2126
 const BN_HAT_RADIUS := 2.0023
-const BN_HAT_W := 1.0  # brim width in metres
+const BN_HAT_W := 0.78  # brim width in metres
 const BN_HAT_SINK := 0.05  # crown top this far below the top of her hair (it sits down on the hair)
 const BN_HAT_TILT := 9.0  # degrees forward: the brim hangs over her face
 
@@ -2646,12 +2646,12 @@ func bn_hachi_scene() -> void:
 	r.set_editable_instance(hat, true)
 	hat.transform = Transform3D(hb, want - hb * (BN_HAT_CENTRE + BN_HAT_UP * BN_HAT_TOP))
 	var hm2 := StandardMaterial3D.new()
-	hm2.albedo_color = Color(0.86, 0.85, 0.8)
+	hm2.albedo_color = Color(0.97, 0.97, 0.98)
 	hm2.roughness = 1.0
 	hm2.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	hm2.emission_enabled = true
-	hm2.emission = Color(0.78, 0.78, 0.74)
-	hm2.emission_energy_multiplier = 0.12
+	hm2.emission = Color(0.8, 0.84, 0.92)
+	hm2.emission_energy_multiplier = 0.2
 	var hat_mat := mat2("m_bino_hachi_hat", hm2)
 	for c: Node in hat.find_children("*", "MeshInstance3D", true, false):
 		(c as MeshInstance3D).material_override = hat_mat
