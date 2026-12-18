@@ -54,11 +54,11 @@ steps = Array[Dictionary]([{
 }, {
 "do": "approach",
 "t": 0.0,
-"to": 1.7
+"to": 2.1
 }, {
 "do": "offset",
 "t": 0.0,
-"y": -0.75
+"y": 0.0
 }, {
 "do": "clip",
 "else": [{
@@ -92,10 +92,10 @@ steps = Array[Dictionary]([{
 "do": "approach",
 "ease": "in",
 "t": 0.55,
-"to": 0.9
+"to": 1.25
 }, {
 "do": "wait",
-"t": 0.5
+"t": 0.45
 }, {
 "db": 2.0,
 "do": "sound",
@@ -103,17 +103,30 @@ steps = Array[Dictionary]([{
 "stream": ExtResource("5_bmivv")
 }, {
 "do": "wait",
-"t": 0.35
+"t": 0.25
 }, {
-"do": "offset",
-"ease": "out",
-"t": 0.12,
-"y": 0.0
+"blend": 0.12,
+"do": "clip",
+"else": [],
+"names": ["Zombie Attack"],
+"seek": 0.55,
+"speed": 1.8,
+"wait": 0.0
 }, {
 "do": "approach",
 "ease": "in",
-"t": 0.12,
-"to": 0.3
+"t": 0.16,
+"to": 0.34
+}, {
+"do": "turn",
+"t": 0.12
+}, {
+"do": "light",
+"energy": 0.7,
+"t": 0.05
+}, {
+"do": "wait",
+"t": 0.3
 }, {
 "db": 5.0,
 "do": "jumpscare",
@@ -123,19 +136,14 @@ steps = Array[Dictionary]([{
 "do": "fall",
 "height": 0.3,
 "roll": -14.0,
-"t": 0.45
+"t": 0.4
+}, {
+"do": "hide"
 }, {
 "do": "wait",
-"t": 0.45
+"t": 0.5
 }, {
-"do": "eye_level",
-"extra": 0.05,
-"t": 0.2
-}, {
-"do": "approach",
-"t": 0.2,
-"to": 0.34
-}, {
+"blend": 0.0,
 "do": "clip",
 "else": [{
 "do": "pose",
@@ -144,9 +152,15 @@ steps = Array[Dictionary]([{
 "@head": Vector3(30, 0, 20)
 }
 }],
-"names": ["Zombie Biting", "Zombie Neck Bite", "Zombie Attack"],
-"speed": 1.2,
+"names": ["Zombie Biting 2", "Zombie Biting", "Zombie Neck Bite"],
+"speed": 1.1,
 "wait": 0.0
+}, {
+"do": "approach",
+"t": 0.0,
+"to": 0.5
+}, {
+"do": "show"
 }, {
 "at": "monster",
 "db": -2.0,

@@ -209,30 +209,36 @@ func _woman() -> JHKillStyle:
 		{"do": "light", "energy": 0.0, "t": 0.1},
 		{"do": "hide"},
 		{"do": "wait", "t": 0.6},
-		# in the dark: she is down on the floor, close, and comes on all fours
-		{"do": "approach", "to": 1.7, "t": 0.0},
-		{"do": "offset", "y": -0.75, "t": 0.0},
+		# in the dark: she is down on the floor, close, and comes on all fours. (The crawl clip is already low:
+		# no offset, or she sinks into the floor; the head is looked at only gently so the view never tips over her.)
+		{"do": "approach", "to": 2.1, "t": 0.0},
+		{"do": "offset", "y": 0.0, "t": 0.0},
 		{"do": "clip", "names": ["Running Crawl", "Zombie Crawl"], "speed": 1.5, "wait": 0.0, "else": [
 			{"do": "pose", "turns": {"@spine": Vector3(60, 0, 0), "@neck": Vector3(-30, 0, 20), "@head": Vector3(-20, 0, 30)}, "t": 0.0}]},
 		{"do": "show"},
 		{"do": "light", "energy": 0.4, "t": 0.1},
 		{"do": "sound", "stream": _a(CREEPY + "strong breathe person.wav"), "db": 0.0, "at": "monster", "cut": 1.6},
 		{"do": "turn", "t": 0.15},
-		{"do": "approach", "to": 0.9, "t": 0.55, "ease": "in"},
-		{"do": "wait", "t": 0.5},
-		# the leap: up off the floor at the eyes, the view knocked back and down
-		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
-		{"do": "wait", "t": 0.35},
-		{"do": "offset", "y": 0.0, "t": 0.12, "ease": "out"},
-		{"do": "approach", "to": 0.3, "t": 0.12, "ease": "in"},
-		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.85},
-		{"do": "fall", "t": 0.45, "height": 0.3, "roll": -14.0},
+		{"do": "approach", "to": 1.25, "t": 0.55, "ease": "in"},
 		{"do": "wait", "t": 0.45},
-		# on top of him, biting
-		{"do": "eye_level", "t": 0.2, "extra": 0.05},
-		{"do": "approach", "to": 0.34, "t": 0.2},
-		{"do": "clip", "names": ["Zombie Biting", "Zombie Neck Bite", "Zombie Attack"], "speed": 1.2, "wait": 0.0, "else": [
+		# the leap: she rears up off the floor into his face (the attack clip from the crawl is the rise), the
+		# flash and the knock back hide the rest
+		{"do": "sound", "stream": _a(DEATH), "db": 2.0, "keep": true},
+		{"do": "wait", "t": 0.25},
+		{"do": "clip", "names": ["Zombie Attack"], "speed": 1.8, "seek": 0.55, "blend": 0.12, "wait": 0.0, "else": []},
+		{"do": "approach", "to": 0.34, "t": 0.16, "ease": "in"},
+		{"do": "turn", "t": 0.12},
+		{"do": "light", "energy": 0.7, "t": 0.05},
+		{"do": "wait", "t": 0.3},
+		{"do": "jumpscare", "sounds": [], "db": 5.0, "strength": 0.85},
+		{"do": "fall", "t": 0.4, "height": 0.3, "roll": -14.0},
+		{"do": "hide"},
+		{"do": "wait", "t": 0.5},
+		# on top of him (he is on his back): she is down over him, crouched, biting; he looks up at her
+		{"do": "clip", "names": ["Zombie Biting 2", "Zombie Biting", "Zombie Neck Bite"], "speed": 1.1, "blend": 0.0, "wait": 0.0, "else": [
 			{"do": "pose", "turns": {"@head": Vector3(30, 0, 20)}, "t": 0.3}]},
+		{"do": "approach", "to": 0.5, "t": 0.0},
+		{"do": "show"},
 		{"do": "sound", "stream": _a(CREEPY + "blood slpash 1.wav"), "db": -2.0, "at": "monster"},
 		{"do": "tint", "color": Color(0.5, 0.0, 0.0, 0.3), "t": 0.6},
 		{"do": "shake", "amount": 0.05, "t": 1.0},

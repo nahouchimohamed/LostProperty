@@ -260,6 +260,13 @@ func _ramp() -> void:
 	print("shutter box ", sb)
 	slab(s, "RampHead", Vector3(-18.0, minf(top, HB) - 0.62, SHUTTER_Z - 0.32), Vector3(-14.0, HB, SHUTTER_Z + 0.32), hm["wall"])
 	box_body(p, "ShutterCol", Vector3(-16.0, 1.3, SHUTTER_Z), Vector3(4.0, 2.6, maxf(sb.size.z, 0.15)), L_WALL)
+	# so the way out reads in the dark before five (user, 28 Dec): a green exit sign on the head wall above the
+	# shutter (it runs on its battery when the power goes) and a dim amber lamp washing down over the slats
+	rd_exit_sign(s, "ExitShutter", Vector3(-16.0, minf(top, HB) - 0.3, SHUTTER_Z + 0.33), 0.0)
+	var sl := omni2(p, "ShutterLamp", Vector3(-16.0, minf(top, HB) - 0.75, SHUTTER_Z + 1.1), Color(1.0, 0.72, 0.42), 0.45, 4.2)
+	sl.shadow_enabled = false
+	var sg := omni2(p, "ShutterSignGlow", Vector3(-16.0, minf(top, HB) - 0.3, SHUTTER_Z + 0.55), Color(0.2, 0.9, 0.45), 0.25, 1.6)
+	sg.shadow_enabled = false
 	rd_street(p, s)
 	var ml := omni2(p, "MorningLight", Vector3(-16.0, 4.5, RAMP_END - 2.5), Color(0.74, 0.8, 0.9), 0.0, 22.0)
 	ml.omni_attenuation = 0.7
@@ -660,7 +667,7 @@ func rd_zombiegirl(actor: Node3D, height: float = 1.66) -> void:
 		top = maxf(top, (chain * sk.get_bone_global_rest(bi)).origin.y)
 	m.scale = Vector3.ONE * (height / maxf(top, 0.01))
 	add(actor, scripted(Node.new(), "res://addons/jhorror_core/npc/creature_animator.gd", {
-		"idle_clip": &"Zombie Idle", "walk_clip": &"Zombie Walk", "run_clip": &"Zombie Run", "walk_speed": 0.2}), "Animator")
+		"idle_clip": &"Zombie Idle", "walk_clip": &"Zombie Walk", "run_clip": &"Zombie Run", "walk_speed": 0.2, "walk_after_jump": 0.0}), "Animator")
 
 
 ## Someone standing in the booth behind him: only the booth camera sees them (render layer 20).
