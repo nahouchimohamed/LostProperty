@@ -345,6 +345,8 @@ Made with Godot Engine (https://godotengine.org), MIT licence.
 - This work is based on "PS1 Style Horror Wheelchair Prop" (https://sketchfab.com/3d-models/ps1-style-horror-wheelchair-prop-f46790bbe8b14550a5b8cff8d7d2da56) by Jan_Strydom (https://sketchfab.com/JanStrydom) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Designer Leather Pencil Case" (https://sketchfab.com/3d-models/designer-leather-pencil-case-0f44286d1a2d49fabce767ef1cd365a5) by Eric Augustinowicz (https://sketchfab.com/ejaugust) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 - This work is based on "Omamori" (https://sketchfab.com/3d-models/omamori-f27b5baa3e63461587e43e76e61b1f6b) by Fundamental 3D (https://sketchfab.com/malcolmdjgr) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Tsukiya/Ohaguro Bettari - The Mimic (ROBLOX)" (https://sketchfab.com/3d-models/tsukiyaohaguro-bettari-the-mimic-roblox-ec073d58e0f44408bbe255ec587a1d75) by AyoMaX (https://sketchfab.com/AyoMaXtehe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "DAE Diorama - Japanese Suburban Grandma's House" (https://sketchfab.com/3d-models/dae-diorama-japanese-suburban-grandmas-house-94b9e197509f4389a5e7436846f0a344) by Trisha Lui (https://sketchfab.com/trishalui) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
 ## Music and sound
 
