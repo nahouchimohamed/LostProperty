@@ -87,7 +87,8 @@ func _build() -> void:
 
 	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
 	lore_papers({"B3/Stock/Nook/KeptTag/Paper": "radio_kept", "Props/Clutter/Note_notice": "radio_notice",
-		"Props/Clutter/Note_clipping": "radio_news", "Booth/Note_booth_rules": "radio_rules"})
+		"Props/Clutter/Note_clipping": "radio_news", "Booth/Note_booth_rules": "radio_rules",
+		"Booth/Log": "radio_log"})
 
 	get_root().remove_child(lvl)
 	for e: Array in pending:
@@ -421,8 +422,8 @@ func _booth() -> void:
 	var bku := use_body(it_root, "LedgerUse", bkb.get_center(), bkb.size + Vector3(0.12, 0.12, 0.12))
 	interact(bku, "Read", {"prompt_key": &"radio_prompt_ledger", "emit_event": &"lore:radio_ledger", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
 	# the handover log (a lore note)
-	var lg := fit(b, PH + "office_notepads/office_notepads.gltf", "Log", Vector3(lerpf(dl, dr, 0.84), top, z0 + 0.5), 0.25, 170.0)
-	var lgu := use_body(it_root, "LogUse", aabb_of(lg).get_center(), aabb_of(lg).size + Vector3(0.08, 0.1, 0.08))
+	var lg := tp_flat_paper(b, "Log", Vector3(lerpf(dl, dr, 0.84), top, z0 + 0.5), 170.0, Vector2(0.17, 0.24), &"booth_lore_log_b")
+	var lgu := use_body(it_root, "LogUse", lg.position + Vector3(0, 0.03, 0), Vector3(0.3, 0.1, 0.3))
 	interact(lgu, "Log", {"prompt_key": &"booth_prompt_log", "emit_event": &"lore:radio_log", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	# the torch: taken when the power goes (before that it is only looked at)
 	var tg := gate(b, "TorchGate", [], ["booth_torch"])
@@ -1100,7 +1101,6 @@ func rd_b3() -> void:
 	var nd := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "NurseDesk", Vector3(8.2, B3Y, -12.3), 0.76, DESK_YAW, 1)
 	var ndb := aabb_of(nd)
 	fit(p, PH + "medical_box/medical_box.gltf", "MedBox", Vector3(ndb.get_center().x - 0.35, ndb.end.y, ndb.get_center().z), 0.3, 20.0, -1)
-	fit(p, PH + "office_notepads/office_notepads.gltf", "DeskPads", Vector3(ndb.get_center().x + 0.3, ndb.end.y, ndb.get_center().z + 0.05), 0.22, -10.0, -1)
 	# who stands behind that desk for a moment (the Custodian, hands folded like a clerk)
 	var gl := node3d(p, "Glimpse", Vector3(8.2, B3Y, -13.45), KEEPER_FACE_S)
 	_custodian_body(gl)
@@ -1127,7 +1127,6 @@ func rd_b3() -> void:
 	var n := node3d(p, "Nook")
 	var desk := against(n, PH + "metal_office_desk/metal_office_desk.gltf", "Counter", Vector3(6.0, B3Y, 4.6), Vector3(0, 0, 1), 0.76, 1)
 	var dkb := aabb_of(desk)
-	fit(n, PH + "office_notepads/office_notepads.gltf", "CounterPads", Vector3(dkb.get_center().x - 0.2, dkb.end.y, dkb.get_center().z), 0.22, 5.0, -1)
 	fit(n, PH + "vintage_stapler/vintage_stapler.gltf", "CounterStapler", Vector3(dkb.get_center().x + 0.3, dkb.end.y, dkb.get_center().z + 0.05), 0.16, 30.0, -1)
 	var cu := use_body(it_root, "CounterUse", dkb.get_center(), dkb.size + Vector3(0.1, 0.1, 0.1))
 	interact(cu, "Look", {"prompt_key": &"radio_prompt_counter", "thought_key": &"radio_line_counter"})

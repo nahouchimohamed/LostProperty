@@ -87,7 +87,8 @@ func _build() -> void:
 
 	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
 	lore_papers({"Props/Lobby/Note_lore_closure": "tape_closure", "Props/Lobby/Note_lore_shotlist": "tape_shotlist",
-		"Props/Chapel/Note_lore_prayer": "tape_prayer", "Props/Treatment/Note_lore_rounds": "tape_rounds", "Props/KeptRoom/Tag_sora": "tape_kept"})
+		"Props/Chapel/Note_lore_prayer": "tape_prayer", "Props/Treatment/Note_lore_rounds": "tape_rounds", "Props/KeptRoom/Tag_sora": "tape_kept",
+		"Props/Office/Letter": "tape_director"})
 
 	get_root().remove_child(lvl)
 	for e: Array in pending:
@@ -247,7 +248,6 @@ func _lobby() -> void:
 	# reception desk, a shelf of files behind it, papers left on it
 	var desk := standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Reception", Vector3(-3.4, 0, 2.6), 0.76, 180.0, 1)
 	var top := aabb_of(desk).end.y
-	fit(p, PH + "office_notepads/office_notepads.gltf", "Notepads", Vector3(-3.0, top, 2.5), 0.3, 20.0)
 	fit(p, PH + "clipboard/clipboard.gltf", "Clipboard", Vector3(-3.8, top, 2.7), 0.32, -35.0)
 	fit(p, PH + "binder_notebook/binder_notebook.gltf", "Binder", Vector3(-3.5, top, 2.35), 0.3, 70.0)
 	against(p, PH + "steel_frame_shelves_01/steel_frame_shelves_01.gltf", "FileShelf", Vector3(-6 + T * 0.5, 0, 1.4), Vector3(1, 0, 0), 1.9, 1)
@@ -543,7 +543,7 @@ func tp_office() -> void:
 	var top := aabb_of(desk).end.y
 	standing(p, PH + "painted_wooden_chair_01/painted_wooden_chair_01.gltf", "Chair", Vector3(6.5, 0.01, -23.0), 0.95, -90.0, 1)
 	fit(p, PH + "desk_lamp_arm_01/desk_lamp_arm_01.gltf", "Lamp", Vector3(5.6, top, -22.5), 0.5, 200.0, 1)
-	fit(p, PH + "office_notepads/office_notepads.gltf", "Letter", Vector3(5.5, top, -23.5), 0.3, 80.0)
+	tp_flat_paper(p, "Letter", Vector3(5.5, top, -23.5), 80.0, Vector2(0.21, 0.28), &"tape_lore_director_b")
 	fit(p, PH + "vintage_stapler/vintage_stapler.gltf", "Stapler", Vector3(5.8, top, -24.1), 0.16, 30.0)
 	tp_lore_use(Vector3(5.5, top + 0.05, -23.5), Vector3(0.4, 0.15, 0.4), "director", false)
 	against(p, PH + "vintage_grandfather_clock_01/vintage_grandfather_clock_01.gltf", "Clock", Vector3(1 + T * 0.5, 0.01, -24.6), Vector3(1, 0, 0), 2.1, 1)
@@ -1277,7 +1277,6 @@ func tp_tape_security() -> void:
 	interact(tu, "Look", {"prompt_key": &"tape_prompt_monitor", "forbid_flags": PackedStringArray(["lore_tape_kenji"]), "thought_key": &"tape_thought_monitor"})
 	interact(tu, "Play", {"prompt_key": &"tape_prompt_playback", "require_flags": PackedStringArray(["lore_tape_kenji"]), "forbid_flags": PackedStringArray(["tape_played_back"]),
 		"emit_event": &"tape_playback", "use_sound": sfx(KN + "interface_sounds/Audio/switch_003.ogg")})
-	fit(p, PH + "office_notepads/office_notepads.gltf", "Pads", Vector3(11.0, top, 2.2), 0.3, 10.0)
 	# the visitors' book on the desk, open at the last page
 	fit(p, PH + "binder_notebook/binder_notebook.gltf", "VisitorsBook", Vector3(10.95, top, 3.85), 0.3, 80.0)
 	tp_lore_use(Vector3(10.95, top + 0.05, 3.85), Vector3(0.4, 0.15, 0.4), "visitors", false, &"tape_prompt_visitors")
@@ -1323,20 +1322,22 @@ func tp_tag(p: Node3D, nm: String, tie: Vector3, drop: float, yaw: float, key: S
 
 
 ## A sheet of paper lying flat at `at` with Japanese writing (`key`).
-func tp_flat_paper(p: Node3D, nm: String, at: Vector3, yaw: float, size: Vector2, key: StringName) -> void:
+func tp_flat_paper(p: Node3D, nm: String, at: Vector3, yaw: float, size: Vector2, key: StringName) -> Node3D:
 	var paper := note(p, nm, at + Vector3(0, 0.002, 0), 0.0, size, key, 14, 0.0)
 	paper.rotation_degrees = Vector3(-90, yaw, 0)
 	var w := paper.get_node_or_null("Writing") as Label3D
 	if w != null:
 		w.modulate = Color(0.04, 0.035, 0.03)
 	paper.position = at + Vector3(0, 0.003, 0)
+	return paper
 
 
 ## Turns world papers made by note() into the note as the lore reader shows it (core JHLoreNote): the paper,
 ## hand, ink and stains of its style (game/data/lore/note_styles.tres), fitted into the paper's place.
 ## `pairs`: node path under the level -> lore entry id (its body key is read from the LoreReader's entries).
 ## Call after the LoreReader is made. The node keeps its name, place, layers and the use box beside it.
-func lore_papers(pairs: Dictionary) -> void:
+## `no_pick`: paths of papers that must not open their entry when aimed at (a story item with its own use box).
+func lore_papers(pairs: Dictionary, no_pick: Array = []) -> void:
 	var entries: Dictionary = {}
 	for e: Array in pending:
 		if str(e[1]).ends_with("/lore_reader.gd"):
@@ -1361,8 +1362,11 @@ func lore_papers(pairs: Dictionary) -> void:
 		var bm := paper.mesh as BoxMesh
 		if bm != null:
 			area = Vector2(bm.size.x, bm.size.y)
-		scripted(paper, "res://addons/jhorror_core/ui/lore_note.gd", {"body_key": StringName(str(ent.get("body", ""))),
-			"style_set": styles, "area": area, "fallback_font": load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")})
+		var cfg := {"body_key": StringName(str(ent.get("body", ""))),
+			"style_set": styles, "area": area, "fallback_font": load("res://game/assets/googlefonts/yomogi/Yomogi-Regular.ttf")}
+		if path in no_pick:
+			cfg["pickable"] = false
+		scripted(paper, "res://addons/jhorror_core/ui/lore_note.gd", cfg)
 
 
 ## The room behind the morgue's cold lockers (x -10..-5, z -42.6..-38): a counter like a lost property desk,

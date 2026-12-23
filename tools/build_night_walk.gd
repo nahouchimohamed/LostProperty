@@ -2236,7 +2236,6 @@ func _back_counter(st: Node3D, col: Node3D) -> void:
 	var top := db.end.y
 	var cx := db.get_center().x
 	_radio(st, Vector3(cx, top, db.position.z + 0.3), 90.0)
-	fit(st, PH + "office_notepads/office_notepads.gltf", "BackNotepads", Vector3(cx, top, db.get_center().z), 0.2, 80.0, -1)
 
 
 ## A soft-edged blotch texture for smudges and spills: noise faded out towards the edges.

@@ -101,7 +101,9 @@ func _build() -> void:
 
 	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
 	lore_papers({"Props/Genkan/NeighbourNote/Note_neighbour": "neighbour", "Extension/Alcove/KeptTag": "kept",
-		"Props/Kitchen/Note_calendar": "calendar"})
+		"Props/Kitchen/Note_calendar": "calendar", "Props/Kitchen/ClinicLetter": "doctor", "Props/Newspapers/Paper": "newspapers",
+		"Props/Receipt/Receipt": "receipt", "Props/SonodaLetter/Letter": "sonoda", "Props/FumikoRoom/HerNight/LetterOnStand/Letter": "letter"},
+		["Props/FumikoRoom/HerNight/LetterOnStand/Letter"])
 
 	get_root().remove_child(lvl)
 	for ap: AnimationPlayer in wt_frozen:
@@ -549,9 +551,8 @@ func _kitchen() -> void:
 	var st := standing(p, PH + "side_table_01/side_table_01.gltf", "SideTable", Vector3(-1.6, 0.0, 7.9), 0.62, 0.0, 1)
 	var sb := aabb_of(st)
 	fit(p, PH + "jug_01/jug_01.gltf", "Jug", Vector3(sb.get_center().x + 0.12, sb.end.y, sb.get_center().z - 0.08), 0.24, 60.0)
-	var letter := fit(p, PH + "office_notepads/office_notepads.gltf", "ClinicLetter", Vector3(sb.get_center().x - 0.08, sb.end.y, sb.get_center().z + 0.05), 0.24, 20.0, -1, null, "office_notepads_note_sheet")
-	var lb := aabb_of(letter)
-	var lu := use_body(it_root, "ClinicUse", lb.get_center(), lb.size + Vector3(0.2, 0.12, 0.2))
+	var letter := tp_flat_paper(p, "ClinicLetter", Vector3(sb.get_center().x - 0.08, sb.end.y, sb.get_center().z + 0.05), 20.0, Vector2(0.15, 0.21), &"watch_lore_doctor_b")
+	var lu := use_body(it_root, "ClinicUse", letter.position + Vector3(0, 0.03, 0), Vector3(0.35, 0.14, 0.35))
 	interact(lu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:doctor", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	standing(p, PH + "wooden_bucket_01/wooden_bucket_01.gltf", "Bucket", Vector3(-5.5, 0.0, 3.5), 0.5, 30.0, 1)
 	fit(p, PH + "wooden_bowl_01/wooden_bowl_01.gltf", "Bowl", Vector3(-3.0, cb.end.y, cb.get_center().z + 0.05), 0.2, 0.0)
@@ -1021,26 +1022,22 @@ func wt_alcove() -> void:
 func wt_lore_extra() -> void:
 	# newspapers piled inside the door since the 7th (not thirteen years ago)
 	var g := gate(props, "Newspapers", [], ["watch_L4"])
-	for i in 5:
-		fit(g, PH + "office_notepads/office_notepads.gltf", "Paper%d" % i, Vector3(-1.15 + i * 0.012, 0.005 + i * 0.012, 11.3 - i * 0.01), 0.42, 8.0 * i - 14.0, -1, null, "office_notepads_note_sheet")
+	tp_flat_paper(g, "Paper", Vector3(-1.15, 0.0, 11.3), -6.0, Vector2(0.3, 0.4), &"watch_lore_news_b")
 	var nu := use_body(g, "NewsUse", Vector3(-1.15, 0.1, 11.3), Vector3(0.5, 0.25, 0.45))
 	interact(nu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:newspapers", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip2.ogg")})
 	# the receipt on the living-room table, by the tea things
 	var table := lvl.find_child("Table", true, false) as Node3D
 	var tb := aabb_of(table)
 	var rg := gate(props, "Receipt", [], ["watch_L4"])
-	var rc := fit(rg, PH + "office_notepads/office_notepads.gltf", "Receipt", Vector3(tb.get_center().x - 0.24, tb.end.y, tb.get_center().z + 0.2), 0.14, 74.0, -1, null, "office_notepads_note_sheet")
-	var rb := aabb_of(rc)
-	var ru := use_body(rg, "ReceiptUse", rb.get_center(), rb.size + Vector3(0.18, 0.12, 0.18))
+	var rc := tp_flat_paper(rg, "Receipt", Vector3(tb.get_center().x - 0.24, tb.end.y, tb.get_center().z + 0.2), 74.0, Vector2(0.07, 0.16), &"watch_lore_receipt_b")
+	var ru := use_body(rg, "ReceiptUse", rc.position + Vector3(0, 0.03, 0), Vector3(0.3, 0.14, 0.3))
 	interact(ru, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:receipt", "use_sound": sfx(KN + "rpg_audio/Audio/cloth1.ogg")})
 	# Mrs Sonoda's letter on his futon, by the pillow (he reads it at night)
 	var fut := lvl.get_node("Props/Bedroom/Futon") as Node3D
 	var fb := aabb_of(fut)
 	var sg := gate(props, "SonodaLetter", [], ["watch_L4"])
-	var lt := fit(sg, PH + "office_notepads/office_notepads.gltf", "Letter", Vector3(fb.end.x + 0.12, 0.002, fb.position.z - 0.35), 0.24, 100.0, -1, null, "office_notepads_note_sheet")
-	var lb := aabb_of(lt)
-	print("sonoda letter box ", lb, " futon ", fb)
-	var lu := use_body(sg, "SonodaUse", lb.get_center(), lb.size + Vector3(0.2, 0.14, 0.2))
+	var lt := tp_flat_paper(sg, "Letter", Vector3(fb.end.x + 0.12, 0.0, fb.position.z - 0.35), 100.0, Vector2(0.16, 0.22), &"watch_lore_sonoda_b")
+	var lu := use_body(sg, "SonodaUse", lt.position + Vector3(0, 0.03, 0), Vector3(0.38, 0.16, 0.38))
 	interact(lu, "Read", {"prompt_key": &"watch_prompt_read", "emit_event": &"lore:sonoda", "use_sound": sfx(KN + "rpg_audio/Audio/bookOpen.ogg")})
 	# loop 1: a black cat in the garden, looking in
 	var cg := gate(lvl.get_node("Garden"), "Cat", ["watch_L1"])
@@ -1056,11 +1053,11 @@ func wt_her_view() -> void:
 	var p := lvl.get_node("Props/FumikoRoom") as Node3D
 	var g := gate(p, "HerNight", ["watch_L4"])
 	var lg := gate(g, "LetterOnStand", [], ["watch_f_letter"])
-	var lt := fit(lg, PH + "office_notepads/office_notepads.gltf", "Letter", Vector3(top.x - 0.1, top.y, top.z + 0.03), 0.17, 10.0, -1, null, "office_notepads_note_sheet")
-	var lb := aabb_of(lt)
-	var lu := use_body(lg, "LetterUse", lb.get_center(), lb.size + Vector3(0.2, 0.14, 0.2))
+	var lt := tp_flat_paper(lg, "Letter", Vector3(top.x - 0.143, top.y, top.z + 0.07), 10.0, Vector2(0.12, 0.17), &"watch_lore_letter_b")
+	var lu := use_body(lg, "LetterUse", lt.position + Vector3(0, 0.03, 0), Vector3(0.32, 0.16, 0.32))
 	interact(lu, "Take", {"prompt_key": &"watch_prompt_her_letter", "require_flags": PackedStringArray(["watch_L4"]), "forbid_flags": PackedStringArray(["watch_f_letter"]),
 		"set_flags": PackedStringArray(["watch_f_letter"]), "emit_event": &"watch_f_letter", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
+	# (the letter lies in front of the clock, clear of it and of her watch)
 	# her watch: outside the gate, the level shows it in loop 4 and at the true ending (one model for both:
 	# a third copy of this model leaks an object at the builder's exit)
 	var w := fit(p, PH + "vintage_pocket_watch/vintage_pocket_watch.gltf", "HerWatch", Vector3(top.x - 0.13, top.y, top.z - 0.1), 0.08, 30.0, -1, null, "", Vector3(-90, 0, 0))

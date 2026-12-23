@@ -98,7 +98,8 @@ func _build() -> void:
 
 	# notes lying in the level look like the note in the hand (paper, hand, ink: the lore styles)
 	lore_papers({"Props/Toilet/KeptTag": "cassette_kept", "Props/Library/Note_paper1987": "news", "Props/Staff/Note_lostfound": "lostfound",
-		"Props/Broadcast/Note_bcastlog": "bcastlog", "Props/Stairs/Note_notice": "notice"})
+		"Props/Broadcast/Note_bcastlog": "bcastlog", "Props/Stairs/Note_notice": "notice",
+		"Props/Class2B/PassedNote": "passed"})
 
 	get_root().remove_child(lvl)
 	for a: Node in cs_autoplay:
@@ -645,7 +646,7 @@ func _classrooms() -> void:
 	# Mio's desk next to it: the note Yui passed her
 	var md := b.get_node("Desk1_1") as Node3D
 	var mdb := aabb_of(md)
-	fit(b, PH + "office_notepads/office_notepads.gltf", "PassedNote", Vector3(mdb.get_center().x, mdb.end.y, mdb.get_center().z), 0.2, 30.0)
+	tp_flat_paper(b, "PassedNote", Vector3(mdb.get_center().x, mdb.end.y, mdb.get_center().z), 30.0, Vector2(0.11, 0.14), &"cassette_lore_passed_b")
 	var nu := use_body(it_root, "PassedNoteUse", Vector3(mdb.get_center().x, mdb.end.y + 0.05, mdb.get_center().z), Vector3(0.35, 0.2, 0.35))
 	interact(nu, "Read", {"prompt_key": &"cassette_prompt_read", "emit_event": &"lore:passed", "use_sound": sfx(KN + "rpg_audio/Audio/bookFlip1.ogg")})
 	fit(b, PZ + "backpack/backpack.glb", "Bag", Vector3(-12.75, 0, -9.6), 0.42, 200.0)
@@ -920,7 +921,6 @@ func _c_staff_room() -> void:
 		standing(p, PH + "metal_office_desk/metal_office_desk.gltf", "Desk%d" % i, Vector3(x, 0, 4.0 if front else 5.0), 0.76, 0.0 if front else 180.0, 1)
 		standing(p, CS_CHAIR, "Chair%d" % i, Vector3(x, 0, 2.9 if front else 6.1), 0.78, 0.0 if front else 180.0, 1)
 	var top := aabb_of(p.get_node("Desk0")).end.y
-	fit(p, PH + "office_notepads/office_notepads.gltf", "Pads", Vector3(16.6, top, 4.6), 0.28, 40.0)
 	fit(p, PH + "desk_lamp_arm_01/desk_lamp_arm_01.gltf", "Lamp", Vector3(14.4, top, 4.3), 0.42, 150.0, 1)
 	# the nurse's keys on the head of year's desk
 	var kg := gate(p, "KeyGate", [], ["cassette_nurse_key"])
