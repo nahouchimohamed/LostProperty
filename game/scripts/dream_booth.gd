@@ -131,6 +131,8 @@ var slip: Node3D
 var stage_marks: Array[Marker3D] = []
 var flood_lights: Array[SpotLight3D] = []
 var cooldowns: Array[float] = []
+## Driven off every camera by a floodlight (stage is one before the feed she comes back on).
+var _off_cam: bool = false
 ## Seconds left in which the woman, just driven back by a floodlight, cannot move at all.
 var _repelled := 0.0
 var dead: Array[bool] = []
@@ -326,7 +328,7 @@ func _process(delta: float) -> void:
 		_set_clock()
 		_marks(before, minutes)
 		_update_status()
-		if stage >= 0 and not at_window:
+		if (stage >= 0 or _off_cam) and not at_window:
 			_tick_woman(delta)
 		if at_window:
 			_tick_window(delta)
@@ -460,6 +462,7 @@ func _delayed_radio(key: StringName, after: float) -> void:
 # ------------------------------------------------------------------------------------------------ the woman
 
 func _place(i: int) -> void:
+	_off_cam = false
 	stage = i
 	var m := stage_marks[i]
 	woman.global_transform = m.global_transform
@@ -473,7 +476,7 @@ func _interval() -> float:
 
 
 func _watched() -> bool:
-	return console.is_open() and stage < WINDOW_STAGE and console.index == stage and not dead[stage]
+	return not _off_cam and console.is_open() and stage < WINDOW_STAGE and console.index == stage and not dead[stage]
 
 
 func _tick_woman(delta: float) -> void:
@@ -535,10 +538,17 @@ func _on_act(i: int) -> void:
 		watch_time = 0.0
 		await get_tree().create_timer(0.8).timeout
 		if stage >= 0 and not at_window and (phase == Phase.WATCH1 or phase == Phase.WATCH2):
-			_place(back)
+			var was := stage
 			move_in = _interval() + 6.0
-			if console.is_open() and console.index == back:
-				watch_time = -3.0  # a grace moment if he is already looking where she went
+			if back == was or (console.is_open() and console.index == back):
+				# never back into the picture he just lit or is looking at: she is off every camera
+				# until her next step brings her into feed `back` again
+				stage = back - 1
+				_off_cam = true
+				woman.visible = false
+				_repelled = 8.0
+			else:
+				_place(back)
 
 
 func _flood(sp: SpotLight3D) -> void:
